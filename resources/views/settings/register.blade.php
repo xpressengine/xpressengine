@@ -19,9 +19,14 @@
         ->appendTo('head')
         ->load();
 
-    expose_trans('xe::passwordIncludeNumber');
-    expose_trans('xe::passwordIncludeCharacter');
-    expose_trans('xe::passwordIncludeSpecialCharacter');
+    $passwordRuleLabels = [
+        'numeric' => 'xe::passwordIncludeNumber',
+        'alpha' => 'xe::passwordIncludeCharacter',
+        'special_char' => 'xe::passwordIncludeSpecialCharacter',
+    ];
+    foreach ($passwordRuleLabels as $label) {
+        expose_trans($label);
+    }
 
     expose_route('manage.dynamicField.index');
     expose_route('manage.dynamicField.store');
@@ -164,62 +169,14 @@
                                     </div>
 
                                     <div class="col-sm-9">
-                                        <div>
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="radio"
-                                                        name="register_process"
-                                                        value="{{ User::STATUS_ACTIVATED }}"
-                                                        @checked($config->get('register_process') == User::STATUS_ACTIVATED)
-                                                >
-
-                                                <span class="xu-label-checkradio__helper"></span>
-
-                                                <span
-                                                        class="xu-label-checkradio__text"
-                                                >
-                                                    {{ xe_trans('xe::authRegister') }}
-                                                </span>
-                                            </label>
-                                        </div>
-
-                                        <div>
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="radio"
-                                                        name="register_process"
-                                                        value="{{ User::STATUS_PENDING_ADMIN }}"
-                                                        @checked($config->get('register_process') == User::STATUS_PENDING_ADMIN)
-                                                >
-
-                                                <span class="xu-label-checkradio__helper"></span>
-
-                                                <span
-                                                        class="xu-label-checkradio__text"
-                                                >
-                                                    {{ xe_trans('xe::pending_admin_description') }}
-                                                </span>
-                                            </label>
-                                        </div>
-
-                                        <div>
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="radio"
-                                                        name="register_process"
-                                                        value="{{ User::STATUS_PENDING_EMAIL }}"
-                                                        @checked($config->get('register_process') == User::STATUS_PENDING_EMAIL)
-                                                >
-
-                                                <span class="xu-label-checkradio__helper"></span>
-
-                                                <span
-                                                        class="xu-label-checkradio__text"
-                                                >
-                                                    {{ xe_trans('xe::pending_email_description') }}
-                                                </span>
-                                            </label>
-                                        </div>
+                                        @include('settings._registerRadios', [
+                                            'fieldName' => 'register_process',
+                                            'choices' => [
+                                                User::STATUS_ACTIVATED => 'xe::authRegister',
+                                                User::STATUS_PENDING_ADMIN => 'xe::pending_admin_description',
+                                                User::STATUS_PENDING_EMAIL => 'xe::pending_email_description',
+                                            ],
+                                        ])
                                     </div>
                                 </div>
                             </div>
@@ -233,54 +190,14 @@
                                         </h4>
                                     </div>
                                     <div class="col-sm-9">
-                                        <div>
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="radio"
-                                                        name="term_agree_type"
-                                                        value="{{ UserRegisterHandler::TERM_AGREE_PRE }}"
-                                                        @checked($config->get('term_agree_type') == UserRegisterHandler::TERM_AGREE_PRE)
-                                                >
-                                                <span class="xu-label-checkradio__helper"></span>
-                                                <span
-                                                        class="xu-label-checkradio__text"
-                                                >
-                                                    {{ xe_trans('xe::termAgreeTypePre') }}
-                                                </span>
-                                            </label>
-                                        </div>
-                                        <div>
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="radio"
-                                                        name="term_agree_type"
-                                                        value="{{ UserRegisterHandler::TERM_AGREE_WITH }}"
-                                                        @checked($config->get('term_agree_type') == UserRegisterHandler::TERM_AGREE_WITH)
-                                                >
-                                                <span class="xu-label-checkradio__helper"></span>
-                                                <span
-                                                        class="xu-label-checkradio__text"
-                                                >
-                                                    {{ xe_trans('xe::termAgreeTypeWith') }}
-                                                </span>
-                                            </label>
-                                        </div>
-                                        <div>
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="radio"
-                                                        name="term_agree_type"
-                                                        value="{{ UserRegisterHandler::TERM_AGREE_NOT }}"
-                                                        @checked($config->get('term_agree_type') == UserRegisterHandler::TERM_AGREE_NOT)
-                                                >
-                                                <span class="xu-label-checkradio__helper"></span>
-                                                <span
-                                                        class="xu-label-checkradio__text"
-                                                >
-                                                    {{ xe_trans('xe::disableTermAgree') }}
-                                                </span>
-                                            </label>
-                                        </div>
+                                        @include('settings._registerRadios', [
+                                            'fieldName' => 'term_agree_type',
+                                            'choices' => [
+                                                UserRegisterHandler::TERM_AGREE_PRE => 'xe::termAgreeTypePre',
+                                                UserRegisterHandler::TERM_AGREE_WITH => 'xe::termAgreeTypeWith',
+                                                UserRegisterHandler::TERM_AGREE_NOT => 'xe::disableTermAgree',
+                                            ],
+                                        ])
                                     </div>
                                 </div>
                             </div>
@@ -355,63 +272,13 @@
                                     {{-- 이메일 --}}
                                     <tr>
                                         <td>{{ xe_trans('xe::email') }}</td>
-                                        <td class="text-align--center">
-                                            <label
-                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
-                                            >
-                                                <input
-                                                        type="checkbox"
-                                                        checked
-                                                >
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
-                                        <td class="text-align--center">
-                                            <label
-                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
-                                            >
-                                                <input
-                                                        type="checkbox"
-                                                        checked
-                                                >
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
+                                        @include('settings._registerFieldFlags', ['fieldName' => null, 'enabled' => true])
                                     </tr>
 
                                     {{-- 아이디 (login_id) --}}
                                     <tr class="__regsetting-loginid-wrap">
                                         <td>{{ xe_trans('xe::id') }}</td>
-                                        <td class="text-align--center">
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        name="use_login_id"
-                                                        type="checkbox"
-                                                        @checked(app(UserHandler::class)->isUseLoginId() === true)
-                                                >
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
-                                        <td class="text-align--center">
-                                            <label
-                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
-                                            >
-                                                <input
-                                                        name="require_login_id"
-                                                        type="checkbox"
-                                                        @checked(app(UserHandler::class)->isUseLoginId() === true)
-                                                />
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
+                                        @include('settings._registerFieldFlags', ['fieldName' => 'login_id', 'enabled' => app(UserHandler::class)->isUseLoginId() === true])
                                     </tr>
 
                                     {{-- display name --}}
@@ -486,32 +353,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="text-align--center">
-                                            <label class="xu-label-checkradio">
-                                                <input
-                                                        type="checkbox"
-                                                        name="use_display_name"
-                                                        @checked($config->get('use_display_name') === true)
-                                                />
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
-                                        <td class="text-align--center">
-                                            <label
-                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
-                                            >
-                                                <input
-                                                        type="checkbox"
-                                                        name="require_display_name"
-                                                        @checked($config->get('use_display_name') === true)
-                                                />
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
+                                        @include('settings._registerFieldFlags', ['fieldName' => 'display_name', 'enabled' => $config->get('use_display_name') === true])
                                     </tr>
 
                                     {{-- password --}}
@@ -549,86 +391,25 @@
                                                     </div>
                                                 </div>
                                                 <div style="margin-top: 16px;">
-                                                    <div>
-                                                        <label class="xu-label-checkradio">
-                                                            <input
-                                                                    type="checkbox"
-                                                                    name="password_rules[numeric]"
-                                                                    @checked(in_array('numeric', $passwordRules))
-                                                            />
-                                                            <span
-                                                                    class="xu-label-checkradio__helper"
-                                                            ></span>
-                                                            <span
-                                                                    class="xu-label-checkradio__text"
-                                                            >
-                                                                        {{ xe_trans('xe::passwordIncludeNumber') }}
-                                                                    </span>
-                                                        </label>
-                                                    </div>
-                                                    <div>
-                                                        <label class="xu-label-checkradio">
-                                                            <input
-                                                                    type="checkbox"
-                                                                    name="password_rules[alpha]"
-                                                                    @checked(in_array('alpha', $passwordRules))
-                                                            />
-                                                            <span
-                                                                    class="xu-label-checkradio__helper"
-                                                            ></span>
-                                                            <span
-                                                                    class="xu-label-checkradio__text"
-                                                            >
-                                                                        {{ xe_trans('xe::passwordIncludeCharacter') }}
-                                                                    </span>
-                                                        </label>
-                                                    </div>
-                                                    <div>
-                                                        <label class="xu-label-checkradio">
-                                                            <input
-                                                                    type="checkbox"
-                                                                    name="password_rules[special_char]"
-                                                                    @checked(in_array('special_char', $passwordRules))
-                                                            />
-                                                            <span
-                                                                    class="xu-label-checkradio__helper"
-                                                            ></span>
-                                                            <span
-                                                                    class="xu-label-checkradio__text"
-                                                            >
-                                                                        {{ xe_trans('xe::passwordIncludeSpecialCharacter') }}
-                                                                    </span>
-                                                        </label>
-                                                    </div>
+                                                    @foreach ($passwordRuleLabels as $rule => $label)
+                                                        <div>
+                                                            <label class="xu-label-checkradio">
+                                                                <input
+                                                                        type="checkbox"
+                                                                        name="password_rules[{{ $rule }}]"
+                                                                        @checked(in_array($rule, $passwordRules))
+                                                                />
+                                                                <span class="xu-label-checkradio__helper"></span>
+                                                                <span class="xu-label-checkradio__text">
+                                                                    {{ xe_trans($label) }}
+                                                                </span>
+                                                            </label>
+                                                        </div>
+                                                    @endforeach
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="text-align--center">
-                                            <label
-                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
-                                            >
-                                                <input
-                                                        type="checkbox"
-                                                        checked
-                                                >
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
-                                        <td class="text-align--center">
-                                            <label
-                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
-                                            >
-                                                <input
-                                                        type="checkbox"
-                                                        checked
-                                                >
-                                                <span
-                                                        class="xu-label-checkradio__helper"
-                                                ></span>
-                                            </label>
-                                        </td>
+                                        @include('settings._registerFieldFlags', ['fieldName' => null, 'enabled' => true])
                                     </tr>
                                     </tbody>
                                 </table>
@@ -723,80 +504,7 @@
             name="group"
             value="user"
     />
-    <div class="step">
-        <div class="form-group">
-            <label for="">
-                {{ xe_trans('xe::type') }}
-            </label>
-            <select
-                    name="typeId"
-                    class="form-control __xe_type_id"
-            >
-                <option value="">
-                    {{ xe_trans('xe::select') }}
-                </option>
-                @foreach ($fieldTypes as $fieldType)
-                    <option value="{{ $fieldType::getId() }}">
-                        {{ $fieldType->name() }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="">
-                {{ xe_trans('xe::id') }}
-            </label>
-            <small>
-                {{ xe_trans('xe::dynamicFieldIdDescription') }}
-            </small>
-            <input
-                    type="text"
-                    name="id"
-                    class="form-control"
-            />
-        </div>
-    </div>
-    @include('dynamicField._labels')
-    <div class="form-group">
-        <input
-                type="hidden"
-                name="use"
-                value="true"
-        />
-        <input
-                type="hidden"
-                name="required"
-                value="true"
-        />
-        <input
-                type="hidden"
-                name="sortable"
-                value="true"
-        />
-        <input
-                type="hidden"
-                name="searchable"
-                value="true"
-        />
-        @include('dynamicField._options')
-    </div>
-    <div class="form-group">
-        <label for="">
-            Skin
-        </label>
-        <select
-                name="skinId"
-                class="form-control __xe_skin_id"
-                disabled="disabled"
-        >
-            <option value="">
-                Select Type for getting skin options
-            </option>
-        </select>
-    </div>
-    </div>
-    <div class="step __xe_additional_configure">
-    </div>
+    @include('dynamicField._fieldControls', ['allowProtection' => false])
 </form>
 
 <script>

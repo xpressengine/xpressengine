@@ -1,5 +1,4 @@
 @php
-    use Request as GlobalRequest;
     use Illuminate\Support\Facades\Request;
 
     /**
@@ -139,63 +138,7 @@
             <div class="panel-heading">
                 <div class="search-group-box">
                     <div class="input-group search-group">
-                        <div class="input-group-btn">
-                            <button
-                                    type="button"
-                                    class="btn btn-default dropdown-toggle"
-                                    data-toggle="dropdown"
-                                    aria-expanded="false"
-                                    aria-haspopup="true"
-                            >
-                                <span class="selected-type">
-                                    @if (GlobalRequest::has('tags'))
-                                        {{ xe_trans('xe::tag') }}
-                                    @elseif (GlobalRequest::has('authors'))
-                                        {{ xe_trans('xe::creatorName') }}
-                                    @else
-                                        {{ xe_trans('xe::keyword') }}
-                                    @endif
-                                </span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu" role="menu">
-                                <li role="menuitem">
-                                    <a href="#" data-target="query">
-                                        <span>{{ xe_trans('xe::keyword') }}</span>
-                                    </a>
-                                </li>
-                                <li role="menuitem">
-                                    <a href="#" data-target="authors">
-                                        <span>{{ xe_trans('xe::creatorName') }}</span>
-                                    </a>
-                                </li>
-                                <li role="menuitem">
-                                    <a href="#" data-target="tags">
-                                        <span>{{ xe_trans('xe::tag') }}</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="search-input-group">
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                    @if (Request::has('authors')) value="{{ Request::query('authors') }}" name="authors"
-                                    @elseif (Request::has('tags'))
-                                        value="{{ Request::query('tags') }}" name="tags"
-                                    @else (Request::has('query'))
-                                        value="{{ Request::query('query') }}" name="query" @endif
-                            >
-                            <button
-                                    type="submit"
-                                    class="btn-link"
-                                    aria-label="{{ xe_trans('xe::search') }}"
-                            >
-                                <i class="xi-search"></i><span
-                                    class="sr-only">{{ xe_trans('xe::search') }}</span>
-                            </button>
-                        </div>
+                        @include('plugin.skins.default.common.storeSearch', ['searchTypeId' => 'theme-search-type'])
                         <div class="input-group-btn">
                             <a
                                     href="{{ route('settings.plugins.manage.upload', ['type' => 'theme']) }}"
@@ -352,14 +295,7 @@
     </div>
 </div>
 
-<form
-        action="{{ route('settings.plugins.install') }}"
-        method="POST"
-        id="xe-install-plugin"
->
-    @csrf
-    <input type="hidden" name="pluginId[]">
-</form>
+@include('plugin.skins.default.common.installForm', ['bindInstallAction' => false])
 
 <script>
     $(function () {

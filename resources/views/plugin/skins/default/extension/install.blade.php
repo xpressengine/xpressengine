@@ -13,17 +13,6 @@
         'my_site' => [xe_trans('xe::purchased') . ' ' . xe_trans('xe::extension'), $storeExtensionCounts->mySite ?? 0],
     ];
 
-    $searchTypes = [
-        'query' => xe_trans('xe::keyword'),
-        'authors' => xe_trans('xe::creatorName'),
-        'tags' => xe_trans('xe::tag'),
-    ];
-    $searchType = match (true) {
-        request()->has('authors') => 'authors',
-        request()->has('tags') => 'tags',
-        default => 'query',
-    };
-
     $category = request()->query('category') ?? '';
     $orderKey = request()->query('order_key') ?? '';
     $filters = [];
@@ -106,41 +95,7 @@
             <div class="panel-heading">
                 <div class="search-group-box">
                     <div class="input-group search-group">
-                        <div class="input-group-btn">
-                            <button
-                                    type="button"
-                                    class="btn btn-default dropdown-toggle"
-                                    data-toggle="dropdown"
-                                    aria-expanded="false"
-                            >
-                                <span id="extension-search-type" class="selected-type">{{ $searchTypes[$searchType] }}</span>
-                                <span class="caret" aria-hidden="true"></span>
-                            </button>
-                            <ul class="dropdown-menu">
-                                @foreach ($searchTypes as $type => $label)
-                                    <li>
-                                        <a href="#" data-target="{{ $type }}">{{ $label }}</a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                        <div class="search-input-group">
-                            <input
-                                    type="text"
-                                    name="{{ $searchType }}"
-                                    value="{{ request()->query($searchType) }}"
-                                    class="form-control"
-                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                    aria-labelledby="extension-search-type"
-                            >
-                            <button
-                                    type="submit"
-                                    class="btn-link"
-                                    aria-label="{{ xe_trans('xe::search') }}"
-                            >
-                                <i class="xi-search" aria-hidden="true"></i>
-                            </button>
-                        </div>
+                        @include('plugin.skins.default.common.storeSearch', ['searchTypeId' => 'extension-search-type'])
                         <div class="input-group-btn">
                             <a
                                     href="{{ route('settings.plugins.manage.upload', ['type' => 'extension']) }}"
@@ -217,14 +172,7 @@
     </div>
 </div>
 
-<form
-        action="{{ route('settings.plugins.install') }}"
-        method="POST"
-        id="xe-install-plugin"
->
-    @csrf
-    <input type="hidden" name="pluginId[]">
-</form>
+@include('plugin.skins.default.common.installForm', ['bindInstallAction' => false])
 
 <script>
     $(function () {

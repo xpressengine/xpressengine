@@ -48,19 +48,7 @@
                         </div>
 
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#accordion"
-                                    href="#collapseOne"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i>
-                                <i class="xi-angle-up"></i>
-
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', ['panelId' => 'collapseOne'])
                         </div>
                     </div>
 
@@ -171,136 +159,7 @@
                                 ]) !!}
                             </div>
 
-                            <div class="form-group">
-                                <label for="item-target">{{ xe_trans('xe::link') }}
-                                    {{ xe_trans('xe::option') }}<br>
-
-                                    <small>
-                                        {{ xe_trans('xe::itemTargetDescription') }}
-                                    </small>
-                                </label>
-
-                                <select name="itemTarget" class="form-control">
-                                    <option value="_self" @selected(old('itemTarget', $item->target) === '_self')>
-                                        {{ xe_trans('xe::itemTargetOption_sameFrame') }}
-                                    </option>
-
-                                    <option value="_blank" @selected(old('itemTarget', $item->target) === '_blank')>
-                                        {{ xe_trans('xe::itemTargetOption_newWindow') }}
-                                    </option>
-
-                                    <option
-                                            value="_parent"
-                                            @selected(old('itemTarget', $item->target) === '_parent')
-                                    >
-                                        {{ xe_trans('xe::itemTargetOption_parentFrame') }}
-                                    </option>
-
-                                    <option value="_top" @selected(old('itemTarget', $item->target) === '_top')>
-                                        {{ xe_trans('xe::itemTargetOption_topFrame') }}
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label>
-                                    {{ xe_trans('xe::menuImage') }}<br>
-                                    <small>
-                                        {{ xe_trans('xe::menuImageSpecDescription') }}
-                                    </small>
-                                </label>
-
-                                {!! uio('uiobject/xpressengine@formImage', [
-                                    'name' => 'menuImage',
-                                    'image' => $oldItemImages['menuImage'] ?? null ? null : $item->menuImage,
-                                    'value' => $oldItemImages['menuImage'] ?? null,
-                                    'keepValue' => true,
-                                ]) !!}
-                            </div>
-
-                            <div class="form-group">
-                                <label>
-                                    {{ xe_trans('xe::menu') }} {{ xe_trans('xe::image') }}
-
-                                    <small>
-                                        {{ xe_trans('xe::menuImageDescription') }}
-                                    </small>
-                                </label>
-
-                                <div class="well">
-                                    <div class="row">
-                                        <div class="col-sm-4">
-                                            <label>
-                                                PC - {{ xe_trans('xe::default') }}
-                                            </label>
-                                            {!! uio('uiobject/xpressengine@formImage', [
-                                                'name' => 'basicImage',
-                                                'image' => $oldItemImages['basicImage'] ?? null ? null : $item->basicImage,
-                                                'value' => $oldItemImages['basicImage'] ?? null,
-                                                'keepValue' => true,
-                                            ]) !!}
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <label>
-                                                PC - {{ xe_trans('xe::hover') }}
-                                            </label>
-                                            {!! uio('uiobject/xpressengine@formImage', [
-                                                'name' => 'hoverImage',
-                                                'image' => $oldItemImages['hoverImage'] ?? null ? null : $item->hoverImage,
-                                                'value' => $oldItemImages['hoverImage'] ?? null,
-                                                'keepValue' => true,
-                                            ]) !!}
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <label>
-                                                PC - {{ xe_trans('xe::selected') }}
-                                            </label>
-                                            {!! uio('uiobject/xpressengine@formImage', [
-                                                'name' => 'selectedImage',
-                                                'image' => $oldItemImages['selectedImage'] ?? null ? null : $item->selectedImage,
-                                                'value' => $oldItemImages['selectedImage'] ?? null,
-                                                'keepValue' => true,
-                                            ]) !!}
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-sm-4">
-                                            <label>
-                                                Mobile - {{ xe_trans('xe::default') }}
-                                            </label>
-                                            {!! uio('uiobject/xpressengine@formImage', [
-                                                'name' => 'mBasicImage',
-                                                'image' => $oldItemImages['mBasicImage'] ?? null ? null : $item->mBasicImage,
-                                                'value' => $oldItemImages['mBasicImage'] ?? null,
-                                                'keepValue' => true,
-                                            ]) !!}
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <label>
-                                                Mobile - {{ xe_trans('xe::hover') }}
-                                            </label>
-                                            {!! uio('uiobject/xpressengine@formImage', [
-                                                'name' => 'mHoverImage',
-                                                'image' => $oldItemImages['mHoverImage'] ?? null ? null : $item->mHoverImage,
-                                                'value' => $oldItemImages['mHoverImage'] ?? null,
-                                                'keepValue' => true,
-                                            ]) !!}
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <label>
-                                                Mobile - {{ xe_trans('xe::selected') }}
-                                            </label>
-                                            {!! uio('uiobject/xpressengine@formImage', [
-                                                'name' => 'mSelectedImage',
-                                                'image' => $oldItemImages['mSelectedImage'] ?? null ? null : $item->mSelectedImage,
-                                                'value' => $oldItemImages['mSelectedImage'] ?? null,
-                                                'keepValue' => true,
-                                            ]) !!}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            @include('menu.partial.itemFields', ['editingItem' => $item])
                         </div>
                     </div>
                 </div>
@@ -316,18 +175,7 @@
                                 </h3>
                             </div>
                             <div class="pull-right">
-                                <a
-                                        data-toggle="collapse"
-                                        data-parent="#accordion"
-                                        href="#collapseTwo"
-                                        class="btn-link panel-toggle"
-                                >
-                                    <i class="xi-angle-down"></i>
-                                    <i class="xi-angle-up"></i>
-                                    <span class="sr-only">
-                                        {{ xe_trans('xe::fold') }}
-                                    </span>
-                                </a>
+                                @include('common._panelToggle', ['panelId' => 'collapseTwo'])
                             </div>
                         </div>
 

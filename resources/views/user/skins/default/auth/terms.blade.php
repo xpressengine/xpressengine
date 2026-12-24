@@ -4,19 +4,7 @@
      */
 @endphp
 
-<div class="xe-modal-header">
-    <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="{{ xe_trans('xe::close') }}"
-    >
-        <i class="xi-close" aria-hidden="true"></i>
-    </button>
-    <strong class="xe-modal-title">
-        {{ xe_trans($term->title) }}
-    </strong>
-</div>
+@include('common._modalHeader', ['modalTitle' => xe_trans($term->title)])
 <div class="xe-modal-body">
     <p>
         {!! xe_trans($term->content) !!}

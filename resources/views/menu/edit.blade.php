@@ -47,19 +47,7 @@
                         </div>
 
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#accordion"
-                                    href="#collapseOne"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i>
-                                <i class="xi-angle-up"></i>
-
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', ['panelId' => 'collapseOne'])
                         </div>
                     </div>
 
@@ -116,19 +104,7 @@
                         </div>
 
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#accordion"
-                                    href="#collapseTwo"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i>
-                                <i class="xi-angle-up"></i>
-
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', ['panelId' => 'collapseTwo'])
                         </div>
                     </div>
 

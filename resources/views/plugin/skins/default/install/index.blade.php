@@ -14,25 +14,10 @@
     @include($_skin::view('install.items'))
 </div>
 
-<form
-        action="{{ route('settings.plugins.install') }}"
-        method="POST"
-        id="xe-install-plugin"
->
-    @csrf
-    <input type="hidden" name="pluginId[]">
-</form>
+@include('plugin.skins.default.common.installForm', ['bindInstallAction' => true])
 
 <script>
     $(function () {
-        $(document).on('click', '.plugin-install', function () {
-            const $form = $('#xe-install-plugin');
-            const pluginId = $(this).data('target');
-
-            $form.find('[name="pluginId[]"]').val(pluginId);
-            $form.submit();
-        });
-
         $(document).on('click', '.search-group li a', function () {
             $('.search-group')
                 .find('input[type="text"]')

@@ -14,27 +14,6 @@
     $inheritTheme = !$hasOldInput || old('parentTheme');
     $oldUrl = old('itemUrl');
     $parent = old('parent', $parent);
-    $itemTarget = old('itemTarget', '_self');
-
-    $targetOptions = [
-        '_self' => 'xe::itemTargetOption_sameFrame',
-        '_blank' => 'xe::itemTargetOption_newWindow',
-        '_parent' => 'xe::itemTargetOption_parentFrame',
-        '_top' => 'xe::itemTargetOption_topFrame',
-    ];
-
-    $imageFields = [
-        'PC' => [
-            'basicImage' => 'xe::default',
-            'hoverImage' => 'xe::hover',
-            'selectedImage' => 'xe::selected',
-        ],
-        'Mobile' => [
-            'mBasicImage' => 'xe::default',
-            'mHoverImage' => 'xe::hover',
-            'mSelectedImage' => 'xe::selected',
-        ],
-    ];
 @endphp
 
 @section('page_title')
@@ -74,18 +53,7 @@
                             </h3>
                         </div>
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#accordion"
-                                    href="#collapseOne"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i>
-                                <i class="xi-angle-up"></i>
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', ['panelId' => 'collapseOne'])
                         </div>
                     </div>
 
@@ -171,62 +139,7 @@
                                 'name' => 'itemDescription',
                             ]) !!}
                         </div>
-                        <div class="form-group">
-                            <label for="item-target">
-                                {{ xe_trans('xe::link') }} {{ xe_trans('xe::option') }}<br>
-                                <small>{{ xe_trans('xe::itemTargetDescription') }}</small>
-                            </label>
-
-                            <select id="item-target" name="itemTarget" class="form-control">
-                                @foreach ($targetOptions as $target => $label)
-                                    <option value="{{ $target }}" @selected($itemTarget === $target)>
-                                        {{ xe_trans($label) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label>
-                                {{ xe_trans('xe::menuImage') }}<br>
-                                <small>
-                                    {{ xe_trans('xe::menuImageSpecDescription') }}
-                                </small>
-                            </label>
-                            {!! uio('uiobject/xpressengine@formImage', [
-                                'name' => 'menuImage',
-                                'value' => $oldItemImages['menuImage'] ?? null,
-                                'keepValue' => true,
-                            ]) !!}
-                        </div>
-
-                        <div class="form-group">
-                            <label>
-                                {{ xe_trans('xe::menu') }} {{ xe_trans('xe::image') }}
-
-                                <small>
-                                    {{ xe_trans('xe::menuImageDescription') }}
-                                </small>
-                            </label>
-
-                            <div class="well">
-                                @foreach ($imageFields as $device => $fields)
-                                    <div class="row">
-                                        @foreach ($fields as $name => $label)
-                                            <div class="col-sm-4">
-                                                <label>{{ $device }} - {{ xe_trans($label) }}</label>
-
-                                                {!! uio('uiobject/xpressengine@formImage', [
-                                                    'name' => $name,
-                                                    'value' => $oldItemImages[$name] ?? null,
-                                                    'keepValue' => true,
-                                                ]) !!}
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
+                        @include('menu.partial.itemFields', ['editingItem' => null])
                     </div>
                 </div>
             </div>
@@ -241,18 +154,7 @@
                             </h3>
                         </div>
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#accordion"
-                                    href="#collapseTwo"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i>
-                                <i class="xi-angle-up"></i>
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', ['panelId' => 'collapseTwo'])
                         </div>
                     </div>
                     <div id="collapseTwo" class="panel-collapse collapse in">

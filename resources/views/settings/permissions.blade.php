@@ -33,19 +33,11 @@
                                 </h3>
                             </div>
                             <div class="pull-right">
-                                <a
-                                        data-toggle="collapse"
-                                        data-parent="#accordion"
-                                        data-target="#{{ $groupName }}Section"
-                                        href="#{{ $groupName }}Section"
-                                        class="btn-link panel-toggle"
-                                >
-                                    <i class="xi-angle-down"></i>
-                                    <i class="xi-angle-up"></i>
-                                    <span class="sr-only">
-                                        {{ xe_trans('xe::closeMenu') }}
-                                    </span>
-                                </a>
+                                @include('common._panelToggle', [
+                                    'panelId' => $groupName.'Section',
+                                    'panelLabel' => 'xe::closeMenu',
+                                    'useDataTarget' => true,
+                                ])
                             </div>
                         </div>
                         <div

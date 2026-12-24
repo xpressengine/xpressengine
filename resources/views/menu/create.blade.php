@@ -43,6 +43,7 @@
                         <div class="pull-right">
                         </div>
                     </div>
+
                     <div class="panel-body">
                         <div class="form-group">
                             <label>
@@ -65,6 +66,7 @@
                             <label>
                                 Menu Description
                             </label>
+
                             <textarea
                                     name="menuDescription"
                                     class="form-control"
@@ -83,19 +85,9 @@
                                 {{ xe_trans('xe::theme') }}<small>{{ xe_trans('xe::menuThemeDescription') }}</small>
                             </h3>
                         </div>
+
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#accordion"
-                                    href="#collapseTwo"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i>
-                                <i class="xi-angle-up"></i>
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', ['panelId' => 'collapseTwo'])
                         </div>
                     </div>
 

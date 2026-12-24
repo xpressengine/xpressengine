@@ -104,17 +104,10 @@
                             </p>
                         </div>
                         <div class="pull-right">
-                            <a
-                                    data-toggle="collapse"
-                                    data-parent="#captcha-accordion"
-                                    href="#{{ $driverCollapseId }}"
-                                    class="btn-link panel-toggle"
-                            >
-                                <i class="xi-angle-down"></i><i class="xi-angle-up"></i>
-                                <span class="sr-only">
-                                    {{ xe_trans('xe::fold') }}
-                                </span>
-                            </a>
+                            @include('common._panelToggle', [
+                                'panelId' => $driverCollapseId,
+                                'panelParent' => 'captcha-accordion',
+                            ])
                         </div>
                     </div>
 
