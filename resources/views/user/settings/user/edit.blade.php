@@ -118,10 +118,10 @@
                                             <ul class="list-group">
                                                 @foreach ($user->accounts as $account)
                                                     <li class="list-group-item"><span
-                                                            class="{{ $account->provider }}"
+                                                            @class([e($account->provider)])
                                                             title="{{ $account->provider }}"
                                                         ><i
-                                                                class="xi-{{ $account->provider }}"></i></span>
+                                                                @class(['xi-'.e($account->provider)])></i></span>
                                                         {{ $account->provider }}</li>
                                                 @endforeach
                                             </ul>

@@ -23,7 +23,7 @@
     $isActivated = $isInstalled && $themeEntity->isActivated();
 @endphp
 
-<li @if ($isActivated) class="active" @endif>
+<li @class(['active' => $isActivated])>
     <a
             href="{{ route('settings.plugins.detail', ['pluginId' => data_get($theme, 'plugin_id')]) }}"
             data-toggle="xe-page-modal"
@@ -33,7 +33,7 @@
             카드 이미지
         </span>
         <div class="list-card__image">
-            <div class="list-card__image-content" style="background-image: url({{ $theme->icon }})">
+            <div class="list-card__image-content" @style(['background-image: url('.e($theme->icon).')'])>
             </div>
             @if ($isPurchased)
                 <span class="list-card__badge list-card__badge--purchased"

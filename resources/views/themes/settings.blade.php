@@ -105,7 +105,7 @@
                     >
                         <div>
                             <span class="flag-code">
-                                <i class="{{ XeLang::getLocale() }} xe-flag"></i>
+                                <i @class([e(XeLang::getLocale()).' xe-flag'])></i>
                                 {{ XeLang::getLocale() }}
                             </span>
                         </div>
@@ -115,7 +115,7 @@
                             @foreach (XeLang::getLocales() as $locale)
                                 <li @class(['on' => XeLang::getLocale() == $locale])>
                                     <a href="{{ locale_url($locale) }}"><i
-                                            class="{{ $locale }} xe-flag"
+                                            @class([e($locale).' xe-flag'])
                                             data-locale="{{ $locale }}"
                                         ></i>{{ XeLang::getLocaleText($locale) }}</a>
                                 </li>
@@ -162,7 +162,7 @@
                             href="{{ $top->link() ?: '#' }}"
                             @class(['__xe_collapseMenu' => $topHasChildren])
                         >
-                            <i class="{{ data_get($top, 'icon', 'xi-bars') }}"></i>{{ xe_trans($top->title) }}
+                            <i @class([e(data_get($top, 'icon', 'xi-bars'))])></i>{{ xe_trans($top->title) }}
                         </a>
 
                         @if ($topHasChildren)

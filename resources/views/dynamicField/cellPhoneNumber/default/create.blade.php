@@ -10,7 +10,7 @@
 
 <div class="xe-form-group xe-dynamicField">
     <label
-            class="xu-form-group__label __xe_df __xe_df_number __xe_df_cell_phone_number_{{ $config->get('id') }}"
+            @class(['xu-form-group__label __xe_df __xe_df_number __xe_df_cell_phone_number_'.e($config->get('id'))])
     >
         {{ xe_trans($config->get('label')) }}
 
@@ -35,7 +35,7 @@
     <input
             type="text"
             name="{{ $key['cell_phone_number'] }}"
-            class="xe-form-control xu-form-group__control __xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_{{ $config->get('id') }}"
+            @class(['xe-form-control xu-form-group__control __xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_'.e($config->get('id'))])
             value="{{ is_string($oldPhone) ? $oldPhone : '' }}"
             data-valid-name="{{ xe_trans($config->get('label')) }}"
             placeholder="{{ xe_trans($config->get('placeholder', '')) }}"

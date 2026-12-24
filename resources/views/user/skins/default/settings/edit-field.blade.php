@@ -6,7 +6,7 @@
      */
 @endphp
 
-<div class="setting-detail-content setting-detail-content-{{ $id }}">
+<div @class(['setting-detail-content setting-detail-content-'.e($id)])>
     <div class="setting-left">
         <div class="form-group has-feedback">
             <form

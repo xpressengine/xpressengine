@@ -133,7 +133,7 @@
 
                     <div
                             id="{{ $driverCollapseId }}"
-                            class="{{ $driverBodyClass }}"
+                            @class([e($driverBodyClass)])
                             role="tabpanel"
                             aria-labelledby="{{ $driverHeadingId }}"
                     >

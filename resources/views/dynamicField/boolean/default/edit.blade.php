@@ -31,7 +31,7 @@
                 <input
                         type="radio"
                         name="{{ $key['boolean'] }}"
-                        class="__xe_df __xe_df_boolean __xe_df_boolean_{{ $config->get('id') }}"
+                        @class(['__xe_df __xe_df_boolean __xe_df_boolean_'.e($config->get('id'))])
                         value="1"
                         @checked($data['boolean'] === 1)
                         @disabled($fieldDisabled)
@@ -48,7 +48,7 @@
                 <input
                         type="radio"
                         name="{{ $key['boolean'] }}"
-                        class="__xe_df __xe_df_boolean __xe_df_boolean_{{ $config->get('id') }}"
+                        @class(['__xe_df __xe_df_boolean __xe_df_boolean_'.e($config->get('id'))])
                         value="0"
                         @checked($data['boolean'] === 0)
                         @disabled($fieldDisabled)

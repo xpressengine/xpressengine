@@ -10,7 +10,7 @@
 
 <div class="xe-form-group xe-dynamicField">
     <label
-            class="xu-form-group__label __xe_df __xe_df_textarea __xe_df_textarea_{{ $config->get('id') }}"
+            @class(['xu-form-group__label __xe_df __xe_df_textarea __xe_df_textarea_'.e($config->get('id'))])
     >
         {{ xe_trans($config->get('label')) }}
 
@@ -27,7 +27,7 @@
 
     <textarea
         name="{{ $key['text'] }}"
-        class="xe-form-control xu-form-group__control __xe_df __xe_df_textarea __xe_df_textarea_{{ $config->get('id') }}"
+        @class(['xe-form-control xu-form-group__control __xe_df __xe_df_textarea __xe_df_textarea_'.e($config->get('id'))])
         placeholder="{{ xe_trans($config->get('placeholder', '')) }}"
         data-valid-name="{{ xe_trans($config->get('label')) }}"
         @if ($config->get('skinRows') !== null && $config->get('skinRows') > 0) rows="{{ $config->get('skinRows') }}" @endif

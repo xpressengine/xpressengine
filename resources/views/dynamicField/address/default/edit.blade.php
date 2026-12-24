@@ -30,7 +30,7 @@
 @endphp
 
 <div class="xe-form-group xe-dynamicField xe-df-address" data-field-id="{{ $fieldId }}">
-    <label class="xu-form-group__label __xe_df __xe_df_address __xe_df_address_{{ $fieldId }}">
+    <label @class(['xu-form-group__label __xe_df __xe_df_address __xe_df_address_'.e($fieldId)])>
         {{ xe_trans($config->get('label')) }}
 
         @if ($fieldDisabled)

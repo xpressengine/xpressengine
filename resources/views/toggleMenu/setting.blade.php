@@ -62,7 +62,7 @@
                         type="checkbox"
                         name="inherit"
                         value="1"
-                        {{ $inherit ? 'checked' : '' }}
+                        @checked($inherit)
                 /> {{ xe_trans('xe::inheritMode') }}
             </label>
         </div>
@@ -135,7 +135,7 @@
                                                 type="checkbox"
                                                 name="items[]"
                                                 value="{{ $key }}"
-                                            @if ($data['activated']) checked="checked" @endif
+                                            @checked($data['activated'])
                                         />
                                         <span class="toggle"></span>
                                     </label>

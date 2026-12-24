@@ -7,7 +7,7 @@
 @endphp
 
 <a
-        class="setting-detail-content-{{ $id }}"
+        @class(['setting-detail-content-'.e($id)])
         href="{{ route('user.settings.additions.edit', ['field' => $id]) }}"
         data-toggle="xe-page"
         data-target=".__xe_settingAddition-{{ $id }} .setting-detail"

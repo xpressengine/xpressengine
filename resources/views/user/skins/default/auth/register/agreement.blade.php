@@ -50,9 +50,12 @@
                                     type="checkbox"
                                     name="{{ $term->id }}"
                                     value="on"
-                                class="__xe-register-aggrement--{{ $required ? 'require' : 'optional' }}"
+                                @class([$required ? '__xe-register-aggrement--require' : '__xe-register-aggrement--optional'])
                                     @checked(old($term->id) === 'on')
-                                @if ($required) data-valid="required" required @endif
+                                    @if ($required)
+                                        data-valid="required"
+                                    @endif
+                                    @required($required)
                             >
                             <span class="xu-label-checkradio__helper"></span>
                             <span class="xu-label-checkradio__text"

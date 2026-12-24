@@ -348,7 +348,7 @@
         </h2>
         @foreach ($fieldTypes as $id => $fieldType)
             <div
-                class="__xe_setting __xe_settingAddition __xe_settingAddition-{{ $id }}">
+                @class(['__xe_setting __xe_settingAddition __xe_settingAddition-'.e($id)])>
                 <div class="setting-group">
                     @include($_skin::view('show-field', [
                         'id' => $id,

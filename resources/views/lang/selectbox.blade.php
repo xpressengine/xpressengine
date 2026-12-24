@@ -17,13 +17,13 @@
         data-toggle="xe-dropdown"
         aria-expanded="true"
     >
-        <i class="south {{ XeLang::getLocale() }} flag"
+        <i @class(['south '.e(XeLang::getLocale()).' flag'])
             data-locale="{{ XeLang::getLocale() }}"></i>{{ XeLang::getLocaleText(XeLang::getLocale()) }}</button>
     <div class="xe-dropdown-menu">
         <ul>
             @foreach (XeLang::getLocales() as $locale)
                 <li @class(['on' => XeLang::getLocale() == $locale])>
-                    <a href="{{ locale_url($locale) }}"><i class="south {{ $locale }} flag"
+                    <a href="{{ locale_url($locale) }}"><i @class(['south '.e($locale).' flag'])
                             data-locale="{{ $locale }}"
                         ></i>{{ XeLang::getLocaleText($locale) }}</a>
                 </li>

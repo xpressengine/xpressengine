@@ -23,7 +23,7 @@
     $isActivated = $isInstalled && $extensionEntity->isActivated();
 @endphp
 
-<li @if ($isActivated) class="active" @endif>
+<li @class(['active' => $isActivated])>
     <a
             href="{{ route('settings.plugins.detail', ['pluginId' => data_get($extension, 'plugin_id')]) }}"
             data-toggle="xe-page-modal"
@@ -35,7 +35,7 @@
         <div class="list-card__image">
             <div
                     class="list-card__image-content"
-                    style="background-image: url({{ $extension->icon }})"
+                    @style(['background-image: url('.e($extension->icon).')'])
             ></div>
             @if ($isPurchased)
                 <span class="list-card__badge list-card__badge--purchased"

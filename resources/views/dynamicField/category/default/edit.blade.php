@@ -17,7 +17,7 @@
 
 <div class="xe-form-group xe-dynamicField">
     <label
-            class="xu-form-group__label __xe_df __xe_df_category __xe_df_category_{{ $config->get('id') }}"
+            @class(['xu-form-group__label __xe_df __xe_df_category __xe_df_category_'.e($config->get('id'))])
     >
         {{ xe_trans($config->get('label')) }}
 

@@ -8,18 +8,18 @@
 
 @endphp
 
-<div class="__xe_imagebox_{{ $seq }}">
-    <div class="__xe_file_preview_{{ $seq }}">
+<div @class(['__xe_imagebox_'.e($seq)])>
+    <div @class(['__xe_file_preview_'.e($seq)])>
         <img
                 class="__thumbnail"
                 alt="{{ xe_trans('xe::profileImage') }}"
                 src="{{ $args['image'] }}"
-                style="width:{{ $args['width'] }}px; height:{{ $args['height'] }}px;"
+                @style(['width:'.e($args['width']).'px', 'height:'.e($args['height']).'px'])
         >
     </div>
     <div class="__xe_inputBtn fileinput-button btn-file __xe_imgUploadBox" style="display: none;">
         <input
-            class="__xe_file_{{ $seq }}"
+            @class(['__xe_file_'.e($seq)])
             type="file"
             name="{{ Arr::get($args, 'name', 'imagebox') }}"
         />

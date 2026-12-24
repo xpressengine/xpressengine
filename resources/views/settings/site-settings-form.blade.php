@@ -137,7 +137,7 @@
                                 <div class="basic-setting-preview-favicon__background-image"></div>
                                 <div
                                         class="basic-setting-preview-favicon__image basic-setting-preview-favicon__image--thumbnail __basic-setting-preview-favicon__image--thumbnail"
-                                        style="background-image: url( {{ app(SiteHandler::class)->getSiteConfig()->get('favicon.path') }} )"
+                                        @style(['background-image: url( '.e(app(SiteHandler::class)->getSiteConfig()->get('favicon.path')).' )'])
                                 ></div>
                             </div>
                         </div>
@@ -265,7 +265,9 @@
                                             {{ xe_trans('xe::siteSettingBrowserNotSupport') }}
                                         </p>
                                         <div class="basic-setting-preview-facebook__image __basic-setting-preview-facebook__image"
-                                            @if ($seoSetting->getSiteImage() !== null) style="background-image: url( {{ $seoSetting->getSiteImage()->url() }} )" @endif
+                                            @style($seoSetting->getSiteImage() !== null
+                                                ? ['background-image: url( '.e($seoSetting->getSiteImage()->url()).' )']
+                                                : [])
                                         ></div>
                                         <div class="basic-setting-preview-facebook__content">
                                             <p
@@ -407,8 +409,8 @@
                                     type="radio"
                                     name="useCaptcha"
                                     value="true"
-                                    @if ($registerConfig->get('useCaptcha')) checked="checked" @endif
-                                    @if ($captchaManager->available() != true) disabled @endif
+                                    @checked($registerConfig->get('useCaptcha'))
+                                    @disabled($captchaManager->available() != true)
                                 > {{ xe_trans('xe::use') }}
                             </label>
                             <label>
@@ -416,8 +418,8 @@
                                     type="radio"
                                     name="useCaptcha"
                                     value="false"
-                                    @if (!$registerConfig->get('useCaptcha')) checked="checked" @endif
-                                    @if ($captchaManager->available() != true) disabled @endif
+                                    @checked(!$registerConfig->get('useCaptcha'))
+                                    @disabled($captchaManager->available() != true)
                                 > {{ xe_trans('xe::disuse') }}
                             </label>
                         </div>

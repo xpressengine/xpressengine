@@ -17,7 +17,7 @@
     $first = Arr::first($item->getAuthors() ?? []);
 @endphp
 
-<li class="list-group-item @if (!$item->isActivated()) off @endif ">
+<li @class(['list-group-item', 'off' => !$item->isActivated()])>
     <div class="list-group-item-checkbox">
         <label class="xe-label">
             <input
@@ -160,8 +160,7 @@
                 data-url="{{ route('settings.plugins.manage.activate') }}"
                 class="xe-btn xe-btn-positive-outline __xe_activate_plugin"
                 data-plugin-id="{{ $pluginId }}"
-                @if (array_key_exists($pluginId, $handler->
-                getErrors())) disabled @endif
+                @disabled(array_key_exists($pluginId, $handler->getErrors()))
             >{{ xe_trans('xe::activation') }}
             </button>
 

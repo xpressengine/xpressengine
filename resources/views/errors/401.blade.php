@@ -15,7 +15,7 @@
 @extends("{$path}._frame")
 
 @section('content')
-    <div class="login-header error-{{ $exception->getStatusCode() }}">
+    <div @class(['login-header error-'.e($exception->getStatusCode())])>
         <i class="xi-error-o xi-5x"></i>
         @if (!Auth::check() && $exception instanceof AccessDeniedHttpException)
             <h1>

@@ -127,7 +127,7 @@
 
 </head>
 
-<body class="{{ XeFrontend::output('bodyClass') }}">
+<body @class([e(XeFrontend::output('bodyClass'))])>
 
     {{-- JS: body.prepend --}}
     {!! XeFrontend::output('js', Location::BODY_PREPEND) !!}

@@ -14,7 +14,7 @@
 
 <select
         name="{{ $key['boolean'] }}"
-        class="xe-form-control form-control __xe_df __xe_df_boolean __xe_df_boolean_{{ $config->get('id') }}"
+        @class(['xe-form-control form-control __xe_df __xe_df_boolean __xe_df_boolean_'.e($config->get('id'))])
         data-valid-name="{{ xe_trans($config->get('label')) }}"
 >
     <option value="">

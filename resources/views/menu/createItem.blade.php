@@ -318,7 +318,7 @@
                             </div>
                         </div>
                         <div id="themeSelect"
-                            @if (!session()->hasOldInput() || old('parentTheme')) style="display:none" @endif
+                            @style(['display:none' => !session()->hasOldInput() || old('parentTheme')])
                         >
                             {!! uio('themeSelect', [
                                 'selectedTheme' => [

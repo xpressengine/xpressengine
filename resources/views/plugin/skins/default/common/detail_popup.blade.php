@@ -13,7 +13,7 @@
             <div class="admin-layer-plugin-popup-plugin__title-box">
                 <div
                         class="admin-layer-plugin-popup-plugin__thumb"
-                        style="background-image: url({{ $storePluginItem->icon_url }})"
+                        @style(['background-image: url('.e($storePluginItem->icon_url).')'])
                 ></div>
                 <h3 class="admin-layer-plugin-popup-plugin__title">
                     {{ $storePluginItem->title . ' v' . $storePluginItem->latest_release->version }}

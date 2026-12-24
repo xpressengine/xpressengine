@@ -34,7 +34,7 @@
             {{-- blade-formatter-disable --}}
             <a href="{{ $item['action'] }}">
                 @if(!empty($item['icon']))
-                    <i class="{{ $item['icon'] }} xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center" aria-hidden="true">
+                    <i @class([e($item['icon']).' xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center']) aria-hidden="true">
                     </i>
                 @endif
                 {{ $item['text'] }}
@@ -46,7 +46,7 @@
             {{-- blade-formatter-disable --}}
             <a href="#" onclick="{{ $item['action'] }}">
                 @if(!empty($item['icon']))
-                    <i class="{{ $item['icon'] }} xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center" aria-hidden="true">
+                    <i @class([e($item['icon']).' xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center']) aria-hidden="true">
                     </i>
                 @endif
 

@@ -13,7 +13,7 @@
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
-    <label class="__xe_df __xe_df_category __xe_df_category_{{ $config->get('id') }}">
+    <label @class(['__xe_df __xe_df_category __xe_df_category_'.e($config->get('id'))])>
         {{ xe_trans($config->get('label')) }}
 
         @if (!$config->get('use', false))

@@ -274,7 +274,7 @@
                                                 @foreach ($componentTypes as $type => $typeText)
                                                     @foreach ($plugin->getComponentList($type) as $key => $component)
                                                         <span
-                                                                class="label label-{{ $color[$type] }}"
+                                                                @class(['label label-'.e($color[$type])])
                                                                 title="{{ $component['name'] }}"
                                                                 data-toggle="tooltip"
                                                         >
@@ -363,7 +363,7 @@
                                                                         @endif
                                                                     </td>
                                                                     <td><span
-                                                                            class="label label-{{ $color[$type] }}"
+                                                                            @class(['label label-'.e($color[$type])])
                                                                         >{{ $typeText }}</span>
                                                                     </td>
                                                                     <td>{{ $class::getComponentInfo('description') }}

@@ -23,9 +23,9 @@
     $emptyMessage = isset($message) ? $message : '';
 @endphp
 
-<div class="section-data-empty {{ isset($variant) ? 'section-data-empty--' . $variant : '' }}">
+<div @class(['section-data-empty', isset($variant) ? e('section-data-empty--'.$variant) : ''])>
     <div class="section-data-empty__image">
-        <i class="{{ $emptyIcon }}"></i>
+        <i @class([e($emptyIcon)])></i>
     </div>
     <p class="section-data-empty__text">
         {{ $emptyMessage }}

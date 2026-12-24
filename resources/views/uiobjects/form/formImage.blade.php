@@ -50,7 +50,7 @@
         @endif
     @endif
 
-    <div class="__xe_image_values_{{ $seq }}">
+    <div @class(['__xe_image_values_'.e($seq)])>
         @if (($isAjaxEnabled || $keepsValue) && $hiddenFileId !== null && $hiddenFileId !== '')
             <input
                 type="hidden"
@@ -60,11 +60,11 @@
         @endif
     </div>
 
-    <div class="xeuio-file __xe_imagebox_{{ $seq }}">
+    <div @class(['xeuio-file __xe_imagebox_'.e($seq)])>
         <label
                 for="__xe_image_input_{{ $seq }}"
-                class="xeuio-file__preview __xe_file_preview_{{ $seq }}"
-                style="width: {{ $previewWidth }}px; height: {{ $previewHeight }}px;"
+                @class(['xeuio-file__preview __xe_file_preview_'.e($seq)])
+                @style(['width: '.e($previewWidth).'px', 'height: '.e($previewHeight).'px'])
         >
             @if ($imagePath)
                 <img src="{{ asset($imagePath) }}" alt="" />
@@ -85,7 +85,7 @@
                     </span>
                     <input
                         id="__xe_image_input_{{ $seq }}"
-                        class="__xe_file_{{ $seq }}"
+                        @class(['__xe_file_'.e($seq)])
                         type="file"
                         @unless ($isAjaxEnabled) name="{{ $inputName }}" @endunless
                         accept="image/gif,image/jpeg,image/png"
@@ -94,11 +94,11 @@
 
                 @if ($hasExistingImage)
                     <label
-                            class="xeuio-file__button xeuio-file__button--default __xe_delete_button_{{ $seq }}"
+                            @class(['xeuio-file__button xeuio-file__button--default __xe_delete_button_'.e($seq)])
                     >
                         <input
                             type="checkbox"
-                            class="__xe_delete_file_{{ $seq }}"
+                            @class(['__xe_delete_file_'.e($seq)])
                             value="{{ $deleteFileMarker }}"
                         />
                         <i class="xi-trash-o" aria-hidden="true"></i>
@@ -109,8 +109,8 @@
                 @endif
             </div>
 
-            <div class="xeuio-file__name __xe_file_info_{{ $seq }}"></div>
-            <div class="xeuio-file__error __xe_file_error_{{ $seq }}" role="alert">
+            <div @class(['xeuio-file__name __xe_file_info_'.e($seq)])></div>
+            <div @class(['xeuio-file__error __xe_file_error_'.e($seq)]) role="alert">
             </div>
         </div>
     </div>

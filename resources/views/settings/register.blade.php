@@ -392,7 +392,10 @@
                                                                 <input
                                                                     type="checkbox"
                                                                     name="display_name_unique"
-                                                                    @if ($config->get('display_name_unique') === true) checked data-origin-checked="true" @endif
+                                                                    @checked($config->get('display_name_unique') === true)
+                                                                    @if ($config->get('display_name_unique') === true)
+                                                                        data-origin-checked="true"
+                                                                    @endif
                                                                 >
                                                                 <span
                                                                         class="xu-label-checkradio__helper"

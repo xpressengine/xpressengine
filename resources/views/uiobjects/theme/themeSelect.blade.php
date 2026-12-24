@@ -43,9 +43,11 @@
                 <div class="skin-select-btn">
                     <button
                         type="button"
-                        class="__xe_blank-theme-btn btn btn-default btn-sm @if (
-                            $selectedThemeId['desktop'] === $blankTheme->getId() &&
-                                $selectedThemeId['mobile'] === $blankTheme->getId()) on @endif"
+                        @class([
+                            '__xe_blank-theme-btn btn btn-default btn-sm',
+                            'on' => $selectedThemeId['desktop'] === $blankTheme->getId()
+                                && $selectedThemeId['mobile'] === $blankTheme->getId(),
+                        ])
                         data-config-id="{{ $blankTheme->getId() }}"
                     >
                         <span class="hidden-xs">
@@ -62,7 +64,10 @@
                         <div class="skin-select-btn">
                             <button
                                     type="button"
-                                class="__xe_desktop-theme-btn btn btn-default btn-sm @if ($selectedThemeId['desktop'] === $configId) on @endif "
+                                @class([
+                                        '__xe_desktop-theme-btn btn btn-default btn-sm',
+                                        'on' => $selectedThemeId['desktop'] === $configId,
+                                    ])
                                     data-config-id="{{ $configId }}"
                             ><i class="xi-tv visible-xs"></i><span class="hidden-xs"><i
                                         class="xi-check"
@@ -72,7 +77,10 @@
                         <div class="skin-select-btn">
                             <button
                                     type="button"
-                                class="__xe_mobile-theme-btn btn btn-default btn-sm @if ($selectedThemeId['mobile'] === $configId) on @endif "
+                                @class([
+                                        '__xe_mobile-theme-btn btn btn-default btn-sm',
+                                        'on' => $selectedThemeId['mobile'] === $configId,
+                                    ])
                                     data-config-id="{{ $configId }}"
                             ><i class="xi-mobile visible-xs"></i><span class="hidden-xs"><i
                                         class="xi-check"
@@ -105,11 +113,14 @@
                 <ul>
                     @if ($configs = XeTheme::getThemeInstanceList($theme->getId()))
                         @foreach ($configs as $configId => $config)
-                            <li class=" @if ($selectedThemeId['desktop'] === $configId) on @endif ">
+                            <li @class(['on' => $selectedThemeId['desktop'] === $configId])>
                                 <div class="skin-select-btn">
                                     <button
                                         type="button"
-                                        class="__xe_desktop-theme-btn btn btn-default btn-sm @if ($selectedThemeId['desktop'] === $configId) on @endif "
+                                        @class([
+                                        '__xe_desktop-theme-btn btn btn-default btn-sm',
+                                        'on' => $selectedThemeId['desktop'] === $configId,
+                                    ])
                                         data-config-id="{{ $configId }}"
                                     ><i class="xi-tv visible-xs"></i><span class="hidden-xs"><i
                                                 class="xi-check"
@@ -118,7 +129,10 @@
                                 <div class="skin-select-btn">
                                     <button
                                         type="button"
-                                        class="__xe_mobile-theme-btn btn btn-default btn-sm @if ($selectedThemeId['mobile'] === $configId) on @endif "
+                                        @class([
+                                        '__xe_mobile-theme-btn btn btn-default btn-sm',
+                                        'on' => $selectedThemeId['mobile'] === $configId,
+                                    ])
                                         data-config-id="{{ $configId }}"
                                     ><i class="xi-mobile visible-xs"></i><span class="hidden-xs"><i
                                                 class="xi-check"
@@ -153,7 +167,10 @@
                             <div class="skin-select-btn">
                                 <button
                                     type="button"
-                                    class="__xe_desktop-theme-btn btn btn-default btn-sm @if ($selectedThemeId['desktop'] === $theme->getId()) on @endif"
+                                    @class([
+                                        '__xe_desktop-theme-btn btn btn-default btn-sm',
+                                        'on' => $selectedThemeId['desktop'] === $theme->getId(),
+                                    ])
                                     data-config-id="{{ $theme->getId() }}"
                                 ><i class="xi-tv visible-xs"></i><span class="hidden-xs"><i
                                             class="xi-check"
@@ -162,7 +179,10 @@
                             <div class="skin-select-btn">
                                 <button
                                     type="button"
-                                    class="__xe_mobile-theme-btn btn btn-default btn-sm @if ($selectedThemeId['mobile'] === $theme->getId()) on @endif"
+                                    @class([
+                                        '__xe_mobile-theme-btn btn btn-default btn-sm',
+                                        'on' => $selectedThemeId['mobile'] === $theme->getId(),
+                                    ])
                                     data-config-id="{{ $theme->getId() }}"
                                 ><i class="xi-mobile visible-xs"></i><span class="hidden-xs"><i
                                             class="xi-check"

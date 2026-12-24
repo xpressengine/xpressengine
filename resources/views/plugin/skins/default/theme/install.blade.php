@@ -80,7 +80,10 @@
             <div class="admin-tab-info">
                 <ul class="admin-tab-info-list" role="tablist">
                     <li
-                        class="free @if (Request::query('sale_type', 'free') == 'free') on @endif"
+                        @class([
+                                'free',
+                                'on' => Request::query('sale_type', 'free') == 'free',
+                            ])
                             role="tab"
                             aria-selected="{{ Request::query('sale_type', 'free') == 'free' ? 'true' : 'false' }}"
                     >
@@ -93,7 +96,10 @@
                                 class="admin-tab-info-list__count">{{ $storeThemeCounts->free ?? 0 }}</span></a>
                     </li>
                     <li
-                        class="charge @if (Request::query('sale_type') == 'charge') on @endif"
+                        @class([
+                                'charge',
+                                'on' => Request::query('sale_type') == 'charge',
+                            ])
                             role="tab"
                             aria-selected="{{ Request::query('sale_type') == 'charge' ? 'true' : 'false' }}"
                     >
@@ -106,7 +112,10 @@
                                 class="admin-tab-info-list__count">{{ $storeThemeCounts->charge ?? 0 }}</span></a>
                     </li>
                     <li
-                        class="my_site @if (Request::query('sale_type') == 'my_site') on @endif"
+                        @class([
+                                'my_site',
+                                'on' => Request::query('sale_type') == 'my_site',
+                            ])
                             role="tab"
                             aria-selected="{{ Request::query('sale_type') == 'my_site' ? 'true' : 'false' }}"
                     >
@@ -230,7 +239,7 @@
                                  */
                             @endphp
                                         <li role="menuitem"
-                                            @if (Request::query('category') == $value) class="active" @endif
+                                            @class(['active' => Request::query('category') == $value])
                                         ><a
                                                 href="#"
                                                 class="__plugin-install-link"
@@ -275,7 +284,7 @@
                                  */
                             @endphp
                                         <li role="menuitem"
-                                            @if (Request::query('order_key') == $idx) class="active" @endif
+                                            @class(['active' => Request::query('order_key') == $idx])
                                         ><a
                                                 href="#"
                                                 class="__plugin-install-link"

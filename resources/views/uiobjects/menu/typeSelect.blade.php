@@ -32,7 +32,7 @@
                     <div class="card-header">
                         <div
                                 class="card-img-top"
-                                style="background-image: url('{{ Arr::first($menuType['screenshot']) ?? '/assets/core/common/img/default_image_196x140.jpg' }}')"
+                                @style(["background-image: url('".e(Arr::first($menuType['screenshot']) ?? '/assets/core/common/img/default_image_196x140.jpg')."')"])
                         ></div>
                     </div>
                     <div class="card-body">

@@ -8,13 +8,13 @@
 
 @endphp
 
-<div class="__xe_imagebox_{{ $seq }}">
+<div @class(['__xe_imagebox_'.e($seq)])>
     <div class="__xe_inputBtn fileinput-button btn_file __xe_imgUploadBox" style="display: none;">
         <strong>
             {{ xe_trans('xe::update') }}
         </strong>
         <input
-                class="__xe_file_{{ $seq }}"
+                @class(['__xe_file_'.e($seq)])
                 type="file"
                 name="{{ Arr::get($args, 'name', 'imagebox') }}"
         />

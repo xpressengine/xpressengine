@@ -39,7 +39,7 @@
             <div class="col-sm-12">
                 <div class="admin-tab-info">
                     <ul class="admin-tab-info-list __status_list" role="tablist">
-                        <li @if (Request::query('status', null) === null) class="on" @endif role="presentation">
+                        <li @class(['on' => Request::query('status', null) === null]) role="presentation">
                             <a
                                     href="#"
                                     class="admin-tab-info-list__link"
@@ -50,7 +50,7 @@
                                 {{ xe_trans('xe::all') }}
                             </a>
                         </li>
-                        <li @if (Request::query('status') === 'activated') class="on" @endif role="presentation">
+                        <li @class(['on' => Request::query('status') === 'activated']) role="presentation">
                             <a
                                     href="#"
                                     class="admin-tab-info-list__link"
@@ -62,7 +62,7 @@
                                 {{ xe_trans('xe::active') }}
                             </a>
                         </li>
-                        <li @if (Request::query('status') === 'deactivated') class="on" @endif role="presentation">
+                        <li @class(['on' => Request::query('status') === 'deactivated']) role="presentation">
                             <a
                                     href="#"
                                     class="admin-tab-info-list__link"

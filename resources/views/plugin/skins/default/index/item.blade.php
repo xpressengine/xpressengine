@@ -17,7 +17,7 @@
     $firstAuthor = Arr::first($plugin->getAuthors() ?? []);
 @endphp
 @inject('handler', 'xe.plugin')
-{{-- blade-formatter-disable --}}<li class="list-group-item @if( ! $plugin->isActivated() )off @endif">{{-- blade-formatter-enable --}}
+{{-- blade-formatter-disable --}}<li @class(['list-group-item', 'off' => ! $plugin->isActivated()])>{{-- blade-formatter-enable --}}
 <div class="list-group-item-checkbox">
     <label class="xe-label">
         <input
@@ -162,7 +162,7 @@
                 href="{{ route('settings.plugins.manage.activate') }}"
                 class="xe-btn xe-btn-positive-outline __xe_activate_plugin"
                 data-plugin-id="{{ $pluginId }}"
-                {{ array_key_exists($pluginId, $handler->getErrors()) ? 'disabled' : '' }}
+                @disabled(array_key_exists($pluginId, $handler->getErrors()))
             >
             {{ xe_trans('xe::activation') }}
         </a>
