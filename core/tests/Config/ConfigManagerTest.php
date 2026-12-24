@@ -810,46 +810,26 @@ final class ConfigManagerTest extends TestCase
     {
         [$repo] = $this->getMocks();
 
-        $instance = new ConfigManager($repo);
+        $root = new ConfigEntity();
+        $root->name = 'board';
+        $root->set('pageSize', 10);
+        $root->set('theme', 'default');
 
-        /** @var ConfigEntity&MockInterface $mockConfig1 */
-        $mockConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
-        $mockConfig1->shouldReceive('getDepth')->andReturn(2);
+        $parent = new ConfigEntity();
+        $parent->name = 'board.notice';
+        $parent->set('pageSize', 20);
 
-        /** @var ConfigEntity&MockInterface $mockConfig2 */
-        $mockConfig2 = m::mock('Xpressengine\Config\ConfigEntity');
-        $mockConfig2->shouldReceive('getDepth')->andReturn(0);
+        $repo->shouldReceive('find')
+            ->with('default', 'board.notice.list')
+            ->andReturn(new ConfigEntity());
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice.list')
+            ->andReturn([$root, $parent]);
 
-        /** @var ConfigEntity&MockInterface $mockConfig3 */
-        $mockConfig3 = m::mock('Xpressengine\Config\ConfigEntity');
-        $mockConfig3->shouldReceive('getDepth')->andReturn(1);
+        $config = (new ConfigManager($repo))->get('board.notice.list', false, 'default');
 
-        // asc
-        $configs = $this->invokeMethod($instance, 'sort', [
-            [
-                $mockConfig1,
-                $mockConfig2,
-                $mockConfig3,
-            ],
-        ]);
-
-        $this->assertEquals(0, current($configs)->getDepth());
-        $this->assertEquals(1, next($configs)->getDepth());
-        $this->assertEquals(2, next($configs)->getDepth());
-
-        // desc
-        $configs = $this->invokeMethod($instance, 'sort', [
-            [
-                $mockConfig1,
-                $mockConfig2,
-                $mockConfig3,
-            ],
-            'desc',
-        ]);
-
-        $this->assertEquals(2, current($configs)->getDepth());
-        $this->assertEquals(1, next($configs)->getDepth());
-        $this->assertEquals(0, next($configs)->getDepth());
+        self::assertSame(20, $config->get('pageSize'));
+        self::assertSame('default', $config->get('theme'));
     }
 
     public function test_move_rejects_unknown_destination(): void

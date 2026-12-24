@@ -568,7 +568,7 @@ class ConfigManager
     }
 
     /**
-     * sort list
+     * Sort config entities by their depth in the hierarchy.
      *
      * @param array $configs config instance list
      * @param string $flag asc or desc

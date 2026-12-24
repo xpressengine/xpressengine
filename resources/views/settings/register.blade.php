@@ -352,67 +352,67 @@
                                     </thead>
 
                                     <tbody>
-                                        {{-- 이메일 --}}
-                                        <tr>
-                                            <td>{{ xe_trans('xe::email') }}</td>
-                                            <td class="text-align--center">
-                                                <label
-                                                        class="xu-label-checkradio xu-label-checkradio--disabled"
+                                    {{-- 이메일 --}}
+                                    <tr>
+                                        <td>{{ xe_trans('xe::email') }}</td>
+                                        <td class="text-align--center">
+                                            <label
+                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            >
+                                                <input
+                                                        type="checkbox"
+                                                        checked
                                                 >
-                                                    <input
-                                                            type="checkbox"
-                                                            checked
-                                                    >
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                            <td class="text-align--center">
-                                                <label
-                                                        class="xu-label-checkradio xu-label-checkradio--disabled"
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                        <td class="text-align--center">
+                                            <label
+                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            >
+                                                <input
+                                                        type="checkbox"
+                                                        checked
                                                 >
-                                                    <input
-                                                            type="checkbox"
-                                                            checked
-                                                    >
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                        </tr>
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                    </tr>
 
-                                        {{-- 아이디 (login_id) --}}
-                                        <tr class="__regsetting-loginid-wrap">
-                                            <td>{{ xe_trans('xe::id') }}</td>
-                                            <td class="text-align--center">
-                                                <label class="xu-label-checkradio">
-                                                    <input
-                                                            name="use_login_id"
-                                                            type="checkbox"
-                                                            @checked(app(UserHandler::class)->isUseLoginId() === true)
-                                                    >
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                            <td class="text-align--center">
-                                                <label
-                                                        class="xu-label-checkradio xu-label-checkradio--disabled"
+                                    {{-- 아이디 (login_id) --}}
+                                    <tr class="__regsetting-loginid-wrap">
+                                        <td>{{ xe_trans('xe::id') }}</td>
+                                        <td class="text-align--center">
+                                            <label class="xu-label-checkradio">
+                                                <input
+                                                        name="use_login_id"
+                                                        type="checkbox"
+                                                        @checked(app(UserHandler::class)->isUseLoginId() === true)
                                                 >
-                                                    <input
-                                                            name="require_login_id"
-                                                            type="checkbox"
-                                                            @checked(app(UserHandler::class)->isUseLoginId() === true)
-                                                    />
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                        </tr>
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                        <td class="text-align--center">
+                                            <label
+                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            >
+                                                <input
+                                                        name="require_login_id"
+                                                        type="checkbox"
+                                                        @checked(app(UserHandler::class)->isUseLoginId() === true)
+                                                />
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                    </tr>
 
                                     {{-- display name --}}
                                     <tr class="__regsetting-displayname-wrap">
@@ -433,20 +433,20 @@
                                                     </button>
                                                 </div>
 
+                                                <div
+                                                        class="__regsetting-displayname-editform"
+                                                        style="display: none;"
+                                                >
                                                     <div
-                                                            class="__regsetting-displayname-editform"
-                                                            style="display: none;"
+                                                            class="__area-setting-display-name"
+                                                            style="padding: 18px 0;"
                                                     >
-                                                        <div
-                                                                class="__area-setting-display-name"
-                                                                style="padding: 18px 0;"
-                                                        >
-                                                            <div style="width: 200px;">
-                                                                {!! uio('langText', [
-                                                                    'langKey' => $config->get('display_name_caption'),
-                                                                    'name' => 'display_name_caption',
-                                                                ]) !!}
-                                                            </div>
+                                                        <div style="width: 200px;">
+                                                            {!! uio('langText', [
+                                                                'langKey' => $config->get('display_name_caption'),
+                                                                'name' => 'display_name_caption',
+                                                            ]) !!}
+                                                        </div>
 
                                                         <label class="xu-label-checkradio">
                                                             <input
@@ -475,44 +475,44 @@
                                                                 {{ xe_trans('xe::confirm') }}
                                                             </button>
 
-                                                                <button
-                                                                        type="button"
-                                                                        class="xu-button xu-button--subtle __regsetting-displayname-reset"
-                                                                >
-                                                                    {{ xe_trans('xe::cancel') }}
-                                                                </button>
-                                                            </div>
+                                                            <button
+                                                                    type="button"
+                                                                    class="xu-button xu-button--subtle __regsetting-displayname-reset"
+                                                            >
+                                                                {{ xe_trans('xe::cancel') }}
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </td>
-                                            <td class="text-align--center">
-                                                <label class="xu-label-checkradio">
-                                                    <input
-                                                            type="checkbox"
-                                                            name="use_display_name"
-                                                            @checked($config->get('use_display_name') === true)
-                                                    />
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                            <td class="text-align--center">
-                                                <label
-                                                        class="xu-label-checkradio xu-label-checkradio--disabled"
-                                                >
-                                                    <input
-                                                            type="checkbox"
-                                                            name="require_display_name"
-                                                            @checked($config->get('use_display_name') === true)
-                                                    />
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                        </tr>
+                                            </div>
+                                        </td>
+                                        <td class="text-align--center">
+                                            <label class="xu-label-checkradio">
+                                                <input
+                                                        type="checkbox"
+                                                        name="use_display_name"
+                                                        @checked($config->get('use_display_name') === true)
+                                                />
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                        <td class="text-align--center">
+                                            <label
+                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            >
+                                                <input
+                                                        type="checkbox"
+                                                        name="require_display_name"
+                                                        @checked($config->get('use_display_name') === true)
+                                                />
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                    </tr>
 
                                     {{-- password --}}
                                     <tr>
@@ -527,41 +527,41 @@
                                                 {{ xe_trans('xe::modify') }}
                                             </button>
 
+                                            <div
+                                                    class="__area-setting-password"
+                                                    style="display: none; padding: 18px 0;"
+                                            >
+                                                {{ xe_trans('xe::minimumPasswordLength') }}
                                                 <div
-                                                        class="__area-setting-password"
-                                                        style="display: none; padding: 18px 0;"
+                                                        class="xu-form-group"
+                                                        style="display: inline-block;"
                                                 >
-                                                    {{ xe_trans('xe::minimumPasswordLength') }}
                                                     <div
-                                                            class="xu-form-group"
-                                                            style="display: inline-block;"
+                                                            class="xu-form-group__box"
+                                                            style="width: 80px;"
                                                     >
-                                                        <div
-                                                                class="xu-form-group__box"
-                                                                style="width: 80px;"
-                                                        >
-                                                            <input
-                                                                    type="text"
-                                                                    class="xu-form-group__control"
-                                                                    name="password_rules[min]"
-                                                                    value="{{ $passwordMinLength }}"
-                                                            />
-                                                        </div>
+                                                        <input
+                                                                type="text"
+                                                                class="xu-form-group__control"
+                                                                name="password_rules[min]"
+                                                                value="{{ $passwordMinLength }}"
+                                                        />
                                                     </div>
-                                                    <div style="margin-top: 16px;">
-                                                        <div>
-                                                            <label class="xu-label-checkradio">
-                                                                <input
-                                                                        type="checkbox"
-                                                                        name="password_rules[numeric]"
-                                                                        @checked(in_array('numeric', $passwordRules))
-                                                                />
-                                                                <span
-                                                                        class="xu-label-checkradio__helper"
-                                                                ></span>
-                                                                <span
-                                                                        class="xu-label-checkradio__text"
-                                                                >
+                                                </div>
+                                                <div style="margin-top: 16px;">
+                                                    <div>
+                                                        <label class="xu-label-checkradio">
+                                                            <input
+                                                                    type="checkbox"
+                                                                    name="password_rules[numeric]"
+                                                                    @checked(in_array('numeric', $passwordRules))
+                                                            />
+                                                            <span
+                                                                    class="xu-label-checkradio__helper"
+                                                            ></span>
+                                                            <span
+                                                                    class="xu-label-checkradio__text"
+                                                            >
                                                                         {{ xe_trans('xe::passwordIncludeNumber') }}
                                                                     </span>
                                                         </label>
@@ -598,38 +598,38 @@
                                                             >
                                                                         {{ xe_trans('xe::passwordIncludeSpecialCharacter') }}
                                                                     </span>
-                                                            </label>
-                                                        </div>
+                                                        </label>
                                                     </div>
                                                 </div>
-                                            </td>
-                                            <td class="text-align--center">
-                                                <label
-                                                        class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            </div>
+                                        </td>
+                                        <td class="text-align--center">
+                                            <label
+                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            >
+                                                <input
+                                                        type="checkbox"
+                                                        checked
                                                 >
-                                                    <input
-                                                            type="checkbox"
-                                                            checked
-                                                    >
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                            <td class="text-align--center">
-                                                <label
-                                                        class="xu-label-checkradio xu-label-checkradio--disabled"
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                        <td class="text-align--center">
+                                            <label
+                                                    class="xu-label-checkradio xu-label-checkradio--disabled"
+                                            >
+                                                <input
+                                                        type="checkbox"
+                                                        checked
                                                 >
-                                                    <input
-                                                            type="checkbox"
-                                                            checked
-                                                    >
-                                                    <span
-                                                            class="xu-label-checkradio__helper"
-                                                    ></span>
-                                                </label>
-                                            </td>
-                                        </tr>
+                                                <span
+                                                        class="xu-label-checkradio__helper"
+                                                ></span>
+                                            </label>
+                                        </td>
+                                    </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -756,113 +756,44 @@
             />
         </div>
     </div>
-    <div class="step">
-        <div class="form-group">
-            <label for="">
-                {{ xe_trans('xe::label') }}
-            </label>
-            <small>
-                {{ xe_trans('xe::dynamicFieldLabelDescription') }}
-            </small>
-            <div
-                    class="dynamic-lang-editor-box"
-                    data-name="label"
-                    data-lang-key=""
-                    data-valid-name="Label"
-            ></div>
-        </div>
-        <div class="form-group">
-            <label for="">
-                {{ xe_trans('xe::dynamicFieldLabelDetailTitle') }}
-            </label>
-            <small>
-                {{ xe_trans('xe::dynamicFieldLabelDetailDescription') }}
-            </small>
-            <div
-                    class="dynamic-lang-editor-box"
-                    data-name="placeholder"
-                    data-lang-key=""
-                    data-valid-name="placeholder"
-            ></div>
-        </div>
-        <div class="form-group">
-            <input
-                    type="hidden"
-                    name="use"
-                    value="true"
-            />
-            <input
-                    type="hidden"
-                    name="required"
-                    value="true"
-            />
-            <input
-                    type="hidden"
-                    name="sortable"
-                    value="true"
-            />
-            <input
-                    type="hidden"
-                    name="searchable"
-                    value="true"
-            />
-            <div class="checkbox mg-reset mg-bottom">
-                <label>
-                    <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="use"
-                            checked="checked"
-                    />
-                    {{ xe_trans('xe::use') }}
-                </label>
-                <small>
-                    {{ xe_trans('xe::dynamicFieldUseDescription') }}
-                </small>
-            </div>
-            <div class="checkbox mg-reset mg-bottom">
-                <label>
-                    <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="required"
-                            checked="checked"
-                    />
-                    {{ xe_trans('xe::inputRequired') }}
-                </label>
-                <small>
-                    {{ xe_trans('xe::dynamicFieldRequiredDescription') }}
-                </small>
-            </div>
-            <div class="checkbox mg-reset mg-bottom">
-                <label>
-                    <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="searchable"
-                            checked="checked"
-                    />
-                    {{ xe_trans('xe::searchable') }}
-                </label>
-                <small>
-                    {{ xe_trans('xe::dynamicFieldSearchableDescription') }}
-                </small>
-            </div>
-        </div>
-        <div class="form-group">
-            <label for="">
-                Skin
-            </label>
-            <select
-                    name="skinId"
-                    class="form-control __xe_skin_id"
-                    disabled="disabled"
-            >
-                <option value="">
-                    Select Type for getting skin options
-                </option>
-            </select>
-        </div>
+    @include('dynamicField._labels')
+    <div class="form-group">
+        <input
+                type="hidden"
+                name="use"
+                value="true"
+        />
+        <input
+                type="hidden"
+                name="required"
+                value="true"
+        />
+        <input
+                type="hidden"
+                name="sortable"
+                value="true"
+        />
+        <input
+                type="hidden"
+                name="searchable"
+                value="true"
+        />
+        @include('dynamicField._options')
+    </div>
+    <div class="form-group">
+        <label for="">
+            Skin
+        </label>
+        <select
+                name="skinId"
+                class="form-control __xe_skin_id"
+                disabled="disabled"
+        >
+            <option value="">
+                Select Type for getting skin options
+            </option>
+        </select>
+    </div>
     </div>
     <div class="step __xe_additional_configure">
     </div>

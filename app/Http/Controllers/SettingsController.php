@@ -13,6 +13,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\XeConfig;
 use App\Facades\XeMedia;
 use App\Facades\XeSEO;
 use App\Facades\XeSite;
@@ -423,7 +424,7 @@ final class SettingsController extends Controller
      */
     protected function updateWebmasterSetting($inputs)
     {
-        $userConfig = app('xe.config')->get('user.common');
+        $userConfig = XeConfig::get('user.common');
 
         foreach ($inputs as $key => $value) {
             if (isset($userConfig[$key])) {
@@ -431,7 +432,7 @@ final class SettingsController extends Controller
             }
         }
 
-        app('xe.config')->modify($userConfig);
+        XeConfig::modify($userConfig);
     }
 
     /**
@@ -450,7 +451,7 @@ final class SettingsController extends Controller
             }
         }
 
-        $config = app('xe.config')->get('plugin');
+        $config = XeConfig::get('plugin');
 
         $siteToken = $inputs['site_token'];
         $config->set('site_token', $siteToken);
@@ -458,7 +459,7 @@ final class SettingsController extends Controller
         if (isset($inputs['composer_home'])) {
             $config->set('composer_home', $inputs['composer_home']);
         }
-        app('xe.config')->modify($config);
+        XeConfig::modify($config);
     }
 
     /**
@@ -477,10 +478,10 @@ final class SettingsController extends Controller
             throw new MissingConfigurationException();
         }
 
-        $registerConfig = app('xe.config')->get('user.register');
+        $registerConfig = XeConfig::get('user.register');
         $registerConfig->set('useCaptcha', $useCaptcha);
 
-        app('xe.config')->modify($registerConfig);
+        XeConfig::modify($registerConfig);
     }
 
     /**

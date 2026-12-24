@@ -32,6 +32,7 @@ use Xpressengine\Config\ConfigManager;
  * @method static void setVal(string $key, $value, bool $toDesc = false, ?callable $filter = null, ?string $siteKey = null) 설정값 저장
  * @method static ConfigEntity set(string $group, array $collection, bool $toDesc = false, ?callable $filter = null, ?string $siteKey = null) 설정 저장 또는 갱신
  * @method static ConfigEntity put(string $group, array $collection, $toDesc = false, ?callable $filter = null, $siteKey = null) 설정 교체
+ * @method static ConfigEntity modify(ConfigEntity $config) 설정 객체 갱신
  *
  * @see ConfigManager
  *
