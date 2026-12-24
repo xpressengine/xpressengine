@@ -15,12 +15,22 @@
 
     XeFrontend::css('assets/core/settings/css/admin.css')->load();
 
-    XeFrontend::js('assets/core/settings/js/register.js')->appendTo('head')->load();
-@endphp
+    XeFrontend::js('assets/core/settings/js/register.js')
+        ->appendTo('head')
+        ->load();
 
-@expose_trans('xe::passwordIncludeNumber')
-@expose_trans('xe::passwordIncludeCharacter')
-@expose_trans('xe::passwordIncludeSpecialCharacter')
+    expose_trans('xe::passwordIncludeNumber');
+    expose_trans('xe::passwordIncludeCharacter');
+    expose_trans('xe::passwordIncludeSpecialCharacter');
+
+    expose_route('manage.dynamicField.index');
+    expose_route('manage.dynamicField.store');
+    expose_route('manage.dynamicField.update');
+    expose_route('manage.dynamicField.getEditInfo');
+    expose_route('manage.dynamicField.destroy');
+    expose_route('manage.dynamicField.getSkinOption');
+    expose_route('manage.dynamicField.getAdditionalConfigure');
+@endphp
 
 @section('page_title')
     <h2>
@@ -857,52 +867,50 @@
     </div>
 </form>
 
-@expose_route('manage.dynamicField.index')
-@expose_route('manage.dynamicField.store')
-@expose_route('manage.dynamicField.update')
-@expose_route('manage.dynamicField.getEditInfo')
-@expose_route('manage.dynamicField.destroy')
-@expose_route('manage.dynamicField.getSkinOption')
-@expose_route('manage.dynamicField.getAdditionalConfigure')
-
-{{-- blade-formatter-disable --}}
 <script>
     // 누적된 룰을 제거하고, 새로운 룰만 추가
-    XE.Validator.$$on('setRules', function (_eventName, ruleName, _rules, additional, origin, reassign) {
-        if (ruleName === 'dynamicFieldSection') {
-            reassign($.extend({}, origin, additional))
+    XE.Validator.$$on(
+        'setRules',
+        function (_eventName, ruleName, _rules, additional, origin, reassign) {
+            if (ruleName === 'dynamicFieldSection') {
+                reassign($.extend({}, origin, additional));
+            }
         }
-    })
+    );
 
     $(function () {
-        $('#__xe_container_DF_setting_user').userRegisterDynamicFiled({
+        $('#__xe_container_DF_setting_user').userRegisterDynamicField({
             group: 'user',
-            databaseType: 'mysql'
-        })
+            databaseType: 'mysql',
+        });
 
-        XE.Validator.put('df_id', function ($dst) {
-            const value = $dst.val();
+        XE.Validator.put('df_id', function ($fieldInput) {
+            const fieldId = $fieldInput.val();
 
-            const pattern = /^[a-z][a-z0-9_]*[a-z0-9]$/i;
-            if (value && !pattern.test(value)) {
-                XE.Validator.error($dst, XE.Lang.trans('xe::validation.df_id', {attribute: $dst.data('valid-name') || $dst.attr('name')}));
+            const fieldIdPattern = /^[a-z][a-z0-9_]*[a-z0-9]$/i;
+            if (fieldId && !fieldIdPattern.test(fieldId)) {
+                XE.Validator.error(
+                    $fieldInput,
+                    XE.Lang.trans('xe::validation.df_id', {
+                        attribute: $fieldInput.data('valid-name') || $fieldInput.attr('name'),
+                    })
+                );
                 return false;
             }
 
             return true;
         });
 
-        $("[data-toggle=popover]").popover({
-            html : true,
-            content: function() {
-                const content = $(this).attr("data-popover-content");
-                return $(content).children(".popover-body").html();
+        $('[data-toggle=popover]').popover({
+            html: true,
+            content: function () {
+                const content = $(this).attr('data-popover-content');
+                return $(content).children('.popover-body').html();
             },
             title: function () {
                 const selector = $(this).attr('data-popover-content');
                 return $(selector).children('.popover-heading').html() || '';
-            }
+            },
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

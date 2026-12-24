@@ -54,24 +54,14 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th scope="col"><input type="checkbox"
-                                                id="__xe_check-all"
-                                            ></th>
                                         <th scope="col">
-                                            {{ xe_trans('xe::groupName') }}
+                                            <input type="checkbox" id="__xe_check-all">
                                         </th>
-                                        <th scope="col">
-                                            {{ xe_trans('xe::description') }}
-                                        </th>
-                                        <th scope="col">
-                                            {{ xe_trans('xe::defaultGroup') }}
-                                        </th>
-                                        <th scope="col">
-                                            {{ xe_trans('xe::groupUserCount') }}
-                                        </th>
-                                        <th scope="col">
-                                            {{ xe_trans('xe::management') }}
-                                        </th>
+                                        <th scope="col">{{ xe_trans('xe::groupName') }}</th>
+                                        <th scope="col">{{ xe_trans('xe::description') }}</th>
+                                        <th scope="col">{{ xe_trans('xe::defaultGroup') }}</th>
+                                        <th scope="col">{{ xe_trans('xe::groupUserCount') }}</th>
+                                        <th scope="col">{{ xe_trans('xe::management') }}</th>
                                     </tr>
                                 </thead>
 
@@ -80,30 +70,29 @@
                                         <tr>
                                             <td>
                                                 <input
-                                                    type="checkbox"
-                                                    name="id[]"
-                                                    @disabled($joinGroup === $group->id)
-                                                    value="{{ $group->id }}"
-                                                    class="__xe_checkbox"
-                                                /></td>
-                                            <td>
-                                                {{ $group->name }}
+                                                        type="checkbox"
+                                                        name="id[]"
+                                                        value="{{ $group->id }}"
+                                                        class="__xe_checkbox"
+                                                        @disabled($joinGroup === $group->id)
+                                                >
                                             </td>
+                                            <td>{{ $group->name }}</td>
+                                            <td>{{ $group->description }}</td>
                                             <td>
-                                                {{ $group->description }}
+                                                <input
+                                                        type="radio"
+                                                        name="join_group"
+                                                        value="{{ $group->id }}"
+                                                        class="__xe_check_join_group"
+                                                        @checked($joinGroup === $group->id)
+                                                >
                                             </td>
-                                            <td><input
-                                                    class="__xe_check_join_group"
-                                                    name="join_group"
-                                                    type="radio"
-                                                    value="{{ $group->id }}"
-                                                    @checked($joinGroup === $group->id)
-                                                ></td>
+                                            <td>{{ $group->count }}</td>
                                             <td>
-                                                {{ $group->count }}
-                                            </td>
-                                            <td><a href="{{ route('manage.group.edit', ['id' => $group->id]) }}"
-                                                    class="btn btn-default"
+                                                <a
+                                                        href="{{ route('manage.group.edit', ['id' => $group->id]) }}"
+                                                        class="btn btn-default"
                                                 >
                                                     {{ xe_trans('xe::management') }}
                                                 </a>
@@ -127,9 +116,9 @@
 
             XE.ajax({
                 type: 'post',
-                url: {{ Js::from((string) (route('manage.group.update.join'))) }},
+                url: {{ Js::from((string) route('manage.group.update.join')) }},
                 cache: false,
-                data: {'join_group':join_group},
+                data: { join_group: join_group },
                 dataType: 'json',
                 /**
                  * @param { {
@@ -164,10 +153,12 @@
             if (!$('input.__xe_checkbox:checked').length) {
                 return false;
             }
-            const $f = $('#__xe_fList');
-            $f.attr('action', {{ Js::from((string) (route('manage.group.destroy'))) }});
-            $('<input type="hidden" name="_method" value="DELETE">').prependTo($f);
-            $f.submit();
+
+            const $form = $('#__xe_fList');
+            $form.attr('action', {{ Js::from((string) route('manage.group.destroy')) }});
+            $('<input type="hidden" name="_method" value="DELETE">').prependTo($form);
+
+            $form.submit();
         });
-    })
+    });
 </script>

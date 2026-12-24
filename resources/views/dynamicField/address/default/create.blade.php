@@ -14,14 +14,10 @@
      */
 
     $fieldId = $config->get('id');
-    /**
-     * @var string $postcodeId
-     */
     $postcodeId = 'postcode-' . Str::uuid();
-    /**
-     * @var bool $fieldDisabled
-     */
     $fieldDisabled = !$config->get('use', false);
+
+    $fieldLabel = xe_trans($config->get('label'));
 @endphp
 
 <div
@@ -32,7 +28,7 @@
             @class(['xu-form-group__label __xe_df __xe_df_address __xe_df_address_'.e($fieldId)])
     >
         <span>
-            {{ xe_trans($config->get('label')) }}
+            {{ $fieldLabel }}
         </span>
 
         @if ($fieldDisabled)
@@ -47,17 +43,8 @@
     @endif
 
     @php
-        /**
-         * @var mixed $oldPostcode
-         */
         $oldPostcode = old($key['postcode']);
-        /**
-         * @var mixed $oldAddress1
-         */
         $oldAddress1 = old($key['address1']);
-        /**
-         * @var mixed $oldAddress2
-         */
         $oldAddress2 = old($key['address2']);
     @endphp
 
@@ -106,7 +93,7 @@
                 type="text"
                 name="{{ $key['address1'] }}"
                 data-postcode-address
-                data-valid-name="{{ xe_trans($config->get('label')) }}"
+                data-valid-name="{{ $fieldLabel }}"
                 class="xe-form-control xu-form-group__control xe-df-address__address1"
                 placeholder="{{ xe_trans('xe::address') }}"
                 readonly="readonly"

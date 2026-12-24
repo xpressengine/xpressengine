@@ -6,13 +6,20 @@
      *     url: string
      * } $key
      */
+
+    $placeholder = xe_trans($config->get('placeholder', ''));
+
+    $fieldLabel = xe_trans($config->get('label'));
+    $fieldDisabled = !$config->get('use', false);
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
-    <label @class(['xu-form-group__label __xe_df __xe_df_url __xe_df_url_'.e($config->get('id'))])>
-        {{ xe_trans($config->get('label')) }}
+    <label
+            @class(['xu-form-group__label __xe_df __xe_df_url __xe_df_url_'.e($config->get('id'))])
+    >
+        {{ $fieldLabel }}
 
-        @if (!$config->get('use', false))
+        @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
         @endif
     </label>
@@ -28,8 +35,8 @@
             name="{{ $key['url'] }}"
             @class(['xe-form-control xu-form-group__control __xe_df __xe_df_url __xe_df_url_'.e($config->get('id'))])
             value=""
-        @if (xe_trans($config->get('placeholder', '')) != '') placeholder="{{ xe_trans($config->get('placeholder')) }}" @else placeholder="ex) https://example.com" @endif
-            data-valid-name="{{ xe_trans($config->get('label')) }}"
-            @disabled(!$config->get('use', false))
+            placeholder="{{ $placeholder != '' ? $placeholder : 'ex) https://example.com' }}"
+            data-valid-name="{{ $fieldLabel }}"
+            @disabled($fieldDisabled)
     />
 </div>

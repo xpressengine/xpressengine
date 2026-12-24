@@ -17,9 +17,9 @@
                 type="button"
                 class="btn-close"
                 data-dismiss="xe-modal"
-                aria-label="Close"
+                aria-label="{{ xe_trans('xe::close') }}"
         >
-            <i class="xi-close"></i>
+            <i class="xi-close" aria-hidden="true"></i>
         </button>
 
         <strong class="xe-modal-title">
@@ -72,9 +72,13 @@
                     </option>
 
                     @foreach ($targets as $key => $class)
-                        {{-- blade-formatter-disable --}}
-                        <option value="{{ $key }}">{{ $key }}{{ ($name = $class::getComponentInfo('name')) ? '['.$name.']' : '' }}</option>
-                        {{-- blade-formatter-enable --}}
+                        @php
+                            $name = $class::getComponentInfo('name');
+                        @endphp
+
+                        <option value="{{ $key }}">
+                            {{ $key . ($name ? '[' . $name . ']' : '') }}
+                        </option>
                     @endforeach
                 </select>
                 <input
@@ -157,22 +161,28 @@
     </div>
 </form>
 
-{{-- blade-formatter-disable --}}
 <script>
-  jQuery(function ($) {
-    $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
-        const expanded = this.getAttribute('aria-expanded') !== 'true';
-        this.setAttribute('aria-expanded', String(expanded));
-        $(this.form).find('.__xe_opt-box').toggle(expanded);
-        $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
+    jQuery(function ($) {
+        $('.__xe_opt-btn')
+            .off('click.xeOptions')
+            .on('click.xeOptions', function () {
+                const expanded = this.getAttribute('aria-expanded') !== 'true';
+
+                this.setAttribute('aria-expanded', String(expanded));
+                $(this.form).find('.__xe_opt-box').toggle(expanded);
+                $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
+            });
+
+        $('select[name=target]')
+            .off('change.xeSkinTarget')
+            .on('change.xeSkinTarget', function () {
+                const direct = this.value === '__direct';
+                const $input = $(this.form)
+                    .find('input[name=target_direct]')
+                    .prop('disabled', !direct);
+                if (direct) {
+                    $input.trigger('focus');
+                }
+            });
     });
-    $('select[name=target]').off('change.xeSkinTarget').on('change.xeSkinTarget', function () {
-        const direct = this.value === '__direct';
-        const $input = $(this.form).find('input[name=target_direct]').prop('disabled', !direct);
-        if (direct) {
-            $input.trigger('focus');
-        }
-    });
-  });
 </script>
-{{-- blade-formatter-enable --}}

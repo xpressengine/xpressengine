@@ -54,9 +54,6 @@
             <form method="post" action="{{ route('__safe_mode.login') }}">
                 @csrf
                 @php
-                    /**
-                     * @var mixed $oldEmail
-                     */
                     $oldEmail = old('email');
                 @endphp
 

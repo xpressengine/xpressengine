@@ -26,17 +26,17 @@
         </div>
         @can('edit', $editPermission)
             <hr>
-            <div class="widget-controll">
+            <div class="widget-control">
                 <p>
                     <button
-                            class="xe-btn widget-controll__btn"
+                            class="xe-btn widget-control__btn"
                             type="button"
                             data-widgetbox-editor="{{ $editUrl }}"
                             data-edit-url="{{ $editUrl }}"
                             data-window-features="directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no"
                     >
                         <i class="xi-xpressengine" style="user-select: auto;"></i>
-                        <span class="widget-controll__btn-label">
+                        <span class="widget-control__btn-label">
                             {{ $editLabel }}
                         </span>
                     </button>
@@ -52,7 +52,7 @@
                 ])->load();
             @endphp
 
-            <div class="widget-controll">
+            <div class="widget-control">
                 <p>{{ xe_trans('xe::notFoundWidgetBox', ['id' => $id]) }} <a
                         href="#"
                         data-url="{{ route('widgetbox.create', ['id' => $id]) }}"

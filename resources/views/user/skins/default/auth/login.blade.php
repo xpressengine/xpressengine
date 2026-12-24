@@ -7,9 +7,6 @@
      */
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 
-    /**
-     * @var string $loginLabel
-     */
     $loginLabel =
         app(UserHandler::class)->isUseLoginId() === true
             ? xe_trans('xe::id') . ' ' . xe_trans('xe::or') . ' ' . xe_trans('xe::email')
@@ -109,15 +106,15 @@
 @php
     XeFrontend::html('user.keep_login')->content(
         "<script>
-    $(function($) {
-        $('.__xe_keep_login').on('change', function () {
-            if(this.checked) {
-                $('#__xe_infoRemember').slideDown('fast');
-            } else {
-                $('#__xe_infoRemember').slideUp('fast');
-            }
-        })
-    });
-</script>",
+            $(function ($) {
+              $('.__xe_keep_login').on('change', function () {
+                if (this.checked) {
+                  $('#__xe_infoRemember').slideDown('fast');
+                } else {
+                  $('#__xe_infoRemember').slideUp('fast');
+                }
+              });
+            });
+        </script>",
     )->load();
 @endphp

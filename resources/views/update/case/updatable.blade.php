@@ -115,17 +115,22 @@
                     </div>
 
                     <script>
-                      jQuery(function($) {
-                        $('input[name="skip-download"]').on('change', function () {
-                          if ($(this).is(':checked')) {
-                            $('#__checkbox-composer').slideDown();
-                            $('select[name="version"]').prop('disabled', true);
-                          } else {
-                            $('#__checkbox-composer').slideUp();
-                            $('select[name="version"]').prop('disabled', false);
-                          }
-                        }).triggerHandler('change');
-                      });
+                        jQuery(function ($) {
+                            $('input[name="skip-download"]')
+                                .on('change', function () {
+                                    const skipDownload = this.checked;
+                                    const $composerOptions = $('#__checkbox-composer');
+
+                                    if (skipDownload) {
+                                        $composerOptions.slideDown();
+                                    } else {
+                                        $composerOptions.slideUp();
+                                    }
+
+                                    $('select[name="version"]').prop('disabled', skipDownload);
+                                })
+                                .triggerHandler('change');
+                        });
                     </script>
                 @endif
             @endif
@@ -167,13 +172,11 @@
                 <script>
                     jQuery(function ($) {
                         $('input[name="use_core_web_update"]').on('change', function () {
-                            if ($(this).is(':checked')) {
-                                $('#btn-core-update').prop('disabled', false);
-                                $('#btn-core-update').addClass('xe-btn-primary');
-                            } else {
-                                $('#btn-core-update').prop('disabled', true);
-                                $('#btn-core-update').removeClass('xe-btn-primary');
-                            }
+                            const allowUpdate = this.checked;
+
+                            $('#btn-core-update')
+                                .prop('disabled', !allowUpdate)
+                                .toggleClass('xe-btn-primary', allowUpdate);
                         });
                     });
                 </script>

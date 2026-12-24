@@ -44,19 +44,20 @@
     $(function () {
         const _$selectWidget = $('.__xe_select_widget');
 
-    _$selectWidget.ready(function () {
-        _hideDirectStore();
-    });
-    _$selectWidget.on('change', function () {
-        _hideDirectStore();
-    });
+        _$selectWidget.ready(function () {
+            _hideDirectStore();
+        });
 
-    function _hideDirectStore() {
-        if(_$selectWidget.val()) {
-            $('.xe-panel--direct-store').hide();
-        } else {
-            $('.xe-panel--direct-store').show();
+        _$selectWidget.on('change', function () {
+            _hideDirectStore();
+        });
+
+        function _hideDirectStore() {
+            if (_$selectWidget.val()) {
+                $('.xe-panel--direct-store').hide();
+            } else {
+                $('.xe-panel--direct-store').show();
+            }
         }
-    }
-})
+    });
 </script>

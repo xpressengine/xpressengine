@@ -12,14 +12,12 @@
      * @var string $id
      * @var \Xpressengine\DynamicField\AbstractType $fieldType
      */
-@endphp
 
-
-@inject('passwordValidator', 'xe.password.validator')
-@php
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
     XeFrontend::js('assets/core/user/user_register.js')->load();
 @endphp
+
+@inject('passwordValidator', 'xe.password.validator')
 
 <h1>
     {{ xe_trans('xe::privateInfoAndOptionSettings') }}
@@ -119,7 +117,7 @@
             </div>
 
             @if ($pending = $user->getPendingEmail())
-                <!--메일추가 이후 화면,<p>메일 추가하기</p> 텍스트는 유지 됨-->
+                {{-- 메일추가 이후 화면,<p>메일 추가하기</p> 텍스트는 유지 됨 --}}
                 <div class="setting-detail-content __xe_confirmEmailBox">
                     <p>
                         {{ xe_trans('xe::pendingEmail') }}
@@ -219,13 +217,7 @@
 
     @if (app(UserHandler::class)->isUseDisplayName() === true)
         @php
-            /**
-             * @var string $displayName
-             */
             $displayName = $user->getDisplayName();
-            /**
-             * @var mixed $oldName
-             */
             $oldName = old('name', $displayName);
         @endphp
 
@@ -254,10 +246,15 @@
                     style="display: none;"
             >
                 <div class="setting-detail-content">
-                    <p>{{ xe_trans('xe::changeUserDisplayName', ['displayName' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'))]) }}
+                    <p>{{ xe_trans('xe::changeUserDisplayName', [
+                        'displayName' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')),
+                    ]) }}
                     </p>
                     <em
-                        class="text-gray2">{{ xe_trans('xe::canChangeUserDisplayName', ['displayName' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'))]) }}</em>
+                            class="text-gray2"
+                    >{{ xe_trans('xe::canChangeUserDisplayName', [
+                        'displayName' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')),
+                    ]) }}</em>
                     <input
                             type="text"
                             class="__xe_nameInput xe-form-control"

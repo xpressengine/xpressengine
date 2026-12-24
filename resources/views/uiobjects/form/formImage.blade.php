@@ -7,11 +7,7 @@
      * @var mixed $label
      * @var mixed $description
      * @var mixed $inputName
-     */
-    /**
-     * @var string|null $imagePath
-     */
-    /**
+     * @var string|null $previewImagePath
      * @var bool $hasExistingImage
      * @var string|null $hiddenFileId
      * @var bool $isAjaxEnabled
@@ -26,7 +22,7 @@
     $label = $args['label'] ?? null;
     $description = $args['description'] ?? null;
     $inputName = $args['name'];
-    $imagePath = $args['imagePath'] ?? null;
+    $previewImagePath = $args['imagePath'] ?? null;
     $hasExistingImage = (bool) ($args['hasExistingImage'] ?? false);
     $hiddenFileId = $args['hiddenFileId'] ?? null;
     $isAjaxEnabled = (bool) ($args['isAjaxEnabled'] ?? false);
@@ -66,8 +62,8 @@
                 @class(['xeuio-file__preview __xe_file_preview_'.e($seq)])
                 @style(['width: '.e($previewWidth).'px', 'height: '.e($previewHeight).'px'])
         >
-            @if ($imagePath)
-                <img src="{{ asset($imagePath) }}" alt="" />
+            @if ($previewImagePath)
+                <img src="{{ asset($previewImagePath) }}" alt=""/>
             @else
                 <i
                         class="xi-file-image-o xeuio-file__preview-icon"

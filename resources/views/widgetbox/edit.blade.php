@@ -9,7 +9,10 @@
      * @var class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface> $presenter
      * @var array<string, mixed> $widgetBoxOptions
      */
-    XeFrontend::js('/assets/core/widgetbox/js/widgetbox.js')->appendTo('head')->load();
+
+    XeFrontend::js('/assets/core/widgetbox/js/widgetbox.js')
+        ->appendTo('head')
+        ->load();
 
     XeFrontend::js('assets/vendor/bootstrap/js/bootstrap.min.js')->load();
 
@@ -405,8 +408,12 @@
                                 type="button"
                                 class="close"
                                 data-dismiss="modal"
-                                aria-label="Close"
-                        ><span aria-hidden="true">&times;</span></button>
+                                aria-label="{{ xe_trans('xe::close') }}"
+                        >
+                            <span aria-hidden="true">
+                                &times;
+                            </span>
+                        </button>
                         <h4 class="modal-title">
                             {{ xe_trans('xe::permissionSettings') }}
                         </h4>

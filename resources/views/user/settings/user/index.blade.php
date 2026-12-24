@@ -337,22 +337,22 @@
                                     @if ($config->get('use_display_name') === true || app(UserHandler::class)->isUseLoginId() === true)
                                         <td>
                                             <img
-                                                data-toggle="xe-page-toggle-menu"
-                                                data-url="{{ route('toggleMenuPage') }}"
-                                                data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
-                                                src="{{ $user->getProfileImage() }}"
-                                                width="30"
-                                                height="30"
-                                                alt="{{ xe_trans('xe::profileImage') }}"
-                                                class="user-profile"
-                                            >
-                                            <span>
-                                                <a
-                                                    href="#"
                                                     data-toggle="xe-page-toggle-menu"
                                                     data-url="{{ route('toggleMenuPage') }}"
                                                     data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
-                                                    data-text="{{ $user->getDisplayName() }}"
+                                                    src="{{ $user->getProfileImage() }}"
+                                                    width="30"
+                                                    height="30"
+                                                    alt="{{ xe_trans('xe::profileImage') }}"
+                                                    class="user-profile"
+                                            >
+                                            <span>
+                                                <a
+                                                        href="#"
+                                                        data-toggle="xe-page-toggle-menu"
+                                                        data-url="{{ route('toggleMenuPage') }}"
+                                                        data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
+                                                        data-text="{{ $user->getDisplayName() }}"
                                                 >
                                                     {{ $user->getDisplayName() }}
                                                 </a>
@@ -512,16 +512,15 @@
                 self.$checkAll.on('change', self.checkAll);
                 self.$remove.on('click', self.remove);
             },
-            selectKeyfield: function(e) {
-                e.preventDefault();
+            selectKeyfield: function (event) {
+                event.preventDefault();
 
-                const $this = $(this),
-                        val = $this.attr('data-value'),
-                        name = $this.text();
+                const $option = $(this);
+                const value = $option.attr('data-value');
+                const label = $option.text();
 
-                self.$selectedKeyfield.text(name);
-                self.$keyfield.val(val);
-
+                self.$selectedKeyfield.text(label);
+                self.$keyfield.val(value);
             },
 
             checkAll: function () {
@@ -548,7 +547,7 @@
                     }
                 };
 
-                XE.pageModal({{ Js::from((string) (route('settings.user.delete'))) }}, options);
+                XE.pageModal({{ Js::from((string) route('settings.user.delete')) }}, options);
             }
         }
     })().init();

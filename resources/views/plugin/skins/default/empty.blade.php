@@ -5,22 +5,12 @@
      * @var string|null $actionLabel
      * @var string|null $message
      * @var string|null $variant
-     * @var string $emptyIcon
      */
-    $emptyIcon = isset($icon) ? $icon : 'xi-info-o';
-    /**
-     * @var string|null $emptyAction
-     */
-    $emptyAction = isset($action) ? $action : null;
-    /**
-     * @var string|null $emptyActionLabel
-     */
-    $emptyActionLabel = isset($actionLabel) ? $actionLabel : null;
 
-    /**
-     * @var string $emptyMessage
-     */
-    $emptyMessage = isset($message) ? $message : '';
+    $emptyIcon = $icon ?? 'xi-info-o';
+    $emptyAction = $action ?? null;
+    $emptyActionLabel = $actionLabel ?? null;
+    $emptyMessage = $message ?? '';
 @endphp
 
 <div

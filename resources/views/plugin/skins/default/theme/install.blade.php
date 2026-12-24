@@ -357,33 +357,43 @@
         method="POST"
         id="xe-install-plugin"
 >
-    {{ csrf_field() }}
+    @csrf
     <input type="hidden" name="pluginId[]">
 </form>
 
 <script>
-    $(function(){
-        $(document).on('click','.plugin-install',function(e){
-            e.preventDefault();
-            $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
-            $("#xe-install-plugin").submit();
-        });
+    $(function () {
+      $(document).on('click', '.plugin-install', function (e) {
+        e.preventDefault();
+        const $form = $('#xe-install-plugin');
+        const pluginId = $(this).data('target');
 
-        $(document).on('click','.search-group .dropdown-menu li a',function(e){
-            e.preventDefault();
-            $(".search-group").find('input[type="text"]').attr('name', $(this).data('target'));
-            $(".search-group").find('.selected-type').text($(this).text());
-        });
+        $form.find('[name="pluginId[]"]').val(pluginId);
+        $form.submit();
+      });
 
-        $('.__plugin-install-link').click(function (e) {
-            e.preventDefault();
-            var type = $(this).data('type');
-            var value = $(this).data('value');
-            var $input = $('.plugin-install-form').find('input[name="' + type + '"]');
-            if ($input.length) {
-                $input.val(value);
-            }
-            $('.plugin-install-form').submit();
-        });
+      $(document).on('click', '.search-group .dropdown-menu li a', function (e) {
+        e.preventDefault();
+        $('.search-group')
+          .find('input[type="text"]')
+          .attr('name', $(this).data('target'));
+        $('.search-group').find('.selected-type').text($(this).text());
+      });
+
+      $('.__plugin-install-link').click(function (e) {
+        e.preventDefault();
+
+        const $link = $(this);
+        const inputName = $link.data('type');
+        const selectedValue = $link.data('value');
+        const $form = $('.plugin-install-form');
+        const $installInput = $form.find('input[name="' + inputName + '"]');
+
+        if ($installInput.length) {
+          $installInput.val(selectedValue);
+        }
+
+        $form.submit();
+      });
     });
 </script>

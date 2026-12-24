@@ -13,13 +13,15 @@
      * @var bool $fieldDisabled
      */
     $fieldDisabled = !$config->get('use', false);
+
+    $fieldLabel = xe_trans($config->get('label'));
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
     <label
             @class(['xu-form-group__label __xe_df __xe_df_category __xe_df_category_'.e($config->get('id'))])
     >
-        {{ xe_trans($config->get('label')) }}
+        {{ $fieldLabel }}
 
         @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
@@ -35,7 +37,7 @@
     <select
             name="{{ $config->get('id') . '_item_id' }}"
             class="xe-form-control"
-            data-valid-name="{{ xe_trans($config->get('label')) }}"
+            data-valid-name="{{ $fieldLabel }}"
             @disabled($fieldDisabled)
     >
         <option
@@ -43,7 +45,7 @@
                 @selected(empty($data['item_id']))
                 @disabled($fieldDisabled)
         >
-            {{ xe_trans($config->get('label')) }}
+            {{ $fieldLabel }}
         </option>
 
         @foreach ($data['items'] as $item)

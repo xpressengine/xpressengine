@@ -6,15 +6,19 @@
      *     cell_phone_number: string
      * } $key
      */
+
+    $fieldId = $config->get('id');
+    $fieldLabel = xe_trans($config->get('label'));
+    $fieldDisabled = !$config->get('use', false);
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
     <label
-            @class(['xu-form-group__label __xe_df __xe_df_number __xe_df_cell_phone_number_'.e($config->get('id'))])
+            @class(['xu-form-group__label __xe_df __xe_df_number __xe_df_cell_phone_number_'.e($fieldId)])
     >
-        {{ xe_trans($config->get('label')) }}
+        {{ $fieldLabel }}
 
-        @if (!$config->get('use', false))
+        @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
         @endif
     </label>
@@ -26,19 +30,16 @@
     @endif
 
     @php
-        /**
-         * @var mixed $oldPhone
-         */
         $oldPhone = old($key['cell_phone_number']);
     @endphp
 
     <input
             type="text"
             name="{{ $key['cell_phone_number'] }}"
-            @class(['xe-form-control xu-form-group__control __xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_'.e($config->get('id'))])
+            @class(['xe-form-control xu-form-group__control __xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_'.e($fieldId)])
             value="{{ is_string($oldPhone) ? $oldPhone : '' }}"
-            data-valid-name="{{ xe_trans($config->get('label')) }}"
+            data-valid-name="{{ $fieldLabel }}"
             placeholder="{{ xe_trans($config->get('placeholder', '')) }}"
-            @disabled(!$config->get('use', false))
+            @disabled($fieldDisabled)
     />
 </div>

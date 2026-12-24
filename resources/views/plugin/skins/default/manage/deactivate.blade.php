@@ -17,9 +17,9 @@
                 type="button"
                 class="btn-close"
                 data-dismiss="xe-modal"
-                aria-label="Close"
+                aria-label="{{ xe_trans('xe::close') }}"
         >
-            <i class="xi-close"></i>
+            <i class="xi-close" aria-hidden="true"></i>
         </button>
 
         <strong class="xe-modal-title">
@@ -43,10 +43,12 @@
                                     checked
                             />
                             <span class="xe-input-helper"></span>
-                            <div class="xe-label-text">
-                                <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
+
+                            <span class="xe-label-text">
+                                <span>{{ $plugin->getTitle() }}</span>
+                                <b>({{ $plugin->getId() }})</b>
                                 {{ xe_trans('xe::alreadyDeactivated') }}
-                            </div>
+                            </span>
                         </label>
                     @else
                         <label class="xe-label">
@@ -58,9 +60,11 @@
                                     checked
                             />
                             <span class="xe-input-helper"></span>
-                            <div class="xe-label-text">
-                                <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
-                            </div>
+
+                            <span class="xe-label-text">
+                                <span>{{ $plugin->getTitle() }}</span>
+                                <b>({{ $plugin->getId() }})</b>
+                            </span>
                         </label>
                     @endif
                 @endforeach

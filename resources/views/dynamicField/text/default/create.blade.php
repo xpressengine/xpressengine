@@ -6,13 +6,18 @@
      *     text: string
      * } $key
      */
+
+    $fieldLabel = xe_trans($config->get('label'));
+    $fieldDisabled = !$config->get('use', false);
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
-    <label @class(['xu-form-group__label __xe_df __xe_df_text __xe_df_text_'.e($config->get('id'))])>
-        {{ xe_trans($config->get('label')) }}
+    <label
+            @class(['xu-form-group__label __xe_df __xe_df_text __xe_df_text_'.e($config->get('id'))])
+    >
+        {{ $fieldLabel }}
 
-        @if (!$config->get('use', false))
+        @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
         @endif
     </label>
@@ -29,9 +34,9 @@
                 name="{{ $key['text'] }}"
                 @class(['xe-form-control xu-form-group__control __xe_df __xe_df_text __xe_df_text_'.e($config->get('id'))])
                 value=""
-                data-valid-name="{{ xe_trans($config->get('label')) }}"
+                data-valid-name="{{ $fieldLabel }}"
                 placeholder="{{ xe_trans($config->get('placeholder', '')) }}"
-                @disabled(!$config->get('use', false))
+                @disabled($fieldDisabled)
         />
     </div>
 </div>

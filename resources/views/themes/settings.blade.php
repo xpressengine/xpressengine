@@ -279,7 +279,8 @@
                         }
                     }
                 }
-            }
+            };
+
             smartSelectSideMenu();
 
             var syncSidebarDisclosures = function () {
@@ -344,14 +345,16 @@
                 @foreach ($errors as $name => $info)
                     {{-- [D] notice 데이터 알림 관련해서 구조 새롭게 추가 --}}
                     {{-- [D] notice 는 기본, 상황에 맞춰 앞에 바 컬러 노출, 배경색 노출, 닫기 버튼 노출 --}}
-                    <!--[D] is-dissmiss (X 닫기버튼 노출 유무, 공통), 해당 클래스들은 원하는 기능만큼 중복으로 적용해주면 됩니다. -->
+                    {{-- [D] is-dismissible (X 닫기버튼 노출 유무, 공통), 해당 클래스들은 원하는 기능만큼 중복으로 적용해주면 됩니다. --}}
                     {{-- 빨간색 : notice-danger (왼쪽바), notice-danger-bg (박스 배경색) --}}
                     {{-- 노란색 : notice-warning (왼쪽바), notice-warning-bg (박스 배경색) --}}
                     {{-- 녹색 : notice-success (왼쪽바), notice-success-bg (박스 배경색) --}}
                     {{-- [D] 메시지 하단 구조는 제목은 h4, 내용은 p 태그로 적용해주면 됩니다. --}}
-                    <div class="notice notice-danger is-dissmiss">
-                        <h4>{{ $info['entity']->getTitle() }}
-                            {{ xe_trans('xe::pluginError') }}</h4>
+                    <div class="notice notice-danger is-dismissible">
+                        <h4>
+                            {{ $info['entity']->getTitle() }}
+                            {{ xe_trans('xe::pluginError') }}
+                        </h4>
                         <p>
                             {{ xe_trans('xe::errorPluginWasDeactivated', ['name' => $info['entity']->getTitle()]) }}
                         </p>

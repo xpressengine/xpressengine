@@ -17,6 +17,12 @@
      *     height: int
      * } $profileImgSize
      */
+
+    expose_route('settings.user.mail.list');
+    expose_route('settings.user.mail.add');
+    expose_route('settings.user.mail.delete');
+
+    XeFrontend::js(['assets/core/user/settings/edit.js'])->load();
 @endphp
 
 <div class="container-fluid container-fluid--part">
@@ -198,11 +204,3 @@
         </form>
     </div>
 </div>
-
-@expose_route('settings.user.mail.list')
-@expose_route('settings.user.mail.add')
-@expose_route('settings.user.mail.delete')
-
-@php
-    XeFrontend::js(['assets/core/user/settings/edit.js'])->load();
-@endphp

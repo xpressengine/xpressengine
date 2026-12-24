@@ -10,29 +10,27 @@
     XeFrontend::js('assets/core/user/user_register.js')->load();
 @endphp
 
-@if ($terms->count() > 0)
+@if ($terms->isNotEmpty())
     @php
-        /**
-         * @var mixed $agreedTerms
-         */
         $agreedTerms = old('user_agree_terms', []);
-        $agreedTerms = is_array($agreedTerms) ? $agreedTerms : [];
-        /**
-         * @var array<array-key, mixed> $agreedTerms
-         */
+        if (!is_array($agreedTerms)) {
+            $agreedTerms = [];
+        }
+
+        $viewContents = xe_trans('xe::viewContents');
     @endphp
 
     <div
-            class="terms-box __xe-register-aggrements"
+            class="terms-box __xe-register-agreements"
             role="group"
             aria-label="{{ xe_trans('xe::acceptTerms') }}"
     >
         <label class="xu-label-checkradio">
             <input
-                type="checkbox"
-                name="agree"
-                    class="__xe-register-aggrement-all"
-            />
+                    type="checkbox"
+                    name="agree"
+                    class="__xe-register-agreement-all"
+            >
             <span class="xu-label-checkradio__helper"></span>
             <span class="xu-label-checkradio__text">
                 {{ xe_trans('xe::msgAgreeAllTerms') }}
@@ -42,14 +40,9 @@
         <ul class="terms-list xu-form-group">
             @foreach ($terms as $term)
                 @php
-                    /**
-                     * @var bool $required
-                     */
                     $required = $term->isRequire();
-                    /**
-                     * @var string $title
-                     */
                     $title = xe_trans($term->title);
+                    $agreed = in_array((string) $term->id, $agreedTerms, true);
                 @endphp
 
                 <li>
@@ -58,8 +51,8 @@
                                 type="checkbox"
                                 name="user_agree_terms[]"
                                 value="{{ $term->id }}"
-                            @class([$required ? '__xe-register-aggrement--require' : '__xe-register-aggrement--optional'])
-                                @checked(in_array((string) $term->id, $agreedTerms, true))
+                                @class([$required ? '__xe-register-agreement--require' : '__xe-register-agreement--optional'])
+                                @checked($agreed)
                                 @if ($required)
                                     data-valid="required"
                                 @endif
@@ -79,34 +72,32 @@
                     <a
                             href="{{ route('auth.terms', $term->id) }}"
                             class="terms-list__term-button __xe_terms"
-                            aria-label="{{ $title }}: {{ xe_trans('xe::viewContents') }}"
+                            aria-label="{{ $title }}: {{ $viewContents }}"
                             aria-haspopup="dialog"
                     >
-                        {{ xe_trans('xe::viewContents') }}
+                        {{ $viewContents }}
                     </a>
                 </li>
             @endforeach
         </ul>
     </div>
-    {{-- blade-formatter-disable --}}
+
     @php
-        XeFrontend::html('auth.register.terms')->content("
-<script>
-$(function ($) {
-  $('.__xe_terms').on('click', function (e) {
-    e.preventDefault();
-
-    XE.pageModal($(this).attr('href'));
-  });
-});
-</script>
-")->load();
+        XeFrontend::html('auth.register.terms')->content(<<<'HTML'
+            <script>
+                jQuery(function ($) {
+                    $('.__xe_terms').on('click', function (event) {
+                        event.preventDefault();
+                        XE.pageModal($(this).attr('href'));
+                    });
+                });
+            </script>
+            HTML
+        )->load();
     @endphp
-    {{-- blade-formatter-enable --}}
 
-    {{-- blade-formatter-disable --}}
     <style>
-        .terms-box.__xe-register-aggrements .xu-label-checkradio input[type="checkbox"] {
+        .terms-box.__xe-register-agreements .xu-label-checkradio input[type="checkbox"] {
             opacity: 0;
             width: 16px;
             height: 16px;
@@ -114,11 +105,10 @@ $(function ($) {
             left: 0;
         }
 
-        .terms-box.__xe-register-aggrements input:focus-visible + .xu-label-checkradio__helper,
-        .terms-box.__xe-register-aggrements .terms-list__term-button:focus-visible {
+        .terms-box.__xe-register-agreements input:focus-visible + .xu-label-checkradio__helper,
+        .terms-box.__xe-register-agreements .terms-list__term-button:focus-visible {
             outline: 2px solid #345bd9;
             outline-offset: 2px;
         }
     </style>
-    {{-- blade-formatter-enable --}}
 @endif

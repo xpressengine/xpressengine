@@ -9,6 +9,8 @@
      * @var bool $fieldDisabled
      */
     $fieldDisabled = !$config->get('use', false);
+
+    $fieldLabel = xe_trans($config->get('label'));
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
@@ -16,7 +18,7 @@
         <div class="xe-form-inline __xe-input-group">
             <label class="xe-label">
                 <strong>
-                    {{ xe_trans($config->get('label')) }}
+                    {{ $fieldLabel }}
                 </strong>
 
                 @if ($fieldDisabled)
@@ -29,7 +31,7 @@
                         name="{{ $key['boolean'] }}"
                         @class(['__xe_df __xe_df_boolean __xe_df_boolean_'.e($config->get('id'))])
                         value="1"
-                        data-valid-name="{{ xe_trans($config->get('label')) }}"
+                        data-valid-name="{{ $fieldLabel }}"
                         @disabled($fieldDisabled)
                 />
 
@@ -46,7 +48,7 @@
                         name="{{ $key['boolean'] }}"
                         @class(['__xe_df __xe_df_boolean __xe_df_boolean_'.e($config->get('id'))])
                         value="0"
-                        data-valid-name="{{ xe_trans($config->get('label')) }}"
+                        data-valid-name="{{ $fieldLabel }}"
                         @disabled($fieldDisabled)
                 >
 

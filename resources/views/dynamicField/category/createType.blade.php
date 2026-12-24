@@ -7,9 +7,10 @@
 @endphp
 
 @if ($config == null)
-    @expose_route('fieldType.storeCategory')
-    @expose_trans('xe::categoryManagement')
     @php
+        expose_route('fieldType.storeCategory');
+        expose_trans('xe::categoryManagement');
+
         XeFrontend::js('/assets/core/common/js/storeCategory.js')->loadAsync();
     @endphp
 @endif

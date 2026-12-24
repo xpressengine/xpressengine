@@ -9,13 +9,13 @@
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 
     XeFrontend::js('assets/core/user/user_register.js')->load();
-@endphp
 
-@expose_trans('xe::validatorMin')
-@expose_trans('xe::passwordIncludeNumber')
-@expose_trans('xe::passwordIncludeCharacter')
-@expose_trans('xe::passwordIncludeSpecialCharacter')
-@expose_trans('xe::enterPasswordConfirmation')
+    expose_trans('xe::validatorMin');
+    expose_trans('xe::passwordIncludeNumber');
+    expose_trans('xe::passwordIncludeCharacter');
+    expose_trans('xe::passwordIncludeSpecialCharacter');
+    expose_trans('xe::enterPasswordConfirmation');
+@endphp
 
 <div class="user user--reset-password">
     @if (Session::get('status') !== 'passwords.reset')
@@ -37,9 +37,6 @@
             @csrf
 
             @php
-                /**
-                 * @var mixed $resetEmail
-                 */
                 $resetEmail = $email ?? old('email');
             @endphp
 

@@ -5,15 +5,8 @@
     /**
      * @var \Xpressengine\User\PasswordValidator $passwordValidator
      */
-@endphp
-@php
-    /**
-     * @var mixed $oldEmail
-     */
+
     $oldEmail = old('email');
-    /**
-     * @var mixed $oldDisplayName
-     */
     $oldDisplayName = old('display_name');
 @endphp
 
@@ -84,15 +77,22 @@
 <script>
     $(function () {
         $('.__xe-toggle-password').on('click', function () {
-            const $self = $(this)
-            const $prev = $self.prev()
+            const $self = $(this);
+            const $prev = $self.prev();
+
             if ($prev.attr('type') === 'password') {
-                $prev.attr('type', 'text')
-                $self.find('i').addClass('xi-eye-off').removeClass('xi-eye')
+                $prev.attr('type', 'text');
+                $self
+                    .find('i')
+                    .addClass('xi-eye-off')
+                    .removeClass('xi-eye');
             } else {
-                $prev.attr('type', 'password')
-                $self.find('i').addClass('xi-eye').removeClass('xi-eye-off')
+                $prev.attr('type', 'password');
+                $self
+                    .find('i')
+                    .addClass('xi-eye')
+                    .removeClass('xi-eye-off');
             }
-        })
-    })
+        });
+    });
 </script>

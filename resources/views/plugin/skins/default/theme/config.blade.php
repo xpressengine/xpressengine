@@ -1,20 +1,22 @@
 @php
-    use Illuminate\Support\Js;
     use Xpressengine\Theme\Values\ThemeInstanceName;
 
     /**
      * @var \Xpressengine\Theme\ThemeEntity $theme
      * @var \Xpressengine\Config\ConfigEntity|null $config
      * @var string $themeSettingHtml
-     * @var bool $isDefaultThemeConfig
      */
-    $isDefaultThemeConfig = ThemeInstanceName::isDefault((string) request()->query('theme'));
+    $themeConfigId = (string) request()->query('theme');
+    $configTitle = $config?->get('_configTitle') ?? xe_trans('xe::default');
+    $isDefaultThemeConfig = ThemeInstanceName::isDefault($themeConfigId);
+    $htmlFields = [
+        '_configHeaderHtml' => ['xe::headerHtml', 'xe::headerHtmlDescription'],
+        '_configFooterHtml' => ['xe::footerHtml', 'xe::footerHtmlDescription'],
+    ];
 @endphp
 
 @section('page_title')
-    <h2>
-        {{ $theme->getTitle() }} - {{ $config->get('_configTitle', xe_trans('xe::default')) }}
-    </h2>
+    <h2>{{ $theme->getTitle() }} - {{ $configTitle }}</h2>
 @endsection
 
 @section('page_description')
@@ -27,30 +29,22 @@
             <form
                     id="setting-form"
                     class="form"
-                    role="form"
-                    action="{{ route('settings.theme.config', ['theme' => request()->query('theme')]) }}"
+                    action="{{ route('settings.theme.config.update', ['theme' => $themeConfigId]) }}"
                     method="post"
                     enctype="multipart/form-data"
             >
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="_configId" value="{{ $themeConfigId }}">
+
                 <div class="panel-group">
                     <div class="panel">
-                        {{-- <div class="panel-heading"> --}}
-                        {{-- <div class="pull-left"> --}}
-                        {{-- <h3 class="panel-title">{{xe_trans('xe::selectThemeInstance')}}</h3> --}}
-                        {{-- <p>{{xe_trans('xe::selectThemeInstanceDescription', ['count' => count($configList)])}}</p> --}}
-                        {{-- </div> --}}
-                        {{-- <div class="pull-right"> --}}
-                        {{-- <button type="button" data-toggle="modal" data-target="#addConfig" class="btn btn-primary">{{xe_trans('xe::add')}}</button> --}}
-                        {{-- </div> --}}
-                        {{-- </div> --}}
                         <div class="panel-body">
-                            {{-- {{ uio('formSelect', ['label'=>xe_trans('xe::msgSelectThemeInstance'), 'id'=> '__xe_selectConfig', 'name'=>'_configId', 'options'=> $configList, 'selected'=>request()->query('theme')]) }} --}}
-                            <input
-                                type="hidden"
-                                name="_configId"
-                                value="{{ request()->query('theme') }}"
-                            />
-                            {{ uio('formText', ['name' => '_configTitle', 'value' => $config->get('_configTitle', xe_trans('xe::default')), 'label' => xe_trans('xe::changeThemeInstanceName')]) }}
+                            {{ uio('formText', [
+                                'name' => '_configTitle',
+                                'value' => old('_configTitle', $configTitle),
+                                'label' => xe_trans('xe::changeThemeInstanceName'),
+                            ]) }}
                         </div>
                     </div>
                 </div>
@@ -61,47 +55,35 @@
                     <div class="panel">
                         <div class="panel-body">
                             <div class="row">
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <div class="clearfix">
-                                            <label>{{ xe_trans('xe::headerHtml') }}
-
-                                                <small>{{ xe_trans('xe::headerHtmlDescription') }}</small></label>
+                                @foreach ($htmlFields as $name => [$label, $description])
+                                    <div class="col-sm-6">
+                                        <div class="form-group" role="group" aria-labelledby="{{ $name }}-label">
+                                            <div class="clearfix">
+                                                <label id="{{ $name }}-label">
+                                                    {{ xe_trans($label) }}
+                                                    <small>{{ xe_trans($description) }}</small>
+                                                </label>
+                                            </div>
+                                            {!! uio('langTextArea', [
+                                                'name' => $name,
+                                                'langKey' => old($name, $config?->get($name)),
+                                            ]) !!}
                                         </div>
-                                        {!! uio('langTextArea', [
-                                            'placeholder' => '',
-                                            'langKey' => old('_configHeaderHtml', $config->get('_configHeaderHtml')),
-                                            'name' => '_configHeaderHtml',
-                                        ]) !!}
                                     </div>
-                                </div>
-
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <div class="clearfix">
-                                            <label>{{ xe_trans('xe::footerHtml') }}
-
-                                                <small>{{ xe_trans('xe::footerHtmlDescription') }}</small></label>
-                                        </div>
-                                        {!! uio('langTextArea', [
-                                            'placeholder' => '',
-                                            'langKey' => old('_configFooterHtml', $config->get('_configFooterHtml')),
-                                            'name' => '_configFooterHtml',
-                                        ]) !!}
-                                    </div>
-                                </div>
+                                @endforeach
                             </div>
                         </div>
                     </div>
                 </div>
 
-                @csrf
-                @method('put')
-
                 <div class="pull-right">
                     @unless ($isDefaultThemeConfig)
-                        <button type="button"
-                            class="__xe_btn-delete btn btn-danger">
+                        <button
+                                type="button"
+                                form="delete-theme-config"
+                                class="__xe_btn-delete btn btn-danger"
+                                data-confirm-message="{{ (string) xe_trans('xe::confirmThemeDelete') }}"
+                        >
                             {{ xe_trans('xe::delete') }}
                         </button>
                     @endunless
@@ -119,29 +101,32 @@
         class="modal fade"
         tabindex="-1"
         role="dialog"
+        aria-labelledby="add-config-title"
 >
     <div class="modal-dialog">
-        <form action="{{ route('settings.theme.config') }}" method="post">
+        <form action="{{ route('settings.theme.config.store') }}" method="post">
+            @csrf
+            <input type="hidden" name="theme" value="{{ $theme->getId() }}">
+
             <div class="modal-content">
                 <div class="modal-header">
                     <button
                             type="button"
                             class="close"
                             data-dismiss="modal"
-                            aria-label="Close"
-                    ><span aria-hidden="true">&times;</span></button>
-                    <h4 class="modal-title">
+                            aria-label="{{ xe_trans('xe::close') }}"
+                    >
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 id="add-config-title" class="modal-title">
                         {{ xe_trans('xe::addNewThemeInstance') }}
                     </h4>
                 </div>
                 <div class="modal-body">
-                    <input
-                        type="hidden"
-                        name="theme"
-                        value="{{ $theme->getId() }}"
-                    />
-                    @csrf
-                    {{ uio('formText', ['label' => xe_trans('xe::themeInstanceName'), 'name' => 'title']) }}
+                    {{ uio('formText', [
+                        'name' => 'title',
+                        'label' => xe_trans('xe::themeInstanceName'),
+                    ]) }}
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">
@@ -151,21 +136,28 @@
                         {{ xe_trans('xe::add') }}
                     </button>
                 </div>
-            </div>{{-- /.modal-content --}}
+            </div>
         </form>
-    </div>{{-- /.modal-dialog --}}
-</div>{{-- /.modal --}}
+    </div>
+</div>
 
-{{-- blade-formatter-disable --}}
-<script>
-    jQuery(function($) {
-        $('.__xe_btn-delete').on('click', function (){
-            if(confirm({{ Js::from((string) (xe_trans('xe::confirmThemeDelete'))) }})) {
-                $('input[name=_method]').val('delete');
-                $('#setting-form').submit();
-            }
-            return false;
+@unless ($isDefaultThemeConfig)
+    <form
+            id="delete-theme-config"
+            action="{{ route('settings.theme.config.destroy', ['theme' => $themeConfigId]) }}"
+            method="post"
+    >
+        @csrf
+        @method('DELETE')
+    </form>
+
+    <script>
+        jQuery(function ($) {
+            $('#setting-form .__xe_btn-delete').on('click', function () {
+                if (window.confirm(this.dataset.confirmMessage)) {
+                    this.form.requestSubmit();
+                }
+            });
         });
-    });
-</script>
-{{-- blade-formatter-enable --}}
+    </script>
+@endunless

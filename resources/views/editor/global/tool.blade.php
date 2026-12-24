@@ -49,47 +49,10 @@
                         <div class="panel">
                             <ul class="list-group item-setting">
                                 @foreach ($items as $id => $item)
-                                    @php
-                                        /**
-                                         * @var string $toolControlId
-                                         */
-                                        $toolControlId =
-                                            'global-editor-tool-toggle-' . md5((string) $id);
-                                        /**
-                                         * @var string $toolTitleId
-                                         */
-                                        $toolTitleId = $toolControlId . '-label';
-                                        /**
-                                         * @var string $toolDescriptionId
-                                         */
-                                        $toolDescriptionId = $toolControlId . '-description';
-                                    @endphp
-                                    <li class="list-group-item">
-                                        <button type="button" class="btn handler"><i
-                                                class="xi-drag-vertical"
-                                            ></i></button>
-                                        <em
-                                            class="item-title">{{ $item['class']::getComponentInfo('name') }}</em>
-                                        <span id="{{ $toolDescriptionId }}"
-                                            class="item-subtext">{{ $item['class']::getComponentInfo('description') }}</span>
-                                        <div class="xe-btn-toggle pull-right">
-                                            <label>
-                                                <span class="sr-only">toggle</span>
-                                                <input
-                                                    id="{{ $toolControlId }}"
-                                                    aria-labelledby="{{ $toolTitleId }}"
-                                                    aria-describedby="{{ $toolDescriptionId }}"
-                                                    type="checkbox"
-                                                    name="tools[]"
-                                                    value="{{ $id }}"
-                                                    @checked($item['activated'])
-                                                >
-                                                <span class="toggle"></span>
-                                            </label>
-                                        </div>
-                                        <div class="pull-right">
-                                        </div>
-                                    </li>
+                                    @include('editor._toolItem', [
+                                        'toolControlPrefix' => 'global-editor-tool-toggle-',
+                                        'toolSettingsUri' => null,
+                                    ])
                                 @endforeach
                             </ul>
                         </div>
@@ -112,9 +75,11 @@
 
 <script>
     $(function () {
-        $(".item-setting").sortable({
-            handle: '.handler',
-            cancel: ''
-        }).disableSelection();
+        $('.item-setting')
+            .sortable({
+                handle: '.handler',
+                cancel: '',
+            })
+            .disableSelection();
     });
 </script>

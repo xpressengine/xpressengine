@@ -28,8 +28,12 @@
                 type="button"
                 class="close"
                 data-dismiss="xe-modal"
-                aria-label="Close"
-        ><span aria-hidden="true">×</span></button>
+                aria-label="{{ xe_trans('xe::close') }}"
+        >
+            <span aria-hidden="true">
+                ×
+            </span>
+        </button>
         <h4 class="modal-title" id="myModalLabel">
             {{ xe_trans('xe::skinSettings') }}
         </h4>

@@ -14,9 +14,7 @@
         name="content"
         type="text"
         hidden
->
-{{ Arr::get($args, 'value', '') }}
-</textarea>
+>{{ Arr::get($args, 'value', '') }}</textarea>
 
 <style>
     #monaco {
@@ -33,7 +31,7 @@
             fontFamily: 'Nanum Gothic Coding',
             automaticLayout: true,
             language: 'html',
-            value: ''
+            value: '',
         });
 
         window.editor = editor;

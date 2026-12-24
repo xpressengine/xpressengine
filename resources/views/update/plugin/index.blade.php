@@ -70,25 +70,24 @@
         </div>
     </form>
 
-    {{-- blade-formatter-disable --}}
     <script>
-    jQuery(function ($) {
-      $('.__xe_chk-all', '#__xe_form-update-plugins').on('change', function () {
-        const $items = $('input[type=checkbox]', $(this).closest('form')).not(this);
-        if ($(this).is(':checked')) {
-          $items.prop('checked', true);
-        } else {
-          $items.prop('checked', false);
-        }
-      });
-      $('#__xe_form-update-plugins').on('submit', function (e) {
-        const $items = $('input[type=checkbox]:checked', this).not('.__xe_chk-all');
-        if ($items.length < 1) {
-          e.preventDefault();
-          return false;
-        }
-      });
-    })
-</script>
-{{-- blade-formatter-enable --}}
+        jQuery(function ($) {
+            const $form = $('#__xe_form-update-plugins');
+
+            $form.find('.__xe_chk-all').on('change', function () {
+                const $items = $('input[type=checkbox]', $(this).closest('form')).not(this);
+
+                $items.prop('checked', this.checked);
+            });
+
+            $form.on('submit', function (event) {
+                const $items = $('input[type=checkbox]:checked', this).not('.__xe_chk-all');
+
+                if ($items.length < 1) {
+                    event.preventDefault();
+                    return false;
+                }
+            });
+        });
+    </script>
 @endif

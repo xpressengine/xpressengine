@@ -111,9 +111,6 @@
                     <div class="panel-body lang-settings">
                         @foreach ($searchList as $search)
                             @php
-                                /**
-                                 * @var string $keyString
-                                 */
                                 $keyString =
                                     ($search->namespace ? $search->namespace . '::' : '') .
                                     $search->item;
@@ -168,29 +165,44 @@
         // @FIXME 네가 왜 여기서 나와
         $('button.save').on('click', function () {
             const url = XE.config.getters['router/origin'] + '/' + XE.config.state.router.settingsPrefix + '/lang/save'
-            const data = $(this).closest('form').serialize();
+            const translationFormData = $(this).closest('form').serialize();
 
-            window.XE.put(url, data).then(function () {
-                XE.toast('success', XE.Lang.trans('xe::saved'));
-            }).catch(function () {
-                XE.toast('danger', XE.Lang.trans('xe::failed'));
-            })
+            window.XE
+                .put(url, translationFormData)
+                .then(function () {
+                    XE.toast('success', XE.Lang.trans('xe::saved'));
+                })
+                .catch(function () {
+                    XE.toast('danger', XE.Lang.trans('xe::failed'));
+                });
         });
 
-        $('#__xe_namespace').find('.dropdown-menu li a').on('click', function () {
-            const selText = $(this).text();
-            const selNamespace = $(this).data('namespace');
-            $(this).parents('.input-group-btn').find('.dropdown-toggle').html(selText + ' <span class="caret"></span>');
-            $(this).closest('form').find('input[name="namespace"]').val(selNamespace);
-            $('.open .dropdown-toggle').dropdown('toggle');
-            return false;
+        $('#__xe_namespace')
+            .find('.dropdown-menu li a')
+            .on('click', function () {
+                const selectedLabel = $(this).text();
+                const selectedNamespace = $(this).data('namespace');
+
+                $(this)
+                    .parents('.input-group-btn')
+                    .find('.dropdown-toggle')
+                    .html(selectedLabel + ' <span class="caret"></span>');
+
+                $(this)
+                    .closest('form')
+                    .find('input[name="namespace"]')
+                    .val(selectedNamespace);
+
+                $('.open .dropdown-toggle').dropdown('toggle');
+
+                return false;
+            });
+
+        $('#__xe_lang-import').on('click', function () {
+            const url = {{ Js::from((string) route('settings.lang.import')) }};
+            window.XE.pageModal(url);
+
+            return false
         });
-
-      $('#__xe_lang-import').on('click', function () {
-        const url = {{ Js::from((string) (route('settings.lang.import'))) }};
-        window.XE.pageModal(url);
-
-        return false
-      });
     });
 </script>

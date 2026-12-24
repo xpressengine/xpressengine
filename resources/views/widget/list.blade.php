@@ -4,14 +4,8 @@
     /**
      * @var array<string, class-string<\Xpressengine\Widget\Constructs\AbstractWidget>> $widgets
      * @var string $targetId
-     */
-    /**
-     * @var array<string, string> $options
-     */
-    /**
-     * @var string $id
-     */
-    /**
+     * @var array<string, string> $widgetOptions
+     * @var string $widgetId
      * @var class-string<\Xpressengine\Widget\Constructs\AbstractWidget> $widgetClass
      */
 
@@ -19,9 +13,11 @@
         'assets/core/xe-ui-component/js/xe-page.js',
         'assets/core/uiobject/widget/generator.js',
     ])->load();
-    $options = ['' => xe_trans('xe::selectWidget')];
-    foreach ($widgets as $id => $widgetClass) {
-        $options[$id] =
+
+    $widgetOptions = ['' => xe_trans('xe::selectWidget')];
+
+    foreach ($widgets as $widgetId => $widgetClass) {
+        $widgetOptions[$widgetId] =
             $widgetClass::getComponentInfo('name') .
             ' - ' .
             $widgetClass::getComponentInfo('description');
@@ -38,7 +34,7 @@
     </p>
 
     <div class="widget-inputs" data-url="{{ route('settings.widget.setup') }}">
-        @include('widget.setup', ['widgets' => $options])
+        @include('widget.setup', ['widgets' => $widgetOptions])
     </div>
 
     <button

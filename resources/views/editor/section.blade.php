@@ -108,11 +108,14 @@
 
 <script type="text/javascript">
     $(function () {
-        $('.__xe_btn_edit', '#__xe_section_editor').on('click', function () {
-            $('.__xe_edit_body', '#__xe_section_editor').show();
+        const editorSelector = '#__xe_section_editor';
+
+        $('.__xe_btn_edit', editorSelector).on('click', function () {
+            $('.__xe_edit_body', editorSelector).show();
         });
-        $('.__xe_btn_close', '#__xe_section_editor').on('click', function () {
-            $('.__xe_edit_body', '#__xe_section_editor').hide();
+
+        $('.__xe_btn_close', editorSelector).on('click', function () {
+            $('.__xe_edit_body', editorSelector).hide();
         });
     });
 </script>

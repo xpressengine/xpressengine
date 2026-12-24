@@ -123,8 +123,8 @@
                     role="form"
                     style="display: inline;"
             >
-                {!! csrf_field() !!}
-                {!! method_field('PUT') !!}
+                @csrf
+                @method('PUT')
                 <div class="alert alert-danger" role="alert">
                     <i class="xi-info-o txt_red"></i>{{ xe_trans('xe::pluginIsChanged') }}
                     <a
@@ -187,10 +187,9 @@
                     role="form"
                     style="display: inline;"
             >
-                {{ csrf_field() }}
-                {{ method_field('PUT') }}
-                <button type="submit"
-                    class="xe-btn xe-btn-warning-outline">
+                @csrf
+                @method('PUT')
+                <button type="submit" class="xe-btn xe-btn-warning-outline">
                     {{ xe_trans('xe::dependenciesUpdate') }}
                 </button>
             </form>

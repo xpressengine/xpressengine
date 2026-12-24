@@ -141,7 +141,7 @@
 
     <div class="row">
         <div class="col-sm-12">
-            <div class="">
+            <div>
                 <div class="admin-tab-search mobile">
                     <div class="input-group search-group">
                         <form
@@ -200,7 +200,7 @@
             </div>
         </div>
     </div>
-    {{-- plugin list --}}
+
     @if ($plugins->count())
         <div class="row">
             @foreach ($plugins as $plugin)

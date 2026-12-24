@@ -243,7 +243,10 @@
                                                 upload_max_filesize
                                             </label>
                                             <small>
-                                                {{ xe_trans('xe::descUploadMaxFilesize', ['fileMaxSize' => xe_trans('xe::maxFileSize'), 'attachMaxSize' => xe_trans('xe::attachMaxSize')]) }}
+                                                {{ xe_trans('xe::descUploadMaxFilesize', [
+                                                    'fileMaxSize' => xe_trans('xe::maxFileSize'),
+                                                    'attachMaxSize' => xe_trans('xe::attachMaxSize'),
+                                                ]) }}
                                             </small>
                                             <div class="input-group">
                                                 <input

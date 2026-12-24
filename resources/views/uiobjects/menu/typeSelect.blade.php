@@ -50,14 +50,15 @@
 </div>
 
 <script>
-$(function () {
-    const $card = $('.xe-menu-type-list .card')
-    const $radio = $('.xe-menu-type-list input[type=radio]')
-    $card.on('click', function () {
-        $radio.prop('checked', false)
-        $card.removeClass('card--active')
-        $(this).addClass('card--active')
-        $(this).find('input[type=radio]').prop('checked', true)
+    $(function () {
+        const $card = $('.xe-menu-type-list .card');
+        const $radio = $('.xe-menu-type-list input[type=radio]');
+
+        $card.on('click', function () {
+            $radio.prop('checked', false);
+            $card.removeClass('card--active');
+            $(this).addClass('card--active');
+            $(this).find('input[type=radio]').prop('checked', true);
+        });
     });
-});
 </script>

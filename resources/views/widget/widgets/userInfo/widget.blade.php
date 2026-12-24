@@ -17,6 +17,177 @@
     $widgetUuid = uniqid('users_');
 @endphp
 
+@php
+    XeFrontend::html('user_info_widget_style')
+        ->content(
+            '
+<style>
+    .xe-userinfo-panel {
+        border: 1px solid #d4d4d4;
+        border-radius: 3px;
+        background: #ffffff;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+    .xe-userinfo-heading {
+        background: transparent;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 20px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .xe-userinfo-header-wrapper {
+        display: flex;
+        width: 100%;
+        flex-direction: row;
+    }
+    .xe-userinfo-header-meta {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+    .xe-userinfo-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .xe-userinfo-subtitle {
+        margin: 4px 0 0 0;
+        font-size: 13px;
+        color: #64748b;
+    }
+    .xe-userinfo-body {
+        padding: 24px 24px 12px 24px;
+    }
+    .xe-userinfo-chart-container {
+        width: 100%;
+        height: 230px;
+    }
+    .xe-userinfo-detail-section {
+        border-top: 1px solid #f1f5f9;
+        padding: 24px;
+    }
+    .xe-userinfo-section-title {
+        margin: 0 0 16px 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .xe-userinfo-body-empty {
+        text-align: center;
+        padding: 32px 0;
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    .xe-userinfo-table-responsive {
+        overflow-x: auto;
+    }
+    .xe-userinfo-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+    }
+    .xe-userinfo-table thead tr {
+        border-bottom: 2px solid #f1f5f9;
+    }
+    .xe-userinfo-table th {
+        padding: 10px 8px;
+        color: #64748b;
+        font-weight: 600;
+    }
+    .xe-userinfo-table th.xe-col-profile {
+        width: 60px;
+    }
+    .xe-userinfo-table th.xe-col-date {
+        text-align: right;
+        width: 130px;
+    }
+    .xe-userinfo-table tbody tr {
+        border-bottom: 1px solid #f8fafc;
+        transition: background 0.15s ease;
+        cursor: pointer;
+    }
+    .xe-userinfo-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    .xe-userinfo-table td {
+        padding: 10px 8px;
+        vertical-align: middle;
+    }
+    .xe-userinfo-profile-link {
+        display: block;
+        width: fit-content;
+    }
+    .xe-userinfo-profile-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #e2e8f0;
+        display: block;
+    }
+    .xe-userinfo-table td.xe-col-name {
+        font-weight: 600;
+    }
+    .xe-userinfo-name-link {
+        text-decoration: none;
+        color: #334155;
+        transition: color 0.15s;
+    }
+    .xe-userinfo-name-link:hover {
+        color: #6366f1;
+    }
+    .xe-userinfo-email-link {
+        text-decoration: none;
+        color: #64748b;
+    }
+    .xe-userinfo-table td.xe-col-date {
+        color: #64748b;
+        text-align: right;
+    }
+    .xe-userinfo-tooltip-container {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .xe-userinfo-tooltip-title {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 500;
+        display: block;
+        margin-bottom: 4px;
+    }
+    .xe-userinfo-tooltip-body {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .xe-userinfo-tooltip-marker {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #345BD9;
+    }
+    .xe-userinfo-tooltip-value {
+        font-weight: 700;
+        font-size: 14px;
+        color: #000;
+    }
+</style>
+',
+        )
+        ->appendTo('head')
+        ->load();
+@endphp
+
 <div class="panel xe-userinfo-panel">
     <div class="panel-heading xe-userinfo-heading">
         <div class="xe-userinfo-header-wrapper">
@@ -137,16 +308,23 @@
                 textStyle: {
                     color: '#1e293b',
                     fontSize: 12,
-                    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+                    fontFamily:
+                        "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                 },
                 formatter: function (params) {
                     var param = params[0];
-                    return '<div class="xe-userinfo-tooltip-container">'
-                        + '<span class="xe-userinfo-tooltip-title">' + $('<div>').text(param.name).html() + '</span>'
-                        + '<div class="xe-userinfo-tooltip-body">'
-                        + '<span class="xe-userinfo-tooltip-marker"></span>'
-                        + '<span class="xe-userinfo-tooltip-value">' + Number(param.value).toLocaleString() + '명</span>'
-                        + '</div></div>';
+                    return (
+                        '<div class="xe-userinfo-tooltip-container">' +
+                        '<span class="xe-userinfo-tooltip-title">' +
+                        $('<div>').text(param.name).html() +
+                        '</span>' +
+                        '<div class="xe-userinfo-tooltip-body">' +
+                        '<span class="xe-userinfo-tooltip-marker"></span>' +
+                        '<span class="xe-userinfo-tooltip-value">' +
+                        Number(param.value).toLocaleString() +
+                        '명</span>' +
+                        '</div></div>'
+                    );
                 },
                 axisPointer: {
                     type: 'line',
@@ -154,26 +332,26 @@
                         color: '#345BD9',
                         width: 1.5,
                         type: 'solid',
-                        opacity: 0.3
-                    }
-                }
+                        opacity: 0.3,
+                    },
+                },
             },
             grid: {
                 top: '0%',
                 left: '0%',
                 right: '0%',
                 bottom: '0%',
-                containLabel: true
+                containLabel: true,
             },
             xAxis: {
                 type: 'category',
                 boundaryGap: false,
                 data: dates,
                 axisLine: {
-                    show: false
+                    show: false,
                 },
                 axisTick: {
-                    show: false
+                    show: false,
                 },
                 axisLabel: {
                     color: '#64748b',
@@ -188,22 +366,22 @@
                         }
 
                         return value;
-                    }
-                }
+                    },
+                },
             },
             yAxis: {
                 type: 'value',
                 axisLine: {
-                    show: false
+                    show: false,
                 },
                 axisTick: {
-                    show: false
+                    show: false,
                 },
                 splitLine: {
                     lineStyle: {
                         color: 'transparent',
-                        type: 'solid'
-                    }
+                        type: 'solid',
+                    },
                 },
                 axisLabel: {
                     color: '#64748b',
@@ -211,43 +389,48 @@
                     fontFamily:
                         "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                     margin: 12,
-                    precision: 0
-                }
+                    precision: 0,
+                },
             },
-            series: [{
-                name: '가입자 수',
-                type: 'line',
-                smooth: false,
-                showSymbol: false,
-                data: counts,
-                itemStyle: {
-                    color: '#345BD9'
-                },
-                lineStyle: {
-                    width: 2,
-                    color: '#345BD9'
-                },
-                areaStyle: {
-                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                        offset: 0,
-                        color: 'rgba(52,91,217,0.2)'
-                    }, {
-                        offset: 1,
-                        color: 'rgba(52,91,217,0)'
-                    }])
-                },
-                emphasis: {
-                    disabled: false,
-                    focus: 'none',
+            series: [
+                {
+                    name: '가입자 수',
+                    type: 'line',
+                    smooth: false,
+                    showSymbol: false,
+                    data: counts,
                     itemStyle: {
                         color: '#345BD9',
-                        borderColor: '#ffffff',
-                        borderWidth: 3,
-                        shadowColor: 'rgba(0, 0, 0, 0.15)',
-                        shadowBlur: 5
-                    }
-                }
-            }]
+                    },
+                    lineStyle: {
+                        width: 2,
+                        color: '#345BD9',
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            {
+                                offset: 0,
+                                color: 'rgba(52,91,217,0.2)',
+                            },
+                            {
+                                offset: 1,
+                                color: 'rgba(52,91,217,0)',
+                            },
+                        ]),
+                    },
+                    emphasis: {
+                        disabled: false,
+                        focus: 'none',
+                        itemStyle: {
+                            color: '#345BD9',
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            shadowColor: 'rgba(0, 0, 0, 0.15)',
+                            shadowBlur: 5,
+                        },
+                    },
+                },
+            ],
         };
 
         myChart.setOption(option);
@@ -257,169 +440,3 @@
         });
     });
 </script>
-
-{{ XeFrontend::html('user_info_widget_style')->content(
-        '
-<style>
-.xe-userinfo-panel {
-    border: 1px solid #d4d4d4;
-    border-radius: 3px;
-    background: #ffffff;
-    overflow: hidden;
-    margin-bottom: 20px;
-}
-.xe-userinfo-heading {
-    background: transparent;
-    border-bottom: 1px solid #f1f5f9;
-    padding: 20px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.xe-userinfo-header-wrapper {
-    display: flex;
-    width: 100%;
-    flex-direction: row;
-}
-.xe-userinfo-header-meta {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-.xe-userinfo-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
-    color: #1e293b;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.xe-userinfo-subtitle {
-    margin: 4px 0 0 0;
-    font-size: 13px;
-    color: #64748b;
-}
-.xe-userinfo-body {
-    padding: 24px 24px 12px 24px;
-}
-.xe-userinfo-chart-container {
-    width: 100%;
-    height: 230px;
-}
-.xe-userinfo-detail-section {
-    border-top: 1px solid #f1f5f9;
-    padding: 24px;
-}
-.xe-userinfo-section-title {
-    margin: 0 0 16px 0;
-    font-size: 15px;
-    font-weight: 700;
-    color: #1e293b;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.xe-userinfo-body-empty {
-    text-align: center;
-    padding: 32px 0;
-    color: #94a3b8;
-    font-size: 14px;
-}
-.xe-userinfo-table-responsive {
-    overflow-x: auto;
-}
-.xe-userinfo-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 13px;
-}
-.xe-userinfo-table thead tr {
-    border-bottom: 2px solid #f1f5f9;
-}
-.xe-userinfo-table th {
-    padding: 10px 8px;
-    color: #64748b;
-    font-weight: 600;
-}
-.xe-userinfo-table th.xe-col-profile {
-    width: 60px;
-}
-.xe-userinfo-table th.xe-col-date {
-    text-align: right;
-    width: 130px;
-}
-.xe-userinfo-table tbody tr {
-    border-bottom: 1px solid #f8fafc;
-    transition: background 0.15s ease;
-    cursor: pointer;
-}
-.xe-userinfo-table tbody tr:hover {
-    background: #f8fafc;
-}
-.xe-userinfo-table td {
-    padding: 10px 8px;
-    vertical-align: middle;
-}
-.xe-userinfo-profile-link {
-    display: block;
-    width: fit-content;
-}
-.xe-userinfo-profile-img {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid #e2e8f0;
-    display: block;
-}
-.xe-userinfo-table td.xe-col-name {
-    font-weight: 600;
-}
-.xe-userinfo-name-link {
-    text-decoration: none;
-    color: #334155;
-    transition: color 0.15s;
-}
-.xe-userinfo-name-link:hover {
-    color: #6366f1;
-}
-.xe-userinfo-email-link {
-    text-decoration: none;
-    color: #64748b;
-}
-.xe-userinfo-table td.xe-col-date {
-    color: #64748b;
-    text-align: right;
-}
-.xe-userinfo-tooltip-container {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-.xe-userinfo-tooltip-title {
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 500;
-    display: block;
-    margin-bottom: 4px;
-}
-.xe-userinfo-tooltip-body {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.xe-userinfo-tooltip-marker {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #345BD9;
-}
-.xe-userinfo-tooltip-value {
-    font-weight: 700;
-    font-size: 14px;
-    color: #000;
-}
-</style>
-',
-    )->appendTo('head')->load() }}

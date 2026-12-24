@@ -43,8 +43,14 @@
                 <option
                         @selected($selectedSkinId === $id)
                         value="{{ $id }}"
-                    data-url="{{ route('settings.widget.form', ['widget' => $widget, 'skin' => $id, 'code' => $code]) }}"
-                >{{ $entity->getTitle() }}</option>
+                        data-url="{{ route('settings.widget.form', [
+                        'widget' => $widget,
+                        'skin' => $id,
+                        'code' => $code,
+                        ]) }}"
+                >
+                    {{ $entity->getTitle() }}
+                </option>
             @endforeach
         </select>
     @endunless

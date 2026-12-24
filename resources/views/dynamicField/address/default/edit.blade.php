@@ -20,19 +20,20 @@
      */
 
     $fieldId = $config->get('id');
-    /**
-     * @var string $postcodeId
-     */
     $postcodeId = 'postcode-' . Str::uuid();
-    /**
-     * @var bool $fieldDisabled
-     */
     $fieldDisabled = !$config->get('use', false);
+
+    $fieldLabel = xe_trans($config->get('label'));
 @endphp
 
-<div class="xe-form-group xe-dynamicField xe-df-address" data-field-id="{{ $fieldId }}">
-    <label @class(['xu-form-group__label __xe_df __xe_df_address __xe_df_address_'.e($fieldId)])>
-        {{ xe_trans($config->get('label')) }}
+<div
+        class="xe-form-group xe-dynamicField xe-df-address"
+        data-field-id="{{ $fieldId }}"
+>
+    <label
+            @class(['xu-form-group__label __xe_df __xe_df_address __xe_df_address_'.e($fieldId)])
+    >
+        {{ $fieldLabel }}
 
         @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
@@ -90,7 +91,7 @@
                 type="text"
                 name="{{ $key['address1'] }}"
                 data-postcode-address
-                data-valid-name="{{ xe_trans($config->get('label')) }}"
+                data-valid-name="{{ $fieldLabel }}"
                 class="xe-form-control xe-df-address__address1"
                 placeholder="{{ xe_trans('xe::address') }}"
                 readonly="readonly"

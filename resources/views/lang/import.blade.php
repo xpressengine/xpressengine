@@ -12,9 +12,9 @@
                 type="button"
                 class="btn-close"
                 data-dismiss="xe-modal"
-                aria-label="Close"
+                aria-label="{{ xe_trans('xe::close') }}"
         >
-            <i class="xi-close"></i>
+            <i class="xi-close" aria-hidden="true"></i>
         </button>
         <strong class="xe-modal-title">
             {{ xe_trans('xe::multiLang') }}
@@ -113,12 +113,15 @@
 </form>
 
 <script>
-  jQuery(function ($) {
-    $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
-        const expanded = this.getAttribute('aria-expanded') !== 'true';
-        this.setAttribute('aria-expanded', String(expanded));
-        $(this.form).find('.__xe_opt-box').toggle(expanded);
-        $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
+    jQuery(function ($) {
+        $('.__xe_opt-btn')
+            .off('click.xeOptions')
+            .on('click.xeOptions', function () {
+                const expanded = this.getAttribute('aria-expanded') !== 'true';
+
+                this.setAttribute('aria-expanded', String(expanded));
+                $(this.form).find('.__xe_opt-box').toggle(expanded);
+                $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
+            });
     });
-  });
 </script>

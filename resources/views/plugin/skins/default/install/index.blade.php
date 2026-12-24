@@ -24,14 +24,21 @@
 </form>
 
 <script>
-    $(function(){
-        $(document).on('click','.plugin-install',function(){
-            $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
-            $("#xe-install-plugin").submit();
-        })
-        $(document).on('click','.search-group li a',function(){
-            $(".search-group").find('input[type="text"]').attr('name',$(this).data('target'));
-            $(".search-group").find('.selected-type').text($(this).text());
-        })
+    $(function () {
+        $(document).on('click', '.plugin-install', function () {
+            const $form = $('#xe-install-plugin');
+            const pluginId = $(this).data('target');
+
+            $form.find('[name="pluginId[]"]').val(pluginId);
+            $form.submit();
+        });
+
+        $(document).on('click', '.search-group li a', function () {
+            $('.search-group')
+                .find('input[type="text"]')
+                .attr('name', $(this).data('target'));
+
+            $('.search-group').find('.selected-type').text($(this).text());
+        });
     });
 </script>

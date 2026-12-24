@@ -12,16 +12,18 @@
      *     }>
      * } $data
      */
+
+    $fieldLabel = xe_trans($config->get('label'));
 @endphp
 
 {{-- @deprecated .form-control --}}
 <select
         name="{{ $config->get('id') . '_item_id' }}"
         class="form-control xe-form-control"
-        data-valid-name="{{ xe_trans($config->get('label')) }}"
+        data-valid-name="{{ $fieldLabel }}"
 >
     <option value="">
-        Select {{ xe_trans($config->get('label')) }}
+        Select {{ $fieldLabel }}
     </option>
 
     @foreach ($data['items'] as $item)

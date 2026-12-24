@@ -346,7 +346,10 @@
                                             upload_max_filesize
                                         </label>
                                         <small>
-                                            {{ xe_trans('xe::descUploadMaxFilesize', ['fileMaxSize' => xe_trans('xe::maxFileSize'), 'attachMaxSize' => xe_trans('xe::attachMaxSize')]) }}
+                                            {{ xe_trans('xe::descUploadMaxFilesize', [
+                                                'fileMaxSize' => xe_trans('xe::maxFileSize'),
+                                                'attachMaxSize' => xe_trans('xe::attachMaxSize'),
+                                            ]) }}
                                         </small>
                                         <div class="input-group">
                                             <input
@@ -401,12 +404,19 @@
 </div>
 
 <script>
-  window.jQuery(function ($) {
-    $('#f-editor-setting').find('.__xe_inherit').on('click', function () {
-      const $group = $(this).closest('.form-group');
-      $group.find('input,select,textarea').not(this).prop('disabled', $(this).is(':checked'));
-    }).each(function () {
-      $(this).triggerHandler('click');
+    window.jQuery(function ($) {
+        $('#f-editor-setting')
+            .find('.__xe_inherit')
+            .on('click', function () {
+                const $group = $(this).closest('.form-group');
+
+                $group
+                    .find('input,select,textarea')
+                    .not(this)
+                    .prop('disabled', $(this).is(':checked'));
+            })
+            .each(function () {
+                $(this).triggerHandler('click');
+            });
     });
-  });
 </script>

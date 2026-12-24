@@ -10,6 +10,9 @@
      *     num: mixed
      * } $data
      */
+
+    $fieldLabel = xe_trans($config->get('label'));
+    $fieldDisabled = !$config->get('use', false);
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
@@ -17,10 +20,10 @@
             @class(['xu-form-group__label __xe_df __xe_df_number __xe_df_number_'.e($config->get('id'))])
     >
         <span>
-            {{ xe_trans($config->get('label')) }}
+            {{ $fieldLabel }}
         </span>
 
-        @if (!$config->get('use', false))
+        @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
         @endif
     </label>
@@ -36,8 +39,8 @@
             name="{{ $key['num'] }}"
             @class(['xe-form-control xu-form-group__control __xe_df __xe_df_number __xe_df_number_'.e($config->get('id'))])
             value="{{ $data['num'] }}"
-            data-valid-name="{{ xe_trans($config->get('label')) }}"
+            data-valid-name="{{ $fieldLabel }}"
             placeholder="{{ xe_trans($config->get('placeholder', '')) }}"
-            @disabled(!$config->get('use', false))
+            @disabled($fieldDisabled)
     />
 </div>

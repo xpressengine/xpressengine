@@ -9,11 +9,7 @@
      * @var mixed $inputName
      * @var string $inputBaseName
      * @var bool $hasExistingFile
-     */
-    /**
-     * @var string|null $fileName
-     */
-    /**
+     * @var string|null $displayFileName
      * @var string|null $previewUrl
      * @var int $previewWidth
      * @var int $previewHeight
@@ -31,7 +27,7 @@
     $inputName = $args['name'];
     $inputBaseName = $args['inputBaseName'];
     $hasExistingFile = (bool) ($args['hasExistingFile'] ?? false);
-    $fileName = $args['fileName'] ?? null;
+    $displayFileName = $args['fileName'] ?? null;
     $previewUrl = $args['previewUrl'] ?? null;
     $previewWidth = (int) ($args['previewWidth'] ?? 420);
     $previewHeight = (int) ($args['previewHeight'] ?? 240);
@@ -76,7 +72,7 @@
                 @style(['width: '.e($previewWidth).'px', 'height: '.e($previewHeight).'px'])
         >
             @if ($previewUrl)
-                <img src="{{ $previewUrl }}" alt="{{ $fileName }}" />
+                <img src="{{ $previewUrl }}" alt="{{ $displayFileName }}" />
             @elseif($hasExistingFile)
                 <i class="xi-file-o xeuio-file__preview-icon" aria-hidden="true"></i>
             @else
@@ -121,7 +117,7 @@
                 @endif
             </div>
 
-            <div @class(['xeuio-file__name __xe_file_info_'.e($seq)])>{{ $fileName }}
+            <div @class(['xeuio-file__name __xe_file_info_'.e($seq)])>{{ $displayFileName }}
             </div>
             <div @class(['xeuio-file__error __xe_file_error_'.e($seq)]) role="alert">
             </div>

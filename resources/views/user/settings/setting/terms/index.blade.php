@@ -122,11 +122,13 @@
 </div>
 
 <script>
-    $(function() {
-        $(".item-setting").sortable({
-            handle: '.handler',
-            cancel: ''
-        }).disableSelection();
+    $(function () {
+        $('.item-setting')
+            .sortable({
+                handle: '.handler',
+                cancel: '',
+            })
+            .disableSelection();
 
         $('.btn-destroy').on('click', function () {
             if ($('input[name="id[]"]:checked', '#index_form').length < 1) {
@@ -137,13 +139,15 @@
                 return;
             }
 
-            $('#index_form').attr('action', {{ Js::from((string) (route('settings.user.setting.terms.destroies'))) }})
-                .find('input[name="_method"]').prop('disabled', false);
+            $('#index_form')
+                .attr('action', {{ Js::from((string) route('settings.user.setting.terms.destroies')) }})
+                .find('input[name="_method"]')
+                .prop('disabled', false);
             $('#index_form').trigger('submit');
         });
 
         $('.btn-submit').on('click', function () {
-            $('#index_form').attr('action', {{ Js::from((string) (route('settings.user.setting.terms.enable'))) }});
+            $('#index_form').attr('action', {{ Js::from((string) route('settings.user.setting.terms.enable')) }});
             $('#index_form').find('input[name="_method"]').prop('disabled', true);
             $('#index_form').trigger('submit');
         });

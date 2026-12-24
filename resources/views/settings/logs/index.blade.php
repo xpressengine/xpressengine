@@ -8,14 +8,21 @@
      * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\Log\Models\Log> $logs
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $admins
      * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface>|null $logger
-     * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface> $selectedLogger
+     * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface>|null $selectedLogger
      * @var \Xpressengine\User\Models\User $admin
-     * @var \Xpressengine\User\Models\User $selectedAdmin
+     * @var \Xpressengine\User\Models\User|null $selectedAdmin
      * @var \Xpressengine\Log\Models\Log $log
      * @var string $name
      * @var mixed $value
      * @var \Illuminate\Contracts\Support\Htmlable $pagination
      */
+
+    $loggerType = request()->query('type');
+    $adminId = request()->query('user_id');
+
+    $selectedLogger = Arr::first($loggers, static fn ($logger) => $logger::getLoggerId() === $loggerType);
+    $selectedAdmin = $admins->first(static fn ($admin) => $admin->getId() === $adminId);
+
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
 @endphp
 
@@ -37,7 +44,7 @@
                         <div class="btn-group btn-fillter" role="group">
                             @section('type-select')
                                 <ul class="dropdown-menu" role="menu">
-                                    <li @class(['active' => request()->query('type') === null])>
+                                    <li @class(['active' => $loggerType === null])>
                                         <a href="{{ route('settings.setting.log.index') }}">
                                             {{ xe_trans('xe::all') }}
                                         </a>
@@ -45,9 +52,9 @@
 
                                     @foreach ($loggers as $logger)
                                         <li
-                                            @class([
-                                                'active' => request()->query('type') === $logger::getLoggerId(),
-                                            ])
+                                                @class([
+                                                    'active' => $loggerType === $logger::getLoggerId(),
+                                                ])
                                         >
                                             <a
                                                     href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['type' => $logger::getLoggerId()])) }}"
@@ -55,9 +62,6 @@
                                                 {{ $logger::getLoggerTitle() }}
                                             </a>
                                         </li>
-                                        @if (request()->query('type') === $logger::getLoggerId())
-                                            {{-- */ $selectedLogger = $logger/* --}}
-                                        @endif
                                     @endforeach
                                 </ul>
                             @show
@@ -78,23 +82,20 @@
                         <div class="btn-group btn-fillter" role="group">
                             @section('admin-select')
                                 <ul class="dropdown-menu" role="menu">
-                                    <li @class(['active' => request()->query('user_id') === null])>
+                                    <li @class(['active' => $adminId === null])>
                                         <a href="{{ route('settings.setting.log.index') }}">
                                             {{ xe_trans('xe::all') }}
                                         </a>
                                     </li>
 
                                     @foreach ($admins as $admin)
-                                        <li @class(['active' => request()->query('user_id') === $admin->getId()])>
+                                        <li @class(['active' => $adminId === $admin->getId()])>
                                             <a
                                                     href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['user_id' => $admin->getId()])) }}"
                                             >
                                                 {{ $admin->getDisplayName() }}
                                             </a>
                                         </li>
-                                        @if (request()->query('user_id') === $admin->getId())
-                                            {{-- */ $selectedAdmin = $admin /* --}}
-                                        @endif
                                     @endforeach
                                 </ul>
                             @show
@@ -363,16 +364,16 @@
                 self.$selectKeyfield.on('click', self.selectKeyfield);
                 self.$remove.on('click', self.remove);
             },
-            selectKeyfield: function(e) {
-                e.preventDefault();
 
-                const $this = $(this),
-                    val = $this.attr('data-value'),
-                    name = $this.text();
+            selectKeyfield: function (event) {
+                event.preventDefault();
 
-                self.$selectedKeyfield.text(name);
-                self.$keyfield.val(val);
+                const $option = $(this);
+                const value = $option.attr('data-value');
+                const label = $option.text();
 
+                self.$selectedKeyfield.text(label);
+                self.$keyfield.val(value);
             },
             remove: function () {
             }

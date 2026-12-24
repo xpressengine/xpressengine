@@ -111,9 +111,6 @@
 
 @if (count($files) === 0)
     @php
-        /**
-         * @var string $message
-         */
         $message = xe_trans('xe::themeNotSupportEdit');
     @endphp
     @include($_skin::view('empty'))
@@ -127,7 +124,11 @@
                             @class(['active' => $name === $editFile['fileName']])
                     >
                         <a
-                            href="{{ route('settings.theme.edit', ['theme' => $theme->getId(), 'file' => $name]) }}">{{ $name }}
+                                href="{{ route('settings.theme.edit', [
+                                    'theme' => $theme->getId(),
+                                    'file' => $name,
+                                ]) }}"
+                        >{{ $name }}
                             @if ($file['hasCache'])
                                 <br><em class="xe-text-normal"><i
                                             class="xi-library-books"></i>{{ xe_trans('xe::edited') }}</em>
@@ -175,9 +176,6 @@
                 />
 
                 @php
-                    /**
-                     * @var mixed $oldContent
-                     */
                     $oldContent = old('content', $editFile['content']);
                 @endphp
 
@@ -222,8 +220,12 @@
                             type="button"
                             class="close"
                             data-dismiss="modal"
-                            aria-label="Close"
-                    ><span aria-hidden="true">&times;</span></button>
+                            aria-label="{{ xe_trans('xe::close') }}"
+                    >
+                        <span aria-hidden="true">
+                            &times;
+                        </span>
+                    </button>
                     <h4 class="modal-title" id="myModalLabel">
                         {{ xe_trans('xe::addWidget') }}
                     </h4>
@@ -284,8 +286,12 @@
                                     type="button"
                                     class="close"
                                     data-dismiss="modal"
-                                    aria-label="Close"
-                            ><span aria-hidden="true">&times;</span></button>
+                                    aria-label="{{ xe_trans('xe::close') }}"
+                            >
+                                <span aria-hidden="true">
+                                    &times;
+                                </span>
+                            </button>
                             <h4 class="modal-title" id="myModalLabel">
                                 {{ xe_trans('xe::revertContents') }}
                             </h4>
@@ -314,13 +320,7 @@
 @endif
 
 @php
-    /**
-     * @var string $codemirrorMode
-     */
     $codemirrorMode = 'htmlmixed';
-    /**
-     * @var string $ext
-     */
     $ext = $files[$editFile['fileName']]['ext'];
     if ($ext === 'css') {
         $codemirrorMode = 'css';

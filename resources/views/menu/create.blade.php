@@ -22,13 +22,7 @@
         @csrf
 
         @php
-            /**
-             * @var mixed $oldTitle
-             */
             $oldTitle = old('menuTitle');
-            /**
-             * @var mixed $oldDescription
-             */
             $oldDescription = old('menuDescription');
         @endphp
 

@@ -7,8 +7,8 @@
      * @var \Xpressengine\User\Models\Term $term
      * @var bool $required
      */
-    XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 
+    XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
     XeFrontend::js('assets/core/user/user_register.js')->load();
 @endphp
 
@@ -24,7 +24,7 @@
     <form method="post" action="{{ route('auth.register.term_agree') }}">
         @csrf
 
-        <fieldset class="__xe-register-aggrements">
+        <fieldset class="__xe-register-agreements">
             <legend>
                 {{ xe_trans('xe::acceptTerms') }}
             </legend>
@@ -33,7 +33,7 @@
                     <input
                             type="checkbox"
                             name="agree"
-                            class="__xe-register-aggrement-all"
+                            class="__xe-register-agreement-all"
                     />
                     <span class="xu-label-checkradio__helper"></span>
 
@@ -51,7 +51,7 @@
                                     type="checkbox"
                                     name="{{ $term->id }}"
                                     value="on"
-                                @class([$required ? '__xe-register-aggrement--require' : '__xe-register-aggrement--optional'])
+                                    @class([$required ? '__xe-register-agreement--require' : '__xe-register-agreement--optional'])
                                     @checked(old($term->id) === 'on')
                                     @if ($required)
                                         data-valid="required"

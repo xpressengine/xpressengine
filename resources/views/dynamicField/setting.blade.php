@@ -9,7 +9,16 @@
      * @var list<\Xpressengine\DynamicField\AbstractType> $fieldTypes
      */
 
-    XeFrontend::js('/assets/core/common/js/dynamicField.js')->appendTo('body')->load();
+    XeFrontend::js('/assets/core/common/js/dynamicField.js')
+        ->appendTo('body')
+        ->load();
+
+    expose_route('manage.dynamicField.index');
+    expose_route('manage.dynamicField.update');
+    expose_route('manage.dynamicField.getEditInfo');
+    expose_route('manage.dynamicField.destroy');
+    expose_route('manage.dynamicField.getSkinOption');
+    expose_route('manage.dynamicField.getAdditionalConfigure');
 @endphp
 
 <div
@@ -35,18 +44,10 @@
                 <th>
                     #
                 </th>
-                <th>
-                    {{ xe_trans('xe::id') }}
-                </th>
-                <th>
-                    {{ xe_trans('xe::label') }}
-                </th>
-                <th>
-                    {{ xe_trans('xe::type') }}
-                </th>
-                <th>
-                    {{ xe_trans('xe::skin') }}
-                </th>
+                <th>{{ xe_trans('xe::id') }}</th>
+                <th>{{ xe_trans('xe::label') }}</th>
+                <th>{{ xe_trans('xe::type') }}</th>
+                <th>{{ xe_trans('xe::skin') }}</th>
                 <th>
                     삭제방지
                 </th>
@@ -170,9 +171,9 @@
                              * @var \Xpressengine\DynamicField\AbstractType $fieldType
                              */
                         @endphp
-                        {{-- blade-formatter-disable --}}
-                        <option value="{{ $fieldType::getId() }}">{{ $fieldType->name() }}</option>
-                        {{-- blade-formatter-enable --}}
+                        <option value="{{ $fieldType::getId() }}">
+                            {{ $fieldType->name() }}
+                        </option>
                     @endforeach
                 </select>
             </div>
@@ -322,34 +323,34 @@
     </form>
 </div>
 
-@expose_route('manage.dynamicField.index')
-@expose_route('manage.dynamicField.update')
-@expose_route('manage.dynamicField.getEditInfo')
-@expose_route('manage.dynamicField.destroy')
-@expose_route('manage.dynamicField.getSkinOption')
-@expose_route('manage.dynamicField.getAdditionalConfigure')
-
-{{-- blade-formatter-disable --}}
 <script>
     window.dynamicFieldData = {
         group: {{ Js::from((string) ($group)) }},
-        databaseName: {{ Js::from((string) ($databaseName)) }}
+        databaseName: {{ Js::from((string) ($databaseName)) }},
     };
 
     // 누적된 룰을 제거하고, 새로운 룰만 추가
-    XE.Validator.$$on('setRules', function (_eventName, ruleName, _rules, additional, origin, reassign) {
-        if (ruleName === 'dynamicFieldSection') {
-            reassign($.extend({}, origin, additional))
+    XE.Validator.$$on(
+        'setRules',
+        function (_eventName, ruleName, _rules, additional, origin, reassign) {
+            if (ruleName === 'dynamicFieldSection') {
+                reassign($.extend({}, origin, additional));
+            }
         }
-    })
+    );
 
     $(function () {
-        XE.Validator.put('df_id', function ($dst) {
-            const value = $dst.val();
+        XE.Validator.put('df_id', function ($fieldInput) {
+            const fieldId = $fieldInput.val();
 
-            const pattern = /^[a-z][a-z0-9_]*[a-z0-9]$/i;
-            if (value && !pattern.test(value)) {
-                XE.Validator.error($dst, XE.Lang.trans('xe::validation.df_id', {attribute: $dst.data('valid-name') || $dst.attr('name')}));
+            const fieldIdPattern = /^[a-z][a-z0-9_]*[a-z0-9]$/i;
+            if (fieldId && !fieldIdPattern.test(fieldId)) {
+                XE.Validator.error(
+                    $fieldInput,
+                    XE.Lang.trans('xe::validation.df_id', {
+                        attribute: $fieldInput.data('valid-name') || $fieldInput.attr('name'),
+                    })
+                );
                 return false;
             }
 
@@ -357,4 +358,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

@@ -61,12 +61,18 @@
     $(function () {
         Category.init({
             defaultLocale: {{ Js::from(xe_trans()->getLocales()[0]) }},
-            load: {{ Js::from((string) (route('manage.category.edit.item.children', ['id' => $category->id]))) }},
-            add: {{ Js::from((string) (route('manage.category.edit.item.store', ['id' => $category->id]))) }},
-            modify: {{ Js::from((string) (route('manage.category.edit.item.update', ['id' => $category->id]))) }},
-            remove: {{ Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => false]))) }},
-            removeAll: {{ Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => true]))) }},
-            move: {{ Js::from((string) (route('manage.category.edit.item.move', ['id' => $category->id]))) }}
+            load: {{ Js::from((string) route('manage.category.edit.item.children', ['id' => $category->id])) }},
+            add: {{ Js::from((string) route('manage.category.edit.item.store', ['id' => $category->id])) }},
+            modify: {{ Js::from((string) route('manage.category.edit.item.update', ['id' => $category->id])) }},
+            remove: {{ Js::from((string) route('manage.category.edit.item.destroy', [
+                'id' => $category->id,
+                'force' => false,
+            ])) }},
+            removeAll: {{ Js::from((string) route('manage.category.edit.item.destroy', [
+                'id' => $category->id,
+                'force' => true,
+            ])) }},
+            move: {{ Js::from((string) route('manage.category.edit.item.move', ['id' => $category->id])) }}
         });
     });
 </script>

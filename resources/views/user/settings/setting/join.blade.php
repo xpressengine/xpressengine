@@ -55,7 +55,7 @@
                             <label>
                                 {{ xe_trans('xe::emailConfirm') }}
                             </label>
-                            {{-- <p></p> --}}
+
                             <div class="list-group-item">
                                 <div class="radio">
                                     <label>

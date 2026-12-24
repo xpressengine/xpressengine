@@ -10,6 +10,8 @@
      *     }>
      * } $data
      */
+
+    $fieldDisabled = !$config->get('use', false);
 @endphp
 
 <div class="xe-form-group xe-dynamicField">
@@ -18,7 +20,7 @@
     >
         {{ xe_trans($config->get('label')) }}
 
-        @if (!$config->get('use', false))
+        @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
         @endif
     </label>
@@ -44,9 +46,11 @@
                     type="radio"
                     name="{{ $config->get('id') . '_item_id' }}"
                     value="{{ $item['value'] }}"
-                    @disabled(!$config->get('use', false))
+                    @disabled($fieldDisabled)
             />
+
             <span class="xe-input-helper"></span>
+
             <span class="xe-label-text">
                 {{ xe_trans($item['text']) }}
             </span>

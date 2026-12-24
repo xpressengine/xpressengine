@@ -38,16 +38,13 @@
                         <tr>
                             <th scope="col">
                                 <input
-                                    type="checkbox"
-                                    title="Check All"
-                                    class="__xe_check_all"
-                                ></th>
-                            <th scope="col">
-                                {{ xe_trans('xe::name') }}
+                                        type="checkbox"
+                                        title="Check All"
+                                        class="__xe_check_all"
+                                >
                             </th>
-                            <th scope="col">
-                                {{ xe_trans('xe::summary') }}
-                            </th>
+                            <th scope="col">{{ xe_trans('xe::name') }}</th>
+                            <th scope="col">{{ xe_trans('xe::summary') }}</th>
                         </tr>
                     </thead>
 
@@ -56,17 +53,14 @@
                             <tr>
                                 <td>
                                     <input
-                                        type="checkbox"
-                                        name="ids[]"
-                                        class="__xe_checkbox"
-                                        value="{{ $waste }}"
-                                    ></td>
-                                <td>
-                                    {{ $waste::name() }}
+                                            type="checkbox"
+                                            name="ids[]"
+                                            class="__xe_checkbox"
+                                            value="{{ $waste }}"
+                                    >
                                 </td>
-                                <td>
-                                    {{ $waste::summary() }}
-                                </td>
+                                <td>{{ $waste::name() }}</td>
+                                <td>{{ $waste::summary() }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -87,8 +81,7 @@
             // 여기를 ajax 로 처리 할 수 있게 .... progress 처리 해야 한다.
             // 이건 trash interface 를 따르는 녀석들이 해줘야 하니까...
             // 인터페이스를 더 추가해야 겠네..
-            const $f = $('.__xe_form_list');
-            $f.submit();
+            $('.__xe_form_list').submit();
         });
     });
 </script>

@@ -41,11 +41,12 @@
 <script type="text/javascript">
     (function (XE, $) {
         $('[data-locale]').each(function () {
-            const code = XE.Lang.getLangCode($(this).data('locale')),
-                arr = code.split('-'),
-                keyword = arr[1].toLowerCase();
+            const $flag = $(this);
+            const locale = $flag.data('locale');
+            const languageCode = XE.Lang.getLangCode(locale);
+            const regionClass = languageCode.split('-')[1].toLowerCase();
 
-            $(this).addClass(keyword);
+            $flag.addClass(regionClass);
         });
     })(XE, jQuery);
 </script>

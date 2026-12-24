@@ -80,21 +80,9 @@
         >
             @foreach ($config['apis'] as $driver => $driverConfig)
                 @php
-                    /**
-                     * @var string $driverCollapseId
-                     */
                     $driverCollapseId = 'captcha-' . $driver . '-collapse';
-                    /**
-                     * @var string $driverHeadingId
-                     */
                     $driverHeadingId = 'captcha-' . $driver . '-heading';
-                    /**
-                     * @var bool $isDefaultDriver
-                     */
                     $isDefaultDriver = $driver === $config['driver'];
-                    /**
-                     * @var string $driverBodyClass
-                     */
                     $driverBodyClass = $isDefaultDriver
                         ? 'panel-collapse collapse in'
                         : 'panel-collapse collapse';
@@ -140,47 +128,23 @@
                             <div class="row">
                                 @foreach ($driverConfig as $fieldName => $value)
                                     @php
-                                        /**
-                                         * @var string $inputId
-                                         */
                                         $inputId = 'captcha-' . $driver . '-' . $fieldName;
 
                                         // 입력 필드명을 화면에 표시할 수 있는 라벨 형태로 바꾼다.
-                                        /**
-                                         * @var string $fieldLabel
-                                         */
                                         $fieldLabel = Str::headline($fieldName);
 
-                                        /**
-                                         * @var bool $isSecretField
-                                         */
                                         $isSecretField = str_contains(
                                             strtolower($fieldName),
                                             'secret',
                                         );
-                                        /**
-                                         * @var bool $isSecretConfigured
-                                         */
                                         $isSecretConfigured =
                                             $secretConfigured[$driver][$fieldName] ?? false;
 
-                                        /**
-                                         * @var string $inputType
-                                         */
                                         $inputType = $isSecretField ? 'password' : 'text';
-                                        /**
-                                         * @var string $inputPlaceholder
-                                         */
                                         $inputPlaceholder = $isSecretConfigured
                                             ? xe_trans('xe::configured')
                                             : $fieldLabel;
-                                        /**
-                                         * @var string|null $inputAutocomplete
-                                         */
                                         $inputAutocomplete = $isSecretField ? 'new-password' : null;
-                                        /**
-                                         * @var string $inputAutocompleteAttribute
-                                         */
                                         $inputAutocompleteAttribute =
                                             $inputAutocomplete !== null
                                                 ? 'autocomplete="' . $inputAutocomplete . '"'

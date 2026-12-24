@@ -4,22 +4,13 @@
      * @var \Xpressengine\Plugin\PluginHandler $pluginHandler
      * @var \Xpressengine\Plugin\PluginEntity|null $themeEntity
      */
-    $themeEntity = $pluginHandler->getPlugin(data_get($theme, 'plugin_id'));
-    /**
-     * @var bool $isPurchased
-     */
+    $pluginId = data_get($theme, 'plugin_id');
+    $themeEntity = $pluginHandler->getPlugin($pluginId);
+
     $isPurchased = (bool) data_get($theme, 'is_purchased');
-    /**
-     * @var bool $isFree
-     */
     $isFree = (bool) data_get($theme, 'is_free');
-    /**
-     * @var bool $isInstalled
-     */
+
     $isInstalled = $themeEntity !== null;
-    /**
-     * @var bool $isActivated
-     */
     $isActivated = $isInstalled && $themeEntity->isActivated();
 @endphp
 
@@ -27,7 +18,7 @@
         @class(['active' => $isActivated])
 >
     <a
-            href="{{ route('settings.plugins.detail', ['pluginId' => data_get($theme, 'plugin_id')]) }}"
+            href="{{ route('settings.plugins.detail', ['pluginId' => $pluginId]) }}"
             data-toggle="xe-page-modal"
             aria-label="{{ $theme->title }} {{ xe_trans('xe::pluginDetails') }}"
     >
@@ -87,43 +78,39 @@
         </div>
 
         <div class="list-card-button-box">
-            @if ($isInstalled)
-                @if ($isActivated)
-                    <a
-                            href="{{ route('settings.plugins.manage.deactivate') }}"
-                            class="xu-button xu-button--default admin-button--disabled __xe_deactivate_plugin"
-                            data-plugin-id="{{ $themeEntity->getId() }}"
-                    >
-                        {{ xe_trans('xe::deactivation') }}
-                    </a>
-                @else
-                    <a
-                            href="{{ route('settings.plugins.manage.activate') }}"
-                            class="xu-button xu-button--default admin-button--active __xe_activate_plugin"
-                            data-plugin-id="{{ $themeEntity->getId() }}"
-                    >
-                        {{ xe_trans('xe::activation') }}
-                    </a>
-                @endif
+            @if ($isActivated)
+                <a
+                        href="{{ route('settings.plugins.manage.deactivate') }}"
+                        class="xu-button xu-button--default admin-button--disabled __xe_deactivate_plugin"
+                        data-plugin-id="{{ $themeEntity->getId() }}"
+                >
+                    {{ xe_trans('xe::deactivation') }}
+                </a>
+            @elseif ($isInstalled)
+                <a
+                        href="{{ route('settings.plugins.manage.activate') }}"
+                        class="xu-button xu-button--default admin-button--active __xe_activate_plugin"
+                        data-plugin-id="{{ $themeEntity->getId() }}"
+                >
+                    {{ xe_trans('xe::activation') }}
+                </a>
+            @elseif ($isPurchased || $isFree)
+                <button
+                        type="button"
+                        class="plugin-install xu-button xu-button--primary admin-button--active"
+                        data-target="{{ $theme->plugin_id }}"
+                >
+                    {{ xe_trans('xe::installNow') }}
+                </button>
             @else
-                @if ($isPurchased || $isFree)
-                    <button
-                            type="button"
-                            class="plugin-install xu-button xu-button--primary admin-button--active"
-                            data-target="{{ $theme->plugin_id }}"
-                    >
-                        {{ xe_trans('xe::installNow') }}
-                    </button>
-                @else
-                    <a
-                            href="{{ data_get($theme, 'link') }}"
-                            class="xu-button xu-button--warning admin-button--active"
-                            target="_blank"
-                            rel="noopener"
-                    >
-                        {{ xe_trans('xe::buying') }}
-                    </a>
-                @endif
+                <a
+                        href="{{ data_get($theme, 'link') }}"
+                        class="xu-button xu-button--warning admin-button--active"
+                        target="_blank"
+                        rel="noopener"
+                >
+                    {{ xe_trans('xe::buying') }}
+                </a>
             @endif
         </div>
     </div>

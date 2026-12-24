@@ -3,14 +3,13 @@
      * @var iterable<\Xpressengine\DynamicField\AbstractType> $dynamicFields
      * @var \Xpressengine\DynamicField\AbstractType $dynamicField
      */
+    expose_route('manage.dynamicField.index');
+    expose_route('manage.dynamicField.update');
+    expose_route('manage.dynamicField.getEditInfo');
+    expose_route('manage.dynamicField.destroy');
+    expose_route('manage.dynamicField.getSkinOption');
+    expose_route('manage.dynamicField.getAdditionalConfigure');
 @endphp
-
-@expose_route('manage.dynamicField.index')
-@expose_route('manage.dynamicField.update')
-@expose_route('manage.dynamicField.getEditInfo')
-@expose_route('manage.dynamicField.destroy')
-@expose_route('manage.dynamicField.getSkinOption')
-@expose_route('manage.dynamicField.getAdditionalConfigure')
 
 {{-- 사용자 정의 항목 --}}
 <div

@@ -10,13 +10,15 @@
      *     text: mixed
      * } $data
      */
+
+    $fieldLabel = xe_trans($config->get('label'));
 @endphp
 
 {{-- @deprecated .form-control --}}
 <input
-    name="{{ $key['text'] }}"
-    @class(['xe-form-control form-control __xe_df __xe_df_text __xe_df_text_'.e($config->get('id'))])
-    value="{{ $data['text'] }}"
-    placeholder="{{ xe_trans($config->get('label')) }}"
-    data-valid-name="{{ xe_trans($config->get('label')) }}"
+        name="{{ $key['text'] }}"
+        @class(['xe-form-control form-control __xe_df __xe_df_text __xe_df_text_'.e($config->get('id'))])
+        value="{{ $data['text'] }}"
+        placeholder="{{ $fieldLabel }}"
+        data-valid-name="{{ $fieldLabel }}"
 />

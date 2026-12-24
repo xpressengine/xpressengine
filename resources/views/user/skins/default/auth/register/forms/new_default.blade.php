@@ -11,9 +11,6 @@
 
 @inject('passwordValidator', 'xe.password.validator')
 @php
-    /**
-     * @var mixed $oldEmail
-     */
     $oldEmail = old('email');
 @endphp
 
@@ -40,9 +37,6 @@
 {{-- loginId --}}
 @if (app(UserHandler::class)->isUseLoginId() === true)
     @php
-        /**
-         * @var mixed $oldLoginId
-         */
         $oldLoginId = old('login_id');
     @endphp
 
@@ -68,9 +62,6 @@
 {{-- display_name --}}
 @if (app(ConfigManager::class)->getVal('user.register.use_display_name') === true)
     @php
-        /**
-         * @var mixed $oldDisplayName
-         */
         $oldDisplayName = old('display_name');
     @endphp
 
@@ -81,14 +72,16 @@
 
         <div class="xu-form-group__box">
             <input
-                type="text"
-                id="f-name"
-                class="xe-form-control xu-form-group__control"
-                    placeholder="{{ xe_trans('xe::enterDisplayName', ['displayNameCaption' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'))]) }}"
-                name="display_name"
-                value="{{ is_string($oldDisplayName) ? $oldDisplayName : '' }}"
-                required
-                data-valid-name="{{ xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')) }}"
+                    type="text"
+                    id="f-name"
+                    class="xe-form-control xu-form-group__control"
+                    placeholder="{{ xe_trans('xe::enterDisplayName', [
+                        'displayNameCaption' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')),
+                    ]) }}"
+                    name="display_name"
+                    value="{{ is_string($oldDisplayName) ? $oldDisplayName : '' }}"
+                    required
+                    data-valid-name="{{ xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')) }}"
             />
         </div>
     </div>
@@ -119,15 +112,22 @@
 <script>
     $(function () {
         $('.__xe-toggle-password').on('click', function () {
-            const $self = $(this)
-            const $prev = $self.prev()
+            const $self = $(this);
+            const $prev = $self.prev();
+
             if ($prev.attr('type') === 'password') {
-                $prev.attr('type', 'text')
-                $self.find('i').addClass('xi-eye-off').removeClass('xi-eye')
+                $prev.attr('type', 'text');
+                $self
+                    .find('i')
+                    .addClass('xi-eye-off')
+                    .removeClass('xi-eye');
             } else {
-                $prev.attr('type', 'password')
-                $self.find('i').addClass('xi-eye').removeClass('xi-eye-off')
+                $prev.attr('type', 'password');
+                $self
+                    .find('i')
+                    .addClass('xi-eye')
+                    .removeClass('xi-eye-off');
             }
-        })
-    })
+        });
+    });
 </script>

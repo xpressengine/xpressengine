@@ -58,34 +58,36 @@
 
 <script>
     jQuery(function ($) {
-        $('[data-selector]').filter(function () {
-            return $(this).attr('data-selector') === {{ Js::from((string) $selector) }};
-        }).colorpicker({
-            customClass: 'colorpicker-2x',
-            align: 'left',
-            colorSelectors: {
-                '#000000': '#000000',     //black
-                '#ffffff': '#ffffff',     //white
-                '#FF0000': '#FF0000',       //red
-                '#777777': '#777777',   //default
-                '#337ab7': '#337ab7',   //primary
-                '#5cb85c': '#5cb85c',   //success
-                '#5bc0de': '#5bc0de',      //info
-                '#f0ad4e': '#f0ad4e',   //warning
-                '#d9534f': '#d9534f'     //danger
+      $('[data-selector]')
+        .filter(function () {
+          return $(this).attr('data-selector') === {{ Js::from((string) $selector) }};
+        })
+        .colorpicker({
+          customClass: 'colorpicker-2x',
+          align: 'left',
+          colorSelectors: {
+            '#000000': '#000000', //black
+            '#ffffff': '#ffffff', //white
+            '#FF0000': '#FF0000', //red
+            '#777777': '#777777', //default
+            '#337ab7': '#337ab7', //primary
+            '#5cb85c': '#5cb85c', //success
+            '#5bc0de': '#5bc0de', //info
+            '#f0ad4e': '#f0ad4e', //warning
+            '#d9534f': '#d9534f', //danger
+          },
+          sliders: {
+            saturation: {
+              maxLeft: 200,
+              maxTop: 200,
             },
-            sliders: {
-                saturation: {
-                    maxLeft: 200,
-                    maxTop: 200
-                },
-                hue: {
-                    maxTop: 200
-                },
-                alpha: {
-                    maxTop: 200
-                }
-            }
+            hue: {
+              maxTop: 200,
+            },
+            alpha: {
+              maxTop: 200,
+            },
+          },
         });
     });
 </script>
