@@ -51,8 +51,7 @@ final class ComposerRouteCacheTest extends TestCase
     public function test_autoload_dump_removes_routes_without_booting(
         ?string $dotenvPath,
         bool $insideArtisan,
-    ): void
-    {
+    ): void {
         $cwd = getcwd();
 
         self::assertIsString($cwd);

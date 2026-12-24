@@ -24,7 +24,9 @@ final class EditorFileRequest extends XeFormRequest
     {
         $id = $this->route('id');
 
-        return ['fileId' => filled($id) ? $id : $this->input('fileId')];
+        return [
+            'fileId' => filled($id) ? $id : $this->input('fileId'),
+        ];
     }
 
     public function rules(): array

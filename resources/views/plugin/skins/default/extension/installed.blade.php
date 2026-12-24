@@ -37,6 +37,7 @@
                 name="status"
                 value="{{ GlobalRequest::query('status') }}"
         />
+
         <input
                 type="hidden"
                 name="component"
@@ -60,6 +61,7 @@
                             {{ xe_trans('xe::all') }}
                         </a>
                     </li>
+
                     <li
                             @class(['on' => Request::query('status') === 'activated'])
                             role="presentation"
@@ -75,6 +77,7 @@
                             {{ xe_trans('xe::active') }}
                         </a>
                     </li>
+
                     <li
                             @class(['on' => Request::query('status') === 'deactivated'])
                             role="presentation"
@@ -135,25 +138,36 @@
                                 </button>
                             </div>
                         </div>
+
                         <div class="pull-right text-align--right">
                             <div class="search-btn-group">
                                 <a
                                         href="{{ route('settings.plugins.manage.make.plugin') }}"
                                         class="xe-btn xe-btn-primary __xe_make_plugin"
-                                ><i class="xi-puzzle"></i> {{ xe_trans('xe::plugin') }}
-                                    {{ xe_trans('xe::create') }}</a>
+                                >
+                                    <i class="xi-puzzle"></i>
+                                    {{ xe_trans('xe::plugin') }}
+                                    {{ xe_trans('xe::create') }}
+                                </a>
 
                                 <a
                                         href="{{ route('settings.plugins.manage.make.theme') }}"
                                         class="xe-btn __xe_make_theme"
-                                ><i class="xi-layout-snb-o"></i> {{ xe_trans('xe::theme') }}
-                                    {{ xe_trans('xe::create') }}</a>
+                                >
+                                    <i class="xi-layout-snb-o"></i>
+                                    {{ xe_trans('xe::theme') }}
+                                    {{ xe_trans('xe::create') }}
+                                </a>
 
                                 <a
                                         href="{{ route('settings.plugins.manage.make.skin') }}"
                                         class="xe-btn __xe_make_skin"
-                                ><i class="xi-paper-o"></i> {{ xe_trans('xe::skin') }}
-                                    {{ xe_trans('xe::create') }}</a>
+                                >
+                                    <i class="xi-paper-o"></i>
+
+                                    {{ xe_trans('xe::skin') }}
+                                    {{ xe_trans('xe::create') }}
+                                </a>
                             </div>
 
                             <div class="input-group search-group">
@@ -172,15 +186,19 @@
                                                 {{ xe_trans('xe::supportingComponents') }}
                                             @endif
                                         </span>
+
                                         <span class="caret"></span>
                                     </button>
+
                                     <ul class="dropdown-menu __component_list" role="menu">
                                         <li>
-                                            <a href="#" data-value="">{{ xe_trans('xe::all') }}</a>
+                                            <a href="#" data-value="">
+                                                {{ xe_trans('xe::all') }}
+                                            </a>
                                         </li>
+
                                         @foreach ($componentTypes as $key => $component)
-                                            <li
-                                                    @class(['active' => Request::query('component') == $key])>
+                                            <li@class(['active' => Request::query('component') == $key])>
                                                 <a href="#" data-value="{{ $key }}">
                                                     {{ $component }}
                                                 </a>
@@ -188,6 +206,7 @@
                                         @endforeach
                                     </ul>
                                 </div>
+
                                 <div class="search-input-group">
                                     <input
                                             type="text"
@@ -205,11 +224,15 @@
                                                 style="right: 11px; height: 26px"
                                                 aria-label="{{ xe_trans('xe::search') }} {{ xe_trans('xe::delete') }}"
                                         >
-                                            <i class="xi-close"></i><span
-                                                    class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                            <i class="xi-close"></i>
+
+                                            <span class="sr-only">
+                                                {{ xe_trans('xe::search') }}
+                                            </span>
                                         </a>
                                     @endif
                                 </div>
+
                                 <span class="input-group-btn">
                                     <button
                                             type="submit"
@@ -238,7 +261,6 @@
             </div>
         </div>
     </div>
-
 </div>
 
 <form

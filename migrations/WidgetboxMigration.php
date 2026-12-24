@@ -124,16 +124,19 @@ class WidgetboxMigration extends Migration
             'site_key',
             'id',
         ], 'primary')) {
-            Schema::table('widgetbox', function (Blueprint $table) {
-                if (Schema::hasIndex('widgetbox', 'primary', 'primary')) {
-                    $table->dropPrimary();
+            Schema::table(
+                'widgetbox',
+                function (Blueprint $table) {
+                    if (Schema::hasIndex('widgetbox', 'primary', 'primary')) {
+                        $table->dropPrimary();
+                    }
+    
+                    $table->primary([
+                        'site_key',
+                        'id',
+                    ]);
                 }
-
-                $table->primary([
-                    'site_key',
-                    'id',
-                ]);
-            });
+            );
         }
 
         $this->ensureLookupIndexes(self::WIDGETBOX_HISTORY_TABLE);

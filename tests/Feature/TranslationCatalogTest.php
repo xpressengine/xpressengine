@@ -260,6 +260,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
         try {
             $application = new Application(dirname($this->directory, 3));
+
             foreach (['path.plugins', ConfigManager::class, DatabaseHandler::class] as $key) {
                 $application->instance($key, $this->app->make($key));
             }
@@ -304,6 +305,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $this->writeCatalog(['label' => ['en' => 'Label']]);
         $user = dirname($this->directory, 2).'/user';
         rename(dirname($this->directory), $user);
+
         $this->expectException(LogicException::class);
         XeLang::catalog('user', $user.'/langs')->sync();
     }
@@ -314,6 +316,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $this->writeCatalog(['post.write' => ['ko' => '작성']]);
         file_put_contents(dirname($this->directory).'/outside.php', '<?php throw new RuntimeException;');
         symlink('../outside.php', $this->directory.'/linked.php');
+
         $this->expectException(LogicException::class);
         $this->catalog()->sync();
     }
@@ -339,13 +342,13 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $root = realpath(sys_get_temp_dir()).'/translation-catalog-'.bin2hex(random_bytes(8));
         $this->app->instance('path.plugins', $root.'/plugins');
         $this->directory = $root.'/plugins/'.self::NAMESPACE.'/langs';
-        (new Filesystem)->makeDirectory($this->directory, 0700, true);
+        (new Filesystem())->makeDirectory($this->directory, 0700, true);
     }
 
     protected function tearDown(): void
     {
         try {
-            (new Filesystem)->deleteDirectory(dirname($this->directory, 3));
+            (new Filesystem())->deleteDirectory(dirname($this->directory, 3));
         } finally {
             parent::tearDown();
         }

@@ -46,6 +46,10 @@ class DraftContentRequest extends FormRequest
 
     public function body(): array
     {
-        return $this->except(static::UPDATING ? ['_token', 'rep'] : ['_token', 'rep', 'key']);
+        return $this->except(
+            static::UPDATING
+                ? ['_token', 'rep']
+                : ['_token', 'rep', 'key'],
+        );
     }
 }

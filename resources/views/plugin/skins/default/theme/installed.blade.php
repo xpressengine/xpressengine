@@ -53,6 +53,7 @@
                                 {{ xe_trans('xe::all') }}
                             </a>
                         </li>
+
                         <li
                                 @class(['on' => Request::query('status') === 'activated'])
                                 role="presentation"
@@ -68,6 +69,7 @@
                                 {{ xe_trans('xe::active') }}
                             </a>
                         </li>
+
                         <li
                                 @class(['on' => Request::query('status') === 'deactivated'])
                                 role="presentation"
@@ -146,6 +148,7 @@
                                                 value="{{ GlobalRequest::query('query') }}"
                                                 aria-label="{{ xe_trans('xe::search') }}"
                                         />
+
                                         @if (GlobalRequest::query('query'))
                                             <a
                                                     class="btn-link"
@@ -153,11 +156,15 @@
                                                     style="right: 11px; height: 26px"
                                                     aria-label="{{ xe_trans('xe::search') }} {{ xe_trans('xe::delete') }}"
                                             >
-                                                <i class="xi-close"></i><span
-                                                    class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                                <i class="xi-close"></i>
+
+                                                <span class="sr-only">
+                                                    {{ xe_trans('xe::search') }}
+                                                </span>
                                             </a>
                                         @endif
                                     </div>
+
                                     <span class="input-group-btn">
                                         <button
                                                 type="submit"

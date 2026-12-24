@@ -26,14 +26,18 @@ final class RegisterAdditionalInfoRequest extends FormRequest
 
             $rules = explode('|', implode('|', $field->getRules()));
 
-            return in_array('required', array_map(Str::snake(...), $rules), true);
+            return in_array(
+                'required',
+                array_map(Str::snake(...), $rules),
+                true,
+            );
         });
     }
 
     public function fieldRules(Collection $fields): array
     {
         $rules = $fields->map(
-            fn($field) => $field->getRules()
+            fn ($field) => $field->getRules(),
         )->collapse()->all();
 
         $rules = array_diff_key(

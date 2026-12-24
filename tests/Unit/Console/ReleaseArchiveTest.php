@@ -105,6 +105,7 @@ final class ReleaseArchiveTest extends TestCase
         }
 
         self::assertFileDoesNotExist($file);
+
         self::assertFileDoesNotExist($this->directory.'/destination/normal.txt');
     }
 
@@ -131,12 +132,12 @@ final class ReleaseArchiveTest extends TestCase
 
         self::assertSame(
             'apache',
-            file_get_contents($this->directory.'/destination/.htaccess')
+            file_get_contents($this->directory.'/destination/.htaccess'),
         );
         self::assertSame('iis', file_get_contents($this->directory.'/destination/web.config'));
         self::assertSame(
             'template',
-            file_get_contents($this->directory.'/destination/.env.example')
+            file_get_contents($this->directory.'/destination/.env.example'),
         );
     }
 
@@ -238,7 +239,7 @@ final class ReleaseArchiveTest extends TestCase
         $this->assertInstanceOf(RuntimeException::class, $error);
 
         $this->assertStringContainsString('Unsafe zip entry', $error->getMessage());
-        $this->assertSame([], (new Filesystem)->allFiles($this->directory.'/destination'));
+        $this->assertSame([], (new Filesystem())->allFiles($this->directory.'/destination'));
         $this->assertFileDoesNotExist($file);
     }
 
@@ -268,7 +269,7 @@ final class ReleaseArchiveTest extends TestCase
             self::assertStringContainsString('Unsafe zip entry', $exception->getMessage());
         }
 
-        self::assertSame([], (new Filesystem)->allFiles($this->directory.'/destination'));
+        self::assertSame([], (new Filesystem())->allFiles($this->directory.'/destination'));
     }
 
     public function test_existing_directory_link_is_rejected_before_any_writes(): void
@@ -294,6 +295,7 @@ final class ReleaseArchiveTest extends TestCase
         }
 
         self::assertFileDoesNotExist($outside.'/file.txt');
+
         self::assertFileDoesNotExist($this->directory.'/destination/first.txt');
     }
 
@@ -406,6 +408,7 @@ final class ReleaseArchiveTest extends TestCase
         }
 
         self::assertFileDoesNotExist($this->directory.'/destination/first.txt');
+
         self::assertFileDoesNotExist($file);
     }
 
@@ -446,6 +449,7 @@ final class ReleaseArchiveTest extends TestCase
         }
 
         self::assertFileDoesNotExist($this->directory.'/destination/first.txt');
+
         self::assertFileDoesNotExist($file);
     }
 
@@ -467,7 +471,7 @@ final class ReleaseArchiveTest extends TestCase
     {
         Container::setInstance($this->previousContainer);
 
-        (new Filesystem)->deleteDirectory($this->directory);
+        (new Filesystem())->deleteDirectory($this->directory);
 
         parent::tearDown();
     }

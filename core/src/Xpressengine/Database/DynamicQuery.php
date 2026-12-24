@@ -405,8 +405,12 @@ class DynamicQuery extends Builder
     }
 
     #[Override]
-    public function simplePaginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
-    {
+    public function simplePaginate(
+        $perPage = 15,
+        $columns = ['*'],
+        $pageName = 'page',
+        $page = null
+    ) {
         $proxy = $this->preparePagination();
 
         try {

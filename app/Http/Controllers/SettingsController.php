@@ -120,7 +120,10 @@ final class SettingsController extends Controller
                 $permission = $permissionHandler->get('settings.'.$item['id']);
 
                 if ($permission === null) {
-                    $permission = $permissionHandler->register('settings.'.$item['id'], new Grant);
+                    $permission = $permissionHandler->register(
+                        'settings.'.$item['id'],
+                        new Grant()
+                    );
                 }
                 $item['id'] = 'settings.'.$item['id'];
                 $item['permission'] = $permission;

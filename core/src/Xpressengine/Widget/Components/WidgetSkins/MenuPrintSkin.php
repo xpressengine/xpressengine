@@ -38,9 +38,9 @@ final class MenuPrintSkin extends GenericSkin
      */
     private const string COMPONENT_DESCRIPTION = '';
 
-     /**
-      * GenericSkin이 렌더링할 Blade view namespace다.
-      */
+    /**
+     * GenericSkin이 렌더링할 Blade view namespace다.
+     */
     private const string VIEW_PATH = 'widget.widgets.menuPrint';
 
     /**

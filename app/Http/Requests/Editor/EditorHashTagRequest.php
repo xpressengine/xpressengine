@@ -35,6 +35,9 @@ final class EditorHashTagRequest extends FormRequest
 
     public function validationData(): array
     {
-        return ['string' => $this->query('string'), 'instance_id' => $this->input('instance_id')];
+        return [
+            'string' => $this->query('string'),
+            'instance_id' => $this->input('instance_id'),
+        ];
     }
 }

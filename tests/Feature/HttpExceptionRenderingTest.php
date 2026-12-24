@@ -71,8 +71,7 @@ final class HttpExceptionRenderingTest extends TestCase
         bool|string $debug,
         int $status,
         bool $hasTrace,
-    ): void
-    {
+    ): void {
         config([
             'app.debug' => $debug,
             'view.error.theme' => false,

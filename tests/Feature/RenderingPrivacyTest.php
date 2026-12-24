@@ -157,8 +157,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
         bool $debug,
         string $rating,
         bool $visible,
-    ): void
-    {
+    ): void {
         $this->app['config']->set('app.debug', $debug);
 
         /** @var UserInterface&MockInterface $user */

@@ -77,14 +77,17 @@ abstract class GenericTheme extends AbstractTheme
     public static function view(string $view): string
     {
         $name = self::makeViewName($view);
-        view()->composer($name, static function (View $view): void {
-            $path = realpath($view->getPath());
-            $handler = app(ThemeHandler::class);
-
-            if (is_string($path) && $handler->hasCache($path)) {
-                $view->setPath($handler->getCacheFilePath($path));
+        view()->composer(
+            $name,
+            static function (View $view): void {
+                $path = realpath($view->getPath());
+                $handler = app(ThemeHandler::class);
+    
+                if (is_string($path) && $handler->hasCache($path)) {
+                    $view->setPath($handler->getCacheFilePath($path));
+                }
             }
-        });
+        );
 
         return $name;
     }

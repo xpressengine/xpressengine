@@ -64,7 +64,8 @@ final class UserModelTest extends TestCase
         parent::setUp();
 
         $app = new Application(dirname(__DIR__, 3));
-        $app->instance(DynamicFieldHandler::class, new class {
+        $app->instance(DynamicFieldHandler::class, new class()
+        {
             public function getDynamicAttributes(): array
             {
                 return [];

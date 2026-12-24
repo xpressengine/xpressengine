@@ -15,8 +15,11 @@ final class TranslationCatalog
     private const string SITE = 'default';
 
     private readonly array $messages;
+
     private readonly array $defaults;
+
     private readonly string $revision;
+
     private array $previous = [];
 
     public function __construct(
@@ -26,6 +29,7 @@ final class TranslationCatalog
     ) {
         $this->messages = $this->load($directory);
         $defaults = [];
+
         foreach ($this->messages as $item => $lines) {
             foreach ($lines as $locale => $value) {
                 $defaults[$item][$locale] = hash('sha256', $value);
@@ -120,6 +124,7 @@ final class TranslationCatalog
             foreach (array_chunk($missing, 100) as $batch) {
                 $db->table('translation')->insert($batch);
             }
+
             if (! $this->matches($state)) {
                 app(ConfigManager::class)->set($this->namespace.'-translation', [
                     'revision' => $this->revision,
@@ -143,7 +148,8 @@ final class TranslationCatalog
 
     private function matches(array $state): bool
     {
-        return ($state['revision'] ?? null) === $this->revision && ($state['defaults'] ?? null) === $this->defaults;
+        return ($state['revision'] ?? null) === $this->revision
+            && ($state['defaults'] ?? null) === $this->defaults;
     }
 
     private function wasDefault(array $state, string $item, string $locale, string $stored): bool

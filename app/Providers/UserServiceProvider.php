@@ -281,9 +281,12 @@ class UserServiceProvider extends ServiceProvider
      */
     protected function registerUserRepository()
     {
-        $this->app->singleton(UserRepositoryInterface::class, function ($app) {
-            return new UserRepository;
-        });
+        $this->app->singleton(
+            UserRepositoryInterface::class,
+            function ($app) {
+                return new UserRepository();
+            }
+        );
 
         $this->app->alias(UserRepositoryInterface::class, 'xe.users');
     }
@@ -295,9 +298,12 @@ class UserServiceProvider extends ServiceProvider
      */
     protected function registerGroupRepository()
     {
-        $this->app->singleton(UserGroupRepositoryInterface::class, function ($app) {
-            return new UserGroupRepository;
-        });
+        $this->app->singleton(
+            UserGroupRepositoryInterface::class,
+            function ($app) {
+                return new UserGroupRepository();
+            }
+        );
 
         $this->app->alias(UserGroupRepositoryInterface::class, 'xe.user.groups');
     }
@@ -394,9 +400,12 @@ class UserServiceProvider extends ServiceProvider
      */
     protected function registerUserRegisterHandler()
     {
-        $this->app->singleton(UserRegisterHandler::class, function () {
-            return new UserRegisterHandler;
-        });
+        $this->app->singleton(
+            UserRegisterHandler::class,
+            function () {
+                return new UserRegisterHandler();
+            }
+        );
 
         $this->app->alias(UserRegisterHandler::class, 'xe.user_register');
     }
@@ -499,9 +508,12 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerAccountRepository()
     {
-        $this->app->singleton(UserAccountRepositoryInterface::class, function ($app) {
-            return new UserAccountRepository;
-        });
+        $this->app->singleton(
+            UserAccountRepositoryInterface::class,
+            function ($app) {
+                return new UserAccountRepository();
+            }
+        );
 
         $this->app->alias(UserAccountRepositoryInterface::class, 'xe.user.accounts');
     }
@@ -513,15 +525,21 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerMailRepository()
     {
-        $this->app->singleton(UserEmailRepositoryInterface::class, function ($app) {
-            return new UserEmailRepository;
-        });
+        $this->app->singleton(
+            UserEmailRepositoryInterface::class,
+            function ($app) {
+                return new UserEmailRepository();
+            }
+        );
 
         $this->app->alias(UserEmailRepositoryInterface::class, 'xe.user.emails');
 
-        $this->app->singleton(PendingEmailRepositoryInterface::class, function ($app) {
-            return new PendingEmailRepository;
-        });
+        $this->app->singleton(
+            PendingEmailRepositoryInterface::class,
+            function ($app) {
+                return new PendingEmailRepository();
+            }
+        );
 
         $this->app->alias(PendingEmailRepositoryInterface::class, 'xe.user.pendingEmails');
     }
@@ -533,9 +551,12 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerTermsRepository()
     {
-        $this->app->singleton(TermsRepository::class, function ($app) {
-            return new TermsRepository;
-        });
+        $this->app->singleton(
+            TermsRepository::class,
+            function ($app) {
+                return new TermsRepository();
+            }
+        );
     }
 
     /**

@@ -360,6 +360,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! is_dir($path)) {
             return;
         }
+
         $langData = new LangData();
 
         foreach (scandir($path) ?: [] as $entry) {
@@ -396,6 +397,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! is_dir($path)) {
             return;
         }
+
         $langData = new LaravelLangData();
 
         foreach (scandir($path) ?: [] as $entry) {

@@ -69,7 +69,8 @@ final class ExternalSecretTraceTest extends TestCase
 
     private function unavailableStore(): PluginProvider
     {
-        return new PluginProvider(new class {
+        return new PluginProvider(new class()
+        {
             public function __toString(): string
             {
                 throw new RuntimeException('Stop before HTTP transport.');

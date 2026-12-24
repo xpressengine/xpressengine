@@ -578,11 +578,14 @@ abstract class AbstractType implements ComponentInterface
                 throw new Exceptions\AlreadyExistColumnException();
             }
         }
-        $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
-            foreach ($self->getColumns() as $column) {
-                $column->add($table, $self->config->get('id'));
+        $this->handler->connection()->getSchemaBuilder()->table(
+            $tableName,
+            function (Blueprint $table) use ($self) {
+                foreach ($self->getColumns() as $column) {
+                    $column->add($table, $self->config->get('id'));
+                }
             }
-        });
+        );
     }
 
     protected function createFieldRevision()
@@ -601,11 +604,14 @@ abstract class AbstractType implements ComponentInterface
                     throw new Exceptions\AlreadyExistColumnException();
                 }
             }
-            $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
-                foreach ($self->getColumns() as $column) {
-                    $column->add($table, $self->config->get('id'));
+            $this->handler->connection()->getSchemaBuilder()->table(
+                $tableName,
+                function (Blueprint $table) use ($self) {
+                    foreach ($self->getColumns() as $column) {
+                        $column->add($table, $self->config->get('id'));
+                    }
                 }
-            });
+            );
         }
     }
 
@@ -645,11 +651,14 @@ abstract class AbstractType implements ComponentInterface
                 throw new Exceptions\AlreadyExistColumnException();
             }
         }
-        $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
-            foreach ($self->getColumns() as $column) {
-                $column->drop($table, $self->config->get('id'));
+        $this->handler->connection()->getSchemaBuilder()->table(
+            $tableName,
+            function (Blueprint $table) use ($self) {
+                foreach ($self->getColumns() as $column) {
+                    $column->drop($table, $self->config->get('id'));
+                }
             }
-        });
+        );
 
         if ($this->config->get('revision') == true) {
             $tableName = $this->handler->getConfigHandler()->getRevisionTableName($this->config);
@@ -663,11 +672,14 @@ abstract class AbstractType implements ComponentInterface
                     throw new Exceptions\AlreadyExistColumnException();
                 }
             }
-            $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
-                foreach ($self->getColumns() as $column) {
-                    $column->drop($table);
+            $this->handler->connection()->getSchemaBuilder()->table(
+                $tableName,
+                function (Blueprint $table) use ($self) {
+                    foreach ($self->getColumns() as $column) {
+                        $column->drop($table);
+                    }
                 }
-            });
+            );
         }
     }
 
@@ -688,6 +700,7 @@ abstract class AbstractType implements ComponentInterface
         if ($this->handler->hasExistsTableName($tableName)) {
             return true;
         }
+
         $isExists = $this->handler->connection()->getSchemaBuilder()->hasTable($tableName);
 
         if ($isExists) {

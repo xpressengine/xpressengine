@@ -32,9 +32,13 @@ final class EditorFileUploadRequest extends FormRequest
 
         $instanceId = $this->route('instanceId');
         $this->editor = $editorHandler->get($instanceId);
-        $permission = new PermissionInstance($editorHandler->getPermKey($instanceId));
 
-        return $this->editor->getConfig()->get('uploadActive') && ! Gate::denies('upload', $permission);
+        $permission = new PermissionInstance(
+            $editorHandler->getPermKey($instanceId),
+        );
+
+        return $this->editor->getConfig()->get('uploadActive')
+            && ! Gate::denies('upload', $permission);
     }
 
     protected function failedAuthorization(): never
@@ -44,7 +48,9 @@ final class EditorFileUploadRequest extends FormRequest
 
     public function validationData(): array
     {
-        return ['file' => $this->file('file') ?? $this->file('image')];
+        return [
+            'file' => $this->file('file') ?? $this->file('image'),
+        ];
     }
 
     public function rules(): array

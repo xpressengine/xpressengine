@@ -20,6 +20,8 @@ final class AddMailRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['address' => xe_trans('xe::email')];
+        return [
+            'address' => xe_trans('xe::email'),
+        ];
     }
 }

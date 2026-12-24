@@ -134,7 +134,12 @@ final class StorageSpace extends AbstractWidget
      *     }>,
      *     total: array{bytes: int|float, count: int|float},
      *     siteTotalBytes: int|float,
-     *     systemDisk: array{total: int|float, free: int|float, used: int|float, percentage: int|float}
+     *     systemDisk: array{
+     *         total: int|float,
+     *         free: int|float,
+     *         used: int|float,
+     *         percentage: int|float
+     *     }
      * }
      */
     private function buildViewData(): array

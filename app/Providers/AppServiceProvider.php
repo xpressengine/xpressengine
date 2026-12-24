@@ -39,9 +39,12 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->registerLoginLogListener();
 
-        $this->app->singleton(OperationErrorClassifier::class, function () {
-            return new OperationErrorClassifier;
-        });
+        $this->app->singleton(
+            OperationErrorClassifier::class,
+            function () {
+                return new OperationErrorClassifier();
+            }
+        );
     }
 
     public function boot(): void

@@ -104,7 +104,7 @@ final class PluginEntity implements Arrayable, Jsonable
         $this->registerPluginAutoload();
         require_once $pluginFilePath;
 
-        $this->object = new $this->class;
+        $this->object = new $this->class();
 
         return $this->object;
     }
@@ -662,6 +662,7 @@ final class PluginEntity implements Arrayable, Jsonable
             if (! is_string($path)) {
                 continue;
             }
+
             $resolved = $this->resolveAutoloadPath($pluginDirectoryPath, $path);
 
             if ($resolved !== null) {

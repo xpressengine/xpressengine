@@ -203,7 +203,7 @@ final class OperationRecoveryTest extends TestCase
 
         $this->assertSame(
             $replacement,
-            file_get_contents($this->directory.'/app/operations.json')
+            file_get_contents($this->directory.'/app/operations.json'),
         );
     }
 
@@ -241,7 +241,7 @@ final class OperationRecoveryTest extends TestCase
 
         $this->assertSame(
             $original,
-            file_get_contents($this->directory.'/app/operations.json')
+            file_get_contents($this->directory.'/app/operations.json'),
         );
     }
 
@@ -271,7 +271,7 @@ final class OperationRecoveryTest extends TestCase
 
         $this->assertSame(
             $original,
-            file_get_contents($this->directory.'/app/operations.json')
+            file_get_contents($this->directory.'/app/operations.json'),
         );
 
         $this->withSession(['_token' => 'operation-csrf'])->postJson($url, [
@@ -310,7 +310,7 @@ final class OperationRecoveryTest extends TestCase
         $this->assertSame(1, $reset->execute([], ['interactive' => false]));
         $this->assertSame(
             $original,
-            file_get_contents($this->directory.'/app/operations.json')
+            file_get_contents($this->directory.'/app/operations.json'),
         );
         $this->assertSame(0, $reset->execute(['--force' => true]));
         $this->assertSame(1, $reset->execute(['--force' => true]));
@@ -339,7 +339,7 @@ final class OperationRecoveryTest extends TestCase
         );
         $this->assertSame(
             '{"lock":',
-            file_get_contents($this->directory.'/app/operations.json')
+            file_get_contents($this->directory.'/app/operations.json'),
         );
 
         $this->admin();
@@ -509,7 +509,7 @@ final class OperationRecoveryTest extends TestCase
     {
         $this->app->useStoragePath($this->storage);
 
-        (new Filesystem)->deleteDirectory($this->directory);
+        (new Filesystem())->deleteDirectory($this->directory);
 
         parent::tearDown();
     }

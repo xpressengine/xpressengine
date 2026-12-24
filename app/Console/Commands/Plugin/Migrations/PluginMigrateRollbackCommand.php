@@ -69,20 +69,23 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
             return self::FAILURE;
         }
 
-        $this->migrator->usingConnection($this->getDatabaseConnection(), function () {
-            if (! $this->migrator->repositoryExists()) {
-                $this->components->info('Migration table not found.');
-
-                return;
+        $this->migrator->usingConnection(
+            $this->getDatabaseConnection(),
+            function () {
+                if (! $this->migrator->repositoryExists()) {
+                    $this->components->info('Migration table not found.');
+    
+                    return;
+                }
+    
+                $paths = $this->getMigrationPaths();
+                $this->migrator->setOutput($this->output)->rollbackForPlugin(
+                    $paths,
+                    $this->getRollbackOptions(),
+                    array_keys($this->migrator->getMigrationFiles($paths)),
+                );
             }
-
-            $paths = $this->getMigrationPaths();
-            $this->migrator->setOutput($this->output)->rollbackForPlugin(
-                $paths,
-                $this->getRollbackOptions(),
-                array_keys($this->migrator->getMigrationFiles($paths)),
-            );
-        });
+        );
 
         return self::SUCCESS;
     }

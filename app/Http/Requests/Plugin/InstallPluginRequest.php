@@ -33,6 +33,8 @@ final class InstallPluginRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['pluginId.required' => xe_trans('xe::noPluginsSelected')];
+        return [
+            'pluginId.required' => xe_trans('xe::noPluginsSelected'),
+        ];
     }
 }

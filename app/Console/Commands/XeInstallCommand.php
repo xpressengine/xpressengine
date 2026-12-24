@@ -896,22 +896,25 @@ final class XeInstallCommand extends Command
      */
     private function validateDatabaseConnection(#[SensitiveParameter] array $dbInfo): void
     {
-        $this->components->task('Validate database connection', function () use ($dbInfo): bool {
-            try {
-                new PDO(
-                    dsn: $this->buildDatabaseDsn($dbInfo),
-                    username: $dbInfo['username'],
-                    password: $dbInfo['password'] ?? null,
-                    options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
-                );
-            } catch (Exception $e) {
-                $this->components->error('Connection failed. Check your database: '.$e->getMessage());
-
-                throw $e;
+        $this->components->task(
+            'Validate database connection',
+            function () use ($dbInfo): bool {
+                try {
+                    new PDO(
+                        dsn: $this->buildDatabaseDsn($dbInfo),
+                        username: $dbInfo['username'],
+                        password: $dbInfo['password'] ?? null,
+                        options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+                    );
+                } catch (Exception $e) {
+                    $this->components->error('Connection failed. Check your database: '.$e->getMessage());
+    
+                    throw $e;
+                }
+    
+                return true;
             }
-
-            return true;
-        });
+        );
     }
 
     /**

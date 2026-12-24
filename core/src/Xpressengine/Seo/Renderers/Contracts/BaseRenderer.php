@@ -94,7 +94,13 @@ abstract class BaseRenderer implements Renderer
             }
 
             if ($key === 'images' && is_array($renderData[$key])) {
-                /** @var array<int, array{url: string, width?: int|null, height?: int|null}> $images */
+                /**
+                 * @var array<int, array{
+                 *     url: string,
+                 *     width?: int|null,
+                 *     height?: int|null
+                 * }> $images
+                 */
                 $images = $renderData[$key];
 
                 $this->addMeta(

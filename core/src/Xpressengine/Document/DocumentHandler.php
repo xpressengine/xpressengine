@@ -322,7 +322,7 @@ class DocumentHandler
 
     protected function newModel()
     {
-        return new $this->model;
+        return new $this->model();
     }
 
     protected function newRevisionModel(array $attributes = [])

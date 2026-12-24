@@ -160,20 +160,24 @@ trait ArtisanBackgroundHelper
         $id = $operator->getId();
         $parameters['--operation-id'] = $id;
 
-        $this->runArtisan($command, $parameters, function (int $exitCode) use ($operator, $id, $command) {
-            if ($exitCode === 0) {
-                return;
+        $this->runArtisan(
+            $command,
+            $parameters,
+            function (int $exitCode) use ($operator, $id, $command) {
+                if ($exitCode === 0) {
+                    return;
+                }
+    
+                $logFile = 'logs/operation-'.now()->format('YmdHis-u').'-'.$id.'.log';
+    
+                if ($operator->failPending($id, $logFile)) {
+                    file_put_contents(
+                        storage_path($logFile),
+                        "Unable to start Artisan command [{$command}] (exit {$exitCode}).\n",
+                    );
+                }
             }
-
-            $logFile = 'logs/operation-'.now()->format('YmdHis-u').'-'.$id.'.log';
-
-            if ($operator->failPending($id, $logFile)) {
-                file_put_contents(
-                    storage_path($logFile),
-                    "Unable to start Artisan command [{$command}] (exit {$exitCode}).\n",
-                );
-            }
-        });
+        );
     }
 
     /**

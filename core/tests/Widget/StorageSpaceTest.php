@@ -65,7 +65,12 @@ final class StorageSpaceTest extends TestCase
          *     }>,
          *     total: array{bytes: int|float, count: int|float},
          *     siteTotalBytes: int|float,
-         *     systemDisk: array{total: int|float, free: int|float, used: int|float, percentage: int|float}
+         *     systemDisk: array{
+         *         total: int|float,
+         *         free: int|float,
+         *         used: int|float,
+         *         percentage: int|float
+         *     }
          * } $payload
          */
         $payload = $method->invoke($widget);

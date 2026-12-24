@@ -55,10 +55,13 @@ final class SiteHostUpdateCommand extends Command
         $siteKey = $this->getSiteKeyOption();
 
         if ($siteKey === '') {
-            $this->components->error('The site key must not be empty.');
+            $this->components->error(
+                'The site key must not be empty.',
+            );
 
             return self::FAILURE;
         }
+
         $host = $this->getHostOption();
 
         try {

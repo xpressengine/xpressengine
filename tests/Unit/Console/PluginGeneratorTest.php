@@ -74,7 +74,7 @@ final class PluginGeneratorTest extends TestCase
         $this->app->useStoragePath($this->root.'/storage');
         $this->app->instance(
             Operator::class,
-            new Operator($this->root.'/storage/operations.json')
+            new Operator($this->root.'/storage/operations.json'),
         );
         /** @var PluginHandler&MockInterface $handler */
         $handler = $this->app->make(PluginHandler::class);
@@ -548,10 +548,12 @@ final class PluginGeneratorTest extends TestCase
             new PluginMakeContext($handler, $this->files),
         );
 
-        foreach ([
-            'fixture' => $this->root,
-            'other' => $otherRoot,
-        ] as $id => $root) {
+        foreach (
+            [
+                'fixture' => $this->root,
+                'other' => $otherRoot,
+            ] as $id => $root
+        ) {
             $this->artisan('plugin:make:mail', [
                 'plugin' => $id,
                 'name' => 'Notice',
@@ -626,7 +628,7 @@ final class PluginGeneratorTest extends TestCase
         $this->assertFileExists($this->root.'/src/Http/Requests/StoreArticleRequest.php');
         $this->assertFileExists($this->root.'/src/Policies/ArticlePolicy.php');
         $this->assertNotEmpty(
-            $this->files->glob($this->root.'/migrations/*_create_articles_table.php')
+            $this->files->glob($this->root.'/migrations/*_create_articles_table.php'),
         );
     }
 
@@ -968,10 +970,10 @@ final class PluginGeneratorTest extends TestCase
         $this->loader = function (string $class): void {
             if (str_starts_with($class, $this->namespace)) {
                 $path = $this->root.'/src/'.str_replace(
-                    '\\',
-                    '/',
-                    substr($class, strlen($this->namespace)),
-                ).'.php';
+                        '\\',
+                        '/',
+                        substr($class, strlen($this->namespace)),
+                    ).'.php';
 
                 if (is_file($path)) {
                     require_once $path;

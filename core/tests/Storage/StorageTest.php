@@ -971,7 +971,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         ] = $this->getMocks();
 
-        $keygen = new readonly class extends \Xpressengine\Keygen\Keygen
+        $keygen = new readonly class() extends \Xpressengine\Keygen\Keygen
         {
             private ArrayIterator $ids;
 

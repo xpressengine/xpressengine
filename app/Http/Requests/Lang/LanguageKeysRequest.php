@@ -33,6 +33,8 @@ final class LanguageKeysRequest extends FormRequest
     {
         $keys = $this->input('keys');
 
-        return ['keys' => is_array($keys) ? $keys : [$keys]];
+        return [
+            'keys' => is_array($keys) ? $keys : [$keys],
+        ];
     }
 }

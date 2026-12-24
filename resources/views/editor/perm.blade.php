@@ -7,7 +7,10 @@
 
 @include('editor._title')
 
-@include('editor._tab', ['_active' => 'perm', 'instanceId' => $instanceId])
+@include('editor._tab', [
+    '_active' => 'perm',
+    'instanceId' => $instanceId,
+])
 
 <div
         class="panel-group"
@@ -22,6 +25,7 @@
                 </h3>
             </div>
         </div>
+
         <div class="panel-collapse collapse in">
             <form
                     method="post"

@@ -54,7 +54,6 @@ final class BodyClass
      */
     private bool $loaded = false;
 
-
     /**
      * BodyClass 인스턴스를 생성하고
      * 즉시 해당 class 를 body class 목록에 등록한다.

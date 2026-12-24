@@ -463,7 +463,13 @@ final class ComposerFileWriter
                 dirname($temporary) !== $directory
                 || @file_put_contents($temporary, $json) !== strlen($json)
                 || ! @chmod($temporary, $mode)
-                || ! ($this->persisted === null ? @link($temporary, $path) : @rename($temporary, $path))
+                || ! ($this->persisted === null ? @link(
+                    $temporary,
+                    $path
+                ) : @rename(
+                    $temporary,
+                    $path
+                ))
             ) {
                 throw new RuntimeException("Cannot write {$this->composerFilePath}.");
             }

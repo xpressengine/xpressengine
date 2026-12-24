@@ -87,7 +87,10 @@ final class SaveMenuItemRequest extends XeFormRequest
      */
     public static function pendingItemImageIds(Request $request): array
     {
-        $ids = $request->session()->get(self::PENDING_ITEM_IMAGES_SESSION_KEY, []);
+        $ids = $request->session()->get(
+            self::PENDING_ITEM_IMAGES_SESSION_KEY,
+            [],
+        );
 
         return is_array($ids) ? array_values(array_map(
             'strval',

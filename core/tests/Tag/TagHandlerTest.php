@@ -187,8 +187,7 @@ final readonly class TagHandlerTestManageTagAction extends ManageTagAction
         string|int $taggableId,
         array $normalizedWords = [],
         ?string $instanceId = null,
-    ): EloquentCollection
-    {
+    ): EloquentCollection {
         TestCase::assertSame('taggable-id', $taggableId);
         TestCase::assertSame(['laravel'], $normalizedWords);
         TestCase::assertNull($instanceId);

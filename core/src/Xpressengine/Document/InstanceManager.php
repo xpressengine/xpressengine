@@ -121,12 +121,16 @@ class InstanceManager
         if ($table === Document::TABLE_NAME || $this->connection->getSchemaBuilder()->hasTable($table)) {
             throw new DivisionTableAlreadyExistsException();
         }
-        SchemaOperation::run($this->connection, static function ($schema) use ($table) {
-            SchemaOperation::create($schema, $table, [
-                new DocumentMigration,
-                'createDivision',
-            ]);
-        });
+
+        SchemaOperation::run(
+            $this->connection,
+            static function ($schema) use ($table) {
+                SchemaOperation::create($schema, $table, [
+                    new DocumentMigration(),
+                    'createDivision',
+                ]);
+            }
+        );
     }
 
     protected function dropDivisionTable(ConfigEntity $config)

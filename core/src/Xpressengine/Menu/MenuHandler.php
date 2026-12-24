@@ -96,7 +96,10 @@ class MenuHandler
     public function createItem(Menu $menu, array $attributes, array $menuTypeInput = [])
     {
         $model = $this->items->createModel();
-        $item = $this->items->create(array_merge($attributes, [$model->getAggregatorKeyName() => $menu->getKey()]));
+        $item = $this->items->create(array_merge(
+            $attributes,
+            [$model->getAggregatorKeyName() => $menu->getKey()]
+        ));
         $this->setHierarchy($item);
         $this->setOrder($item);
         $this->storeMenuType($item, $menuTypeInput);

@@ -181,8 +181,11 @@ final class PluginManageController extends Controller
      * @return RedirectResponse
      * @throws Exception
      */
-    public function activate(PluginSelectionRequest $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
-    {
+    public function activate(
+        PluginSelectionRequest $request,
+        PluginHandler $handler,
+        InterceptionHandler $interceptionHandler
+    ) {
         $plugins = $this->selectedPlugins($request, $handler);
 
         try {
@@ -223,8 +226,11 @@ final class PluginManageController extends Controller
      * @return RedirectResponse
      * @throws Exception
      */
-    public function deactivate(PluginSelectionRequest $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
-    {
+    public function deactivate(
+        PluginSelectionRequest $request,
+        PluginHandler $handler,
+        InterceptionHandler $interceptionHandler
+    ) {
         $plugins = $this->selectedPlugins($request, $handler);
 
         try {

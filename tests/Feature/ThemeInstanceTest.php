@@ -168,7 +168,8 @@ final class ThemeInstanceTest extends TestCase
 
     public function test_schema_settings_allow_overrides_of_stored_values(): void
     {
-        $theme = new class extends GenericTheme {
+        $theme = new class() extends GenericTheme
+        {
             protected static $id = 'theme/test@schema';
 
             protected static $info = [
@@ -225,7 +226,8 @@ final class ThemeInstanceTest extends TestCase
     public function test_selector_offers_creation_and_unconfigured_themes(): void
     {
         $configurable = new ThemeEntity(
-            new class extends FirstThemeFixture {
+            new class() extends FirstThemeFixture
+            {
                 protected static $id = 'theme/test@configurable';
 
                 public static function hasSetting()
@@ -236,13 +238,15 @@ final class ThemeInstanceTest extends TestCase
         );
 
         $plain = new ThemeEntity(
-            new class extends PlainThemeFixture {
+            new class() extends PlainThemeFixture
+            {
                 protected static $id = 'theme/test@plain';
             },
         );
 
         $blank = new ThemeEntity(
-            new class extends PlainThemeFixture {
+            new class() extends PlainThemeFixture
+            {
                 protected static $id = 'theme/test@blank';
             },
         );

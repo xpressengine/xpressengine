@@ -45,11 +45,11 @@ final class PermissionSection extends Section
     ) {
     }
 
-     /**
-      * 권한 설정 edit view를 렌더링한다.
-      *
-      * 기본적으로 permission.edit view를 사용하고, 액션/뷰 경로와 라벨 정보를 주입한다.
-      */
+    /**
+     * 권한 설정 edit view를 렌더링한다.
+     *
+     * 기본적으로 permission.edit view를 사용하고, 액션/뷰 경로와 라벨 정보를 주입한다.
+     */
     public function render(): string
     {
         /** @var Keygen $keyGen */
@@ -130,10 +130,10 @@ final class PermissionSection extends Section
         return $this;
     }
 
-     /**
-      * 렌더링에 사용할 view path를 계산한다.
-      * 지정되지 않은 경우 기본값('permission.edit')을 반환한다.
-      */
+    /**
+     * 렌더링에 사용할 view path를 계산한다.
+     * 지정되지 않은 경우 기본값('permission.edit')을 반환한다.
+     */
     private function getViewPath(): string
     {
         return $this->viewPath ?? 'permission.edit';

@@ -8,6 +8,7 @@
     <div class="left-group">
         <p>{{ $status['type'] ?? 'Unknown' }}: {{ $status['status'] }} / {{ $status['process'] }}
         </p>
+
         @if ($status['expired'])
             <p>{{ xe_trans('xe::timeoutExceeded') }}. Process termination must be confirmed before
                 recovery.</p>

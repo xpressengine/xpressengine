@@ -10,7 +10,17 @@ use Illuminate\Http\Response;
 
 final class CheckDatabaseRequest extends InstallationRequest
 {
-    /** @return array{driver: string, host: string, port: int|string|float|bool, database: string, username: string, password: string, charset: string} */
+    /**
+     * @return array{
+     *     driver: string,
+     *     host: string,
+     *     port: int|string|float|bool,
+     *     database: string,
+     *     username: string,
+     *     password: string,
+     *     charset: string
+     * }
+     */
     public function databaseConnectionSettings(): array
     {
         $validated = $this->validated();
@@ -56,9 +66,14 @@ final class CheckDatabaseRequest extends InstallationRequest
 
     private function reject(string $message, int $status): never
     {
-        throw new HttpResponseException(response()->json([
-            'result' => false,
-            'message' => $message,
-        ], $status));
+        throw new HttpResponseException(
+            response()->json(
+                [
+                    'result' => false,
+                    'message' => $message,
+                ],
+                $status,
+            ),
+        );
     }
 }

@@ -576,20 +576,23 @@ class ConfigManager
      */
     private function sort(array $configs, $flag = 'asc')
     {
-        uasort($configs, function (ConfigEntity $front, ConfigEntity $rear) use ($flag) {
-            $frontLevel = $front->getDepth();
-            $rearLevel = $rear->getDepth();
-
-            if ($frontLevel == $rearLevel) {
-                return 0;
+        uasort(
+            $configs,
+            function (ConfigEntity $front, ConfigEntity $rear) use ($flag) {
+                $frontLevel = $front->getDepth();
+                $rearLevel = $rear->getDepth();
+    
+                if ($frontLevel == $rearLevel) {
+                    return 0;
+                }
+    
+                if ($flag === 'asc') {
+                    return ($frontLevel < $rearLevel) ? -1 : 1;
+                } else {
+                    return ($frontLevel < $rearLevel) ? 1 : -1;
+                }
             }
-
-            if ($flag === 'asc') {
-                return ($frontLevel < $rearLevel) ? -1 : 1;
-            } else {
-                return ($frontLevel < $rearLevel) ? 1 : -1;
-            }
-        });
+        );
 
         return $configs;
     }

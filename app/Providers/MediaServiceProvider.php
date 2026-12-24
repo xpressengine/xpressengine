@@ -72,38 +72,52 @@ class MediaServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(MediaManager::class, function ($app) {
-            $config = $app['config']['xe.media'];
-            $proxyClass = $app[InterceptionHandler::class]->proxy(MediaManager::class, 'XeMedia');
-            $mediaManager = new $proxyClass($app[Storage::class], new CommandFactory, $config['thumbnail']);
-
-            $mediaManager->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository, $app[Storage::class]));
-
-            $extensionName = isset($config['videoExtensionDefault']) ? $config['videoExtensionDefault'] : 'dummy';
-            $method = 'create'.ucfirst($extensionName).'Extension';
-
-            if (method_exists($this, $method) !== true) {
-                throw new InvalidArgumentException(
-                    sprintf('Unknown extension [%s]', $config['videoExtensionDefault']),
+        $this->app->singleton(
+            MediaManager::class,
+            function ($app) {
+                $config = $app['config']['xe.media'];
+                $proxyClass = $app[InterceptionHandler::class]->proxy(
+                    MediaManager::class,
+                    'XeMedia'
                 );
+                $mediaManager = new $proxyClass(
+                    $app[Storage::class],
+                    new CommandFactory(),
+                    $config['thumbnail']
+                );
+    
+                $mediaManager->extend(
+                    Media::TYPE_IMAGE,
+                    new ImageHandler(new ImageRepository(), $app[Storage::class])
+                );
+    
+                $extensionName = isset($config['videoExtensionDefault']) ? $config['videoExtensionDefault'] : 'dummy';
+                $method = 'create'.ucfirst($extensionName).'Extension';
+    
+                if (method_exists($this, $method) !== true) {
+                    throw new InvalidArgumentException(
+                        sprintf('Unknown extension [%s]', $config['videoExtensionDefault']),
+                    );
+                }
+    
+                $extension = $this->{$method}($config);
+                $mediaManager->extend(Media::TYPE_VIDEO, new VideoHandler(
+                    new VideoRepository(),
+                    new getID3(),
+                    $app[TempFileFactory::class],
+                    $extension,
+                    isset($config['videoSnapshotFromSec']) ?: null,
+                ));
+    
+                $mediaManager->extend(Media::TYPE_AUDIO, new AudioHandler(
+                    new AudioRepository(),
+                    new getID3(),
+                    $app[TempFileFactory::class],
+                ));
+    
+                return $mediaManager;
             }
-            $extension = $this->{$method}($config);
-            $mediaManager->extend(Media::TYPE_VIDEO, new VideoHandler(
-                new VideoRepository,
-                new getID3,
-                $app[TempFileFactory::class],
-                $extension,
-                isset($config['videoSnapshotFromSec']) ?: null,
-            ));
-
-            $mediaManager->extend(Media::TYPE_AUDIO, new AudioHandler(
-                new AudioRepository,
-                new getID3,
-                $app[TempFileFactory::class],
-            ));
-
-            return $mediaManager;
-        });
+        );
         $this->app->alias(MediaManager::class, 'xe.media');
     }
 

@@ -26,12 +26,19 @@ final class RegistrationLoginIdRequest extends FormRequest
 
     public function availabilityError(): ?string
     {
-        $validator = validator($this->validated(), [
-            'login_id' => [
-                'login_id',
-                Rule::unique('user', 'login_id'),
+        $validator = validator(
+            $this->validated(),
+            [
+                'login_id' => [
+                    'login_id',
+                    Rule::unique('user', 'login_id'),
+                ],
             ],
-        ], [], ['login_id' => xe_trans('xe::loginId')]);
+            [],
+            [
+                'login_id' => xe_trans('xe::loginId'),
+            ],
+        );
 
         return $validator->fails() ? $validator->errors()->first('login_id') : null;
     }

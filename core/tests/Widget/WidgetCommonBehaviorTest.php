@@ -120,7 +120,8 @@ final class WidgetCommonBehaviorTest extends TestCase
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         app()->instance(AuthFactory::class, $auth);
-        app()->instance(SkinHandler::class, new class {
+        app()->instance(SkinHandler::class, new class()
+        {
             public function has($id)
             {
                 return true;
@@ -249,7 +250,8 @@ final class WidgetCommonBehaviorTest extends TestCase
             ->twice()
             ->with(Mockery::type(NotFoundWidgetException::class));
         app()->instance(ExceptionHandler::class, $reporter);
-        app()->instance(Translator::class, new class {
+        app()->instance(Translator::class, new class()
+        {
             public function get($key, $parameters = [], $locale = null)
             {
                 return $key;
@@ -506,13 +508,15 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_box_controls_exclude_other_sites_boxes(): void
     {
-        app()->instance(SiteHandler::class, new class {
+        app()->instance(SiteHandler::class, new class()
+        {
             public function getCurrentSiteKey()
             {
                 return 'current';
             }
         });
-        app()->instance(Translator::class, new class {
+        app()->instance(Translator::class, new class()
+        {
             public function get($key, $parameters = [], $locale = null)
             {
                 return $key;
@@ -564,13 +568,15 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_history_editor_retains_unavailable_widget_and_skin_settings(): void
     {
-        app()->instance(WidgetHandler::class, new class {
+        app()->instance(WidgetHandler::class, new class()
+        {
             public function getAll()
             {
                 return [];
             }
         });
-        app()->instance(SkinHandler::class, new class {
+        app()->instance(SkinHandler::class, new class()
+        {
             public function has($id): bool
             {
                 return false;

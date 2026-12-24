@@ -17,7 +17,9 @@ final class DeleteUsersRequest extends FormRequest
 
     public function validationData(): array
     {
-        return ['userId' => array_wrap($this->input('userId'))];
+        return [
+            'userId' => array_wrap($this->input('userId')),
+        ];
     }
 
     public function rules(): array

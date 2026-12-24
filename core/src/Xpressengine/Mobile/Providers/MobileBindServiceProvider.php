@@ -51,17 +51,28 @@ final class MobileBindServiceProvider extends ServiceProvider
     private function registerDetector(): void
     {
         if (! $this->app->bound(MobileDetect::class)) {
-            $this->app->singleton(MobileDetect::class, static fn (): MobileDetect => new MobileDetect);
-        }
-        $this->app->singleton(MobileModeCookieStore::class, static function (ApplicationContract $application): MobileModeCookieStore {
-            return new MobileModeCookieStore($application->make(CookieJar::class));
-        });
-        $this->app->singleton(MobileDetector::class, static function (ApplicationContract $application): MobileDetector {
-            return new MobileDetector(
-                $application->make(MobileDetect::class),
-                $application->make(MobileModeCookieStore::class),
+            $this->app->singleton(
+                MobileDetect::class,
+                static fn (): MobileDetect => new MobileDetect(),
             );
-        });
+        }
+
+        $this->app->singleton(
+            MobileModeCookieStore::class,
+            static function (ApplicationContract $application): MobileModeCookieStore {
+                return new MobileModeCookieStore($application->make(CookieJar::class));
+            },
+        );
+
+        $this->app->singleton(
+            MobileDetector::class,
+            static function (ApplicationContract $application): MobileDetector {
+                return new MobileDetector(
+                    $application->make(MobileDetect::class),
+                    $application->make(MobileModeCookieStore::class),
+                );
+            },
+        );
     }
 
     private function registerAliases(): void

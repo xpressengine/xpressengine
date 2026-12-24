@@ -105,7 +105,10 @@ final class TransCacheTest extends TestCase
         $cache = new TransCache(new Repository(new ArrayStore()), $this->repository);
         $translator = new Translator(
             ['locales' => ['ko', 'en'], 'localeTexts' => []],
-            new Keygen, $cache, new LangFileLoader(new \Illuminate\Filesystem\Filesystem), new LangURLLoader,
+            new Keygen(),
+            $cache,
+            new LangFileLoader(new \Illuminate\Filesystem\Filesystem()),
+            new LangURLLoader(),
         );
         $container->instance(Translator::class, $translator);
         Container::setInstance($container);

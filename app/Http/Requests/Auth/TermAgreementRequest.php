@@ -30,6 +30,8 @@ final class TermAgreementRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')];
+        return [
+            '*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms'),
+        ];
     }
 }

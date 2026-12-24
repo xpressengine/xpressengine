@@ -476,7 +476,7 @@ final class OperationalCommandTest extends TestCase
         $scanner = new PluginScanner(
             new MetaFileReader('composer.json'),
             $plugins,
-            $this->root
+            $this->root,
         );
         $this->app->instance(
             ComposerFileWriter::class,

@@ -70,6 +70,7 @@ final class TypedProxyTest extends TestCase
 
         $root = sys_get_temp_dir().'/xe-configured-alias-'.bin2hex(random_bytes(8));
         $files = new Filesystem();
+
         $files->makeDirectory($root.'/storage/app/interception', 0700, true);
 
         try {
@@ -215,6 +216,7 @@ final class TypedProxyTest extends TestCase
 
         $class = $this->handler->proxy(CredentialTarget::class);
         $proxy = new $class();
+
         $parameters = (new ReflectionMethod($class, 'authenticate'))->getParameters();
 
         self::assertSame([], $parameters[0]->getAttributes());
@@ -260,7 +262,11 @@ final class TypedProxyTest extends TestCase
             new Store('xe', new ArraySessionHandler(10)),
             ['session' => 'auth.admin', 'expire' => 10, 'password' => $secret],
         );
-        self::assertFalse($guard->attemptAdminAuth(['password' => 'invalid']));
+
+        self::assertFalse(
+            $guard->attemptAdminAuth(['password' => 'invalid']),
+        );
+
         $this->handler->addAdvisor(
             Guard::class.'@checkAdminAuth',
             'session-failure',
@@ -303,6 +309,7 @@ final class TypedProxyTest extends TestCase
     public function test_sensitive_reference_variadics_and_defaults_keep_their_call_contract(): void
     {
         $class = $this->handler->proxy(CredentialTarget::class);
+
         $proxy = new $class();
         $parameters = (new ReflectionMethod($class, 'rotate'))->getParameters();
 
@@ -321,25 +328,28 @@ final class TypedProxyTest extends TestCase
     public function test_variadics_preserve_keys_and_omitted_defaults(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
+
         $original = new VariadicTarget();
         $proxy = new $class();
 
-        foreach ([
-            [],
+        foreach (
             [
-                'news',
-                'one',
-                'two',
-            ],
-            [
-                'pattern' => 'news/*',
-            ],
-            [
-                'news',
-                'one',
-                'pattern' => 'news/*',
-            ],
-        ] as $args) {
+                [],
+                [
+                    'news',
+                    'one',
+                    'two',
+                ],
+                [
+                    'pattern' => 'news/*',
+                ],
+                [
+                    'news',
+                    'one',
+                    'pattern' => 'news/*',
+                ],
+            ] as $args
+        ) {
             $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
         }
 
@@ -394,8 +404,12 @@ final class TypedProxyTest extends TestCase
 
     public function test_void_magic_call_forwards_method_name_and_named_arguments(): void
     {
-        $this->handler
-            ->addAdvisor(VoidMagicTarget::class.'@record', 'record', static fn ($next, $args) => $next($args));
+        $this->handler->addAdvisor(
+            VoidMagicTarget::class.'@record',
+            'record',
+            static fn($next, $args) => $next($args),
+        );
+
         $class = $this->handler->proxy(VoidMagicTarget::class);
         $proxy = new $class();
         $proxy->record(method: 'POST');

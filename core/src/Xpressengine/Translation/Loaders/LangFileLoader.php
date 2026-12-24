@@ -51,6 +51,7 @@ class LangFileLoader implements LoaderInterface
         if (! is_array($data)) {
             throw new UnexpectedValueException('Language file must return an array.');
         }
+
         $langData = new LangData();
         $langData->setData($data);
 

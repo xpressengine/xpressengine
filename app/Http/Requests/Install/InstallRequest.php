@@ -79,7 +79,12 @@ final class InstallRequest extends InstallationRequest
 
     protected function failedAuthorization(): never
     {
-        throw new HttpResponseException(response('Already installed.', Response::HTTP_CONFLICT));
+        throw new HttpResponseException(
+            response(
+                'Already installed.',
+                Response::HTTP_CONFLICT,
+            ),
+        );
     }
 
     protected function failedValidation(Validator $validator): never

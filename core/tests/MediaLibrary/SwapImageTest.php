@@ -327,7 +327,7 @@ final class SwapImageTest extends ModelTestCase
             }
         }
 
-        $app->instance(Keygen::class, new readonly class extends Keygen
+        $app->instance(Keygen::class, new readonly class() extends Keygen
         {
             public function generate(): string
             {
@@ -385,7 +385,7 @@ final class SwapImageTest extends ModelTestCase
 
         Container::setInstance($this->previous);
 
-        (new Filesystem)->deleteDirectory($this->root);
+        (new Filesystem())->deleteDirectory($this->root);
 
         parent::tearDown();
     }

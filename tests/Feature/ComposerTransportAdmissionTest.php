@@ -231,8 +231,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         bool $curl,
         string $streams,
         bool $available,
-    ): void
-    {
+    ): void {
         define('__XE_VERSION__', '3.1.3');
 
         self::$transport = [

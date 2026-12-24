@@ -178,7 +178,7 @@ final class TranslatorTest extends TranslationTestCase
 
         try {
             $this->t->save('user::name', 'en', 'Camera');
-            $model = new #[Appends('display_code')] class extends DynamicModel
+            $model = new #[Appends('display_code')] class() extends DynamicModel
             {
                 protected array $translatable = ['title', 'bundle_unit_name', 'origin', 'secret', 'missing'];
 

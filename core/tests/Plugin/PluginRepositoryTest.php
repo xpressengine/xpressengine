@@ -45,8 +45,7 @@ final class PluginRepositoryTest extends TestCase
     #[DataProvider('metadataTimestampOffsets')]
     public function test_metadata_changes_refresh_theme_without_timestamp_bump(
         int $offset,
-    ): void
-    {
+    ): void {
         $timestamp = 1_700_000_000;
         $updatedMetadata = $this->themeMetadata();
 

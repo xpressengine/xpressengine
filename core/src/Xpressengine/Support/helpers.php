@@ -1015,14 +1015,14 @@ if (! function_exists('unescape')) {
 
                 if ($codePoint < 0x7f) {
                     $decodedString .= chr($codePoint);
-                } else if ($codePoint < 0x8_00) {
+                } elseif ($codePoint < 0x8_00) {
                     $decodedString .= chr(0xc0 | ($codePoint >> 6)).chr(0x80 | ($codePoint & 0x3f));
                 } else {
                     $decodedString .= chr(0xe0 | ($codePoint >> 12)).chr(0x80 | (($codePoint >> 6) & 0x3f)).chr(0x80 | ($codePoint & 0x3f));
                 }
 
                 $i += 5;
-            } else if ($str[$i] == '%') {
+            } elseif ($str[$i] == '%') {
                 $decodedString .= urldecode(substr($str, $i, 3));
                 $i += 2;
             } else {

@@ -323,6 +323,7 @@ final class PluginAuthorizationTest extends TestCase
             $configuration,
             app(ConfigManager::class)->get('plugin')->getPureAll(),
         );
+
         $this->assertFileDoesNotExist($this->directory.'/operations.json');
         $this->assertSame(
             'installed plugin files must not change',
@@ -342,6 +343,7 @@ final class PluginAuthorizationTest extends TestCase
         ])->assertStatus(401);
         $this->postJson(route('settings.plugins.install', [], false), [])
             ->assertStatus(422);
+
         $this->assertFileDoesNotExist($this->directory.'/operations.json');
     }
 
@@ -402,7 +404,7 @@ final class PluginAuthorizationTest extends TestCase
         $this->app->instance(PluginHandler::class, $handler);
         $this->app->instance(
             Operator::class,
-            new Operator($this->directory.'/operations.json')
+            new Operator($this->directory.'/operations.json'),
         );
 
         app(PermissionHandler::class)->register('settings', new Grant());
@@ -418,7 +420,7 @@ final class PluginAuthorizationTest extends TestCase
     {
         $this->app->useStoragePath($this->storage);
 
-        (new Filesystem)->deleteDirectory($this->directory);
+        (new Filesystem())->deleteDirectory($this->directory);
 
         parent::tearDown();
     }

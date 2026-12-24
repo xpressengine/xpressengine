@@ -375,7 +375,8 @@ final class TagPersistenceTest extends TestCase
             Mockery::mock(ProxyManager::class),
         );
 
-        $this->fetch = new readonly class extends FetchTagsAction {
+        $this->fetch = new readonly class() extends FetchTagsAction
+        {
             public function query(): TagBuilder
             {
                 return TagPersistenceTestTag::query();

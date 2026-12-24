@@ -22,7 +22,9 @@ final class ValidateDisplayNameRequest extends FormRequest
     {
         $name = $this->input('display_name') ?? $this->input('name');
 
-        return ['display_name' => is_string($name) ? trim($name) : $name];
+        return [
+            'display_name' => is_string($name) ? trim($name) : $name,
+        ];
     }
 
     public function rules(): array

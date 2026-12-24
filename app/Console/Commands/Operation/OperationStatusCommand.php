@@ -60,7 +60,8 @@ final class OperationStatusCommand extends Command
             ])->map(fn ($value, $key) => [
                 $key,
                 is_bool($value) ? ($value ? 'yes' : 'no') : ($value ?? '-'),
-            ])->values()->all());
+            ])->values()->all(),
+        );
 
         $this->line(
             'Read the masked log: php artisan xe:operation:log',

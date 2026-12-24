@@ -70,11 +70,14 @@ final class EditorDetailSettingRequest extends FormRequest
         $attachMaxSize = $this->positiveLimit($this->input('attachMaxSize'));
 
         // PHP의 무제한 설정은 제외하고, 총 첨부 한도가 PHP 한도를 완화하지 않도록 한다.
-        $limits = array_filter([
-            self::iniSizeToMb(ini_get('upload_max_filesize')),
-            self::iniSizeToMb(ini_get('post_max_size')),
-            $attachMaxSize,
-        ], static fn (?float $limit): bool => $limit > 0);
+        $limits = array_filter(
+            [
+                self::iniSizeToMb(ini_get('upload_max_filesize')),
+                self::iniSizeToMb(ini_get('post_max_size')),
+                $attachMaxSize,
+            ],
+            static fn (?float $limit): bool => $limit > 0,
+        );
 
         return [
             'fileMaxSize' => [

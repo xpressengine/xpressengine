@@ -93,7 +93,11 @@ final readonly class WidgetErrorResponseAction
 
         $resolvedDisplayRatings = $this->displayRatingStore->resolveDisplayRatings();
 
-        return in_array($normalizedRating, $this->normalizeStringList($resolvedDisplayRatings), strict: true);
+        return in_array(
+            $normalizedRating,
+            $this->normalizeStringList($resolvedDisplayRatings),
+            strict: true
+        );
     }
 
     /**

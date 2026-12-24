@@ -69,8 +69,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool =>
-                    $exception->getMessage() === 'skin setting render failed'
+                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin setting render failed',
             )
             ->andReturnNull();
 
@@ -107,8 +106,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool =>
-                    $exception->getMessage() === 'skin setting render failed'
+                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin setting render failed',
             )
             ->andReturnNull();
 

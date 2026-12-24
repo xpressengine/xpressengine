@@ -166,7 +166,8 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_delayed_or_failed_launch_rejects_replacement_requests(): void
     {
-        $launcher = new class {
+        $launcher = new class()
+        {
             use ArtisanBackgroundHelper {
                 runArtisanOperation as public queue;
             }

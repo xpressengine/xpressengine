@@ -637,7 +637,7 @@ PHP,
 
     protected function tearDown(): void
     {
-        (new Filesystem)->deleteDirectory($this->directory);
+        (new Filesystem())->deleteDirectory($this->directory);
 
         parent::tearDown();
     }

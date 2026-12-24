@@ -311,6 +311,7 @@
                                                 >{{ $config->get('register_guide') }}</textarea>
                                             </div>
                                         </div>
+
                                         <p class="setting-box__text-info">
                                             {{ xe_trans('xe::registerGuideDescription') }}
                                         </p>
@@ -339,15 +340,15 @@
                                         <col class="col4"/>
                                     </colgroup>
                                     <thead>
-                                        <tr>
-                                            <th>{{ xe_trans('xe::item') }}</th>
-                                            <th class="text-align--center">
-                                                {{ xe_trans('xe::use') }}
-                                            </th>
-                                            <th class="text-align--center">
-                                                {{ xe_trans('xe::require') }}
-                                            </th>
-                                        </tr>
+                                    <tr>
+                                        <th>{{ xe_trans('xe::item') }}</th>
+                                        <th class="text-align--center">
+                                            {{ xe_trans('xe::use') }}
+                                        </th>
+                                        <th class="text-align--center">
+                                            {{ xe_trans('xe::require') }}
+                                        </th>
+                                    </tr>
                                     </thead>
 
                                     <tbody>
@@ -413,24 +414,24 @@
                                             </td>
                                         </tr>
 
-                                        {{-- display name --}}
-                                        <tr class="__regsetting-displayname-wrap">
-                                            <td>
-                                                <div>
-                                                    <div class="__regsetting-displayname">
+                                    {{-- display name --}}
+                                    <tr class="__regsetting-displayname-wrap">
+                                        <td>
+                                            <div>
+                                                <div class="__regsetting-displayname">
                                                             <span
                                                                     class="__regsetting-display-caption"
                                                             >
                                                                 {{ xe_trans($config->get('display_name_caption')) }}
                                                             </span>
-                                                        <button
-                                                                type="button"
-                                                                class="xu-button xu-button--default __regsetting-displayname-editbtn"
-                                                                style="margin-left: 12px;"
-                                                        >
-                                                            {{ xe_trans('xe::modify') }}
-                                                        </button>
-                                                    </div>
+                                                    <button
+                                                            type="button"
+                                                            class="xu-button xu-button--default __regsetting-displayname-editbtn"
+                                                            style="margin-left: 12px;"
+                                                    >
+                                                        {{ xe_trans('xe::modify') }}
+                                                    </button>
+                                                </div>
 
                                                     <div
                                                             class="__regsetting-displayname-editform"
@@ -447,32 +448,32 @@
                                                                 ]) !!}
                                                             </div>
 
-                                                            <label class="xu-label-checkradio">
-                                                                <input
-                                                                        type="checkbox"
-                                                                        name="display_name_unique"
-                                                                        @checked($config->get('display_name_unique') === true)
-                                                                        @if ($config->get('display_name_unique') === true)
-                                                                            data-origin-checked="true"
-                                                                        @endif
-                                                                >
-                                                                <span
-                                                                        class="xu-label-checkradio__helper"
-                                                                ></span>
-                                                                <span
-                                                                        class="xu-label-checkradio__text"
-                                                                >
+                                                        <label class="xu-label-checkradio">
+                                                            <input
+                                                                    type="checkbox"
+                                                                    name="display_name_unique"
+                                                                    @checked($config->get('display_name_unique') === true)
+                                                                    @if ($config->get('display_name_unique') === true)
+                                                                        data-origin-checked="true"
+                                                                    @endif
+                                                            >
+                                                            <span
+                                                                    class="xu-label-checkradio__helper"
+                                                            ></span>
+                                                            <span
+                                                                    class="xu-label-checkradio__text"
+                                                            >
                                                                         {{ xe_trans('xe::displayNameUnique') }}
                                                                     </span>
-                                                            </label>
+                                                        </label>
 
-                                                            <div style="margin-top: 16px;">
-                                                                <button
-                                                                        type="button"
-                                                                        class="xu-button xu-button--primary __regsetting-displayname-midify"
-                                                                >
-                                                                    {{ xe_trans('xe::confirm') }}
-                                                                </button>
+                                                        <div style="margin-top: 16px;">
+                                                            <button
+                                                                    type="button"
+                                                                    class="xu-button xu-button--primary __regsetting-displayname-midify"
+                                                            >
+                                                                {{ xe_trans('xe::confirm') }}
+                                                            </button>
 
                                                                 <button
                                                                         type="button"
@@ -513,18 +514,18 @@
                                             </td>
                                         </tr>
 
-                                        {{-- password --}}
-                                        <tr>
-                                            <td>
-                                                {{ xe_trans('xe::password') }}
-                                                <button
-                                                        type="button"
-                                                        class="xu-button xu-button--default __btn-setting-password"
-                                                        style="margin-left: 12px;"
-                                                >
-                                                    {{ xe_trans('xe::policy') }}
-                                                    {{ xe_trans('xe::modify') }}
-                                                </button>
+                                    {{-- password --}}
+                                    <tr>
+                                        <td>
+                                            {{ xe_trans('xe::password') }}
+                                            <button
+                                                    type="button"
+                                                    class="xu-button xu-button--default __btn-setting-password"
+                                                    style="margin-left: 12px;"
+                                            >
+                                                {{ xe_trans('xe::policy') }}
+                                                {{ xe_trans('xe::modify') }}
+                                            </button>
 
                                                 <div
                                                         class="__area-setting-password"
@@ -563,38 +564,38 @@
                                                                 >
                                                                         {{ xe_trans('xe::passwordIncludeNumber') }}
                                                                     </span>
-                                                            </label>
-                                                        </div>
-                                                        <div>
-                                                            <label class="xu-label-checkradio">
-                                                                <input
-                                                                        type="checkbox"
-                                                                        name="password_rules[alpha]"
-                                                                        @checked(in_array('alpha', $passwordRules))
-                                                                />
-                                                                <span
-                                                                        class="xu-label-checkradio__helper"
-                                                                ></span>
-                                                                <span
-                                                                        class="xu-label-checkradio__text"
-                                                                >
+                                                        </label>
+                                                    </div>
+                                                    <div>
+                                                        <label class="xu-label-checkradio">
+                                                            <input
+                                                                    type="checkbox"
+                                                                    name="password_rules[alpha]"
+                                                                    @checked(in_array('alpha', $passwordRules))
+                                                            />
+                                                            <span
+                                                                    class="xu-label-checkradio__helper"
+                                                            ></span>
+                                                            <span
+                                                                    class="xu-label-checkradio__text"
+                                                            >
                                                                         {{ xe_trans('xe::passwordIncludeCharacter') }}
                                                                     </span>
-                                                            </label>
-                                                        </div>
-                                                        <div>
-                                                            <label class="xu-label-checkradio">
-                                                                <input
-                                                                        type="checkbox"
-                                                                        name="password_rules[special_char]"
-                                                                        @checked(in_array('special_char', $passwordRules))
-                                                                />
-                                                                <span
-                                                                        class="xu-label-checkradio__helper"
-                                                                ></span>
-                                                                <span
-                                                                        class="xu-label-checkradio__text"
-                                                                >
+                                                        </label>
+                                                    </div>
+                                                    <div>
+                                                        <label class="xu-label-checkradio">
+                                                            <input
+                                                                    type="checkbox"
+                                                                    name="password_rules[special_char]"
+                                                                    @checked(in_array('special_char', $passwordRules))
+                                                            />
+                                                            <span
+                                                                    class="xu-label-checkradio__helper"
+                                                            ></span>
+                                                            <span
+                                                                    class="xu-label-checkradio__text"
+                                                            >
                                                                         {{ xe_trans('xe::passwordIncludeSpecialCharacter') }}
                                                                     </span>
                                                             </label>

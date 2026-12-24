@@ -52,7 +52,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
     public function test_new_root_uses_null_parent_and_legacy_root_is_reused(): void
     {
-        MediaLibraryFolder::setKeyGen(new readonly class extends Keygen
+        MediaLibraryFolder::setKeyGen(new readonly class() extends Keygen
         {
             public function generate(): string
             {

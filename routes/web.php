@@ -1229,88 +1229,97 @@ Route::settings(
                     'uses' => PluginManageController::class.'@postUpload',
                 ]);
 
-                Route::group(['prefix' => 'make'], function () {
-                    Route::get('plugin', [
-                        'as' => 'settings.plugins.manage.make.plugin',
-                        'uses' => PluginManageController::class.'@getMakePlugin',
-                    ]);
-                    Route::post('plugin', [
-                        'as' => 'settings.plugins.manage.make.plugin.store',
-                        'uses' => PluginManageController::class.'@makePlugin',
-                    ]);
-                    Route::get('theme', [
-                        'as' => 'settings.plugins.manage.make.theme',
-                        'uses' => PluginManageController::class.'@getMakeTheme',
-                    ]);
-                    Route::post('theme', [
-                        'as' => 'settings.plugins.manage.make.theme.store',
-                        'uses' => PluginManageController::class.'@makeTheme',
-                    ]);
-                    Route::get('skin', [
-                        'as' => 'settings.plugins.manage.make.skin',
-                        'uses' => PluginManageController::class.'@getMakeSkin',
-                    ]);
-                    Route::post('skin', [
-                        'as' => 'settings.plugins.manage.make.skin.store',
-                        'uses' => PluginManageController::class.'@makeSkin',
-                    ]);
-                });
+                Route::group(
+                    ['prefix' => 'make'],
+                    function () {
+                        Route::get('plugin', [
+                            'as' => 'settings.plugins.manage.make.plugin',
+                            'uses' => PluginManageController::class.'@getMakePlugin',
+                        ]);
+                        Route::post('plugin', [
+                            'as' => 'settings.plugins.manage.make.plugin.store',
+                            'uses' => PluginManageController::class.'@makePlugin',
+                        ]);
+                        Route::get('theme', [
+                            'as' => 'settings.plugins.manage.make.theme',
+                            'uses' => PluginManageController::class.'@getMakeTheme',
+                        ]);
+                        Route::post('theme', [
+                            'as' => 'settings.plugins.manage.make.theme.store',
+                            'uses' => PluginManageController::class.'@makeTheme',
+                        ]);
+                        Route::get('skin', [
+                            'as' => 'settings.plugins.manage.make.skin',
+                            'uses' => PluginManageController::class.'@getMakeSkin',
+                        ]);
+                        Route::post('skin', [
+                            'as' => 'settings.plugins.manage.make.skin.store',
+                            'uses' => PluginManageController::class.'@makeSkin',
+                        ]);
+                    }
+                );
             });
 
             // 기존 플러그인 설치 화면과 검색 API의 URL을 유지한다.
-            Route::group(['prefix' => 'install'], function () {
-                Route::get(
-                    'items',
-                    [
-                        'as' => 'settings.plugins.install.items',
-                        'uses' => PluginInstallController::class.'@items',
-                    ],
-                );
-                Route::get(
-                    '/',
-                    [
-                        'as' => 'settings.plugins.install.index',
-                        'uses' => PluginInstallController::class.'@index',
-                    ],
-                );
-                Route::post(
-                    '/',
-                    [
-                        'as' => 'settings.plugins.install',
-                        'uses' => PluginController::class.'@install',
-                    ],
-                );
-            });
+            Route::group(
+                ['prefix' => 'install'],
+                function () {
+                    Route::get(
+                        'items',
+                        [
+                            'as' => 'settings.plugins.install.items',
+                            'uses' => PluginInstallController::class.'@items',
+                        ],
+                    );
+                    Route::get(
+                        '/',
+                        [
+                            'as' => 'settings.plugins.install.index',
+                            'uses' => PluginInstallController::class.'@index',
+                        ],
+                    );
+                    Route::post(
+                        '/',
+                        [
+                            'as' => 'settings.plugins.install',
+                            'uses' => PluginController::class.'@install',
+                        ],
+                    );
+                }
+            );
 
-            Route::group(['prefix' => '{pluginId}'], function () {
-                Route::get('/', [
-                    'as' => 'settings.plugins.show',
-                    'uses' => PluginManageController::class.'@show',
-                ]);
-                Route::get(
-                    'detail',
-                    [
-                        'as' => 'settings.plugins.detail',
-                        'uses' => PluginManageController::class.'@getDetailPopup',
-                    ],
-                );
-                Route::put('activate', [
-                    'as' => 'settings.plugins.activate',
-                    'uses' => PluginManageController::class.'@putActivatePlugin',
-                ]);
-                Route::put('deactivate', [
-                    'as' => 'settings.plugins.deactivate',
-                    'uses' => PluginManageController::class.'@putDeactivatePlugin',
-                ]);
-                Route::put('update', [
-                    'as' => 'settings.plugins.update',
-                    'uses' => PluginManageController::class.'@putUpdatePlugin',
-                ]);
-                Route::put('renew', [
-                    'as' => 'settings.plugins.renew',
-                    'uses' => PluginManageController::class.'@renewPlugin',
-                ]);
-            });
+            Route::group(
+                ['prefix' => '{pluginId}'],
+                function () {
+                    Route::get('/', [
+                        'as' => 'settings.plugins.show',
+                        'uses' => PluginManageController::class.'@show',
+                    ]);
+                    Route::get(
+                        'detail',
+                        [
+                            'as' => 'settings.plugins.detail',
+                            'uses' => PluginManageController::class.'@getDetailPopup',
+                        ],
+                    );
+                    Route::put('activate', [
+                        'as' => 'settings.plugins.activate',
+                        'uses' => PluginManageController::class.'@putActivatePlugin',
+                    ]);
+                    Route::put('deactivate', [
+                        'as' => 'settings.plugins.deactivate',
+                        'uses' => PluginManageController::class.'@putDeactivatePlugin',
+                    ]);
+                    Route::put('update', [
+                        'as' => 'settings.plugins.update',
+                        'uses' => PluginManageController::class.'@putUpdatePlugin',
+                    ]);
+                    Route::put('renew', [
+                        'as' => 'settings.plugins.renew',
+                        'uses' => PluginManageController::class.'@renewPlugin',
+                    ]);
+                }
+            );
         });
     },
 );

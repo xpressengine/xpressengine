@@ -157,9 +157,15 @@ abstract class AbstractRequestLogger implements LoggerInterface
      *
      * @return array<string, mixed>
      */
-    private function preparePayload(Request $request, string $summary, ?UserInterface $actor = null): array
-    {
-        $keys = array_fill_keys([...self::DEFAULT_MASK_KEYS, ...array_map(strtolower(...), $this->maskKeys)], true);
+    private function preparePayload(
+        Request $request,
+        string $summary,
+        ?UserInterface $actor = null
+    ): array {
+        $keys = array_fill_keys(
+            [...self::DEFAULT_MASK_KEYS, ...array_map(strtolower(...), $this->maskKeys)],
+            true
+        );
         $requestPayload = RequestLogPayload::fromRequest($request, $actor);
         $maskedPayload = $requestPayload->withParameters(
             $this->maskParameters($requestPayload->parameters, $keys),

@@ -178,8 +178,12 @@
             );
 
             $.ajax({
-                url: recoveryUrl, method: 'POST', dataType: 'json', timeout: 15000,
-                headers: {Accept: 'application/json'}, data: {id: current.id, _token: csrf}
+                url: recoveryUrl,
+                method: 'POST',
+                dataType: 'json',
+                timeout: 15000,
+                headers: {Accept: 'application/json'},
+                data: {id: current.id, _token: csrf},
             })
                 .done(function (response) {
                     $('#__xe-operation-result').prop('hidden', false).text(response.message + ' Backup: ' + response.backup);

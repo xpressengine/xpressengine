@@ -177,8 +177,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     public function test_term_repair_keeps_optional_terms_and_descriptions(
         string $engine,
         bool $hasRequirement,
-    ): void
-    {
+    ): void {
         $this->useEngine($engine);
         $this->legacyUsers(true, $hasRequirement, ! $hasRequirement);
 

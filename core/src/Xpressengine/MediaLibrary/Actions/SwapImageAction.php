@@ -237,7 +237,13 @@ final readonly class SwapImageAction
         }
 
         try {
-            if (! $originDisk->put($originPath, $newContent) || ! $newDisk->put($newPath, $originContent)) {
+            if (! $originDisk->put(
+                $originPath,
+                $newContent
+            ) || ! $newDisk->put(
+                $newPath,
+                $originContent
+            )) {
                 throw new WritingFailException();
             }
         } catch (Throwable $error) {

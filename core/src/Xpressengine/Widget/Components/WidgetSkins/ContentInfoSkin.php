@@ -37,9 +37,9 @@ final class ContentInfoSkin extends GenericSkin
      */
     private const string COMPONENT_DESCRIPTION = 'Xpressengine의 기본 콘텐츠 현황 위젯 스킨입니다';
 
-     /**
-      * GenericSkin이 렌더링할 Blade view namespace다.
-      */
+    /**
+     * GenericSkin이 렌더링할 Blade view namespace다.
+     */
     private const string VIEW_PATH = 'widget.widgets.contentInfo';
 
     /**

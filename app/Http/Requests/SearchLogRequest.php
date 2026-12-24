@@ -41,7 +41,10 @@ final class SearchLogRequest extends XeFormRequest
     protected function prepareForValidation(): void
     {
         $dates = [
-            'startDate' => $this->query('startDate', date('Y-m-d', strtotime('-7 day'))),
+            'startDate' => $this->query(
+                'startDate',
+                date('Y-m-d', strtotime('-7 day')),
+            ),
             'endDate' => $this->query('endDate', date('Y-m-d')),
         ];
 

@@ -226,7 +226,10 @@ trait PermissionSupport
             }
 
             if ($key !== Grant::RATING_TYPE) {
-                $options = is_string($value) ? array_map(trim(...), explode(',', $value)) : Arr::wrap($value);
+                $options = is_string($value) ? array_map(
+                    trim(...),
+                    explode(',', $value)
+                ) : Arr::wrap($value);
                 $value = array_values(array_filter($options, static fn (mixed $item): bool => filled($item)));
             }
 

@@ -168,7 +168,10 @@ final readonly class WidgetBoxAction
 
     private function assertWidgetBoxIdIsAvailable(string $id, string $siteKey): void
     {
-        if ($this->newWidgetBoxQuery()->where(WidgetBoxField::SITE_KEY, $siteKey)->whereKey($id)->exists()) {
+        if ($this->newWidgetBoxQuery()->where(
+            WidgetBoxField::SITE_KEY,
+            $siteKey
+        )->whereKey($id)->exists()) {
             throw new IDAlreadyExistsException();
         }
     }

@@ -159,7 +159,7 @@ class MenuItemRepository
                 // Skip external URLs (different domain direct link)
                 if ($menuItemHost !== '' && $currentHost !== $menuItemHost) {
                     $menuItemUrlPath = null;
-                } else if ($menuItemUrlPath !== '' && $menuItemUrlPath[0] === '/') {
+                } elseif ($menuItemUrlPath !== '' && $menuItemUrlPath[0] === '/') {
                     $menuItemUrlPath = str_replace_first('/', '', $menuItemUrlPath);
                 }
 

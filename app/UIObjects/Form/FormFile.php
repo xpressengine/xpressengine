@@ -47,9 +47,9 @@ final class FormFile extends AbstractUIObject implements NormalizesValue
      */
     private const string DEFAULT_URL = '/media_library/file';
 
-     /**
-      * FormFile 뷰 이름이다.
-      */
+    /**
+     * FormFile 뷰 이름이다.
+     */
     private const string VIEW_NAME = 'uiobjects.form.formFile';
 
     /**

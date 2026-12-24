@@ -46,13 +46,16 @@ final class DraftController extends Controller
             $drafts = XeDraft::get($request->draftKey());
 
             if (filled($drafts)) {
-                uasort($drafts, function ($a, $b) {
-                    if ($a->created_at == $b->created_at) {
-                        return 0;
+                uasort(
+                    $drafts,
+                    function ($a, $b) {
+                        if ($a->created_at == $b->created_at) {
+                            return 0;
+                        }
+    
+                        return ($a->created_at < $b->created_at) ? 1 : -1;
                     }
-
-                    return ($a->created_at < $b->created_at) ? 1 : -1;
-                });
+                );
             }
 
             return XePresenter::makeApi($drafts);

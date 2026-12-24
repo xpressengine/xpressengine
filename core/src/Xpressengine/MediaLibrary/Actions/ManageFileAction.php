@@ -82,7 +82,10 @@ final class ManageFileAction
 
     public function uploadModifyFile(UploadedFile $uploadFile, MediaLibraryFile $mediaLibraryFile): File
     {
-        $item = $this->fetchFilesAction->getFileForUpdate((string) $mediaLibraryFile->getKey(), Auth::authenticate());
+        $item = $this->fetchFilesAction->getFileForUpdate(
+            (string) $mediaLibraryFile->getKey(),
+            Auth::authenticate()
+        );
         $this->assertValidUploadFile($uploadFile);
         $file = XeStorage::upload(
             $uploadFile,

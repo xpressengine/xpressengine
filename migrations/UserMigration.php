@@ -836,15 +836,18 @@ final class UserMigration extends Migration
 
     private function addMissingTermsColumns(): void
     {
-        Schema::table(self::USER_TERMS_TABLE, function (Blueprint $blueprint): void {
-            if (! Schema::hasColumn(self::USER_TERMS_TABLE, 'description')) {
-                $blueprint->string('description')->after('title')->nullable();
+        Schema::table(
+            self::USER_TERMS_TABLE,
+            function (Blueprint $blueprint): void {
+                if (! Schema::hasColumn(self::USER_TERMS_TABLE, 'description')) {
+                    $blueprint->string('description')->after('title')->nullable();
+                }
+    
+                if (! Schema::hasColumn(self::USER_TERMS_TABLE, 'is_require')) {
+                    $blueprint->boolean('is_require')->default(true)->nullable();
+                }
             }
-
-            if (! Schema::hasColumn(self::USER_TERMS_TABLE, 'is_require')) {
-                $blueprint->boolean('is_require')->default(true)->nullable();
-            }
-        });
+        );
     }
 
     private function normalizeTermDefaults(): void

@@ -217,8 +217,8 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
     /**
      * 객체의 렌더링 결과를 반환한다.
      *
-      * @throws Throwable
-      */
+     * @throws Throwable
+     */
     public function render(): string
     {
         $this->loadAssets();

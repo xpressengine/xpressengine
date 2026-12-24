@@ -34,7 +34,7 @@ final class DoctorCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem)->deleteDirectory($this->storage);
+        (new Filesystem())->deleteDirectory($this->storage);
         parent::tearDown();
     }
 

@@ -88,11 +88,14 @@ final class SiteServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(SiteHandler::class, function ($app) {
-            $proxyClass = $app[InterceptionHandler::class]->proxy(SiteHandler::class, 'XeSite');
-
-            return new $proxyClass(new SiteRepository, $app[ConfigManager::class]);
-        });
+        $this->app->singleton(
+            SiteHandler::class,
+            function ($app) {
+                $proxyClass = $app[InterceptionHandler::class]->proxy(SiteHandler::class, 'XeSite');
+    
+                return new $proxyClass(new SiteRepository(), $app[ConfigManager::class]);
+            }
+        );
         $this->app->alias(SiteHandler::class, 'xe.site');
     }
 }

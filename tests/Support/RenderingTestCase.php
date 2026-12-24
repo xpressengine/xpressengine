@@ -207,7 +207,8 @@ abstract class RenderingTestCase extends TestCase
         $this->app->instance('session', $session);
         $this->app->instance(
             Translator::class,
-            new class {
+            new class()
+            {
                 public function getLocale()
                 {
                     return 'en';
@@ -236,7 +237,8 @@ abstract class RenderingTestCase extends TestCase
         );
         $this->app->instance(
             ConfigManager::class,
-            new class {
+            new class()
+            {
                 public function getVal()
                 {
                     return '';
@@ -338,7 +340,8 @@ abstract class RenderingTestCase extends TestCase
 
         $this->app->instance(
             MediaManager::class,
-            new class {
+            new class()
+            {
                 public function is(File $file)
                 {
                     return $file->mime === 'image/png';
@@ -351,7 +354,8 @@ abstract class RenderingTestCase extends TestCase
 
                 public function make(File $file)
                 {
-                    $image = new class extends Image {
+                    $image = new class() extends Image
+                    {
                         public function url(?Closure $callback = null): string
                         {
                             return '/media/'.$this->getKey();

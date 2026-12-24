@@ -33,7 +33,9 @@ use Xpressengine\Support\ValidatesRequestsTrait;
  */
 class Controller extends BaseController
 {
-    use AuthorizesRequests, DispatchesJobs, ValidatesRequestsTrait;
+    use AuthorizesRequests;
+    use DispatchesJobs;
+    use ValidatesRequestsTrait;
 
     /**
      * Authorize a given action for the current user.

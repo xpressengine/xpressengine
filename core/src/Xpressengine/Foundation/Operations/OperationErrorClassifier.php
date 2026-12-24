@@ -156,7 +156,12 @@ final class OperationErrorClassifier
      *     recommendation: string,
      *     top_line: string|null,
      *     can_retry: bool,
-     *     doctor_checks: array<int, array{name: string, status: string, detail: string, recommendation: string|null}>
+     *     doctor_checks: array<int, array{
+     *         name: string,
+     *         status: string,
+     *         detail: string,
+     *         recommendation: string|null
+     *     }>
      *  }
      */
     public function classify(?string $logContents, ?DoctorReport $doctorReport = null): array
