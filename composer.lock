@@ -4510,8 +4510,7 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2021-11-05T16:47:00+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -4771,8 +4770,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00",
-            "published-time": "2024-09-11T13:21:14+00:00"
+            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -5735,8 +5733,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:34+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/dom-crawler",
@@ -7330,8 +7327,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-09-09T11:45:10+00:00",
-            "published-time": "2026-04-26T14:44:49+00:00"
+            "time": "2024-09-09T11:45:10+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -7415,8 +7411,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:35+00:00"
+            "time": "2026-09-25T15:50:05+00:00"
         },
         {
             "name": "symfony/polyfill-php81",
@@ -8121,8 +8116,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:27:27+00:00",
-            "published-time": "2026-12-16T08:29:38+00:00"
+            "time": "2026-12-15T16:27:27+00:00"
         },
         {
             "name": "symfony/routing",
@@ -8294,8 +8288,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-20T17:38:25+00:00",
-            "published-time": "2026-11-04T11:25:33+00:00"
+            "time": "2026-10-20T17:38:25+00:00"
         },
         {
             "name": "symfony/string",
@@ -9315,8 +9308,9 @@
             "name": "xpressengine-plugin/comment",
             "version": "1.0.6",
             "dist": {
-                "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.6.0"
+                "type": "path",
+                "url": "./privates/comment",
+                "reference": "7e78c846da35b6ccbea6cf5a70cf98b643448406"
             },
             "require": {
                 "xpressengine-plugin/ckeditor": "*",
@@ -9370,7 +9364,6 @@
                     "Xpressengine\\Plugins\\Comment\\Migrations\\": "migrations/"
                 }
             },
-            "notification-url": "https://store.xehub.io/download/notifies",
             "license": [
                 "LGPL-3.0-or-later"
             ],
@@ -9388,7 +9381,12 @@
                 "comment service",
                 "xpressengine bundle"
             ],
-            "time": "2023-01-31T18:44:13+09:00"
+            "support": {
+                "email": "developers@xpressengine.com"
+            },
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "xpressengine-plugin/demo_import",
@@ -9878,8 +9876,7 @@
                 "issues": "https://github.com/igorw/evenement/issues",
                 "source": "https://github.com/igorw/evenement/tree/v3.0.2"
             },
-            "time": "2023-08-08T05:53:35+00:00",
-            "published-time": "2023-08-08T08:34:49+00:00"
+            "time": "2023-08-08T05:53:35+00:00"
         },
         {
             "name": "fakerphp/faker",
@@ -10963,8 +10960,7 @@
                 "issues": "https://github.com/PHP-FFMpeg/PHP-FFMpeg/issues",
                 "source": "https://github.com/PHP-FFMpeg/PHP-FFMpeg/tree/v1.5.0"
             },
-            "time": "2026-11-21T14:51:03+00:00",
-            "published-time": "2026-11-21T14:53:07+00:00"
+            "time": "2026-11-21T14:51:03+00:00"
         },
         {
             "name": "php-webdriver/webdriver",
@@ -11521,8 +11517,7 @@
             "support": {
                 "source": "https://github.com/php-fig/cache/tree/3.0.0"
             },
-            "time": "2021-02-03T23:26:27+00:00",
-            "published-time": "2021-02-03T23:27:34+00:00"
+            "time": "2021-02-03T23:26:27+00:00"
         },
         {
             "name": "react/cache",
@@ -13358,8 +13353,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T10:29:14+00:00",
-            "published-time": "2026-12-16T10:30:47+00:00"
+            "time": "2026-12-16T10:29:14+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -13514,8 +13508,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T07:05:10+00:00",
-            "published-time": "2026-12-16T08:29:38+00:00"
+            "time": "2026-12-16T07:05:10+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -13595,8 +13588,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-26T07:05:14+00:00",
-            "published-time": "2026-11-04T11:25:38+00:00"
+            "time": "2026-09-26T07:05:14+00:00"
         },
         {
             "name": "symfony/options-resolver",
@@ -13814,8 +13806,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:09:55+00:00",
-            "published-time": "2026-12-16T08:31:00+00:00"
+            "time": "2026-12-14T11:09:55+00:00"
         },
         {
             "name": "theseer/tokenizer",
