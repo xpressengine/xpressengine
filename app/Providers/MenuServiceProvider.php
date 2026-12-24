@@ -46,7 +46,7 @@ use Xpressengine\Routing\RouteRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MenuServiceProvider extends ServiceProvider
+final class MenuServiceProvider extends ServiceProvider
 {
     /**
      * The policy mappings for the application.

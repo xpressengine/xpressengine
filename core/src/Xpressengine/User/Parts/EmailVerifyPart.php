@@ -15,6 +15,7 @@ namespace Xpressengine\User\Parts;
 
 use Illuminate\Support\Fluent;
 use Illuminate\Support\HtmlString;
+use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Http\Request;
 use Xpressengine\Translation\Translator;
@@ -111,7 +112,7 @@ class EmailVerifyPart extends RegisterFormPart
 
             $this->getValidationFactory()->extend(
                 'email_verify',
-                function ($attr, #[\SensitiveParameter] $value) use ($token) {
+                function ($attr, #[SensitiveParameter] $value) use ($token) {
                     return $this->verify($token->email, $value);
                 },
                 $lang->trans('xe::invalidConfirmationCode'),
@@ -152,7 +153,7 @@ class EmailVerifyPart extends RegisterFormPart
      * @param string $id id
      * @return Fluent|null
      */
-    protected function getToken(#[\SensitiveParameter] $id)
+    protected function getToken(#[SensitiveParameter] $id)
     {
         return $id ? $this->getTokenRepo()->find($id) : null;
     }
@@ -175,8 +176,10 @@ class EmailVerifyPart extends RegisterFormPart
      * @param string $code code for verify
      * @return bool
      */
-    protected function verify($address, #[\SensitiveParameter] $code)
-    {
+    protected function verify(
+        $address,
+        #[SensitiveParameter] $code
+    ) {
         return $this->getEmail($address)->getConfirmationCode() === $code;
     }
 
@@ -198,15 +201,19 @@ class EmailVerifyPart extends RegisterFormPart
      */
     protected function addListener()
     {
-        intercept('XeUser@create', 'delete_token', function ($method, #[\SensitiveParameter] $data) {
-            $user = $method($data);
-
-            if ($id = $this->request->input('register_token')) {
-                $this->getTokenRepo()->delete($id);
+        intercept(
+            'XeUser@create',
+            'delete_token',
+            function ($method, #[SensitiveParameter] $data) {
+                $user = $method($data);
+    
+                if ($id = $this->request->input('register_token')) {
+                    $this->getTokenRepo()->delete($id);
+                }
+    
+                return $user;
             }
-
-            return $user;
-        });
+        );
     }
 
     /**

@@ -13,6 +13,7 @@
 
 namespace Xpressengine\User\Notifications;
 
+use SensitiveParameter;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Support\CustomizableMailNotification;
 
@@ -40,7 +41,7 @@ class ResetPassword extends CustomizableMailNotification
      *
      * @param string $token password reset token
      */
-    public function __construct(#[\SensitiveParameter] $token)
+    public function __construct(#[SensitiveParameter] $token)
     {
         $this->token = $token;
     }

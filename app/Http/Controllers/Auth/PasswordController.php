@@ -29,6 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
+use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use UnexpectedValueException;
 use Xpressengine\AppConfig\Services\SmtpConfigService;
@@ -165,7 +166,7 @@ final class PasswordController extends Controller
 
         $passwordResetStatus = $this->passwords->reset(
             $credentials,
-            function ($user, #[\SensitiveParameter] $password) {
+            function ($user, #[SensitiveParameter] $password) {
                 $this->handler->update($user, ['password' => $password]);
                 Event::dispatch(new PasswordReset($user));
 
@@ -183,6 +184,7 @@ final class PasswordController extends Controller
                     return redirect(route('login'))->with('status', PasswordBroker::PASSWORD_RESET);
                 }
 
+                // no break
             case PasswordBroker::INVALID_USER:
                 return redirect()->back()
                     ->withInput(['email' => $credentials['email']])

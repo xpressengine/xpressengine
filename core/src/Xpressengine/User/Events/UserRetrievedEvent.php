@@ -13,6 +13,7 @@
 
 namespace Xpressengine\User\Events;
 
+use SensitiveParameter;
 use Xpressengine\User\Models\User;
 
 /**
@@ -36,8 +37,10 @@ class UserRetrievedEvent
      * @param User|null $user user
      * @param array $credentials credentials
      */
-    public function __construct(&$user, #[\SensitiveParameter] $credentials)
-    {
+    public function __construct(
+        &$user,
+        #[SensitiveParameter] $credentials
+    ) {
         $this->user = &$user;
         $this->credentials = $credentials;
     }

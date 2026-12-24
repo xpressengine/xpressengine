@@ -40,7 +40,7 @@ use Xpressengine\Register\Container;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginServiceProvider extends ServiceProvider
+final class PluginServiceProvider extends ServiceProvider
 {
     /**
      * Boot the service provider.

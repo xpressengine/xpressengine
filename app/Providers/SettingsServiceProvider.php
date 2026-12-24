@@ -38,7 +38,7 @@ use Xpressengine\Site\SiteHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SettingsServiceProvider extends ServiceProvider
+final class SettingsServiceProvider extends ServiceProvider
 {
     /**
      * Register the service provider.

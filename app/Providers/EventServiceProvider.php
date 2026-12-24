@@ -25,7 +25,7 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class EventServiceProvider extends ServiceProvider
+final class EventServiceProvider extends ServiceProvider
 {
     /**
      * @var array<class-string|string, list<class-string|string>>

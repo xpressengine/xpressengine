@@ -16,6 +16,7 @@ namespace Xpressengine\User\Repositories;
 use Carbon\Carbon;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Fluent;
+use SensitiveParameter;
 use Xpressengine\Keygen\Keygen;
 
 /**
@@ -64,7 +65,7 @@ class RegisterTokenRepository
         return $this->resolveToken($id, $guard, $data);
     }
 
-    public function find(#[\SensitiveParameter] $id)
+    public function find(#[SensitiveParameter] $id)
     {
         $row = $this->getTable()->where('id', $id)->first();
 
@@ -87,12 +88,12 @@ class RegisterTokenRepository
         return $this->resolveToken($token['id'], $token['guard'], $data);
     }
 
-    public function exists(#[\SensitiveParameter] $id)
+    public function exists(#[SensitiveParameter] $id)
     {
         return $this->find($id) !== null;
     }
 
-    public function delete(#[\SensitiveParameter] $id)
+    public function delete(#[SensitiveParameter] $id)
     {
         $this->getTable()->where('id', $id)->delete();
     }
@@ -108,8 +109,11 @@ class RegisterTokenRepository
         return $this->connection;
     }
 
-    protected function resolveToken(#[\SensitiveParameter] $id, $guard, $data)
-    {
+    protected function resolveToken(
+        #[SensitiveParameter] $id,
+        $guard,
+        $data
+    ) {
         $token = new Fluent($data);
         $token->id = $id;
         $token->guard = $guard;
@@ -132,7 +136,7 @@ class RegisterTokenRepository
         return true;
     }
 
-    private function tokenExpired(#[\SensitiveParameter] $token)
+    private function tokenExpired(#[SensitiveParameter] $token)
     {
         if (! isset($token['created_at']) || ! is_string($token['created_at'])) {
             return true;

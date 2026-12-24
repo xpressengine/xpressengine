@@ -17,6 +17,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Contracts\Session\Session;
+use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\User\Models\Guest;
@@ -40,7 +41,8 @@ class Guard extends SessionGuard implements GuardInterface
         $name,
         UserProvider $provider,
         Session $session,
-        #[\SensitiveParameter] $adminAuthConfig,
+        #[SensitiveParameter]
+        $adminAuthConfig,
         ?Request $request = null,
         bool $rehashOnLogin = true,
     ) {
@@ -71,7 +73,7 @@ class Guard extends SessionGuard implements GuardInterface
         return false;
     }
 
-    public function attemptAdminAuth(#[\SensitiveParameter] $credentials)
+    public function attemptAdminAuth(#[SensitiveParameter] $credentials)
     {
         if ($this->checkAdminAuth(true)) {
             return true;

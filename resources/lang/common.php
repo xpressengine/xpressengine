@@ -1652,7 +1652,7 @@ return [
     ],
     'privateInfoAndOptionSettingsDescription' => [
         'ko' => '개인정보를 관리할 수 있습니다. 이메일 주소, 닉네임, 외부로그인 등을 설정하여 계정에 저장할 데이터를 관리하고 개인정보를 보호할 수 있습니다.',
-        'en' => 'You can manage your personal information. Select the e-mail address, a nickname, such as an external login to manage data stored in your account and allows you to protect your privacy.',
+        'en' => 'Manage your email address, nickname, and external sign-in settings to control what is stored in your account and protect your privacy.',
     ],
     'closeMenu' => [
         'ko' => '메뉴닫기',
@@ -2237,7 +2237,7 @@ return [
     ],
     'forgotPasswordDescription' => [
         'ko' => '계정에 등록된 이메일 주소를 입력하세요. 비밀번호를 재설정할 수 있는 링크를 이메일로 보내드립니다.',
-        'en' => 'Please enter the e-mail address associated with your account. I will send you a link to reset your password via email.',
+        'en' => 'Enter the email address associated with your account. We’ll send you a link to reset your password.',
     ],
     'emailSendComplete' => [
         'ko' => '이메일 전송 완료',
@@ -2253,7 +2253,7 @@ return [
     ],
     'checkFindPasswordEmailDescription' => [
         'ko' => ':email 으로 비밀번호를 새로 만드는 방법에 대한 지침이 포함된 메일이 전송되었습니다.',
-        'en' => 'This e-mail with instructions on how to create a new password has been sent to the :email.',
+        'en' => 'We sent instructions for resetting your password to :email.',
     ],
     'keepLogin' => [
         'ko' => '로그인 유지하기',
@@ -2989,7 +2989,7 @@ return [
     ],
     'descEmailConfirmationCode' => [
         'ko' => '인증번호를 입력하는 폼입니다. 이메일 인증시에만 출력됩니다.',
-        'en' => 'This is a form to enter the confirmation code. (when authenticating e-mail)',
+        'en' => 'Enter the confirmation code to verify your email address.',
     ],
     'msgTokenIsInvalid' => [
         'ko' => '유효기간이 만료되었거나 정상적인 토큰이 아닙니다. 다시 인증 받으시기 바랍니다.',

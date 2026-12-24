@@ -13,6 +13,7 @@
 
 namespace Xpressengine\User\Notifications;
 
+use SensitiveParameter;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Support\CustomizableMailNotification;
 use Xpressengine\User\EmailInterface;
@@ -33,8 +34,10 @@ class RegisterEmailApprove extends CustomizableMailNotification
 
     public $token;
 
-    public function __construct(EmailInterface $mail, #[\SensitiveParameter] $token)
-    {
+    public function __construct(
+        EmailInterface $mail,
+        #[SensitiveParameter] $token
+    ) {
         $this->mail = $mail;
         $this->token = $token;
     }

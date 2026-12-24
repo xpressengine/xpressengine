@@ -28,7 +28,7 @@ use Xpressengine\Routing\RouteCollection;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RouteServiceProvider extends ServiceProvider
+final class RouteServiceProvider extends ServiceProvider
 {
     private const string WEB_ROUTES_PATH = 'routes/web.php';
 

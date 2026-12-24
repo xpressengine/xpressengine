@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Validation\Factory;
 use Illuminate\Validation\Rule;
+use SensitiveParameter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Register\Container;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
@@ -160,7 +161,7 @@ class UserHandler
         return $this->pendingEmails;
     }
 
-    public function create(#[\SensitiveParameter] array $data)
+    public function create(#[SensitiveParameter] array $data)
     {
         $data['rating'] = $data['rating'] ?? Rating::USER;
         $data['status'] = $data['status'] ?? $this->configManager->getVal(
@@ -246,8 +247,10 @@ class UserHandler
         return $user;
     }
 
-    public function update(UserInterface $user, #[\SensitiveParameter] $userData)
-    {
+    public function update(
+        UserInterface $user,
+        #[SensitiveParameter] $userData
+    ) {
         $this->validateForUpdate($user, $userData);
         $this->purifyIntroduction($userData);
 
@@ -307,7 +310,7 @@ class UserHandler
         }
     }
 
-    public function validateForCreate(#[\SensitiveParameter] array $data)
+    public function validateForCreate(#[SensitiveParameter] array $data)
     {
         if (! isset($data['status'], $data['rating'], $data['display_name'])) {
             throw new InvalidArgumentException();
@@ -397,8 +400,10 @@ class UserHandler
         return $this->validateEmailAddress($address, usedAsLoginId: false);
     }
 
-    public function validateForUpdate(UserInterface $user, #[\SensitiveParameter] array $data)
-    {
+    public function validateForUpdate(
+        UserInterface $user,
+        #[SensitiveParameter] array $data
+    ) {
         if (array_get($data, 'display_name') !== null) {
             if (strcmp($user->display_name, $data['display_name']) !== 0) {
                 $this->validateDisplayName($data['display_name'], $user);
@@ -475,8 +480,10 @@ class UserHandler
         }
     }
 
-    public function createAccount(UserInterface $user, #[\SensitiveParameter] array $data)
-    {
+    public function createAccount(
+        UserInterface $user,
+        #[SensitiveParameter] array $data
+    ) {
         return $this->accounts()->create($user, $data);
     }
 
@@ -484,8 +491,10 @@ class UserHandler
      * @param AccountInterface&Model $account
      * @return AccountInterface&Model
      */
-    public function updateAccount(AccountInterface $account, #[\SensitiveParameter] array $data = [])
-    {
+    public function updateAccount(
+        AccountInterface $account,
+        #[SensitiveParameter] array $data = []
+    ) {
         $this->accounts()->update($account, $data);
 
         return $account;
@@ -534,7 +543,7 @@ class UserHandler
         return static::$container;
     }
 
-    private function purifyIntroduction(#[\SensitiveParameter] array &$data): void
+    private function purifyIntroduction(#[SensitiveParameter] array &$data): void
     {
         if (! isset($data['introduction'])) {
             return;

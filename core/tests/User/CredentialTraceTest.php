@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SensitiveParameterValue;
+use Throwable;
 use Xpressengine\User\Guard;
 use Xpressengine\User\PasswordValidator;
 
@@ -48,7 +49,7 @@ final class CredentialTraceTest extends TestCase
             self::assertSame('handle', $trace[1]['function']);
             self::assertInstanceOf(SensitiveParameterValue::class, $trace[1]['args'][0]);
             self::assertSame('strict', $trace[1]['args'][1]);
-            $this->assertSecretAbsent($trace, $password);
+            $this->assertSecretAbsent($exception, $password);
         }
     }
 
@@ -73,12 +74,16 @@ final class CredentialTraceTest extends TestCase
 
             self::assertInstanceOf(SensitiveParameterValue::class, $frames['attemptAdminAuth'][0]);
             self::assertTrue($frames['checkAdminAuth'][0]);
-            $this->assertSecretAbsent($trace, $password);
+            $this->assertSecretAbsent($exception, $password);
         }
     }
 
-    private function assertSecretAbsent(array $trace, string $password): void
+    private function assertSecretAbsent(Throwable $exception, string $password): void
     {
+        self::assertStringNotContainsString($password, $exception->getTraceAsString());
+
+        $trace = $exception->getTrace();
+
         array_walk_recursive($trace, static function ($value) use ($password): void {
             if (is_string($value)) {
                 self::assertStringNotContainsString($password, $value);

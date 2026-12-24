@@ -14,6 +14,7 @@
 namespace Xpressengine\User\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
+use SensitiveParameter;
 use Xpressengine\Support\EloquentRepositoryTrait;
 use Xpressengine\User\EmailInterface;
 use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
@@ -111,8 +112,10 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      *
      * @return EmailInterface|null
      */
-    public function findByConfirmationCode($userId, #[\SensitiveParameter] $code)
-    {
+    public function findByConfirmationCode(
+        $userId,
+        #[SensitiveParameter] $code
+    ) {
         $email = $this->query()->where(
             'user_id',
             $userId,

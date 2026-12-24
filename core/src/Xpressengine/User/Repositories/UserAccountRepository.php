@@ -15,6 +15,7 @@ namespace Xpressengine\User\Repositories;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use SensitiveParameter;
 use Xpressengine\Support\EloquentRepositoryTrait;
 use Xpressengine\User\Models\UserAccount;
 use Xpressengine\User\UserInterface;
@@ -40,8 +41,10 @@ class UserAccountRepository implements UserAccountRepositoryInterface
      *
      * @return UserAccount
      */
-    public function create(UserInterface $user, #[\SensitiveParameter] array $data)
-    {
+    public function create(
+        UserInterface $user,
+        #[SensitiveParameter] array $data
+    ) {
         $account = $this->createModel()->create($data);
         $user->accounts()->save($account);
 

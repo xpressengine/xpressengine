@@ -13,6 +13,8 @@
 
 namespace App\Events;
 
+use SensitiveParameter;
+
 /**
  * Class UserPasswordResettingEvent
  *
@@ -32,7 +34,7 @@ class UserPasswordResettingEvent
      *
      * @return void
      */
-    public function __construct(#[\SensitiveParameter] $credentials)
+    public function __construct(#[SensitiveParameter] $credentials)
     {
         $this->credentials = $credentials;
     }

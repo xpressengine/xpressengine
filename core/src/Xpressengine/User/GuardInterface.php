@@ -14,6 +14,7 @@
 namespace Xpressengine\User;
 
 use Illuminate\Contracts\Auth\Guard as GuardContract;
+use SensitiveParameter;
 use Xpressengine\User\Models\Guest;
 
 /**
@@ -52,5 +53,5 @@ interface GuardInterface extends GuardContract
      *
      * @return mixed
      */
-    public function attemptAdminAuth(#[\SensitiveParameter] $credentials);
+    public function attemptAdminAuth(#[SensitiveParameter] $credentials);
 }

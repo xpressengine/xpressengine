@@ -15,6 +15,7 @@ namespace Xpressengine\User\Repositories;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use SensitiveParameter;
 use Xpressengine\Support\EloquentRepositoryTrait;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\UserInterface;
@@ -38,7 +39,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @return User
      */
-    public function create(#[\SensitiveParameter] array $data)
+    public function create(#[SensitiveParameter] array $data)
     {
         $model = $this->createModel();
 
@@ -58,8 +59,10 @@ class UserRepository implements UserRepositoryInterface
      *
      * @return UserInterface&Model
      */
-    public function update(UserInterface $user, #[\SensitiveParameter] array $data = [])
-    {
+    public function update(
+        UserInterface $user,
+        #[SensitiveParameter] array $data = []
+    ) {
 
         if (
             $user->isDirty('password')
@@ -78,8 +81,10 @@ class UserRepository implements UserRepositoryInterface
         return $user;
     }
 
-    private function assignAccountFields(Model $user, #[\SensitiveParameter] array &$data): void
-    {
+    private function assignAccountFields(
+        Model $user,
+        #[SensitiveParameter] array &$data
+    ): void {
         foreach (['rating', 'status'] as $field) {
             if (isset($data[$field])) {
                 $user->setAttribute($field, $data[$field]);

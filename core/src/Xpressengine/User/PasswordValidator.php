@@ -17,6 +17,7 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use SensitiveParameter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Translation\Translator;
 
@@ -56,8 +57,10 @@ class PasswordValidator
      * @param string|null $level level
      * @return bool
      */
-    public function handle(#[\SensitiveParameter] $password, $level = null)
-    {
+    public function handle(
+        #[SensitiveParameter] $password,
+        $level = null
+    ) {
         $rule = $this->getRule($level);
 
         if (is_string($rule)) {
@@ -124,8 +127,10 @@ class PasswordValidator
      * @return bool
      * @throws BindingResolutionException
      */
-    protected function doClassRule($rule, #[\SensitiveParameter] $password)
-    {
+    protected function doClassRule(
+        $rule,
+        #[SensitiveParameter] $password
+    ) {
         return $this->app->make($rule)->handle($password);
     }
 
@@ -136,8 +141,10 @@ class PasswordValidator
      * @param string $password password string
      * @return bool
      */
-    protected function doArrayCallbackRule($rule, #[\SensitiveParameter] $password)
-    {
+    protected function doArrayCallbackRule(
+        $rule,
+        #[SensitiveParameter] $password
+    ) {
         return call_user_func($rule['validate'], $password);
     }
 
@@ -148,8 +155,10 @@ class PasswordValidator
      * @param string $password password string
      * @return bool
      */
-    protected function doRequiresRule($rule, #[\SensitiveParameter] $password)
-    {
+    protected function doRequiresRule(
+        $rule,
+        #[SensitiveParameter] $password
+    ) {
         $rules = explode('|', $rule);
         $fails = [];
 
@@ -218,7 +227,7 @@ class PasswordValidator
              * @param string $password password
              * @return bool
              */
-            public function handle(#[\SensitiveParameter] $password)
+            public function handle(#[SensitiveParameter] $password)
             {
                 return strlen($password) >= $this->len;
             }
@@ -240,7 +249,7 @@ class PasswordValidator
              * @param string $password password
              * @return bool
              */
-            public function handle(#[\SensitiveParameter] $password)
+            public function handle(#[SensitiveParameter] $password)
             {
                 if (! preg_match_all('$\S*(?=\S*[a-zA-Z])\S*$', $password)) {
                     return false;
@@ -266,7 +275,7 @@ class PasswordValidator
              * @param string $password password
              * @return bool
              */
-            public function handle(#[\SensitiveParameter] $password)
+            public function handle(#[SensitiveParameter] $password)
             {
                 if (! preg_match_all('$\S*(?=\S*[\d])\S*$', $password)) {
                     return false;
@@ -292,7 +301,7 @@ class PasswordValidator
              * @param string $password password
              * @return bool
              */
-            public function handle(#[\SensitiveParameter] $password)
+            public function handle(#[SensitiveParameter] $password)
             {
                 if (! preg_match_all('$\S*(?=\S*[\W])\S*$', $password)) {
                     return false;

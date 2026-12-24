@@ -17,6 +17,7 @@ use Illuminate\Auth\Events\Validated;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -67,7 +68,18 @@ final class AuthEventTest extends TestCase
 
         if ($audited) {
             self::assertEqualsCanonicalizing(['로그인', '로그아웃'], $logs->pluck('summary')->all());
-            self::assertSame('[REDACTED]', $logs->firstWhere('summary', '로그인')->parameters['password']);
+
+            $loginLog = $logs->firstWhere('summary', '로그인');
+
+            self::assertSame('[REDACTED]', $loginLog->parameters['password']);
+            self::assertSame($credentials['email'], $loginLog->parameters['email']);
+
+            foreach ($logs as $log) {
+                self::assertStringNotContainsString(
+                    $credentials['password'],
+                    json_encode($log->getRawOriginal(), JSON_THROW_ON_ERROR),
+                );
+            }
         }
     }
 
@@ -104,10 +116,16 @@ final class AuthEventTest extends TestCase
 
         $this->assertEvents([Registered::class], $user);
 
-        $this->post(route('login.store'), ['email' => $email, 'password' => 'incorrect'])
-            ->assertSessionHas('alert.type', 'danger');
+        $this->post(route('login.store'), [
+            'email' => $email,
+            'password' => 'incorrect',
+            'remember' => '1',
+        ])
+            ->assertSessionHas('alert.type', 'danger')
+            ->assertSessionHas('_old_input', ['email' => $email, 'remember' => '1']);
+
         $this->assertGuest();
-        $this->assertEvents([Attempting::class, Failed::class], $user);
+        $this->assertEvents([Attempting::class, Failed::class], $user, remember: true);
         $this->post(route('login.store'), $credentials)->assertRedirect();
 
         $this->assertAuthenticatedAs($user);
@@ -135,6 +153,12 @@ final class AuthEventTest extends TestCase
 
         self::assertSame($email, $query['email']);
 
+        $storedToken = DB::table('user_password_resets')->where('email', $email)->value('token');
+
+        self::assertIsString($storedToken);
+        self::assertNotSame($query['token'], $storedToken);
+        self::assertTrue(Hash::check($query['token'], $storedToken));
+
         $password = 'Next!89Secure';
         $reset = [
             'email' => $email,
@@ -150,7 +174,9 @@ final class AuthEventTest extends TestCase
         self::assertTrue(Hash::check($password, $user->fresh()->password));
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
         $this->post(route('auth.password.update'), $reset)
-            ->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'));
+            ->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'))
+            ->assertSessionHas('_old_input', ['email' => $email]);
+
         $this->assertEvents([UserPasswordResettingEvent::class], $user);
         $this->post(route('login.store'), $credentials)
             ->assertSessionHas('alert.type', 'danger');
@@ -177,7 +203,7 @@ final class AuthEventTest extends TestCase
         });
     }
 
-    private function assertEvents(array $expected, User $user): void
+    private function assertEvents(array $expected, User $user, bool $remember = false): void
     {
         self::assertSame($expected, array_map(get_class(...), $this->events));
 
@@ -187,7 +213,7 @@ final class AuthEventTest extends TestCase
             }
 
             if ($event instanceof Attempting || $event instanceof Login) {
-                self::assertFalse($event->remember);
+                self::assertSame($remember, $event->remember);
             }
 
             if ($event instanceof Attempting || $event instanceof Failed || $event instanceof UserPasswordResettingEvent) {

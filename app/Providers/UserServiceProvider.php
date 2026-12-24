@@ -23,6 +23,7 @@ use Exception;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\ServiceProvider;
+use SensitiveParameter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\DynamicField\DynamicFieldHandler;
@@ -82,7 +83,7 @@ use Xpressengine\User\UserRegisterHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserServiceProvider extends ServiceProvider
+final class UserServiceProvider extends ServiceProvider
 {
     /**
      * Bootstrap the application events.
@@ -674,7 +675,7 @@ class UserServiceProvider extends ServiceProvider
                 xe_trans('xe::validationLoginId'),
             );
 
-            $validator->extend('xe_password', function ($attribute, #[\SensitiveParameter] $value, $parameters) {
+            $validator->extend('xe_password', function ($attribute, #[SensitiveParameter] $value, $parameters) {
                 return $this->app[PasswordValidator::class]->handle($value);
             });
 

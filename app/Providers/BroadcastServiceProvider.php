@@ -26,7 +26,7 @@ use Illuminate\Support\ServiceProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class BroadcastServiceProvider extends ServiceProvider
+final class BroadcastServiceProvider extends ServiceProvider
 {
     private const string CHANNEL_ROUTES_PATH = 'routes/channels.php';
 

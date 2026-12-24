@@ -20,6 +20,7 @@ use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Notifications\Notifiable;
+use SensitiveParameter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\DynamicField\DynamicFieldHandler;
@@ -186,7 +187,7 @@ class User extends DynamicModel implements UserInterface, AuthenticatableContrac
         return $this->emailForPasswordReset ?? $this->email;
     }
 
-    public function sendPasswordResetNotification(#[\SensitiveParameter] $token)
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token)
     {
         $this->notify(new ResetPasswordNotification($token));
     }

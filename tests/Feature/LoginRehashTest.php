@@ -87,6 +87,31 @@ final class LoginRehashTest extends TestCase
         $this->assertSame(1, $this->loginCount());
     }
 
+    public function test_reissued_reset_token_rejects_the_old_token_without_consuming_the_replacement(): void
+    {
+        /** @var ResetPasswordBroker $broker */
+        $broker = Password::broker();
+        $email = $this->credentials['email'];
+        /** @var User $user */
+        $user = $broker->getUser(['email' => $email]);
+
+        $oldToken = $broker->createToken($user);
+        $newToken = $broker->createToken($user);
+
+        $this->post('/auth/password', [
+            'email' => $email,
+            'token' => $oldToken,
+            'password' => 'Reset!42Secure',
+            'password_confirmation' => 'Reset!42Secure',
+        ])
+            ->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'))
+            ->assertSessionHas('_old_input', ['email' => $email]);
+
+        self::assertGuest();
+        self::assertSame($this->originalHash, $user->fresh()->password);
+        self::assertTrue($broker->tokenExists($user, $newToken));
+    }
+
     public function test_reset_token_respects_configured_expiry(): void
     {
         $issuedAt = $this->freezeSecond();

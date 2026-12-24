@@ -21,6 +21,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use SensitiveParameter;
 use Stringable;
 use Xpressengine\Log\Loggers\Concerns\AbstractRequestLogger;
 use Xpressengine\Log\Models\Log;
@@ -185,7 +186,7 @@ final class UserLogger extends AbstractRequestLogger
         intercept(
             pointCut: self::USER_HANDLER_UPDATE_TARGET,
             name: self::USER_UPDATE_INTERCEPT_KEY,
-            advice: function (callable $target, UserInterface $user, #[\SensitiveParameter] array $userData): mixed {
+            advice: function (callable $target, UserInterface $user, #[SensitiveParameter] array $userData): mixed {
                 $beforeRating = $this->extractRating($user);
                 $updatedUser = $target($user, $userData);
 

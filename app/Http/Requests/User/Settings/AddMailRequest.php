@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\User\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Stringable;
 
 final class AddMailRequest extends FormRequest
 {
@@ -13,7 +14,7 @@ final class AddMailRequest extends FormRequest
         return $this->validated('userId');
     }
 
-    public function address(): string|\Stringable
+    public function address(): string|Stringable
     {
         return $this->validated('address');
     }

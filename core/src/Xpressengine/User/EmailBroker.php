@@ -15,6 +15,7 @@ namespace Xpressengine\User;
 
 use Exception;
 use Illuminate\Notifications\Notifiable;
+use SensitiveParameter;
 use Xpressengine\User\Exceptions\InvalidConfirmationCodeException;
 use Xpressengine\User\Notifications\AddEmail;
 use Xpressengine\User\Notifications\RegisterConfirm;
@@ -54,8 +55,10 @@ class EmailBroker
      * @return void
      * @deprecated since 3.0.8 회원가입 전 이메일 인증 기능 삭제
      */
-    public function sendEmailForRegister(EmailInterface $mail, #[\SensitiveParameter] $token)
-    {
+    public function sendEmailForRegister(
+        EmailInterface $mail,
+        #[SensitiveParameter] $token
+    ) {
         (new class($mail)
         {
             use Notifiable;
@@ -78,7 +81,7 @@ class EmailBroker
              * @param mixed $token confirm token
              * @return void
              */
-            public function __invoke(#[\SensitiveParameter] $token)
+            public function __invoke(#[SensitiveParameter] $token)
             {
                 $this->notify(new RegisterConfirm($this->mail, $token));
             }
@@ -99,8 +102,10 @@ class EmailBroker
     /**
      * @param $token
      */
-    public function sendEmailForRegisterApprove(EmailInterface $mail, #[\SensitiveParameter] $token)
-    {
+    public function sendEmailForRegisterApprove(
+        EmailInterface $mail,
+        #[SensitiveParameter] $token
+    ) {
         (new class($mail)
         {
             use Notifiable;
@@ -122,7 +127,7 @@ class EmailBroker
              *
              * @return void
              */
-            public function __invoke(#[\SensitiveParameter] $token)
+            public function __invoke(#[SensitiveParameter] $token)
             {
                 $this->notify(new RegisterEmailApprove($this->mail, $token));
             }
@@ -196,8 +201,10 @@ class EmailBroker
      *
      * @return bool 주어진 이메일에 등록된 인증코드가 일치할 경우 true, 일치하지 않으면 false를 반환한다.
      */
-    public function validateConfirmCode(EmailInterface $mail, #[\SensitiveParameter] $code)
-    {
+    public function validateConfirmCode(
+        EmailInterface $mail,
+        #[SensitiveParameter] $code
+    ) {
         return $mail->getConfirmationCode() === $code;
     }
 
@@ -212,8 +219,10 @@ class EmailBroker
      * @return bool 주어진 이메일의 인증처리가 성공하면 true를 반환한다.
      * @throws Exception
      */
-    public function confirmEmail(EmailInterface $email, #[\SensitiveParameter] $code)
-    {
+    public function confirmEmail(
+        EmailInterface $email,
+        #[SensitiveParameter] $code
+    ) {
         if ($this->validateConfirmCode($email, $code) === false) {
             throw new InvalidConfirmationCodeException();
         }
@@ -237,8 +246,10 @@ class EmailBroker
      *
      * @return bool
      */
-    public function approvalEmail(EmailInterface $email, #[\SensitiveParameter] $code)
-    {
+    public function approvalEmail(
+        EmailInterface $email,
+        #[SensitiveParameter] $code
+    ) {
         if ($this->validateConfirmCode($email, $code) === false) {
             throw new InvalidConfirmationCodeException();
         }
