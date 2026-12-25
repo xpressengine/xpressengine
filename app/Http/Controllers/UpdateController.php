@@ -48,11 +48,16 @@ final class UpdateController extends Controller
 {
     use ArtisanBackgroundHelper;
 
+    public function __construct(
+        private readonly Application $application,
+    ) {
+    }
+
     /**
-     * Show core status.
+     * 코어 업데이트 상태를 표시한다.
      *
-     * @param PluginHandler $handler PluginHandler
-     * @param PluginProvider $provider PluginProvider
+     * @param  PluginHandler  $handler  PluginHandler
+     * @param  PluginProvider  $provider  PluginProvider
      */
     public function show(
         Operator $operator,
@@ -64,8 +69,11 @@ final class UpdateController extends Controller
             return redirect()->route('settings.operation.index');
         }
 
-        $installedVersion = app(Application::class)->getInstalledVersion();
-        $core = $releaseProvider->getCoreUpdateStatus($installedVersion);
+        $installedVersion = $this->application->getInstalledVersion();
+
+        $core = $releaseProvider->getCoreUpdateStatus(
+            $installedVersion,
+        );
 
         $useCoreWebUpdate = config('xe.settings.use_core_web_update');
 
@@ -81,11 +89,12 @@ final class UpdateController extends Controller
             if ($fetched) {
                 $provider->sync($fetched);
             }
+
             $plugins = array_where($fetched, function ($plugin) {
                 return $plugin->hasUpdate();
             });
         } catch (GuzzleException) {
-            // A store outage must not hide the core status.
+            // 스토어에 연결할 수 없어도 코어 상태는 표시한다.
             $plugins = null;
         }
 
@@ -107,6 +116,9 @@ final class UpdateController extends Controller
         );
     }
 
+    /**
+     * 로컬 버전 또는 서버 목록에 있는 새 릴리스만 업데이트 작업으로 등록한다.
+     */
     public function update(
         CoreUpdateRequest $request,
         Operator $operator,
@@ -117,9 +129,13 @@ final class UpdateController extends Controller
 
         if (! $usesLocalRelease) {
             try {
-                $listed = ! $request->shouldSkipDownload()
+                $isValidRemoteRelease = ! $request->shouldSkipDownload()
                     && version_compare($version, __XE_VERSION__, '>')
-                    && in_array($version, $releaseProvider->coreVersions(), true);
+                    && in_array(
+                        $version,
+                        $releaseProvider->coreVersions(),
+                        strict: true,
+                    );
             } catch (GuzzleException|RuntimeException) {
                 return back()->with('alert', [
                     'type' => 'danger',
@@ -127,7 +143,7 @@ final class UpdateController extends Controller
                 ]);
             }
 
-            if (! $listed) {
+            if (! $isValidRemoteRelease) {
                 return back()->with('alert', [
                     'type' => 'danger',
                     'message' => xe_trans('xe::unknownVersion', ['ver' => $version]),
@@ -135,26 +151,23 @@ final class UpdateController extends Controller
             }
         }
 
-        $this->runArtisanOperation($operator->setCoreMode(false), 'xe:update', [
+        $this->runArtisanOperation($operator->setCoreMode(run: false), 'xe:update', [
             'version' => $version,
             '--skip-download' => $usesLocalRelease,
             '--skip-composer' => $usesLocalRelease && $request->shouldSkipComposer(),
             '--no-interaction' => true,
         ]);
 
-        return redirect()->route('settings.operation.index')->with(
-            'alert',
-            [
-                'type' => 'success',
-                'message' => xe_trans('xe::startUpdate'),
-            ],
-        );
+        return redirect()->route('settings.operation.index')->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::startUpdate'),
+        ]);
     }
 
     /**
-     * Show current status of operation.
+     * 현재 작업 상태를 표시한다.
      *
-     * @param Operator $operator Operator instance
+     * @param  Operator  $operator  작업 관리자
      * @return Presentable|RedirectResponse
      *
      * @noinspection PhpUnused
@@ -163,14 +176,13 @@ final class UpdateController extends Controller
     {
         $status = $operator->status();
 
-        if (
-            ! $status['diagnostic']
+        $isCompleteOrIdle = $status['status'] === 'succeed' || $status['type'] === null;
+
+        $shouldRedirect = ! $status['diagnostic']
             && $status['process'] !== 'running'
-            && (
-                $status['status'] === 'succeed'
-                || $status['type'] === null
-            )
-        ) {
+            && $isCompleteOrIdle;
+
+        if ($shouldRedirect) {
             return redirect()->to($this->resolveOperationDoneRoute($operator));
         }
 
@@ -181,28 +193,7 @@ final class UpdateController extends Controller
     }
 
     /**
-     * Archive and recover a terminated operation without restarting it.
-     *
-     * @noinspection PhpUnused
-     */
-    public function recoverOperation(RecoverOperationRequest $request, Operator $operator)
-    {
-        try {
-            $backup = $operator->recover($request->operationId());
-        } catch (Throwable $e) {
-            $message = $this->localizeOperationDiagnostic(LogMasker::mask($e->getMessage()));
-
-            return response()->json(['message' => $message], 409);
-        }
-
-        return response()->json([
-            'message' => xe_trans('operation.recovered'),
-            'backup' => basename($backup),
-        ]);
-    }
-
-    /**
-     * Read progress without changing the operation state or its lock.
+     * 작업 상태와 잠금을 변경하지 않고 진행 상황을 조회한다.
      */
     public function progress(Operator $operator, OperationErrorClassifier $classifier, Doctor $doctor)
     {
@@ -216,107 +207,183 @@ final class UpdateController extends Controller
             ]
             : $operator->readLog($status['id'], storage_path());
 
-        $inProgress = $status['process'] === 'running'
-            || in_array($status['status'], [
-                'ready',
-                'running',
-            ], true);
+        $operationState = $status['status'];
+        $processState = $status['process'];
+        $isWorkerRunning = $processState === 'running';
 
-        $succeed = $status['status'] === 'succeed' && $status['process'] !== 'running';
+        // 제한 시간이 지나도 프로세스가 살아 있으면 작업은 진행 중이다.
+        $isInProgress = $isWorkerRunning
+            || in_array(
+                $operationState,
+                ['ready', 'running'],
+                strict: true,
+            );
+        $hasSucceeded = ! $isWorkerRunning && $operationState === 'succeed';
 
-        $retry = $this->operationRetry(
-            $operator,
-            $status,
-        );
+        $hasFailed = match ($operationState) {
+            'failed' => ! $isWorkerRunning,
+            'expired' => $processState === 'ended',
+            default => false,
+        };
 
-        $retryReason = xe_trans($retry === null ? 'operation.retryUnavailable' : 'operation.retryAvailable');
+        $retryUrl = $this->operationRetry($operator, $status);
 
-        $failed = ! $inProgress && in_array($status['status'], ['failed', 'expired'], true);
+        $retryReason = match (true) {
+            $retryUrl !== null => xe_trans('operation.retryAvailable'),
+            $status['recovered'] => xe_trans('operation.retryUnavailable'),
+            default => null,
+        };
 
-        $error = $failed ? $this->buildErrorSummary(
-            $classifier,
-            $doctor,
-            $log['text'] ?? $status['error_message'] ?? $status['last_error'],
-        ) : null;
+        $errorSummary = null;
+
+        if ($hasFailed) {
+            $errorLog = $log['text'] ?? $status['error_message'] ?? $status['last_error'];
+            $errorSummary = $this->buildErrorSummary($classifier, $doctor, $errorLog);
+        }
 
         $status = $this->localizeOperationStatus($status);
+        $redirect = null;
+
+        if ($hasSucceeded) {
+            $redirect = $this->resolveOperationDoneRoute($operator);
+        }
 
         return api_render(
             'update.progress',
             ['status' => $status],
             $status + [
-                'in_progress' => $inProgress,
-                'failed' => $failed,
-                'error' => $error,
-                'succeed' => $succeed,
-                'redirect' => ! $inProgress && ! $status['diagnostic'] ? $this->resolveOperationDoneRoute($operator) : null,
+                'in_progress' => $isInProgress,
+                'failed' => $hasFailed,
+                'error' => $errorSummary,
+                'succeed' => $hasSucceeded,
+                'redirect' => $redirect,
+
                 'log' => $log['text'],
                 'log_error' => $this->localizeOperationDiagnostic($log['error']),
                 'log_truncated' => $log['truncated'],
-                'retry_url' => $retry,
+
+                'retry_url' => $retryUrl,
                 'retry_reason' => $retryReason,
             ],
         );
     }
 
     /**
-     * @param array<string, mixed> $status
+     * 종료된 작업의 상태를 백업하고 잠금을 해제한다. 작업을 재시작하지 않는다.
+     *
+     * @noinspection PhpUnused
+     */
+    public function recoverOperation(RecoverOperationRequest $request, Operator $operator)
+    {
+        try {
+            $backup = $operator->recover($request->operationId());
+        } catch (Throwable $e) {
+            $message = $this->localizeOperationDiagnostic(LogMasker::mask($e->getMessage()));
+
+            return response()->json(
+                ['message' => $message],
+                status: 409,
+            );
+        }
+
+        return response()->json([
+            'message' => xe_trans('operation.recovered'),
+            'backup' => basename($backup),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $status
      * @return array<string, mixed>
      */
     private function localizeOperationStatus(array $status): array
     {
         $status['recovery_reason'] = $this->localizeOperationDiagnostic($status['recovery_reason']);
-        $status['type_label'] = xe_trans(
-            $status['type'] === null ? 'operation.state.unknown' : 'operation.type.'.$status['type'],
-        );
-        $status['status_label'] = xe_trans('operation.state.'.$status['status']);
+
+        $status['type_label'] = $status['type'] === null
+            ? xe_trans('operation.state.unknown')
+            : xe_trans('operation.type.'.$status['type']);
+
+        $status['status_label'] = $status['diagnostic']
+            ? xe_trans('operation.lookupFailed')
+            : xe_trans('operation.state.'.$status['status']);
+
         $status['process_label'] = xe_trans('operation.state.'.$status['process']);
 
         return $status;
     }
 
+    /**
+     * 알려진 진단 메시지만 번역하고 나머지는 원문을 유지한다.
+     */
     private function localizeOperationDiagnostic(?string $message): ?string
     {
-        $diagnostic = $message === null ? null : OperationDiagnostic::tryFrom($message);
+        $diagnostic = null;
+
+        if ($message !== null) {
+            $diagnostic = OperationDiagnostic::tryFrom($message);
+        }
 
         return $diagnostic === null ? $message : xe_trans('operation.diagnostic.'.$diagnostic->name);
     }
 
+    /**
+     * 작업이 종료되고 잠금이 해제된 로컬 코어 업데이트에만 재시도 주소를 제공한다.
+     *
+     * @param  array<string, mixed>  $status
+     */
     private function operationRetry(Operator $operator, array $status): ?string
     {
         if (
             $status['diagnostic']
             || $status['locked']
             || $status['process'] !== 'ended'
-            || $status['type'] !== Operator::TYPE_CORE
-            || ! in_array($status['status'], [
-                'failed',
-                'expired',
-            ], true)
         ) {
+            return null;
+        }
+
+        $isRetryableCoreUpdate = $status['type'] === Operator::TYPE_CORE
+            && in_array(
+                $status['status'],
+                ['failed', 'expired'],
+                strict: true,
+            );
+
+        if (! $isRetryableCoreUpdate) {
             return null;
         }
 
         /** @var CoreOperation $operation */
         $operation = $operator->getOperation();
-        $target = $operation->getVersion();
+        $targetVersion = $operation->getVersion();
 
-        if ($target !== __XE_VERSION__ || version_compare(
-            __XE_VERSION__,
-            app(Application::class)->getInstalledVersion(),
-            '<='
-        )) {
+        if ($targetVersion !== __XE_VERSION__) {
+            return null;
+        }
+
+        $installedVersion = $this->application->getInstalledVersion();
+        $isUpdateAvailable = version_compare(__XE_VERSION__, $installedVersion, '>');
+
+        if (! $isUpdateAvailable) {
             return null;
         }
 
         return route('settings.coreupdate.show');
     }
 
+    /**
+     * 로그와 로컬 점검 결과로 실패 원인을 분류한다. 점검이 실패하면 로그만 사용한다.
+     *
+     * @return array<string, mixed>
+     */
     private function buildErrorSummary(OperationErrorClassifier $classifier, Doctor $doctor, ?string $log): array
     {
-        // Polling must not contact remote repositories or the database.
+        // 작업 상태를 주기적으로 조회할 때는 원격 저장소나 데이터베이스에 접속하지 않는다.
         try {
-            $report = $doctor->inspect(checkDatabase: false, checkDiskSpace: true);
+            $report = $doctor->inspect(
+                checkDatabase: false,
+                checkDiskSpace: true,
+            );
         } catch (ErrorException|RuntimeException $exception) {
             report($exception);
             $report = null;
@@ -325,6 +392,9 @@ final class UpdateController extends Controller
         return $classifier->classify($log, $report);
     }
 
+    /**
+     * 작업 종류와 등록된 라우트에 따라 완료 후 이동할 관리 화면을 결정한다.
+     */
     private function resolveOperationDoneRoute(Operator $operator): string
     {
         if (($operator->isPlugin() || $operator->isPrivate()) && Route::has('settings.plugins.installed')) {

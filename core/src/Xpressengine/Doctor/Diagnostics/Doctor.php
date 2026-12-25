@@ -16,6 +16,9 @@ declare(strict_types=1);
 namespace Xpressengine\Doctor\Diagnostics;
 
 use ErrorException;
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
 use Throwable;
@@ -36,10 +39,19 @@ final readonly class Doctor
 {
     private const string MINIMUM_PHP_VERSION = '8.3.0';
 
+    /**
+     * XE 설치 및 업데이트 전에 확인하는 최소 디스크 여유 공간(150 MiB).
+     */
     private const int MINIMUM_FREE_DISK_SPACE_BYTES = 157_286_400;
 
+    /**
+     * 플러그인 저장소에 HTTPS로 접속할 수 있는지 확인하는 주소.
+     */
     private const string PLUGIN_REPOSITORY_PROBE_URL = 'https://store.xehub.io';
 
+    /**
+     * XE 릴리스 서버의 버전 목록에 HTTPS로 접근할 수 있는지 확인하는 주소.
+     */
     private const string RELEASE_SERVER_PROBE_URL = 'https://start.xpressengine.io/download/versions.txt';
 
     private const int NETWORK_PROBE_TIMEOUT_SECONDS = 5;
@@ -59,15 +71,24 @@ final readonly class Doctor
         'zip',
     ];
 
+    /**
+     * 실제 애플리케이션 경로와 데이터베이스 설정을 점검에 사용한다.
+     */
     public function __construct(
         private Application $application,
         private Filesystem $filesystem,
         private DatabaseManager $databaseManager,
+        private ClientInterface $httpClient = new Client(),
     ) {
     }
 
     /**
-     * @throws ErrorException When Laravel converts a filesystem warning during inspection.
+     * 기본 실행 환경과 선택한 추가 항목을 점검해 보고서로 반환한다.
+     *
+     * @param  array<int, string>  $additionalDiskPaths  디스크 여유 공간을 추가로 확인할 경로
+     * @param  Operator|null  $operator  작업 상태를 함께 점검할 때만 전달한다.
+     *
+     * @throws ErrorException Laravel이 파일 시스템 경고를 예외로 변환한 경우
      */
     public function inspect(
         bool $checkDatabase = true,
@@ -88,25 +109,23 @@ final readonly class Doctor
             $this->checkInstalledMarker(),
         ];
 
-        // Only the standalone diagnostic should reload state, not a worker's preflight.
+        // 실행 중인 작업의 사전 점검에서는 상태 파일을 다시 읽지 않는다.
         if ($operator !== null) {
             $checks[] = $this->checkOperation($operator);
         }
 
         if ($checkDiskSpace) {
-            $paths = [$this->application->basePath(), ...$additionalDiskPaths];
-            $directories = [];
+            $checkedDirectories = [];
 
-            foreach ($paths as $path) {
-                while (! is_dir($path) && dirname($path) !== $path) {
-                    $path = dirname($path);
-                }
-                $directory = realpath($path) ?: $path;
+            foreach ([$this->application->basePath(), ...$additionalDiskPaths] as $path) {
+                $directory = $this->resolveDiskCheckDirectory($path);
 
-                if (! isset($directories[$directory])) {
-                    $checks[] = $this->checkDiskSpace($directory);
-                    $directories[$directory] = true;
+                if (isset($checkedDirectories[$directory])) {
+                    continue;
                 }
+
+                $checks[] = $this->checkDiskSpace($directory);
+                $checkedDirectories[$directory] = true;
             }
         }
 
@@ -123,6 +142,7 @@ final readonly class Doctor
                 endpointUrl: self::RELEASE_SERVER_PROBE_URL,
             );
         }
+
         $checks[] = $checkDatabase
             ? $this->checkDatabaseConnection()
             : new DoctorCheck(
@@ -144,91 +164,29 @@ final readonly class Doctor
         return new DoctorReport($checks);
     }
 
-    private function checkOperation(Operator $operator): DoctorCheck
-    {
-        $state = $operator->status();
-        $context = [
-            'id' => $state['id'],
-            'type' => $state['type'],
-            'status' => $state['status'],
-            'process' => $state['process'],
-            'locked' => $state['locked'],
-            'recoverable' => $state['recoverable'],
-            'recovered' => $state['recovered'],
-        ];
-
-        if ($state['diagnostic']) {
-            return new DoctorCheck(
-                name: 'Operation',
-                status: DoctorStatus::Error,
-                detail: $state['recovery_reason'],
-                recommendation: 'Run php artisan xe:operation:status and check storage permissions.',
-                context: $context,
-            );
-        }
-
-        $detail = match (true) {
-            $state['recovered'] => 'Operation already recovered.',
-            $state['type'] === null && ! $state['locked'] => 'No operation recorded.',
-            default => sprintf(
-                '%s: %s (process: %s).',
-                $state['type'] ?? 'Operation',
-                $state['status'],
-                $state['process']
-            ),
-        };
-
-        $needsAttention = ! $state['recovered'] && (
-            in_array($state['status'], ['failed', 'expired'], true)
-            || ($state['status'] === 'unknown' && ($state['locked'] || $state['type'] !== null))
-            || ($state['locked'] && $state['process'] !== 'running')
-        );
-
-        $recommendation = null;
-
-        if ($needsAttention) {
-            $recommendation = "php artisan xe:operation:status\nphp artisan xe:operation:log\n"
-                .($state['recoverable']
-                    ? 'After review: php artisan xe:operation:reset '.$state['id']
-                    : $state['recovery_reason']);
-        }
-
-        return new DoctorCheck(
-            name: 'Operation',
-            status: $needsAttention ? DoctorStatus::Warning : DoctorStatus::Ok,
-            detail: $detail,
-            recommendation: $recommendation,
-            context: $context,
-        );
-    }
-
+    /**
+     * 현재 PHP 버전이 XE의 최소 요구 버전을 충족하는지 확인한다.
+     */
     private function checkPhpVersion(): DoctorCheck
     {
-        if (version_compare(PHP_VERSION, self::MINIMUM_PHP_VERSION, '>=')) {
-            return new DoctorCheck(
-                name: 'PHP version',
-                status: DoctorStatus::Ok,
-                detail: sprintf(
-                    'PHP %s satisfies XE minimum %s.',
-                    PHP_VERSION,
-                    self::MINIMUM_PHP_VERSION
-                ),
-                context: [
-                    'version' => PHP_VERSION,
-                    'minimum' => self::MINIMUM_PHP_VERSION,
-                ],
-            );
+        $supported = version_compare(PHP_VERSION, self::MINIMUM_PHP_VERSION, '>=');
+        $recommendation = null;
+
+        if (! $supported) {
+            $recommendation = sprintf('Run XE with PHP %s or newer.', self::MINIMUM_PHP_VERSION);
         }
 
         return new DoctorCheck(
             name: 'PHP version',
-            status: DoctorStatus::Error,
+            status: $supported ? DoctorStatus::Ok : DoctorStatus::Error,
             detail: sprintf(
-                'PHP %s is lower than XE minimum %s.',
+                $supported
+                    ? 'PHP %s satisfies XE minimum %s.'
+                    : 'PHP %s is lower than XE minimum %s.',
                 PHP_VERSION,
                 self::MINIMUM_PHP_VERSION
             ),
-            recommendation: sprintf('Run XE with PHP %s or newer.', self::MINIMUM_PHP_VERSION),
+            recommendation: $recommendation,
             context: [
                 'version' => PHP_VERSION,
                 'minimum' => self::MINIMUM_PHP_VERSION,
@@ -236,51 +194,64 @@ final readonly class Doctor
         );
     }
 
+    /**
+     * 필수 확장 모듈과 지원하는 PDO 드라이버를 점검한다.
+     *
+     * @return list<DoctorCheck>
+     */
     private function checkExtensions(): array
     {
         $checks = [];
 
         foreach (self::REQUIRED_EXTENSIONS as $extension) {
-            $checks[] = extension_loaded($extension)
-                ? new DoctorCheck(
-                    name: sprintf('PHP extension: %s', $extension),
-                    status: DoctorStatus::Ok,
-                    detail: sprintf('%s extension is loaded.', $extension),
-                )
-                : new DoctorCheck(
-                    name: sprintf('PHP extension: %s', $extension),
-                    status: DoctorStatus::Error,
-                    detail: sprintf('%s extension is missing.', $extension),
-                    recommendation: sprintf('Install and enable the PHP %s extension.', $extension),
-                );
+            $loaded = extension_loaded($extension);
+            $recommendation = null;
+
+            if (! $loaded) {
+                $recommendation = sprintf('Install and enable the PHP %s extension.', $extension);
+            }
+
+            $checks[] = new DoctorCheck(
+                name: sprintf('PHP extension: %s', $extension),
+                status: $loaded ? DoctorStatus::Ok : DoctorStatus::Error,
+                detail: sprintf('%s extension is %s.', $extension, $loaded ? 'loaded' : 'missing'),
+                recommendation: $recommendation,
+            );
         }
+
         $checks[] = $this->checkPdoDriver();
 
         return $checks;
     }
 
+    /**
+     * MySQL 또는 CUBRID용 PDO 드라이버가 하나 이상 로드되었는지 확인한다.
+     */
     private function checkPdoDriver(): DoctorCheck
     {
-        if (extension_loaded('pdo_mysql') || extension_loaded('pdo_cubrid')) {
-            return new DoctorCheck(
-                name: 'PDO database driver',
-                status: DoctorStatus::Ok,
-                detail: 'At least one XE-supported PDO driver is loaded.',
-                context: [
-                    'pdo_mysql' => extension_loaded('pdo_mysql'),
-                    'pdo_cubrid' => extension_loaded('pdo_cubrid'),
-                ],
-            );
+        $mysql = extension_loaded('pdo_mysql');
+        $cubrid = extension_loaded('pdo_cubrid');
+        $loaded = $mysql || $cubrid;
+        $recommendation = null;
+
+        if (! $loaded) {
+            $recommendation = 'Install pdo_mysql for MySQL/MariaDB or pdo_cubrid for CUBRID.';
         }
 
         return new DoctorCheck(
             name: 'PDO database driver',
-            status: DoctorStatus::Error,
-            detail: 'Neither pdo_mysql nor pdo_cubrid is loaded.',
-            recommendation: 'Install pdo_mysql for MySQL/MariaDB or pdo_cubrid for CUBRID.',
+            status: $loaded ? DoctorStatus::Ok : DoctorStatus::Error,
+            detail: $loaded
+                ? 'At least one XE-supported PDO driver is loaded.'
+                : 'Neither pdo_mysql nor pdo_cubrid is loaded.',
+            recommendation: $recommendation,
+            context: $loaded ? ['pdo_mysql' => $mysql, 'pdo_cubrid' => $cubrid] : [],
         );
     }
 
+    /**
+     * GD가 설치된 경우 JPEG, PNG, GIF 지원 여부를 확인한다.
+     */
     private function checkGdFunctions(): DoctorCheck
     {
         if (! extension_loaded('gd')) {
@@ -306,100 +277,131 @@ final readonly class Doctor
             $missing[] = 'gif';
         }
 
-        if ($missing === []) {
-            return new DoctorCheck(
-                name: 'GD image functions',
-                status: DoctorStatus::Ok,
-                detail: 'Required GD image functions are available.',
-            );
+        $available = $missing === [];
+        $recommendation = null;
+
+        if (! $available) {
+            $recommendation = 'Install GD with JPEG, PNG, and GIF support enabled.';
         }
 
         return new DoctorCheck(
             name: 'GD image functions',
-            status: DoctorStatus::Error,
-            detail: 'Some required GD image functions are missing.',
-            recommendation: 'Install GD with JPEG, PNG, and GIF support enabled.',
-            context: ['missing' => $missing],
+            status: $available ? DoctorStatus::Ok : DoctorStatus::Error,
+            detail: $available
+                ? 'Required GD image functions are available.'
+                : 'Some required GD image functions are missing.',
+            recommendation: $recommendation,
+            context: $available ? [] : ['missing' => $missing],
         );
     }
 
+    /**
+     * 필수 경로의 쓰기 권한과 환경별 설정 디렉터리의 생성 가능 여부를 확인한다.
+     *
+     * @return list<DoctorCheck>
+     */
     private function checkWritablePaths(): array
     {
-        $environment = (string) config('app.env', 'production');
+        $configDirectory = 'config/'.config('app.env', 'production');
+
         $paths = [
             'storage' => $this->application->storagePath(),
             'bootstrap/cache' => $this->application->bootstrapPath('cache'),
-            sprintf(
-                'config/%s',
-                $environment
-            ) => $this->application->basePath(sprintf(
-                'config/%s',
-                $environment
-            )),
+            $configDirectory => $this->application->basePath($configDirectory),
         ];
+
         $checks = [];
 
         foreach ($paths as $name => $path) {
-            $exists = $this->filesystem->isDirectory($path);
-            $creatableConfig = str_starts_with($name, 'config/') && ! $exists
-                && ! $this->filesystem->exists($path) && ! is_link($path)
-                && $this->filesystem->isDirectory(dirname($path))
-                && $this->filesystem->isWritable(dirname($path));
-            $writable = ($exists && $this->filesystem->isWritable($path)) || $creatableConfig;
+            $isDirectory = $this->filesystem->isDirectory($path);
+            $canCreateConfig = $name === $configDirectory
+                && ! $isDirectory
+                && $this->canCreateDirectory($path);
+
+            $isWritable = $isDirectory && $this->filesystem->isWritable($path);
+            $isUsable = $isWritable || $canCreateConfig;
+            $recommendation = null;
+
+            if (! $isUsable) {
+                $recommendation = "Create {$path} and grant write permission to the web/CLI user.";
+            }
+
+            $detail = match (true) {
+                $canCreateConfig => "{$path} can be created.",
+                $isWritable => "{$path} is writable.",
+                default => "{$path} is not writable or does not exist.",
+            };
+
             $checks[] = new DoctorCheck(
                 name: sprintf('Writable path: %s', $name),
-                status: $writable ? DoctorStatus::Ok : DoctorStatus::Error,
-                detail: $path.($creatableConfig ? ' can be created.' : ($writable ? ' is writable.' : ' is not writable or does not exist.')),
-                recommendation: $writable ? null : sprintf(
-                    'Create %s and grant write permission to the web/CLI user.',
-                    $path
-                ),
+                status: $isUsable ? DoctorStatus::Ok : DoctorStatus::Error,
+                detail: $detail,
+                recommendation: $recommendation,
             );
         }
 
         return $checks;
     }
 
+    /**
+     * 기존 파일이나 심볼릭 링크를 덮어쓰지 않고 상위 디렉터리에 새 경로를 만들 수 있는지 확인한다.
+     */
+    private function canCreateDirectory(string $path): bool
+    {
+        if ($this->filesystem->exists($path) || is_link($path)) {
+            return false;
+        }
+
+        $parent = dirname($path);
+
+        return $this->filesystem->isDirectory($parent) && $this->filesystem->isWritable($parent);
+    }
+
+    /**
+     * Composer 자동 로더 파일이 프로젝트에 있는지 확인한다.
+     */
     private function checkVendorAutoload(): DoctorCheck
     {
         $path = $this->application->basePath('vendor/autoload.php');
 
-        if ($this->filesystem->isFile($path)) {
-            return new DoctorCheck(
-                name: 'Composer autoload',
-                status: DoctorStatus::Ok,
-                detail: 'vendor/autoload.php exists.',
-            );
+        $exists = $this->filesystem->isFile($path);
+        $recommendation = null;
+
+        if (! $exists) {
+            $recommendation = 'Run composer install before installing or operating XE.';
         }
 
         return new DoctorCheck(
             name: 'Composer autoload',
-            status: DoctorStatus::Error,
-            detail: 'vendor/autoload.php is missing.',
-            recommendation: 'Run composer install before installing or operating XE.',
+            status: $exists ? DoctorStatus::Ok : DoctorStatus::Error,
+            detail: $exists ? 'vendor/autoload.php exists.' : 'vendor/autoload.php is missing.',
+            recommendation: $recommendation,
         );
     }
 
+    /**
+     * 키 값을 진단 결과에 노출하지 않고 설정 여부만 확인한다.
+     */
     private function checkApplicationKey(): DoctorCheck
     {
-        $key = (string) config('app.key', '');
+        $configured = (string)config('app.key', '') !== '';
+        $recommendation = null;
 
-        if ($key !== '') {
-            return new DoctorCheck(
-                name: 'Application key',
-                status: DoctorStatus::Ok,
-                detail: 'APP_KEY is configured.',
-            );
+        if (! $configured) {
+            $recommendation = 'Set APP_KEY before serving encrypted sessions or cookies.';
         }
 
         return new DoctorCheck(
             name: 'Application key',
-            status: DoctorStatus::Warning,
-            detail: 'APP_KEY is not configured.',
-            recommendation: 'Set APP_KEY before serving encrypted sessions or cookies.',
+            status: $configured ? DoctorStatus::Ok : DoctorStatus::Warning,
+            detail: $configured ? 'APP_KEY is configured.' : 'APP_KEY is not configured.',
+            recommendation: $recommendation,
         );
     }
 
+    /**
+     * XE 설치 기록의 유무와 읽기 상태를 점검한다.
+     */
     private function checkInstalledMarker(): DoctorCheck
     {
         $path = $this->application->storagePath('app/installed');
@@ -414,7 +416,7 @@ final readonly class Doctor
             );
         }
 
-        $version = trim((string) $this->filesystem->get($path));
+        $version = trim((string)$this->filesystem->get($path));
 
         if ($version === '') {
             return new DoctorCheck(
@@ -440,6 +442,97 @@ final readonly class Doctor
         );
     }
 
+    /**
+     * 작업 기록과 프로세스 상태를 비교해 관리자 확인이 필요한지 판단한다.
+     */
+    private function checkOperation(Operator $operator): DoctorCheck
+    {
+        $state = $operator->status();
+
+        $context = [
+            'id' => $state['id'],
+            'type' => $state['type'],
+            'status' => $state['status'],
+            'process' => $state['process'],
+            'locked' => $state['locked'],
+            'recoverable' => $state['recoverable'],
+            'recovered' => $state['recovered'],
+        ];
+
+        if ($state['diagnostic']) {
+            return new DoctorCheck(
+                name: 'Operation',
+                status: DoctorStatus::Error,
+                detail: $state['recovery_reason'],
+                recommendation: 'Run php artisan xe:operation:status and check storage permissions.',
+                context: $context,
+            );
+        }
+
+        $hasOperation = $state['locked'] || $state['type'] !== null;
+
+        $detail = match (true) {
+            $state['recovered'] => 'Operation already recovered.',
+            ! $hasOperation => 'No operation recorded.',
+            default => sprintf(
+                '%s: %s (process: %s).',
+                $state['type'] ?? 'Operation',
+                $state['status'],
+                $state['process']
+            ),
+        };
+
+        $hasUnknownStatus = $hasOperation && $state['status'] === 'unknown';
+        $lockedWithoutWorker = $state['locked'] && $state['process'] !== 'running';
+        $hasFailureStatus = in_array(
+            $state['status'],
+            ['failed', 'expired', 'interrupted'],
+            strict: true,
+        );
+
+        $needsAttention = ! $state['recovered']
+            && ($hasUnknownStatus || $lockedWithoutWorker || $hasFailureStatus);
+
+        $recommendation = null;
+
+        if ($needsAttention) {
+            $recoveryHint = $state['recoverable']
+                ? 'After review: php artisan xe:operation:reset '.$state['id']
+                : $state['recovery_reason'];
+
+            $recommendation = "php artisan xe:operation:status\nphp artisan xe:operation:log\n".$recoveryHint;
+        }
+
+        return new DoctorCheck(
+            name: 'Operation',
+            status: $needsAttention ? DoctorStatus::Warning : DoctorStatus::Ok,
+            detail: $detail,
+            recommendation: $recommendation,
+            context: $context,
+        );
+    }
+
+    /**
+     * 아직 생성되지 않은 작업 경로는 가장 가까운 상위 디렉터리에서 검사한다.
+     */
+    private function resolveDiskCheckDirectory(string $path): string
+    {
+        while (! is_dir($path)) {
+            $parent = dirname($path);
+
+            if ($parent === $path) {
+                break;
+            }
+
+            $path = $parent;
+        }
+
+        return realpath($path) ?: $path;
+    }
+
+    /**
+     * 지정한 경로의 디스크 여유 공간을 최소 요구량과 비교한다.
+     */
     private function checkDiskSpace(string $path): DoctorCheck
     {
         $freeBytes = @disk_free_space($path);
@@ -459,33 +552,25 @@ final readonly class Doctor
 
         $minimumBytes = self::MINIMUM_FREE_DISK_SPACE_BYTES;
 
-        if ($freeBytes >= $minimumBytes) {
-            return new DoctorCheck(
-                name: 'Disk free space',
-                status: DoctorStatus::Ok,
-                detail: sprintf(
-                    'Free disk space is %d MB at %s (minimum %d MB).',
-                    (int) floor($freeBytes / 1_048_576),
-                    $path,
-                    (int) floor($minimumBytes / 1_048_576),
-                ),
-                context: [
-                    'free_bytes' => $freeBytes,
-                    'path' => $path,
-                ],
-            );
+        $sufficient = $freeBytes >= $minimumBytes;
+        $recommendation = null;
+
+        if (! $sufficient) {
+            $recommendation = 'Free additional disk space before running install or update.';
         }
 
         return new DoctorCheck(
             name: 'Disk free space',
-            status: DoctorStatus::Error,
+            status: $sufficient ? DoctorStatus::Ok : DoctorStatus::Error,
             detail: sprintf(
-                'Free disk space is %d MB at %s, below the minimum %d MB.',
-                (int) floor($freeBytes / 1_048_576),
+                $sufficient
+                    ? 'Free disk space is %d MB at %s (minimum %d MB).'
+                    : 'Free disk space is %d MB at %s, below the minimum %d MB.',
+                (int)floor($freeBytes / 1_048_576),
                 $path,
-                (int) floor($minimumBytes / 1_048_576),
+                (int)floor($minimumBytes / 1_048_576),
             ),
-            recommendation: 'Free additional disk space before running install or update.',
+            recommendation: $recommendation,
             context: [
                 'free_bytes' => $freeBytes,
                 'path' => $path,
@@ -493,6 +578,9 @@ final readonly class Doctor
         );
     }
 
+    /**
+     * HTTPS HEAD 요청으로 외부 서비스의 연결과 응답 상태를 점검한다.
+     */
     private function checkExternalEndpoint(string $checkName, string $endpointUrl): DoctorCheck
     {
         if (! extension_loaded('curl')) {
@@ -503,40 +591,21 @@ final readonly class Doctor
             );
         }
 
-        $curlHandle = curl_init($endpointUrl);
-
-        if ($curlHandle === false) {
-            return new DoctorCheck(
-                name: $checkName,
-                status: DoctorStatus::Error,
-                detail: sprintf(
-                    'Failed to initialize curl for %s.',
-                    $endpointUrl,
-                ),
-                recommendation: 'Check the PHP curl extension and CLI runtime configuration.',
-                context: ['url' => $endpointUrl],
-            );
+        try {
+            $response = $this->httpClient->request('HEAD', $endpointUrl, [
+                'timeout' => self::NETWORK_PROBE_TIMEOUT_SECONDS,
+                'connect_timeout' => self::NETWORK_PROBE_TIMEOUT_SECONDS,
+                'http_errors' => false,
+                'allow_redirects' => ['protocols' => ['https']],
+            ]);
+            $httpStatusCode = $response->getStatusCode();
+            $errorMessage = '';
+        } catch (GuzzleException $exception) {
+            $httpStatusCode = 0;
+            $errorMessage = $exception->getMessage();
         }
 
-        curl_setopt_array($curlHandle, [
-            CURLOPT_NOBODY => true,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT => self::NETWORK_PROBE_TIMEOUT_SECONDS,
-            CURLOPT_CONNECTTIMEOUT => self::NETWORK_PROBE_TIMEOUT_SECONDS,
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
-            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
-        ]);
-        $responseBody = curl_exec($curlHandle);
-        $httpStatusCode = curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE);
-        $curlErrorMessage = curl_error($curlHandle);
-        curl_close($curlHandle);
-
-        if (
-            $responseBody !== false
-            && $httpStatusCode >= 200
-            && $httpStatusCode < 400
-        ) {
+        if ($httpStatusCode >= 200 && $httpStatusCode < 400) {
             return new DoctorCheck(
                 name: $checkName,
                 status: DoctorStatus::Ok,
@@ -552,32 +621,29 @@ final readonly class Doctor
             );
         }
 
+        $failureDetail = $errorMessage !== ''
+            ? ': '.$errorMessage
+            : sprintf(' with status %d', $httpStatusCode);
+
         return new DoctorCheck(
             name: $checkName,
             status: DoctorStatus::Error,
-            detail: sprintf(
-                'HTTPS request to %s failed%s.',
-                $endpointUrl,
-                $curlErrorMessage !== '' ? sprintf(
-                    ': %s',
-                    $curlErrorMessage
-                ) : sprintf(
-                    ' with status %d',
-                    $httpStatusCode
-                ),
-            ),
+            detail: sprintf('HTTPS request to %s failed%s.', $endpointUrl, $failureDetail),
             recommendation: 'Check hosting firewall rules, outbound HTTPS access, DNS resolution, and repository availability.',
             context: [
                 'url' => $endpointUrl,
                 'status' => $httpStatusCode,
-                'error' => $curlErrorMessage,
+                'error' => $errorMessage,
             ],
         );
     }
 
+    /**
+     * 기본 데이터베이스 연결에서 PDO 인스턴스를 얻을 수 있는지 확인한다.
+     */
     private function checkDatabaseConnection(): DoctorCheck
     {
-        $connection = (string) config('database.default', 'mysql');
+        $connection = (string)config('database.default', 'mysql');
 
         try {
             $this->databaseManager->connection($connection)->getPdo();
@@ -606,9 +672,12 @@ final readonly class Doctor
         }
     }
 
+    /**
+     * 데이터베이스 드라이버에 따라 InnoDB 지원 여부를 점검한다.
+     */
     private function checkDatabaseEngine(): DoctorCheck
     {
-        $connection = (string) config('database.default', 'mysql');
+        $connection = (string)config('database.default', 'mysql');
 
         try {
             $database = $this->databaseManager->connection($connection);
@@ -616,7 +685,7 @@ final readonly class Doctor
             if (! in_array($database->getDriverName(), [
                 'mysql',
                 'mariadb',
-            ], true)) {
+            ], strict: true)) {
                 return new DoctorCheck(
                     name: 'Database engine',
                     status: DoctorStatus::Skipped,
@@ -640,40 +709,35 @@ final readonly class Doctor
         }
 
         foreach ($engineRows as $engineRow) {
-            $engineName = strtoupper((string) ($engineRow->Engine ?? $engineRow->engine ?? ''));
+            $engineName = strtoupper((string)($engineRow->Engine ?? $engineRow->engine ?? ''));
 
             if ($engineName !== 'INNODB') {
                 continue;
             }
 
-            $support = strtoupper((string) ($engineRow->Support ?? $engineRow->support ?? ''));
+            $support = strtoupper((string)($engineRow->Support ?? $engineRow->support ?? ''));
 
-            if (in_array($support, [
-                'YES',
-                'DEFAULT',
-            ], true)) {
-                return new DoctorCheck(
-                    name: 'Database engine',
-                    status: DoctorStatus::Ok,
-                    detail: sprintf(
-                        'InnoDB support is available (%s).',
-                        $support,
-                    ),
-                    context: [
-                        'connection' => $connection,
-                        'support' => $support,
-                    ],
-                );
+            $available = in_array(
+                $support,
+                ['YES', 'DEFAULT'],
+                strict: true,
+            );
+            $recommendation = null;
+
+            if (! $available) {
+                $recommendation = 'Enable InnoDB in the database server before installing or updating XE.';
             }
 
             return new DoctorCheck(
                 name: 'Database engine',
-                status: DoctorStatus::Error,
+                status: $available ? DoctorStatus::Ok : DoctorStatus::Error,
                 detail: sprintf(
-                    'InnoDB support is unavailable (%s).',
+                    $available
+                        ? 'InnoDB support is available (%s).'
+                        : 'InnoDB support is unavailable (%s).',
                     $support === '' ? 'UNKNOWN' : $support,
                 ),
-                recommendation: 'Enable InnoDB in the database server before installing or updating XE.',
+                recommendation: $recommendation,
                 context: [
                     'connection' => $connection,
                     'support' => $support,

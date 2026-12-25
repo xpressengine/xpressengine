@@ -32,6 +32,8 @@ return [
         'ended' => 'Ended',
         'unknown' => 'Unknown',
     ],
+    'lookupFailed' => 'Status lookup failed',
+    'interruptedHint' => 'The worker exited without recording a result. The operation remains locked. Review the operation ID and log before recovery.',
     'expiredHint' => 'The time limit was exceeded. Confirm that the process has ended before recovering the operation.',
     'noError' => 'No error was recorded. Check the log if the process ended unexpectedly.',
     'recoverable' => 'The process has ended. Recovery backs up the original state and releases the lock without restarting the operation.',

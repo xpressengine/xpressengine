@@ -329,12 +329,15 @@ final class ComposerTransportAdmissionTest extends TestCase
             'handler' => new MockHandler([new Response(200, [], '3.0.0.zip')]),
         ]));
 
-        $this->assertSame($presentable, (new UpdateController())->show(
+        $updateController = new UpdateController($this->app);
+        $result = $updateController->show(
             $operator,
             $release,
             $handler,
             $provider,
-        ));
+        );
+
+        $this->assertSame($presentable, $result);
     }
 
     public static function transports(): array

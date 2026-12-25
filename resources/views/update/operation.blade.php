@@ -7,7 +7,7 @@
         'expired' => xe_trans('operation.state.expired'),
         'noError' => xe_trans('operation.noError'),
         'recoverable' => xe_trans('operation.recoverable'),
-        'retryHint' => xe_trans('operation.retryUnavailable'),
+        'interruptedHint' => xe_trans('operation.interruptedHint'),
         'logTruncated' => xe_trans('operation.logTruncated'),
         'unexpectedProgress' => xe_trans('operation.unexpectedProgress'),
         'progressFailed' => xe_trans('operation.progressFailed'),
@@ -153,7 +153,8 @@
             $('#__xe-operation-worker').text(worker);
             $('#__xe-operation-elapsed').text(data.elapsed_seconds ?? messages.unknown);
 
-            $('#__xe-operation-error').text(data.last_error || messages.noError);
+            const hint = data.status === 'interrupted' ? messages.interruptedHint : messages.noError;
+            $('#__xe-operation-error').text(data.last_error || hint);
             $('#__xe-operation-reason').text(
                 data.recovery_reason || messages.recoverable
             );
@@ -170,9 +171,7 @@
             $('#__xe-operation-retry')
                 .prop('hidden', !data.retry_url)
                 .attr('href', data.retry_url || '');
-            $('#__xe-operation-retry-reason').text(
-                data.retry_reason || messages.retryHint
-            );
+            $('#__xe-operation-retry-reason').text(data.retry_reason || '');
 
             $('#__xe-operation-log pre').text(data.log || '');
             $('#__xe-operation-log-error').text(
@@ -185,6 +184,8 @@
                 .prop('hidden', false)
                 .text(message);
             $('#__xe-operation-retry').prop('hidden', true);
+            $('#__xe-operation-retry-reason, #__xe-operation-reason').text('');
+            $('#__xe-operation-failure').prop('hidden', true);
         }
 
         function refresh() {
@@ -206,9 +207,9 @@
                 timeout: 15000,
             })
                 .done(function (response) {
-                    const currentProgress = response.data;
+                    const currentProgress = response?.data;
 
-                    if (!currentProgress || !currentProgress.status) {
+                    if (!currentProgress?.status || typeof currentProgress.recoverable !== 'boolean') {
                         showProgressError(messages.unexpectedProgress);
                         return;
                     }
