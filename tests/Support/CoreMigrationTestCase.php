@@ -20,14 +20,18 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Schema;
 use Mockery;
+use PDO;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Database\ProxyManager;
@@ -85,6 +89,10 @@ abstract class CoreMigrationTestCase extends TestCase
     protected string $siteKey = 'default';
 
     private bool $externalDatabase = false;
+
+    private ?Process $localServer = null;
+
+    private ?string $localDirectory = null;
 
     public static function engines(): array
     {
@@ -175,6 +183,12 @@ abstract class CoreMigrationTestCase extends TestCase
                 $this->capsule->getDatabaseManager()->disconnect();
             }
         } finally {
+            $this->localServer?->stop();
+
+            if ($this->localDirectory !== null) {
+                (new Filesystem())->deleteDirectory($this->localDirectory);
+            }
+
             Facade::clearResolvedInstances();
             Facade::setFacadeApplication(null);
             ProxyManager::destruct();
@@ -219,12 +233,27 @@ abstract class CoreMigrationTestCase extends TestCase
 
         $manifest = getenv('XE_LOCAL_INTEGRATION_CONFIG');
 
-        if (! $manifest) {
-            $this->markTestSkipped(
-                'MariaDB/MySQL coverage requires the owned XE_LOCAL_INTEGRATION_CONFIG installation.',
-            );
-        }
+        $connection = $manifest
+            ? $this->manifestConnection($manifest)
+            : $this->localMariaDbConnection();
 
+        $this->capsule->addConnection($connection + [
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'strict' => true,
+            'prefix' => 'xm'.bin2hex(random_bytes(6)).'_',
+        ], 'owned_migrations');
+
+        $this->capsule->getDatabaseManager()
+            ->setDefaultConnection('owned_migrations');
+        $this->connection = $this->database->connection();
+        Facade::clearResolvedInstance('db.schema');
+        $this->externalDatabase = (bool) $manifest;
+    }
+
+    /** @return array<string, string|int> */
+    private function manifestConnection(string $manifest): array
+    {
         $settings = json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR);
         $site = realpath($settings['site']);
         $work = realpath(dirname($manifest));
@@ -250,23 +279,71 @@ abstract class CoreMigrationTestCase extends TestCase
             );
         }
 
-        $this->capsule->addConnection([
+        return [
             'driver' => $env['DB_CONNECTION'],
             'host' => $env['DB_HOST'],
             'port' => $env['DB_PORT'] ?? 3_306,
             'database' => $env['DB_DATABASE'],
             'username' => $env['DB_USERNAME'] ?? '',
             'password' => $env['DB_PASSWORD'] ?? '',
-            'charset' => 'utf8mb4',
-            'collation' => 'utf8mb4_unicode_ci',
-            'strict' => true,
-            'prefix' => 'xm'.bin2hex(random_bytes(6)).'_',
-        ], 'owned_migrations');
+        ];
+    }
 
-        $this->capsule->getDatabaseManager()
-            ->setDefaultConnection('owned_migrations');
-        $this->connection = $this->database->connection();
-        Facade::clearResolvedInstance('db.schema');
-        $this->externalDatabase = true;
+    /** @return array<string, string> */
+    private function localMariaDbConnection(): array
+    {
+        $finder = new ExecutableFinder();
+        $install = $finder->find('mariadb-install-db');
+        $server = $finder->find('mariadbd');
+
+        if (! $install || ! $server || ! extension_loaded('pdo_mysql') || ! extension_loaded('posix')) {
+            $this->markTestSkipped(
+                'Provide XE_LOCAL_INTEGRATION_CONFIG or install MariaDB, pdo_mysql and posix.',
+            );
+        }
+
+        $user = posix_getpwuid(posix_geteuid())['name'];
+        $directory = sys_get_temp_dir().'/xe-db-'.bin2hex(random_bytes(8));
+        if (! mkdir($directory, 0700)) {
+            throw new RuntimeException('Cannot create a private MariaDB directory.');
+        }
+
+        $this->localDirectory = $directory;
+        $socket = $directory.'/db.sock';
+
+        (new Process([
+            $install,
+            '--no-defaults',
+            '--datadir='.$directory,
+            '--auth-root-authentication-method=socket',
+            '--auth-root-socket-user='.$user,
+            '--skip-test-db',
+        ]))->mustRun();
+
+        $this->localServer = new Process([
+            $server,
+            '--no-defaults',
+            '--datadir='.$directory,
+            '--skip-networking',
+            '--socket='.$socket,
+            '--pid-file='.$directory.'/db.pid',
+        ]);
+        $this->localServer->start();
+
+        if (! $this->localServer->waitUntil(
+            static fn (string $type, string $output): bool => str_contains($output, 'ready for connections'),
+        )) {
+            throw new RuntimeException($this->localServer->getErrorOutput());
+        }
+
+        $pdo = new PDO('mysql:unix_socket='.$socket, $user);
+        $pdo->exec('CREATE DATABASE migrations');
+
+        return [
+            'driver' => 'mysql',
+            'unix_socket' => $socket,
+            'database' => 'migrations',
+            'username' => $user,
+        ];
     }
 }
