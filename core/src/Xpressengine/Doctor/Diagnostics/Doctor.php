@@ -170,10 +170,13 @@ final readonly class Doctor
     private function checkPhpVersion(): DoctorCheck
     {
         $supported = version_compare(PHP_VERSION, self::MINIMUM_PHP_VERSION, '>=');
+
         $recommendation = null;
 
         if (! $supported) {
-            $recommendation = sprintf('Run XE with PHP %s or newer.', self::MINIMUM_PHP_VERSION);
+            $recommendation = sprintf(
+                'Run XE with PHP %s or newer.', self::MINIMUM_PHP_VERSION,
+            );
         }
 
         return new DoctorCheck(
@@ -484,6 +487,7 @@ final readonly class Doctor
 
         $hasUnknownStatus = $hasOperation && $state['status'] === 'unknown';
         $lockedWithoutWorker = $state['locked'] && $state['process'] !== 'running';
+
         $hasFailureStatus = in_array(
             $state['status'],
             ['failed', 'expired', 'interrupted'],
@@ -598,6 +602,7 @@ final readonly class Doctor
                 'http_errors' => false,
                 'allow_redirects' => ['protocols' => ['https']],
             ]);
+
             $httpStatusCode = $response->getStatusCode();
             $errorMessage = '';
         } catch (GuzzleException $exception) {
