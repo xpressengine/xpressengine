@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Models\Observers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,10 +22,19 @@ use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Models\WidgetBoxHistory;
 
 /**
+ * Class WidgetBoxHistoryObserver
+ *
  * WidgetBox 변경과 삭제 시 이력 테이블을 동기화한다.
  *
  * content/options 변경이 있을 때만 이전 저장값을 history row로 남긴다.
  * WidgetBox 삭제 시 같은 site_key/id에 연결된 이력도 함께 제거한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Models\Observers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetBoxHistoryObserver
 {

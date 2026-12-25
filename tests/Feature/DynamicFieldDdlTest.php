@@ -6,7 +6,7 @@
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -42,7 +42,7 @@ use Xpressengine\Plugin\PluginRegister;
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -501,7 +501,7 @@ final class DynamicFieldDdlTest extends TestCase
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

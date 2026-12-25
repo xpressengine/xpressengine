@@ -6,7 +6,7 @@
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,7 @@ use Tests\TestCase;
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -243,7 +243,7 @@ final class LegacyConfigurationTest extends TestCase
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

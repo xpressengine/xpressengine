@@ -6,7 +6,7 @@
  * @category    Theme
  * @package     Xpressengine\Theme\HttpMiddlewares
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,14 +20,16 @@ use Illuminate\Http\Request;
 use Xpressengine\Theme\ThemeHandler;
 
 /**
+ * Class SelectBlankThemeMiddleware
+ *
  * 현재 요청을 빈 테마 렌더링 상태로 강제 전환한다.
  *
  * @category    Theme
  * @package     Xpressengine\Theme\HttpMiddlewares
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SelectBlankThemeMiddleware
 {

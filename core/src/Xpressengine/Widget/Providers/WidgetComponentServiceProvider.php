@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -41,11 +41,20 @@ use Xpressengine\Widget\Components\WidgetSkins\UserInfoSkin;
 use Xpressengine\Widget\Components\WidgetSkins\WelcomeMessageSkin;
 
 /**
+ * Class WidgetComponentServiceProvider
+ *
  * Widget 도메인 컴포넌트와 관련 UIObject alias를 런타임 registry에 연결한다.
  *
  * [설계 의도]
  * - Widget UIObject alias 소유권을 전역 config가 아니라 Widget 도메인 provider에 둬
  *   component 등록과 공개 alias 등록이 같은 변경 지점에서 관리되게 한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetComponentServiceProvider extends ServiceProvider
 {

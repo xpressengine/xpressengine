@@ -6,7 +6,7 @@
  * @category    Draft
  * @package     Xpressengine\Draft
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -17,12 +17,14 @@ use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Keygen\Keygen;
 
 /**
+ * Class DraftRepository
+ *
  * 데이터베이스에 임시저장 데이터 입출력 처리
  *
  * @category    Draft
  * @package     Xpressengine\Draft
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

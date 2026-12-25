@@ -6,7 +6,7 @@
  * @category    Support
  * @package     Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -39,6 +39,16 @@ use Xpressengine\Keygen\Keygen;
 use Xpressengine\Register\Container as Registry;
 use Xpressengine\Site\SiteHandler;
 
+/**
+ * Class CoreMigrationTestCase
+ *
+ * @category    Support
+ * @package     Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 abstract class CoreMigrationTestCase extends TestCase
 {
     private const array TABLES = [

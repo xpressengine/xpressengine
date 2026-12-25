@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\UIObject\Stores;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
+ * Class UIObjectComponentStore
+ *
  * PluginRegister 경계에서 UIObject component 조회를 담당한다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class UIObjectComponentStore
 {

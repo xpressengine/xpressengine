@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,10 +20,19 @@ use Xpressengine\Seo\Resolvers\Contracts\BaseMetadataResolver;
 use Xpressengine\Seo\SeoMetadata;
 
 /**
+ * Class BasicRenderer
+ *
  * 기본 SEO 메타 태그 Renderer.
  *
  * 표준 메타 태그(keywords, description)와 캐노니컬(canonical) 링크를 생성합니다.
  * 가장 기본적인 검색 엔진 최적화 태그를 담당합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Renderers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class BasicRenderer extends BaseRenderer
 {

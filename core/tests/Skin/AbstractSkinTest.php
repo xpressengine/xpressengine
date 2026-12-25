@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,6 +24,16 @@ use Xpressengine\Skin\Events\SkinRenderingAfter;
 use Xpressengine\Skin\Events\SkinRenderingBefore;
 use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
+/**
+ * Class AbstractSkinTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
 {
     /**
@@ -146,6 +156,16 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class TestSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestSkin extends AbstractSkin
 {
     protected static $id = 'test.skin';

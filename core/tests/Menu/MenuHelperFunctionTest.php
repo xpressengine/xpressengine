@@ -6,7 +6,7 @@
  * @category    Test
  * @package     Xpressengine\Tests\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -17,6 +17,16 @@ namespace Xpressengine\Tests\Menu;
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Class MenuHelperFunctionTest
+ *
+ * @category    Test
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuHelperFunctionTest extends TestCase
 {
     /**

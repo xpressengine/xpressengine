@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Presenters
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,9 +16,18 @@ declare(strict_types=1);
 namespace Xpressengine\Widget\Presenters;
 
 /**
+ * Class XEUIPresenter
+ *
  * XE UI grid class 규칙으로 WidgetBox layout HTML을 렌더링한다.
  *
  * BootstrapPresenter의 구조는 그대로 재사용하고, class naming 규칙만 XE UI 접두사 체계로 바꾼다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Presenters
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class XEUIPresenter extends BootstrapPresenter
 {

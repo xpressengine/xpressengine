@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Xpressengine\Menu\MenuHandler;
 use Xpressengine\UIObject\AbstractUIObject;
 
 /**
+ * Class TypeSelect
+ *
  * 메뉴 타입 목록을 카드형 UI로 렌더링한다.
  *
  * - 메뉴 모듈 타입 목록을 조회해 뷰에 전달한다.
@@ -31,7 +33,7 @@ use Xpressengine\UIObject\AbstractUIObject;
  * @category    UIObjects
  * @package     App\UIObjects\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

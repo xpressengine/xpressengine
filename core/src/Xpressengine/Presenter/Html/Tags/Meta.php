@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Presenter\Html\Tags\Concerns\AttributeTrait;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class Meta
+ *
  * HTML <meta> 태그를 전역(static) 상태로 관리하고,
  * 최종적으로 HTML 문자열로 렌더링하는 Presenter 레이어 클래스.
  *
@@ -40,6 +42,13 @@ use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
  * NOTE:
  * - 이 클래스는 CSSFile, JSFile 과 동일한 static 누적 패턴을 따른다.
  * - static 상태는 요청 단위로 사용되며, 영속 저장소 역할은 하지 않는다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class Meta
 {

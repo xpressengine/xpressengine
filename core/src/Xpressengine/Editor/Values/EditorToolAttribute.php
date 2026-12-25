@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Editor\Values;
 
 /**
+ * Class EditorToolAttribute
+ *
  * Tool payload 속성 match 배열을 이름/값 쌍으로 정규화한다.
  *
  * - 속성 문자열 파싱 패턴과 named capture 해석 계약을 값 객체 안에 둔다.
@@ -24,9 +26,9 @@ namespace Xpressengine\Editor\Values;
  * @category    Editor
  * @package     Xpressengine\Editor\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class EditorToolAttribute
 {

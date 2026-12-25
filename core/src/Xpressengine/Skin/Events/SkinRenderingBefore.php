@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Events
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Illuminate\Queue\SerializesModels;
 use Xpressengine\Skin\Constructs\AbstractSkin;
 
 /**
+ * Class SkinRenderingBefore
+ *
  * 스킨 렌더링 진입 직전에 확장 지점을 제공하는 도메인 이벤트다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Events
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @see \Xpressengine\Skin\Constructs\GenericSkin::render()
  */

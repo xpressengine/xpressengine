@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Log\Models\Log;
 use Xpressengine\Log\Stores\LogStore;
 
 /**
+ * Class LogPersistenceService
+ *
  * 로그 영속화/조회 연산을 애플리케이션 서비스 경계로 노출한다.
  *
  * - 로그 생성/조회 유스케이스가 스토어 구현 세부사항에 직접 결합되지 않게 한다.
@@ -29,9 +31,9 @@ use Xpressengine\Log\Stores\LogStore;
  * @category    Log
  * @package     Xpressengine\Log\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class LogPersistenceService
 {

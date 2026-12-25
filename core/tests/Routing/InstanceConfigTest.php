@@ -6,7 +6,7 @@
  * @category    Test
  * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -17,12 +17,12 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\InstanceConfig;
 
 /**
- * Class InstanceRouteTest
+ * Class InstanceConfigTest
  *
  * @category    Test
  * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

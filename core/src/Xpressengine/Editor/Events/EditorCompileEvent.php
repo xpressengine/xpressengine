@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Events
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Xpressengine\Editor\Constructs\AbstractEditor;
 
 /**
+ * Class EditorCompileEvent
+ *
  * Editor 콘텐츠 컴파일 직전에 발행되는 이벤트다.
  *
  * - 저장 직전 콘텐츠 정규화 과정에서 프론트엔드 스타일 보정 지점을 제공한다.
@@ -27,9 +29,9 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
  * @category    Editor
  * @package     Xpressengine\Editor\Events
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class EditorCompileEvent
 {

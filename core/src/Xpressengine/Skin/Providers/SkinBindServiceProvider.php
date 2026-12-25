@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -38,7 +38,16 @@ use Xpressengine\Skin\Stores\SkinErrorDisplayRatingStore;
 use Xpressengine\Skin\Stores\SkinInstanceStore;
 
 /**
+ * Class SkinBindServiceProvider
+ *
  * SkinHandler 바인딩과 `xe.skin` alias를 담당한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SkinBindServiceProvider extends ServiceProvider implements DeferrableProvider
 {

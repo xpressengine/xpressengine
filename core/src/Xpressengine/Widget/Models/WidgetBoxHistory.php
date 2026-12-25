@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Models
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,12 +22,22 @@ use Xpressengine\Widget\Models\Concerns\EnrichesWidgetBoxEditorData;
 use Xpressengine\Widget\Models\Concerns\ResolvesWidgetPresenter;
 
 /**
+ * Class WidgetBoxHistory
+ *
  * WidgetBox 변경 전 상태를 저장하는 이력 모델이다.
  *
  * WidgetBox content/options 이전 값을 복원 가능한 형태로 보관한다.
  * 조회 범위는 원본 WidgetBox id와 site_key 조합으로 제한한다.
  *
  * Columns
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ *
  * @property int $id
  * @property string $widgetbox_id
  * @property string $site_key

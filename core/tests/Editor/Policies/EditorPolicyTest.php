@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Editor\Policies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -34,6 +34,16 @@ use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 use Xpressengine\User\UserInterface;
 
+/**
+ * Class EditorPolicyTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Editor\Policies
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class EditorPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -200,6 +210,16 @@ final class EditorPolicyTest extends TestCase
     }
 }
 
+/**
+ * Class EditorPolicyTestEditor
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Editor\Policies
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class EditorPolicyTestEditor extends AbstractEditor
 {
     public function getName(): string

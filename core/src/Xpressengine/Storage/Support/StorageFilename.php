@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,12 +19,14 @@ use InvalidArgumentException;
 use Xpressengine\Storage\Consts\StorageFilenamePolicy;
 
 /**
+ * Class StorageFilename
+ *
  * Storage 내부 저장 파일명으로 사용할 수 없는 경로 문자를 차단한다.
  *
  * @category    Storage
  * @package     Xpressengine\Storage\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

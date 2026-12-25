@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -54,7 +54,7 @@ use Xpressengine\User\Models\User;
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -592,7 +592,7 @@ final class TypedProxyTest extends TestCase
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -604,11 +604,31 @@ class ConfiguredAliasTarget
     }
 }
 
+/**
+ * Class ProxyParameterMarker
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[Attribute(Attribute::TARGET_PARAMETER)]
 final class ProxyParameterMarker
 {
 }
 
+/**
+ * Class CredentialTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class CredentialTarget
 {
     public function authenticate(
@@ -632,7 +652,18 @@ class CredentialTarget
     }
 }
 
-/** @implements ArrayAccess<string, mixed> */
+/**
+ * Class PermissionOffsets
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ *
+ * @implements ArrayAccess<string, mixed>
+ */
 readonly class PermissionOffsets implements ArrayAccess
 {
     public function __construct(private Permission $permission)
@@ -666,7 +697,7 @@ readonly class PermissionOffsets implements ArrayAccess
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -694,7 +725,7 @@ readonly class ReadonlyTarget
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -708,6 +739,16 @@ class VoidMagicTarget
     }
 }
 
+/**
+ * Class VariadicTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class VariadicTarget
 {
     public function __call(string $name, array $arguments): array

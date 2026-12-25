@@ -6,7 +6,7 @@
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,6 +25,16 @@ use Parsedown;
 use Xpressengine\Plugin\Exceptions\PluginFileNotFoundException;
 use Xpressengine\Plugin\PluginHandler as Plugin;
 
+/**
+ * Class PluginEntity
+ *
+ * @category    Plugin
+ * @package     Xpressengine\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PluginEntity implements Arrayable, Jsonable
 {
     private const string COMPOSER_REQUIRE_XPRESSENGINE_PATH = 'require.xpressengine/xpressengine';

@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Storage
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,6 +24,8 @@ use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Storage;
 
 /**
+ * Class OptimizeStorageCommand
+ *
  * 사용되지 않는 XE storage 파일을 정리한다.
  *
  * - 참조 수가 없고 원본 파일인 storage 항목을 반복 조회해 삭제한다.
@@ -33,9 +35,9 @@ use Xpressengine\Storage\Storage;
  * @category    Commands
  * @package     App\Console\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 #[Signature('storage:optimize')]
 #[Description('Delete the unused files')]

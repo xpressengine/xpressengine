@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,16 @@ use ReflectionClass;
 use ReflectionMethod;
 use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
+/**
+ * Class SkinMethodResolverTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinMethodResolverTest extends TestCase
 {
     public function test_legacy_view_id_resolves_protected_renderer(): void
@@ -139,6 +149,16 @@ final class SkinMethodResolverTest extends TestCase
     }
 }
 
+/**
+ * Class TestResolverSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class TestResolverSkin
 {
     protected function boardList(): string
@@ -152,6 +172,16 @@ final class TestResolverSkin
     }
 }
 
+/**
+ * Class TestRequiredViewResolverSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class TestRequiredViewResolverSkin
 {
     protected function edit(string $view): string
@@ -160,6 +190,16 @@ final class TestRequiredViewResolverSkin
     }
 }
 
+/**
+ * Class TestNonStringViewResolverSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class TestNonStringViewResolverSkin
 {
     protected function edit(TestResolverSkin $view): string

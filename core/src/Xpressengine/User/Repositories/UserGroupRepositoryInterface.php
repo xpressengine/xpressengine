@@ -6,7 +6,7 @@
  * @category    User
  * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -17,12 +17,14 @@ use Xpressengine\User\GroupInterface;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Interface UserGroupRepositoryInterface
+ *
  * 이 인터페이스는 그룹정보 저장소가 구현해야 하는 인터페이스이다.
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    Mobile
  * @package     Xpressengine\Mobile\Directives
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Mobile\Directives;
 use Xpressengine\Http\Request;
 
 /**
+ * Class MobileBladeCondition
+ *
  * Mobile 전용 Blade 조건부 directive의 판별 콜백을 제공한다.
  *
  * - directive 이름은 테마와 플러그인이 직접 사용하는 공개 계약으로 유지한다.
@@ -26,9 +28,9 @@ use Xpressengine\Http\Request;
  * @category    Mobile
  * @package     Xpressengine\Mobile\Directives
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class MobileBladeCondition
 {

@@ -6,7 +6,7 @@
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,12 +18,14 @@ namespace Xpressengine\AppConfig\Providers;
 use Illuminate\Support\ServiceProvider;
 
 /**
+ * Class AppConfigServiceProvider
+ *
  * AppConfig provider 구성을 역할별 하위 provider로 위임하는 진입점이다.
  *
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

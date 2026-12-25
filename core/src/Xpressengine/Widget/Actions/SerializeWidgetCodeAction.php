@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,10 +21,19 @@ use Xpressengine\Widget\WidgetFactory;
 use Xpressengine\Widget\WidgetXmlSerializer;
 
 /**
+ * Class SerializeWidgetCodeAction
+ *
  * Widget 설정 입력을 저장용 XML 코드로 직렬화한다.
  *
  * Widget 구현체의 `resolveSetting()` 규칙으로 입력을 먼저 정규화한다.
  * XML 문자열 생성은 WidgetXmlSerializer 경계에 위임한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SerializeWidgetCodeAction
 {

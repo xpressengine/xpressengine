@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,7 +24,16 @@ use Xpressengine\UIObject\Stores\UIObjectAliasStore;
 use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 
 /**
+ * Class UIObjectHandler
+ *
  * UIObject 조회와 생성 공개 진입점을 조합한다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 readonly class UIObjectHandler
 {

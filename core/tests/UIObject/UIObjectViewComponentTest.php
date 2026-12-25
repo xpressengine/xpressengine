@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\Tests\UIObject
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,6 +24,16 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\UIObject\Blade\UIObjectViewComponent;
 use Xpressengine\UIObject\Constructs\AbstractUIObject;
 
+/**
+ * Class UIObjectViewComponentTest
+ *
+ * @category    UIObject
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class UIObjectViewComponentTest extends TestCase
 {
     public function test_ui_object_alias_strips_uio_prefix_from_component_name(): void

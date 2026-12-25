@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class StoreListingRequest
+ *
+ * @category    Http
+ * @package     App\Http\Requests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace App\Http\Requests\Plugin;
@@ -7,6 +18,16 @@ namespace App\Http\Requests\Plugin;
 use Illuminate\Foundation\Http\FormRequest;
 use Stringable;
 
+/**
+ * Class StoreListingRequest
+ *
+ * @category    Http
+ * @package     App\Http\Requests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class StoreListingRequest extends FormRequest
 {
     public function page(): int

@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,8 @@ use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Repositories\FileRepository;
 
 /**
+ * Class PresenterInterceptServiceProvider
+ *
  * Presenter 렌더링 직전에 기본 frontend asset을 적재한다.
  *
  * - console/ajax 요청에서는 asset side effect를 만들지 않는다.
@@ -31,9 +33,9 @@ use Xpressengine\Storage\Repositories\FileRepository;
  * @category    Presenter
  * @package     Xpressengine\Presenter\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class PresenterInterceptServiceProvider extends ServiceProvider
 {

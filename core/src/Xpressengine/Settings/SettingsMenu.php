@@ -6,7 +6,7 @@
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,12 +21,14 @@ use Xpressengine\Support\Entity;
 use Xpressengine\Support\Tree\NodeInterface;
 
 /**
+ * Class SettingsMenu
+ *
  * 관리메뉴를 표현하는 클래스
  *
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    Theme
  * @package     Xpressengine\Theme\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,14 +21,16 @@ use Xpressengine\Theme\HttpMiddlewares\SelectBlankThemeMiddleware;
 use Xpressengine\Theme\HttpMiddlewares\SelectThemeMiddleware;
 
 /**
+ * Class ThemeRouteServiceProvider
+ *
  * Theme 라우트 미들웨어 별칭을 등록한다.
  *
  * @category    Theme
  * @package     Xpressengine\Theme\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ThemeRouteServiceProvider extends ServiceProvider
 {

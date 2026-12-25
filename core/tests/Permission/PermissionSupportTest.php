@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,16 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionSupport;
 
+/**
+ * Class PermissionSupportTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PermissionSupportTest extends TestCase
 {
     public function test_make_grant_data_parses_ability_prefixed_inputs(): void
@@ -56,6 +66,16 @@ final class PermissionSupportTest extends TestCase
     }
 }
 
+/**
+ * Class PermissionSupportTestStub
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PermissionSupportTestStub
 {
     use PermissionSupport;

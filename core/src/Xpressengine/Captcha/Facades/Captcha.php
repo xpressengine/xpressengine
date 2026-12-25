@@ -6,7 +6,7 @@
  * @category    Captcha
  * @package     Xpressengine\Captcha\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Captcha\Contracts\CaptchaDriver;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
 
 /**
+ * Class Captcha
+ *
  * CAPTCHA manager를 정적 API로 노출한다.
  *
  * 이 facade는 `xe.captcha` 계열 호출자가 드라이버 선택, 렌더링, 검증, 오류 조회를
@@ -42,9 +44,9 @@ use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
  * @category    Captcha
  * @package     Xpressengine\Captcha\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Captcha extends Facade
 {

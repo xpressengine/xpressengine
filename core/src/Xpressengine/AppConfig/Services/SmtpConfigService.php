@@ -6,7 +6,7 @@
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\AppConfig\Services;
 use Xpressengine\AppConfig\Stores\SmtpConfigStore;
 
 /**
+ * Class SmtpConfigService
+ *
  * SMTP 설정 판정 로직을 외부 계층에 노출하는 서비스 경계다.
  *
  * - 호출부가 Store 구현 세부를 알지 않도록 판정 진입점을 제공한다.
@@ -27,7 +29,7 @@ use Xpressengine\AppConfig\Stores\SmtpConfigStore;
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

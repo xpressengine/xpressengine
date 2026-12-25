@@ -6,7 +6,7 @@
  * @category    Frontend
  * @package     Xpressengine\Tests\Frontend
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,16 @@ use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Html\Tags\Translation;
 
+/**
+ * Class TranslationTest
+ *
+ * @category    Frontend
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class TranslationTest extends TestCase
 {
     public function test_output_uses_hex_encoded_json(): void
@@ -53,6 +63,16 @@ final class TranslationTest extends TestCase
     }
 }
 
+/**
+ * Class FakeTranslator
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class FakeTranslator
 {
     /**

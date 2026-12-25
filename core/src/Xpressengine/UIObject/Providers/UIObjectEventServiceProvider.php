@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Illuminate\Support\ServiceProvider;
 use Xpressengine\UIObject\Blade\UIObjectBladeBridge;
 
 /**
+ * Class UIObjectEventServiceProvider
+ *
  * UIObject 관련 이벤트 구독자(Subscriber)를 등록하는 서비스 프로바이더다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class UIObjectEventServiceProvider extends ServiceProvider
 {

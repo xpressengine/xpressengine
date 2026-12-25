@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,10 +26,19 @@ use Xpressengine\Permission\Permission;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 
 /**
+ * Class CacheDecorator
+ *
  * 권한 저장소 조회를 캐시 계층으로 감싸는 데코레이터.
  *
  * 읽기 경로는 "요청 스코프 1차 캐시 + 영속 캐시 + 영속 저장소" 순으로 폴백한다.
  * 쓰기 계열 연산은 대상 루트 캐시 묶음을 즉시 무효화해 캐시 오염을 막는다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class CacheDecorator implements PermissionRepository
 {

@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Inspects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\User\Models\Guest;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class UserInspect
+ *
  * 허용 규칙에서 사용자 식별자 존재 여부를 판정한다.
  *
  * - 허용 대상이 비어 있으면 판단을 false로 두어 허용 결정을 강제하지 않는다.
@@ -29,9 +31,9 @@ use Xpressengine\User\UserInterface;
  * @category    Permission
  * @package     Xpressengine\Permission\Inspects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class UserInspect implements PermissionInspectInterface
 {

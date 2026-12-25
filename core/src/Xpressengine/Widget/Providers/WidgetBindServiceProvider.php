@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -34,7 +34,16 @@ use Xpressengine\Widget\WidgetParser;
 use Xpressengine\Widget\WidgetXmlSerializer;
 
 /**
+ * Class WidgetBindServiceProvider
+ *
  * Widget 도메인의 bind/store/action 초기화를 담당한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetBindServiceProvider extends ServiceProvider
 {

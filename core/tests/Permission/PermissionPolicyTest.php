@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,6 +30,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\User\Repositories\VirtualGroupRepositoryInterface;
 use Xpressengine\User\UserInterface;
 
+/**
+ * Class PermissionPolicyTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PermissionPolicyTest extends TestCase
 {
     #[DataProvider('grantCases')]

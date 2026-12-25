@@ -6,7 +6,7 @@
  * @category    Keygen
  * @package     Xpressengine\Keygen\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Xpressengine\Foundation\Application;
 use Xpressengine\Keygen\Keygen;
 
 /**
+ * Class KeygenBindServiceProvider
+ *
  * Keygen 서비스를 지연 로딩 가능한 컨테이너 바인딩으로 등록한다.
  *
  * [하위 호환]
@@ -31,9 +33,9 @@ use Xpressengine\Keygen\Keygen;
  * @category    Keygen
  * @package     Xpressengine\Keygen\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class KeygenBindServiceProvider extends ServiceProvider implements DeferrableProvider
 {

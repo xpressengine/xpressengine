@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Xpressengine\Seo\Resolvers\Contracts\BaseMetadataResolver;
 use Xpressengine\Seo\SeoMetadata;
 
 /**
+ * Interface Renderer
+ *
  * Renderer 인터페이스.
  *
  * SEO 메타 태그를 렌더링하는 모든 Renderer가 구현해야 하는 인터페이스입니다.
@@ -26,9 +28,9 @@ use Xpressengine\Seo\SeoMetadata;
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface Renderer
 {

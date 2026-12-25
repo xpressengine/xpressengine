@@ -6,7 +6,7 @@
  * @category    Http
  * @package     App\Http\Requests\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace App\Http\Requests\ToggleMenu;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
+ * Class ToggleMenuIndexRequest
+ *
  * 토글 메뉴 조회 요청에서 필요한 문맥 값을 읽기 전용 형태로 정규화한다.
  *
  * - 컨트롤러가 query string 해석 책임을 직접 들지 않도록 대상 타입/인스턴스/식별자를 정규화한다.
@@ -26,9 +28,9 @@ use Illuminate\Foundation\Http\FormRequest;
  * @category    Http
  * @package     App\Http\Requests\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ToggleMenuIndexRequest extends FormRequest
 {

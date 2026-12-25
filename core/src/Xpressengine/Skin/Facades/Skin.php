@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,10 +21,19 @@ use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Skin\Stores\SkinInstanceStore;
 
 /**
+ * Class Skin
+ *
  * Skin 도메인의 주요 기능을 정적 API로 노출한다.
  *
  * 이 facade는 `xe.skin` alias와 연결된 `SkinHandler`를 감싸서
  * skin 조회, 할당, 기본값 설정, 설정값 조회를 같은 공개 경계에서 제공한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Facades
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @method static SkinInstanceStore getStore()
  * @method static SkinEntity|null get(string $id, ?array $config = null)

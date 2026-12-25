@@ -6,7 +6,7 @@
  * @category    Captcha
  * @package     Xpressengine\Captcha\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,12 +21,14 @@ use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
 
 /**
+ * Class CaptchaSettingsService
+ *
  * CAPTCHA 설정 화면의 view data, validation rules, 저장 경계를 정리한다.
  *
  * @category    Captcha
  * @package     Xpressengine\Captcha\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

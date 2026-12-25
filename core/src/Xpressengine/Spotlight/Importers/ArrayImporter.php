@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight\Importers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use Xpressengine\Spotlight\Exceptions\SpotlightImporterException;
 use Xpressengine\Spotlight\SpotlightEntity;
 
 /**
+ * Class ArrayImporter
+ *
  * 단순 배열 payload를 Spotlight 항목으로 변환한다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight\Importers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class ArrayImporter extends AbstractImporter
 {

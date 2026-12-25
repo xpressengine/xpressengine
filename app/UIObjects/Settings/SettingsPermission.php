@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Settings
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,12 +25,14 @@ use Xpressengine\User\Repositories\UserGroupRepository;
 use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
 
 /**
+ * Class SettingsPermission
+ *
  * 설정 화면에서 Permission UIObject를 감싸는 wrapper UIObject.
  *
  * @category    UIObjects
  * @package     App\UIObjects\Settings
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

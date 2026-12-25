@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use JsonException;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class Translation
+ *
  * 프론트엔드(JavaScript)에서 사용할 번역 데이터를
  * 요청 단위로 수집하고 JSON 형태로 출력하는 Presenter 레이어 클래스.
  *
@@ -37,6 +39,13 @@ use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
  * NOTE:
  * - static 상태를 사용하여 요청 생명주기 동안 번역 key 를 누적한다.
  * - 개별 인스턴스는 "번역 key 등록 요청"을 의미한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class Translation
 {

@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Database
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Database\VirtualConnectionInterface;
 
 /**
+ * Class CacheSchemaCommand
+ *
  * 지정한 테이블의 XE database schema cache를 생성한다.
  *
  * - 명령 tables 옵션을 캐싱 대상 테이블명 목록으로 해석한다.
@@ -30,9 +32,9 @@ use Xpressengine\Database\VirtualConnectionInterface;
  * @category    Commands
  * @package     App\Console\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 #[Signature('db:schema-cache
     {--tables= : Destination table name. Separated by a comma(,) you can specify multiple names.}')]

@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\UIObject
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,16 @@ use RuntimeException;
 use Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider;
 use Xpressengine\UIObject\AbstractUIObject;
 
+/**
+ * Class AbstractUIObjectTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
 {
     public function test_seq_increments_per_ui_object(): void
@@ -100,11 +110,31 @@ final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class TestUIObject
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestUIObject extends AbstractUIObject
 {
     protected string $template = '<div>template</div>';
 }
 
+/**
+ * Class FailingUIObject
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class FailingUIObject extends AbstractUIObject
 {
     public function render()

@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,14 +27,16 @@ use Xpressengine\User\Models\Guest;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class RenderSettingsSkinAction
+ *
  * Skin 설정 화면 렌더링 경계를 담당한다.
  *
  * @category    Skin
  * @package     Xpressengine\Skin\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class RenderSettingsSkinAction
 {

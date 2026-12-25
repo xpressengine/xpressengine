@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,16 @@ use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Skin\Values\SkinFilePath;
 
+/**
+ * Class SkinFilePathTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinFilePathTest extends TestCase
 {
     public function test_from_string_returns_trimmed_php_view_file_path(): void

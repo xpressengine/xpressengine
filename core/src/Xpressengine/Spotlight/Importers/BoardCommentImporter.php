@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight\Importers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,16 @@ use Xpressengine\Spotlight\SpotlightEntity;
 use Xpressengine\Translation\Translator;
 
 /**
+ * Class BoardCommentImporter
+ *
  * 댓글이 활성화된 게시판 인스턴스용 댓글 관리 Spotlight 바로가기를 생성한다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight\Importers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class BoardCommentImporter extends AbstractImporter
 {

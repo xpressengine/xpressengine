@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Components\UIObjects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,7 +30,16 @@ use Xpressengine\Widget\Exceptions\InvalidWidgetClassException;
 use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
 
 /**
+ * Class WidgetRenderUIObject
+ *
  * 단일 Widget 렌더링을 담당하는 UIObject다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Components\UIObjects
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetRenderUIObject extends AbstractUIObject
 {

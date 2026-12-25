@@ -6,7 +6,7 @@
  * @category    Http
  * @package     Xpressengine\Http
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,6 +26,8 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Xpressengine\Http\Concerns\ValidatesRequests;
 
 /**
+ * Class Request
+ *
  * XE 전용 request 확장 유틸리티를 제공한다.
  *
  * - 모바일 판별 로직을 외부 resolver에 위임한다.
@@ -35,7 +37,7 @@ use Xpressengine\Http\Concerns\ValidatesRequests;
  * @category    Http
  * @package     Xpressengine\Http
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

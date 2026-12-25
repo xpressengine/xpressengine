@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Keygen\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use Xpressengine\Foundation\Application;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Keygen\Providers\KeygenBindServiceProvider;
 
+/**
+ * Class KeygenBindServiceProviderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Keygen\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class KeygenBindServiceProviderTest extends TestCase
 {
     public function test_both_uuid_bindings_use_configured_version_and_namespace(): void

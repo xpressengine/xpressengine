@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Debug
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,12 +23,14 @@ use ReflectionProperty;
 use Throwable;
 
 /**
+ * Class ProxyTraceFilter
+ *
  * 디버그 오류 화면에서 XE interception proxy 프레임을 제외한 trace를 만든다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Debug
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

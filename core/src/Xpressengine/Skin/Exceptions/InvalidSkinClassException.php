@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Skin\Exceptions;
 
 /**
+ * Class InvalidSkinClassException
+ *
  * 등록 대상 클래스가 Skin 계약을 만족하지 않을 때 사용한다.
  *
  * [사용 시점]
@@ -25,9 +27,9 @@ namespace Xpressengine\Skin\Exceptions;
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class InvalidSkinClassException extends SkinException
 {

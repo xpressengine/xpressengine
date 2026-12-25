@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -42,6 +42,16 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
+/**
+ * Class RenderSkinActionTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSkinActionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -354,6 +364,16 @@ final class RenderSkinActionTest extends TestCase
     }
 }
 
+/**
+ * Class RenderSkinActionTargetSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSkinActionTargetSkin extends AbstractSkin
 {
     protected static $id = 'test.skin';
@@ -375,6 +395,16 @@ final class RenderSkinActionTargetSkin extends AbstractSkin
     }
 }
 
+/**
+ * Class RenderSkinActionFailingSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSkinActionFailingSkin extends AbstractSkin
 {
     protected static $id = 'test.failing.skin';
@@ -389,6 +419,16 @@ final class RenderSkinActionFailingSkin extends AbstractSkin
     }
 }
 
+/**
+ * Class RenderSkinActionFailingViewFactory
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSkinActionFailingViewFactory implements ViewFactory
 {
     public function exists($view)
@@ -432,6 +472,16 @@ final class RenderSkinActionFailingViewFactory implements ViewFactory
     }
 }
 
+/**
+ * Class RenderSkinActionFailingView
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSkinActionFailingView implements \Illuminate\Contracts\View\View
 {
     /**

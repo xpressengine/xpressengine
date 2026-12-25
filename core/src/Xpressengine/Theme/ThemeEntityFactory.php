@@ -6,7 +6,7 @@
  * @category    Theme
  * @package     Xpressengine\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,14 +19,16 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Xpressengine\Config\ConfigEntity;
 
 /**
+ * Class ThemeEntityFactory
+ *
  * Theme component를 생성한 뒤 ThemeEntity로 조합한다.
  *
  * @category    Theme
  * @package     Xpressengine\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ThemeEntityFactory
 {

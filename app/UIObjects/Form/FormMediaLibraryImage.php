@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -33,7 +33,7 @@ use Xpressengine\UIObject\Exceptions\UnexpectedUIObjectException;
 use Xpressengine\UIObject\UIObjectHandler;
 
 /**
- * FormMediaLibraryImage
+ * Class FormMediaLibraryImage
  *
  * 미디어 라이브러리에서 이미지를 선택하고 업로드하는 UI 컴포넌트입니다.
  * 파일 목록을 화면에서 사용할 수 있는 형태로 정규화해 뷰에 전달합니다.
@@ -47,7 +47,7 @@ use Xpressengine\UIObject\UIObjectHandler;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

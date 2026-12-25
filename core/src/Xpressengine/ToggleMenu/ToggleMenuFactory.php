@@ -6,7 +6,7 @@
  * @category    ToggleMenu
  * @package     Xpressengine\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,7 +22,16 @@ use Xpressengine\ToggleMenu\Consts\ToggleMenuComponent;
 use Xpressengine\ToggleMenu\Exceptions\WrongInstanceException;
 
 /**
+ * Class ToggleMenuFactory
+ *
  * ToggleMenu 런타임 인스턴스 생성을 담당한다.
+ *
+ * @category    ToggleMenu
+ * @package     Xpressengine\ToggleMenu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ToggleMenuFactory
 {

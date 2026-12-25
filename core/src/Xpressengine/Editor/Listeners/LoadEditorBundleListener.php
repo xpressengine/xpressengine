@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Listeners
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,16 @@ namespace Xpressengine\Editor\Listeners;
 use Xpressengine\Editor\Consts\EditorAsset;
 use Xpressengine\Presenter\Html\FrontendHandler;
 
+/**
+ * Class LoadEditorBundleListener
+ *
+ * @category    Editor
+ * @package     Xpressengine\Editor\Listeners
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class LoadEditorBundleListener
 {
     public function __construct(

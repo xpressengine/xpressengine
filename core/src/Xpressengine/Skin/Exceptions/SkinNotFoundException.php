@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Skin\Exceptions;
 
 /**
+ * Class SkinNotFoundException
+ *
  * 요청한 식별자에 해당하는 Skin 구현체를 찾지 못했음을 나타낸다.
  *
  * [사용 시점]
@@ -25,7 +27,7 @@ namespace Xpressengine\Skin\Exceptions;
  * @category    Skin
  * @package     Xpressengine\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    Register
  * @package     Xpressengine\Register\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Register\Exceptions;
 
 /**
+ * Class ValueMustBeArrayException
+ *
  * 배열 전용 레지스트리 조작이 스칼라 값과 충돌할 때 발생한다.
  *
  * [발생 조건]
@@ -24,7 +26,7 @@ namespace Xpressengine\Register\Exceptions;
  * @category    Register
  * @package     Xpressengine\Register
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

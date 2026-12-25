@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\UIObject\Stores;
 
 /**
+ * Class UIObjectAliasStore
+ *
  * UIObject alias와 실제 component id 매핑을 보관한다.
  *
  * - alias 등록과 해석 규칙을 메모리 store 한 곳에 모은다.
@@ -24,9 +26,9 @@ namespace Xpressengine\UIObject\Stores;
  * @category    UIObject
  * @package     Xpressengine\UIObject\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class UIObjectAliasStore
 {

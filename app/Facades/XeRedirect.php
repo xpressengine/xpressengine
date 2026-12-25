@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     App\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Presenter\Redirector;
 use Xpressengine\Presenter\RedirectResponse as PresenterRedirectResponse;
 
 /**
+ * Class XeRedirect
+ *
  * 리다이렉트(Redirect) 도메인의 주요 기능에 접근하기 위한 Facade입니다.
  *
  * @method static PresenterRedirectResponse createRedirect(string $path, int $status, array $headers) 커스텀 RedirectResponse 생성
@@ -39,7 +41,7 @@ use Xpressengine\Presenter\RedirectResponse as PresenterRedirectResponse;
  * @category    Presenter
  * @package     Xpressengine\Presenter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

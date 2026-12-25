@@ -6,7 +6,7 @@
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -17,6 +17,16 @@ use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Spotlight\SpotlightContainer;
 use Xpressengine\User\Rating;
 
+/**
+ * Class SpotlightIntegrationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SpotlightIntegrationTest extends ApplicationUserTestCase
 {
     public function test_spotlight_returns_the_same_entity_in_filtered_lists_and_details(): void

@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\Widget\Factories\WidgetBoxGrantFactory;
 use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 
+/**
+ * Class WidgetBoxPermissionStoreTest
+ *
+ * @category    Widget
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class WidgetBoxPermissionStoreTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -119,6 +129,16 @@ final class WidgetBoxPermissionStoreTest extends TestCase
     }
 }
 
+/**
+ * Class WidgetBoxPermissionHandlerDouble
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class WidgetBoxPermissionHandlerDouble extends PermissionHandler
 {
     public function __construct(

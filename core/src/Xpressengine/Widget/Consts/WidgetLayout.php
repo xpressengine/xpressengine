@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Widget\Consts;
 use Illuminate\Support\Arr;
 
 /**
+ * Class WidgetLayout
+ *
  * WidgetBox 레이아웃 배열의 구조 키와 기본 출력 상수를 정의한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Consts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetLayout
 {

@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,10 +19,19 @@ use Xpressengine\Register\Container;
 use Xpressengine\User\Rating;
 
 /**
+ * Class SkinErrorDisplayRatingStore
+ *
  * Skin 오류 메시지 노출 등급 정책을 관리한다.
  *
  * 기본 정책, 설정 주입값, 런타임 registry 값을 병합해
  * Skin 렌더링 오류를 어떤 사용자 등급에게 보여줄지 결정하는 단일 조회 경계를 제공한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SkinErrorDisplayRatingStore
 {

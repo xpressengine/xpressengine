@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,7 @@ declare(strict_types=1);
  * @category    Tests
  * @package     Xpressengine\Tests\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -38,6 +38,16 @@ use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Menu\Models\MenuItem;
 use Xpressengine\Routing\InstanceRoute;
 
+/**
+ * Class MenuHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -1034,6 +1044,16 @@ final class MenuHandlerTest extends TestCase
     }
 }
 
+/**
+ * Class MenuHandlerTestMenuItem
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuHandlerTestMenuItem extends MenuItem
 {
     public int $ordering = 0;
@@ -1058,6 +1078,16 @@ final class MenuHandlerTestMenuItem extends MenuItem
     }
 }
 
+/**
+ * Class MenuHandlerTestRouteableModule
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuHandlerTestRouteableModule
 {
     public array $storedMenu = [];
@@ -1085,6 +1115,16 @@ final class MenuHandlerTestRouteableModule
     }
 }
 
+/**
+ * Class MenuHandlerTestNonRouteableModule
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuHandlerTestNonRouteableModule
 {
     public array $storedMenu = [];

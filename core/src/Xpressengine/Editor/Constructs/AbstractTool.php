@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,14 +20,16 @@ use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\ComponentTrait;
 
 /**
- *  Shared editor tool lifecycle and frontend metadata contract.
+ * Class AbstractTool
+ *
+ * Shared editor tool lifecycle and frontend metadata contract.
  *
  * @category    Editor
  * @package     Xpressengine\Editor\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractTool implements ComponentInterface, JsonSerializable
 {

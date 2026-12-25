@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     App\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Skin\SkinEntity;
 use Xpressengine\Skin\Stores\SkinInstanceStore;
 
 /**
+ * Class XeSkin
+ *
  * Xpressengine Skin facade를 앱 레벨에서 재노출한다.
  *
  * @method static SkinInstanceStore getStore()
@@ -44,7 +46,7 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
  * @category    Skin
  * @package     Xpressengine\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

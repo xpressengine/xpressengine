@@ -6,7 +6,7 @@
  * @category    Http
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,12 +21,14 @@ use Illuminate\Http\RedirectResponse;
 use Xpressengine\Captcha\Services\CaptchaSettingsService;
 
 /**
+ * Class CaptchaSettingsController
+ *
  * CAPTCHA 설정 화면의 조회와 저장 요청을 조정한다.
  *
  * @category    Http
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

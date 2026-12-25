@@ -6,7 +6,7 @@
  * @category    Config
  * @package     Xpressengine\Config\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,13 +21,15 @@ use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigRepository;
 
 /**
+ * Class CacheDecorator
+ *
  * 저장소를 wrapping 하여 cache 에 있는 정보는
  * 저장소에 요청되지 않고 cache 에서 반환 되도록 함
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

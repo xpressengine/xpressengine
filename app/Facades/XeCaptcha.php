@@ -6,7 +6,7 @@
  * @category    Captcha
  * @package     App\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
 use Xpressengine\Captcha\Facades\Captcha;
 
 /**
+ * Class XeCaptcha
+ *
  * Xpressengine CAPTCHA Facade를 앱 레벨에서 재노출한다.
  *
  * @method static bool verify(?string $driverName = null) CAPTCHA 검증 수행
@@ -36,7 +38,7 @@ use Xpressengine\Captcha\Facades\Captcha;
  * @category    Captcha
  * @package     Xpressengine\Captcha
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

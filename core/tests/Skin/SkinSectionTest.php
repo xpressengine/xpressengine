@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,16 @@ use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Skin\HttpSections\SkinSection as CoreSkinSection;
 use Xpressengine\Skin\SkinHandler;
 
+/**
+ * Class SkinSectionTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinSectionTest extends TestCase
 {
     public function test_legacy_app_wrapper_alias_is_available(): void

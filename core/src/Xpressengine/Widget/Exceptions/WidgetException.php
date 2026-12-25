@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,10 +20,19 @@ use Xpressengine\Support\Exceptions\XpressengineException;
 use Xpressengine\Widget\Consts\WidgetAttribute;
 
 /**
+ * Class WidgetException
+ *
  * Widget 도메인 예외의 공통 부모 타입이다.
  *
  * caller가 문자열 id만 넘겨도 XpressengineException의 메시지 치환 context가 일관되도록,
  * 문자열/배열 context를 `id` 중심 배열로 정규화해 상위 예외로 전달한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Exceptions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class WidgetException extends XpressengineException
 {

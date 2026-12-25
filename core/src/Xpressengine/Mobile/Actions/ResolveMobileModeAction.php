@@ -6,7 +6,7 @@
  * @category    Mobile
  * @package     Xpressengine\Mobile\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Device\Enums\DeviceMode;
 use Xpressengine\Mobile\MobileDetector;
 
 /**
+ * Class ResolveMobileModeAction
+ *
  * 요청의 모바일 모드 판별을 애플리케이션 유스케이스로 노출한다.
  *
  * - Controller/service 계층이 `MobileDetector` 구현 세부사항에 직접 의존하지 않도록 분리한다.
@@ -28,9 +30,9 @@ use Xpressengine\Mobile\MobileDetector;
  * @category    Mobile
  * @package     Xpressengine\Mobile\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ResolveMobileModeAction
 {

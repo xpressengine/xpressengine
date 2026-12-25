@@ -5,14 +5,14 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Plugin\Sample
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
 
 /*
  * Original attribution and license notices:
- * @copyright 2019 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright 2019 Copyright XEHub Corp. <https://www.xpressengine.com/>
  */
 
 namespace Xpressengine\Tests\Plugin\Sample;
@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\View;
  * @category    Tests
  * @package     Xpressengine\Tests\Plugin\Sample
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

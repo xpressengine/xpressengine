@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Tag
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use ReflectionMethod;
 use Xpressengine\Tag\Actions\FetchTagsAction;
 use Xpressengine\Tag\Models\Tag;
 
+/**
+ * Class FetchTagsActionTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class FetchTagsActionTest extends TestCase
 {
     public function test_tag_collection_preserves_eloquent_collection_contract(): void

@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -34,7 +34,16 @@ use Xpressengine\User\UserInterface;
 use Xpressengine\Widget\WidgetParser;
 
 /**
+ * Class HtmlPresenter
+ *
  * HTML 출력을 조합하고 최종 view wrapper를 적용하는 presenter다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @see HtmlRenderingBefore
  * @see HtmlRenderingAfter

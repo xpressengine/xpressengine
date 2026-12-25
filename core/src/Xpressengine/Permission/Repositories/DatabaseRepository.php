@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,7 +26,16 @@ use Xpressengine\Permission\Permission;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 
 /**
+ * Class DatabaseRepository
+ *
  * permissions 테이블을 직접 다루는 권한 저장소 구현체.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class DatabaseRepository implements PermissionRepository
 {

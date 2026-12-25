@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -35,7 +35,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\Widget\Consts\WidgetAttribute;
 
 /**
+ * Class AbstractWidget
+ *
  * XE에 등록되는 Widget 구현체가 따라야 하는 공통 실행 계약을 제공한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Constructs
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractWidget implements ComponentInterface, Renderable
 {

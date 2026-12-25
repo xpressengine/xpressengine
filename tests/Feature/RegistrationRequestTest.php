@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class RegistrationRequestTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Tests\Feature;
@@ -14,6 +25,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\User\Repositories\RegisterTokenRepository;
 use Xpressengine\User\UserHandler;
 
+/**
+ * Class RegistrationRequestTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RegistrationRequestTest extends ApplicationUserTestCase
 {
     public function test_closed_registration_redirects_before_validating_the_form(): void

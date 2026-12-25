@@ -6,7 +6,7 @@
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,12 +22,14 @@ use Xpressengine\AppConfig\Stores\DebugConfigStore;
 use Xpressengine\AppConfig\Stores\SmtpConfigStore;
 
 /**
+ * Class AppConfigBindServiceProvider
+ *
  * application config 판정 서비스와 store를 컨테이너에 등록한다.
  *
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

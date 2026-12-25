@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Loggers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,16 @@ use Xpressengine\Log\Models\Log;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class AuthLogger
+ *
  * 관리자 인증 동작(로그인/로그아웃)에 대한 로그를 기록한다.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Loggers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class AuthLogger extends AbstractRequestLogger
 {

@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use Xpressengine\Spotlight\Exceptions\SpotlightContainerException;
 use Xpressengine\Spotlight\Importers\Concerns\SpotlightImporter;
 
 /**
+ * Class SpotlightContainer
+ *
  * Spotlight 엔티티 저장소와 importer 해석 경계를 함께 제공하는 도메인 컨테이너다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SpotlightContainer
 {

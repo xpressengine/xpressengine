@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Seo;
 use Xpressengine\Seo\Renderers\Contracts\Renderer;
 
 /**
+ * Class SeoRendererExecutor
+ *
  * SEO 렌더러 실행기.
  *
  * 등록된 SEO 렌더러 플러그인들을 관리하고 실행하는 책임을 가집니다.
@@ -26,9 +28,9 @@ use Xpressengine\Seo\Renderers\Contracts\Renderer;
  * @category    Seo
  * @package     Xpressengine\Seo
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class SeoRendererExecutor
 {

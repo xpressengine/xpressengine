@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,9 +27,18 @@ use Xpressengine\Seo\SeoRendererExecutor;
 use Xpressengine\Seo\SeoSetting;
 
 /**
+ * Class SeoBindServiceProvider
+ *
  * SEO 바인딩 서비스 프로바이더.
  *
  * SEO 도메인의 핵심 서비스(SeoHandler 등)를 서비스 컨테이너에 바인딩하고 의존성을 설정합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @see config/seo.php
  */

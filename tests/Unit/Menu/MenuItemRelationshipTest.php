@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class MenuItemRelationshipTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Unit\Menu;
 
 use Illuminate\Database\ConnectionResolver;
@@ -11,6 +22,16 @@ use Xpressengine\Database\ProxyManager;
 use Xpressengine\Database\VirtualConnection;
 use Xpressengine\Menu\Models\Menu;
 
+/**
+ * Class MenuItemRelationshipTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuItemRelationshipTest extends TestCase
 {
     #[RequiresPhpExtension('pdo_sqlite')]

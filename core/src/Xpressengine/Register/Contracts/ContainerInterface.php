@@ -6,7 +6,7 @@
  * @category    Register
  * @package     Xpressengine\Register\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Register\Contracts;
 use ArrayAccess;
 
 /**
+ * Interface ContainerInterface
+ *
  * 전역 레지스트리 구현체가 따라야 하는 조회·갱신 계약이다.
  *
  * @category    Register
  * @package     Xpressengine\Register\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface ContainerInterface extends ArrayAccess
 {

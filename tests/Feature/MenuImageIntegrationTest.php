@@ -6,7 +6,7 @@
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,6 +25,16 @@ use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Storage as StorageStorage;
 use Xpressengine\User\Rating;
 
+/**
+ * Class MenuImageIntegrationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MenuImageIntegrationTest extends ApplicationUserTestCase
 {
     public function test_menu_images_persist_only_after_image_validation(): void

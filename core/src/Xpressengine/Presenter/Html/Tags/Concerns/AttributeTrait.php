@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,7 +16,16 @@ declare(strict_types=1);
 namespace Xpressengine\Presenter\Html\Tags\Concerns;
 
 /**
+ * Trait AttributeTrait
+ *
  * HTML tag 렌더링에 필요한 attribute 상태를 관리한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 trait AttributeTrait
 {

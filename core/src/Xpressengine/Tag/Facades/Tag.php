@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Facade;
 use Xpressengine\Tag\TagHandler;
 
 /**
+ * Class Tag
+ *
  * 레거시 `xe.tag` 바인딩을 정적 facade로 노출한다.
  *
  * @method static EloquentCollection set(string|int $taggableId, array $words = [], ?string $instanceId = null)
@@ -39,9 +41,9 @@ use Xpressengine\Tag\TagHandler;
  * @category    Tag
  * @package     Xpressengine\Tag\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Tag extends Facade
 {

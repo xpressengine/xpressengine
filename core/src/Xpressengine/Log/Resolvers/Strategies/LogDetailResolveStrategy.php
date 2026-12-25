@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Resolvers\Strategies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Log\Resolvers\Strategies;
 use Xpressengine\Log\Models\Log;
 
 /**
+ * Interface LogDetailResolveStrategy
+ *
  * 로그 상세 문자열 생성 전략 계약.
  *
  * @category    Log
  * @package     Xpressengine\Log\Resolvers\Strategies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface LogDetailResolveStrategy
 {

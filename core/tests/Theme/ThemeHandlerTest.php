@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -54,7 +54,7 @@ use Xpressengine\Theme\ThemeHandler;
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -598,26 +598,76 @@ final class ThemeHandlerTest extends TestCase
     }
 }
 
+/**
+ * Class BlueThemeFixture
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class BlueThemeFixture extends TestTheme
 {
     protected static $id = 'theme/pluginA@blue';
 }
 
+/**
+ * Class RedThemeFixture
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RedThemeFixture extends TestTheme
 {
     protected static $id = 'theme/pluginA@red';
 }
 
+/**
+ * Class BlueSettingsThemeFixture
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class BlueSettingsThemeFixture extends TestTheme
 {
     protected static $id = 'settingsTheme/pluginA@blue';
 }
 
+/**
+ * Class RedSettingsThemeFixture
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RedSettingsThemeFixture extends TestTheme
 {
     protected static $id = 'settingsTheme/pluginA@red';
 }
 
+/**
+ * Class BlankThemeFixture
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class BlankThemeFixture extends TestTheme
 {
     protected static $id = 'theme/xpressengine@blank';

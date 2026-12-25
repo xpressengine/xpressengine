@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Stringable;
 use Xpressengine\Spotlight\Exceptions\SpotlightEntityException;
 
 /**
+ * Class SpotlightEntity
+ *
  * 검색 가능한 Spotlight 항목을 표현하는 불변 값 객체.
  *
  * - 검색 결과 렌더링에 필요한 식별자/표시 텍스트/이동 링크를 한 단위로 보관한다.
@@ -32,9 +34,9 @@ use Xpressengine\Spotlight\Exceptions\SpotlightEntityException;
  * @category    Spotlight
  * @package     Xpressengine\Spotlight
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SpotlightEntity implements Arrayable, JsonSerializable
 {

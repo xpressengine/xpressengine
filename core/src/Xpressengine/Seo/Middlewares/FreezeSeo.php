@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Middlewares
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Http\Request;
 use Xpressengine\Seo\SeoHandler;
 
 /**
+ * Class FreezeSeo
+ *
  * SEO 처리 중단 미들웨어.
  *
  * 이 미들웨어가 적용된 요청에서는 SEO 메타 태그 생성이 중단되며,
@@ -32,9 +34,9 @@ use Xpressengine\Seo\SeoHandler;
  * @category    Seo
  * @package     Xpressengine\Seo\Middlewares
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class FreezeSeo
 {

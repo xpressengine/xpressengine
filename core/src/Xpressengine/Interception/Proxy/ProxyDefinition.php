@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,14 +16,16 @@ declare(strict_types=1);
 namespace Xpressengine\Interception\Proxy;
 
 /**
+ * Class ProxyDefinition
+ *
  * 로더에 전달할 프록시 클래스명과 코드 묶음이다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ProxyDefinition
 {

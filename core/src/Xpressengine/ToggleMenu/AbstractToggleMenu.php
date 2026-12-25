@@ -6,7 +6,7 @@
  * @category    Support
  * @package     Xpressengine\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\ToggleMenu;
 use Xpressengine\ToggleMenu\Constructs\AbstractToggleMenu as BaseAbstractToggleMenu;
 
 /**
+ * Class AbstractToggleMenu
+ *
  * 레거시 `Xpressengine\ToggleMenu\AbstractToggleMenu` 타입 참조를 새 구현과 연결하는 상속 래퍼다.
  *
  * [Compatibility Note]
@@ -30,7 +32,7 @@ use Xpressengine\ToggleMenu\Constructs\AbstractToggleMenu as BaseAbstractToggleM
  * @category    Support
  * @package     Xpressengine\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

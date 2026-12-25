@@ -6,7 +6,7 @@
  * @category    Translation
  * @package     Xpressengine\Translation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -17,12 +17,14 @@ use Illuminate\Cache\Repository as Cache;
 use JsonException;
 
 /**
+ * Class TransCache
+ *
  * 다국어용 캐시 클래스
  *
  * @category    Translation
  * @package     Xpressengine\Translation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

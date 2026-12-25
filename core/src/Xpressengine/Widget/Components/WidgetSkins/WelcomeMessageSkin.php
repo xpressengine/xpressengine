@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Components\WidgetSkins
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Widget\Components\WidgetSkins;
 use Xpressengine\Skin\Constructs\GenericSkin;
 
 /**
+ * Class WelcomeMessageSkin
+ *
  * 환영 위젯의 기본 Blade view를 연결하는 core 제공 스킨이다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Components\WidgetSkins
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WelcomeMessageSkin extends GenericSkin
 {

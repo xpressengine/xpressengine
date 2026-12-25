@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Models\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,14 +22,16 @@ use Xpressengine\Widget\Presenters\HTMLPresenter;
 use Xpressengine\Widget\Presenters\XEUIPresenter;
 
 /**
+ * Trait ResolvesWidgetPresenter
+ *
  * Widget options에서 presenter class-string과 container 지원 여부를 해석한다.
  *
  * @category    Widget
  * @package     Xpressengine\Widget\Models\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait ResolvesWidgetPresenter
 {

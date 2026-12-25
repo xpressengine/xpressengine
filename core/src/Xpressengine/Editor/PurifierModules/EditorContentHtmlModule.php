@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\PurifierModules
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Editor\PurifierModules;
 use HTMLPurifier_HTMLModule;
 
 /**
+ * Class EditorContentHtmlModule
+ *
  * Editor 콘텐츠에서 XE 런타임이 해석해야 하는 HTML 속성 허용 규칙을 제공한다.
  *
  * - 첨부 파일, 미디어, EditorTool 식별에 필요한 `data-*`, `xe-*` 속성을 HTMLPurifier 허용 목록에 추가한다.
@@ -26,9 +28,9 @@ use HTMLPurifier_HTMLModule;
  * @category    Editor
  * @package     Xpressengine\Editor\PurifierModules
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class EditorContentHtmlModule extends HTMLPurifier_HTMLModule
 {

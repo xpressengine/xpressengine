@@ -6,7 +6,7 @@
  * @category    Widgets
  * @package     Xpressengine\Widget\Components\Widgets
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,7 +26,16 @@ use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
 /**
+ * Class StorageSpace
+ *
  * storage disk별 mime 사용량과 파일 수를 요약해 출력하는 기본 위젯이다.
+ *
+ * @category    Widgets
+ * @package     Xpressengine\Widget\Components\Widgets
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class StorageSpace extends AbstractWidget
 {

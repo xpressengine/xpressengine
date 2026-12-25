@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Editor\Providers;
 use Illuminate\Support\ServiceProvider;
 
 /**
+ * Class EditorServiceProvider
+ *
  * Editor 도메인의 세부 Provider를 등록하는 진입점이다.
  *
  * - 기존 `EditorServiceProvider` 공개 등록 지점은 유지한다.
@@ -26,9 +28,9 @@ use Illuminate\Support\ServiceProvider;
  * @category    Editor
  * @package     Xpressengine\Editor\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class EditorServiceProvider extends ServiceProvider
 {

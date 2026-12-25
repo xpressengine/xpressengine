@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\UIObject\Providers;
 use Illuminate\Support\ServiceProvider;
 
 /**
+ * Class UIObjectServiceProvider
+ *
  * UIObject 도메인 provider들을 하나의 진입점으로 묶는다.
  *
  * - config/app.php에는 이 provider만 노출하고, 내부에서 세부 provider를 조합한다.
@@ -26,9 +28,9 @@ use Illuminate\Support\ServiceProvider;
  * @category    UIObject
  * @package     Xpressengine\UIObject\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class UIObjectServiceProvider extends ServiceProvider
 {

@@ -6,7 +6,7 @@
  * @category    ToggleMenus
  * @package     App\ToggleMenus\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace App\ToggleMenus\User;
 use Xpressengine\ToggleMenu\Constructs\AbstractToggleMenu as BaseToggleMenu;
 
 /**
+ * Class UserToggleMenu
+ *
  * 사용자 도메인 토글 메뉴 구현체가 공유하는 얇은 어댑터다.
  *
  * - 코어 토글 메뉴 계약을 사용자 영역 네임스페이스에서 재노출한다.
@@ -26,7 +28,7 @@ use Xpressengine\ToggleMenu\Constructs\AbstractToggleMenu as BaseToggleMenu;
  * @category    ToggleMenus
  * @package     App\ToggleMenus\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

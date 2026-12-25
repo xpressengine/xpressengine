@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Models\Observers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Widget\Models\Observers;
 use Xpressengine\Widget\Models\WidgetBox;
 
 /**
+ * Class PresenterContainerPolicyObserver
+ *
  * WidgetBox presenter 변경 시 container 정책과 content 구조를 동기화한다.
  *
  * 모델이 presenter별 저장 shape를 직접 감지하지 않게 하고, 저장 직전 보정 타이밍만 observer가 잡는다.
@@ -25,9 +27,9 @@ use Xpressengine\Widget\Models\WidgetBox;
  * @category    Widget
  * @package     Xpressengine\Widget\Models\Observers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class PresenterContainerPolicyObserver
 {

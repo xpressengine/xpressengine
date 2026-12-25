@@ -6,7 +6,7 @@
  * @category    Counter
  * @package     Xpressengine\Counter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,7 @@ use Xpressengine\User\Models\Guest;
 use Xpressengine\User\UserInterface;
 
 /**
- * Counter
+ * Class Counter
  *
  * * Factory 에 의해서 인스턴스 생성
  * * $name, $options 멤버 변수를 이용해서 등록, 조회, 삭제할 때
@@ -32,7 +32,7 @@ use Xpressengine\User\UserInterface;
  * @category    Counter
  * @package     Xpressengine\Counter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

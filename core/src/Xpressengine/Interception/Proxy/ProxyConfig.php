@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use ReflectionMethod;
 use Xpressengine\Interception\Exceptions\InvalidClassCodeException;
 
 /**
+ * Class ProxyConfig
+ *
  * 프록시 생성에 필요한 대상 클래스 메타데이터를 제공한다.
  *
  * - 대상 클래스명과 reflection 메타데이터를 캡슐화한다.
@@ -29,7 +31,7 @@ use Xpressengine\Interception\Exceptions\InvalidClassCodeException;
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Lang
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,8 @@ use Xpressengine\Translation\Translator;
 use Xpressengine\UIObject\AbstractUIObject;
 
 /**
+ * Class LangText
+ *
  * 다국어 키 기반 단일행 언어 입력 위젯을 렌더링한다.
  *
  * - langEditorBox 자산을 로드한다.
@@ -32,7 +34,7 @@ use Xpressengine\UIObject\AbstractUIObject;
  * @category    UIObjects
  * @package     App\UIObjects\Lang
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

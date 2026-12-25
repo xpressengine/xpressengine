@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use App\Facades\XeFrontend;
 use App\UIObjects\Form\FormImage;
 
 /**
+ * Class ProfileImage
+ *
  * 사용자 프로필 이미지 업로드 UIObject를 렌더링한다.
  *
  * - FormImage 기본 동작 위에 profileImage 뷰를 바인딩한다.
@@ -28,7 +30,7 @@ use App\UIObjects\Form\FormImage;
  * @category    UIObjects
  * @package     App\UIObjects\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

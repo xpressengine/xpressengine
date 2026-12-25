@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -29,7 +29,16 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
 use Xpressengine\Skin\Values\SkinTarget;
 
 /**
+ * Class SkinHandler
+ *
  * Skin component 조회, 선택, 기본값, 설정 저장 흐름을 조율한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class SkinHandler
 {

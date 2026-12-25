@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Models\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,10 +23,19 @@ use Xpressengine\Widget\Consts\WidgetAttribute;
 use Xpressengine\Widget\WidgetLayoutNormalizer;
 
 /**
+ * Trait EnrichesWidgetBoxEditorData
+ *
  * WidgetBox 계열 모델의 content 배열을 편집 UI 응답 데이터로 변환한다.
  *
  * 저장 포맷은 유지하고, 편집기 표시용 메타데이터만 덧붙인다.
  * widget/skin 제목 해석과 row/container refresh timestamp 보강을 담당한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Models\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 trait EnrichesWidgetBoxEditorData
 {

@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use BadMethodCallException;
 use Xpressengine\Skin\Exceptions\Concerns\SkinThrowable;
 
 /**
+ * Class SkinBadMethodCallException
+ *
  * 동적 호출된 Skin 메서드가 존재하지 않을 때 사용한다.
  *
  * [사용 시점]
@@ -28,9 +30,9 @@ use Xpressengine\Skin\Exceptions\Concerns\SkinThrowable;
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class SkinBadMethodCallException extends BadMethodCallException implements SkinThrowable
 {

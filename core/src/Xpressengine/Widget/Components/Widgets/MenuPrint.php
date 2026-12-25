@@ -6,7 +6,7 @@
  * @category    Widgets
  * @package     Xpressengine\Widget\Components\Widgets
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,7 +22,16 @@ use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
 /**
+ * Class MenuPrint
+ *
  * 선택된 메뉴 트리를 기본 메뉴 스킨으로 출력하는 XE 기본 위젯이다.
+ *
+ * @category    Widgets
+ * @package     Xpressengine\Widget\Components\Widgets
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class MenuPrint extends AbstractWidget
 {

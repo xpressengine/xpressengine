@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Resolvers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,11 +22,20 @@ use Xpressengine\Seo\SeoUsable;
 use Xpressengine\Storage\Models\File;
 
 /**
+ * Class PublicMetadataResolver
+ *
  * 사용자 페이지 메타데이터 Resolver.
  *
  * 일반 사용자 페이지 요청 시 SEO 데이터를 가공하는 역할을 담당합니다.
  * 메뉴 아이템, 프론트엔드 출력 설정, 또는 SeoUsable 객체의 데이터를 우선순위에 따라 조합하여
  * 브라우저 타이틀과 메타 정보를 생성합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Resolvers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class PublicMetadataResolver extends BaseMetadataResolver
 {

@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,10 +20,19 @@ use Xpressengine\Register\Container;
 use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
 
 /**
+ * Class WidgetBoxPresenterStore
+ *
  * WidgetBox presenter registry 값을 검증 가능한 presenter class 목록으로 정규화한다.
  *
  * Register container는 plugin/provider가 공유하는 느슨한 저장소이므로,
  * 이 store에서 PresenterInterface 계약과 중복 제거 규칙을 먼저 적용한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WidgetBoxPresenterStore
 {

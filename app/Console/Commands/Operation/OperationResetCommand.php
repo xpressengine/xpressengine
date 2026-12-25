@@ -6,7 +6,7 @@
  * @category    Console
  * @package     App\Console\Commands\Operation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,9 +26,9 @@ use Xpressengine\Support\LogMasker;
  * @category    Console
  * @package     App\Console\Commands\Operation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 #[Signature('xe:operation:reset {id? : Expected current operation ID} {--force : Skip confirmation only, never safety checks}')]
 #[Description('Archive and recover an ended failed or expired operation without restarting it')]

@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,10 +19,19 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Fluent;
 
 /**
+ * Class Grant
+ *
  * 권한 액션 단위로 허용/제외 payload를 관리하는 값 객체.
  *
  * - 라라벨 Fluent 시그니처(`set($key, $value)`)와 호환되도록 `set`을 유지한다.
  * - 내부적으로 legacy 2인자/3인자 `set` 호출을 분리해 해석한다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class Grant extends Fluent
 {

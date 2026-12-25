@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy\Pipes
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,14 +27,16 @@ use Xpressengine\Interception\Proxy\Contracts\ProxyPipe;
 use Xpressengine\Interception\Proxy\ProxyConfig;
 
 /**
+ * Class MethodDefinitionPipe
+ *
  * 대상 클래스 메서드 시그니처를 프록시 클래스에 재생성한다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy\Pipes
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class MethodDefinitionPipe implements ProxyPipe
 {

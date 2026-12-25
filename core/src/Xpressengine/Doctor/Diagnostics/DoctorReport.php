@@ -6,7 +6,7 @@
  * @category    Doctor
  * @package     Xpressengine\Doctor\Diagnostics
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Doctor\Diagnostics;
 
 /**
+ * Class DoctorReport
+ *
  * Doctor 점검 결과 묶음과 CLI/API 출력용 파생 값을 제공한다.
  *
  * - 개별 점검 결과를 보관하고 상태별 요약을 계산한다.
@@ -24,7 +26,7 @@ namespace Xpressengine\Doctor\Diagnostics;
  * @category    Doctor
  * @package     Xpressengine\Doctor\Diagnostics
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

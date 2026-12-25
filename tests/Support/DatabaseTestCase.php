@@ -6,7 +6,7 @@
  * @category    Support
  * @package     Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -39,14 +39,16 @@ use Xpressengine\Keygen\Keygen;
 use Xpressengine\Register\Container as XeRegister;
 
 /**
- *  In-memory XE database for tests that do not boot an installed site.
+ * Class DatabaseTestCase
+ *
+ * In-memory XE database for tests that do not boot an installed site.
  *
  * @category    Support
  * @package     Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class DatabaseTestCase extends TestCase
 {
@@ -160,9 +162,9 @@ abstract class DatabaseTestCase extends TestCase
  * @category    Support
  * @package     Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class DatabaseTestModelState extends DynamicModel
 {
@@ -206,9 +208,9 @@ abstract class DatabaseTestModelState extends DynamicModel
  * @category    Support
  * @package     Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class DatabaseTestCacheState extends VirtualConnection
 {
@@ -230,9 +232,9 @@ abstract class DatabaseTestCacheState extends VirtualConnection
  * @category    Support
  * @package     Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class DatabaseTestFacadeState extends Facade
 {

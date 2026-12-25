@@ -6,7 +6,7 @@
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,8 @@ use Xpressengine\ToggleMenu\Constructs\AbstractToggleMenu;
 use Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore;
 
 /**
+ * Class ToggleMenuController
+ *
  * 토글 메뉴 조회와 설정 저장 요청을 프레젠터/핸들러 경계로 조율한다.
  *
  * - 조회 요청에서는 토글 메뉴 런타임 구현체를 API/부분 렌더링 응답으로 변환한다.
@@ -36,7 +38,7 @@ use Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore;
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -52,9 +52,9 @@ use Xpressengine\User\UserInterface;
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ThemeCommonBehaviorTest extends TestCase
 {
@@ -282,9 +282,9 @@ final class ThemeCommonBehaviorTest extends TestCase
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class InjectedThemeFixture extends AbstractTheme
 {
@@ -313,9 +313,9 @@ class InjectedThemeFixture extends AbstractTheme
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ConfiguredThemeFixture extends AbstractTheme
 {
@@ -338,9 +338,9 @@ class ConfiguredThemeFixture extends AbstractTheme
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class LegacyConfiguredThemeFixture extends ConfiguredThemeFixture
 {
@@ -355,9 +355,9 @@ class LegacyConfiguredThemeFixture extends ConfiguredThemeFixture
  * @category    Tests
  * @package     Xpressengine\Tests\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class BrokenThemeFixture extends AbstractTheme
 {

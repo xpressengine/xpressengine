@@ -6,7 +6,7 @@
  * @category    Theme
  * @package     Xpressengine\Theme\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,14 +25,16 @@ use Xpressengine\User\Models\Guest;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class RenderThemeAction
+ *
  * 확정된 ThemeEntity에 content를 주입해 최종 theme view를 생성한다.
  *
  * @category    Theme
  * @package     Xpressengine\Theme\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class RenderThemeAction
 {

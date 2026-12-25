@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,6 +28,8 @@ use Xpressengine\UIObject\Exceptions\UnexpectedUIObjectException;
 use Xpressengine\UIObject\UIObjectHandler;
 
 /**
+ * Class Form
+ *
  * 여러 Form UIObject를 section 단위로 조합해 하나의 form 또는 wrapper HTML로 렌더링한다.
  *
  * - fields/inputs 정의를 개별 Form UIObject 생성으로 위임한다.
@@ -37,7 +39,7 @@ use Xpressengine\UIObject\UIObjectHandler;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    Register
  * @package     Xpressengine\Register
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,12 +21,14 @@ use Xpressengine\Register\Contracts\ContainerInterface;
 use Xpressengine\Register\Exceptions\ValueMustBeArrayException;
 
 /**
+ * Class Container
+ *
  * 점 표기 키를 지원하는 전역 레지스트리 저장소다.
  *
  * @category    Register
  * @package     Xpressengine\Register
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

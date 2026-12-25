@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use JsonSerializable;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class Route
+ *
  * 프론트엔드에 노출할 서버 라우트 메타데이터를 수집하고 직렬화한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class Route implements Arrayable, JsonSerializable
 {

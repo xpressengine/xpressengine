@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as SupportCollection;
 
 /**
+ * Class TagWordNormalizer
+ *
  * 자유 형식 태그 입력을 중복 없는 안정적인 단어 목록으로 정규화한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class TagWordNormalizer
 {

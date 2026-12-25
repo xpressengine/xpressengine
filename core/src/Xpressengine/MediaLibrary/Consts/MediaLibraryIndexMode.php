@@ -6,7 +6,7 @@
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,14 +16,16 @@ declare(strict_types=1);
 namespace Xpressengine\MediaLibrary\Consts;
 
 /**
+ * Class MediaLibraryIndexMode
+ *
  * 미디어 라이브러리 목록 조회 모드를 정의한다.
  *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class MediaLibraryIndexMode
 {

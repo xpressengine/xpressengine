@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Constants
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,7 +16,16 @@ declare(strict_types=1);
 namespace Xpressengine\Presenter\Html\Constants;
 
 /**
+ * Class OutputLocation
+ *
  * HTML presenter asset이 렌더링될 표준 출력 위치 값을 정의한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Constants
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class OutputLocation
 {

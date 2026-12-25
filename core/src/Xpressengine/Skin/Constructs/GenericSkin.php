@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -32,7 +32,16 @@ use Xpressengine\Plugin\SupportInfoTrait;
 use Xpressengine\Skin\Values\SkinFilePath;
 
 /**
+ * Class GenericSkin
+ *
  * 파일 기반 Skin 구현체가 공통으로 사용하는 render와 설정 form 처리를 제공한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Constructs
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class GenericSkin extends AbstractSkin
 {

@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Storage\Values;
 use Xpressengine\Storage\Support\StorageFilename;
 
 /**
+ * Class PendingStorageFile
+ *
  * Storage에 기록하기 직전의 파일 본문과 메타데이터를 묶어 전달한다.
  *
  * - 업로드 파일과 문자열 본문 저장 경로가 공통으로 사용하는 저장 입력 값을 표현한다.
@@ -26,9 +28,9 @@ use Xpressengine\Storage\Support\StorageFilename;
  * @category    Storage
  * @package     Xpressengine\Storage\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class PendingStorageFile
 {

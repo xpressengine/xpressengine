@@ -6,7 +6,7 @@
  * @category    Mobile
  * @package     Xpressengine\Mobile\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Device\Enums\DeviceMode;
 use Xpressengine\Mobile\MobileDetector;
 
 /**
+ * Class Mobile
+ *
  * 플러그인과 legacy 코드가 쓰는 Mobile detector 정적 접근 경계다.
  *
  * [Compatibility]
@@ -34,9 +36,9 @@ use Xpressengine\Mobile\MobileDetector;
  * @category    Mobile
  * @package     Xpressengine\Mobile\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class Mobile extends Facade
 {

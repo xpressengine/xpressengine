@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Events
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,11 +19,20 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 /**
+ * Class HtmlRenderingBefore
+ *
  * HtmlPresenter가 skin/theme 렌더링을 시작하기 전에 외부 확장점에 현재 view 경계를 알린다.
  *
  * [설계 의도]
  * - 외부에서 직접 생성하지 못하게 해 이벤트 생성 경로를 명확히 한다.
  * - 렌더링 전후 이벤트의 생성 패턴을 일관되게 유지한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Events
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class HtmlRenderingBefore
 {

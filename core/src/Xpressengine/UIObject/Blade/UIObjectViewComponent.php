@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Blade
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,16 @@ use Illuminate\View\ComponentSlot;
 use XeUI;
 
 /**
+ * Class UIObjectViewComponent
+ *
  * Blade `<x-uio::...>` 표면을 기존 UIObject helper 호출로 중계한다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject\Blade
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class UIObjectViewComponent extends Component
 {

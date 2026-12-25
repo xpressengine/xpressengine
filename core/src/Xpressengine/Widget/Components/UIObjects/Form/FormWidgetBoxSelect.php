@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Components\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,16 @@ use Xpressengine\Widget\Models\WidgetBox as WidgetBoxModel;
 use Xpressengine\Widget\WidgetBoxHandler;
 
 /**
+ * Class FormWidgetBoxSelect
+ *
  * 위젯 박스 선택용 셀렉트 UIObject.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Components\UIObjects\Form
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class FormWidgetBoxSelect extends FormSelect
 {

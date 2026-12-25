@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  *
@@ -16,6 +16,8 @@
 namespace App\UIObjects\Form;
 
 /**
+ * Class FormTime
+ *
  * 시간 입력 전용 FormDatetime 래퍼다.
  *
  * - FormDatetime 공통 포맷 메타를 유지하고 type을 time으로 고정한다.
@@ -24,7 +26,7 @@ namespace App\UIObjects\Form;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

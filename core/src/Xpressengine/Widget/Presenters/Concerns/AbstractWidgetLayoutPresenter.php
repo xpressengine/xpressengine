@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Presenters\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,10 +30,19 @@ use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
 use Xpressengine\Widget\WidgetLayoutNormalizer;
 
 /**
+ * Class AbstractWidgetLayoutPresenter
+ *
  * WidgetBox layout 데이터를 row/column/widget HTML로 변환하는 공통 presenter 흐름을 제공한다.
  *
  * row·column 순회와 widget 코드 생성 호출을 조율하고, wrapper 규칙은 하위 presenter에 위임한다.
  * 또한 presenter lifecycle 이벤트를 통해 외부 계층에서 렌더링 과정을 관찰할 수 있게 한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Presenters\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractWidgetLayoutPresenter implements PresenterInterface
 {

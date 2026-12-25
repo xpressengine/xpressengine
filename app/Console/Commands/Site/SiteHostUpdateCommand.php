@@ -6,7 +6,7 @@
  * @category    Command
  * @package     App\Console\Commands\Site
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,12 +20,14 @@ use InvalidArgumentException;
 use Xpressengine\Site\SiteHandler;
 
 /**
+ * Class SiteHostUpdateCommand
+ *
  * 사이트 키에 연결된 host 정보를 갱신한다.
  *
  * @category    Command
  * @package     App\Console\Commands\Site
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

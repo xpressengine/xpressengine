@@ -6,7 +6,7 @@
  * @category    Captcha
  * @package     Xpressengine\Captcha\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,14 +19,16 @@ use Throwable;
 use Xpressengine\Captcha\Facades\Captcha;
 
 /**
+ * Class InvalidDriverException
+ *
  * CAPTCHA 드라이버 오류 예외.
  *
  * @category    Captcha
  * @package     Xpressengine\Captcha\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class InvalidDriverException extends CaptchaException
 {

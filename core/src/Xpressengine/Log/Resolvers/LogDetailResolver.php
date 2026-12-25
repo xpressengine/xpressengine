@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Resolvers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Log\Resolvers\Contracts\LogDetailResolver as LogDetailResolverC
 use Xpressengine\Log\Resolvers\Strategies\LogDetailResolveStrategy;
 
 /**
+ * Class LogDetailResolver
+ *
  * 등록된 상세 해석 전략 중 지원 가능한 전략을 선택해 실행한다.
  *
  * - 전략 목록의 순서를 우선순위로 간주해 첫 매칭 전략만 실행한다.
@@ -28,9 +30,9 @@ use Xpressengine\Log\Resolvers\Strategies\LogDetailResolveStrategy;
  * @category    Log
  * @package     Xpressengine\Log\Resolvers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class LogDetailResolver implements LogDetailResolverContract
 {

@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\PurifierModules
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Xpressengine\Widget\Consts\WidgetAttribute;
 use Xpressengine\Widget\Consts\WidgetTag;
 
 /**
+ * Class WidgetContentHtmlModule
+ *
  * HTML 정제 단계에서 Widget 태그 허용 규칙을 제공한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\PurifierModules
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetContentHtmlModule extends HTMLPurifier_HTMLModule
 {

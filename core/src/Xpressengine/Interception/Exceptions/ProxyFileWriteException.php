@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Interception\Exceptions;
 use Throwable;
 
 /**
+ * Class ProxyFileWriteException
+ *
  * 프록시 파일을 디스크에 기록하거나 디렉터리를 만들 수 없을 때 발생한다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ProxyFileWriteException extends InterceptionException
 {

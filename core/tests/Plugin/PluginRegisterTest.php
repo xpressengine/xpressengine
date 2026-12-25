@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,16 @@ use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Register\Container;
 
+/**
+ * Class PluginRegisterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PluginRegisterTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -58,6 +68,16 @@ final class PluginRegisterTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class TestComponent
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestComponent implements ComponentInterface
 {
     protected static $id = 'module/pluginName@component';

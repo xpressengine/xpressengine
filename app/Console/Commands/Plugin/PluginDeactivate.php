@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Throwable;
 use Xpressengine\Plugin\PluginEntity;
 
 /**
+ * Class PluginDeactivate
+ *
  * 플러그인 비활성화 명령을 처리한다.
  *
  * - 명령 인자로 전달된 플러그인 ID 목록을 조회한다.
@@ -29,7 +31,7 @@ use Xpressengine\Plugin\PluginEntity;
  * @category    Commands
  * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

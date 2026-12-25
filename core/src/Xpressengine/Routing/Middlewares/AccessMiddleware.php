@@ -6,7 +6,7 @@
  * @category    Routing
  * @package     Xpressengine\Routing\Middlewares
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,7 +27,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class AccessMiddleware
+ *
  * 현재 라우팅된 메뉴 항목의 공개 여부와 접근 권한을 검사한다.
+ *
+ * @category    Routing
+ * @package     Xpressengine\Routing\Middlewares
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class AccessMiddleware
 {

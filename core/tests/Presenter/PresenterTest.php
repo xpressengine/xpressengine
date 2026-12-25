@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Presenter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,6 +30,16 @@ use Xpressengine\Settings\SettingsHandler;
 use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Theme\ThemeHandler;
 
+/**
+ * Class PresenterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PresenterTest extends TestCase
 {
     protected FakePresenterRequest $request;
@@ -259,6 +269,16 @@ final class PresenterTest extends TestCase
     }
 }
 
+/**
+ * Class FakePresentable
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class FakePresentable implements Presentable
 {
     public function __construct(private readonly string $type)
@@ -276,10 +296,30 @@ final class FakePresentable implements Presentable
     }
 }
 
+/**
+ * Class InvalidPresenterStub
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class InvalidPresenterStub
 {
 }
 
+/**
+ * Class FakePresenterRequest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class FakePresenterRequest extends Request
 {
     /**

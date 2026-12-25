@@ -6,7 +6,7 @@
  * @category    Http
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Illuminate\Http\JsonResponse;
 use Xpressengine\Spotlight\Services\SpotlightService;
 
 /**
+ * Class SpotlightController
+ *
  * 관리자용 Spotlight 조회 API 엔드포인트를 제공한다.
  *
  * - 요청 파라미터를 읽어 SpotlightService 검색/단건 조회 유스케이스를 호출한다.
@@ -29,7 +31,7 @@ use Xpressengine\Spotlight\Services\SpotlightService;
  * @category    Http
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

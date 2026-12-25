@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class TranslationKeyCast
+ *
+ * @category    Database
+ * @package     Xpressengine\Database\Eloquent\Casts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Xpressengine\Database\Eloquent\Casts;
@@ -8,7 +19,18 @@ use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
-/** @implements CastsAttributes<string|null, never> */
+/**
+ * Class TranslationKeyCast
+ *
+ * @category    Database
+ * @package     Xpressengine\Database\Eloquent\Casts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ *
+ * @implements CastsAttributes<string|null, never>
+ */
 final readonly class TranslationKeyCast implements CastsAttributes
 {
     public function __construct(private string $field)

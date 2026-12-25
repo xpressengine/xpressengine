@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,7 +24,16 @@ use Xpressengine\Plugin\ComponentTrait;
 use Xpressengine\UIObject\Actions\UIObjectErrorResponseAction;
 
 /**
+ * Class AbstractUIObject
+ *
  * UIObject 구현체가 공유하는 기본 렌더링 계약과 생성 규칙을 제공한다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject\Constructs
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractUIObject implements ComponentInterface, Htmlable, Renderable, Stringable
 {

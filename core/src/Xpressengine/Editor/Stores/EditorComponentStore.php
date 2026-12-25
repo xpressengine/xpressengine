@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Editor\Stores;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
+ * Class EditorComponentStore
+ *
  * PluginRegister 경계에서 Editor component 조회를 담당한다.
  *
  * - Editor와 EditorTool component 조회 요청을 PluginRegister 읽기 형식으로 캡슐화한다.
@@ -26,9 +28,9 @@ use Xpressengine\Plugin\PluginRegister;
  * @category    Editor
  * @package     Xpressengine\Editor\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class EditorComponentStore
 {

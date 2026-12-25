@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Trait ManagesLookupIndexes
+ *
+ * @category    Migrations
+ * @package     Xpressengine\Migrations\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Xpressengine\Migrations\Concerns;
@@ -8,6 +19,16 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Trait ManagesLookupIndexes
+ *
+ * @category    Migrations
+ * @package     Xpressengine\Migrations\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 trait ManagesLookupIndexes
 {
     private static function addLookupIndexes(Blueprint $table, array $indexes): void

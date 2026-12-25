@@ -6,7 +6,7 @@
  * @category    Http
  * @package     Xpressengine\Http\Enums
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Http\Enums;
 use Xpressengine\Http\Providers\HttpServiceProvider;
 
 /**
+ * Enum LocaleSource
+ *
  * XE 코어가 지원하는 locale 결정 방식을 정의한다.
  *
  * - `xe.lang.locale_type` 설정이 허용하는 고정 집합을 코드로 명시한다.
@@ -29,9 +31,9 @@ use Xpressengine\Http\Providers\HttpServiceProvider;
  * @category    Http
  * @package     Xpressengine\Http\Enums
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 enum LocaleSource: string
 {

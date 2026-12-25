@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Cache
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,8 @@ use Illuminate\Filesystem\Filesystem;
 use Xpressengine\Interception\InterceptionHandler;
 
 /**
+ * Class ClearCacheCommand
+ *
  * Laravel cache:clear 명령에 XE 캐시 정리 범위를 확장한다.
  *
  * - 기본 애플리케이션 캐시와 real-time facade cache를 정리한다.
@@ -32,9 +34,9 @@ use Xpressengine\Interception\InterceptionHandler;
  * @category    Commands
  * @package     App\Console\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 #[Signature('cache:clear
     {store? : The name of the store you would like to clear}

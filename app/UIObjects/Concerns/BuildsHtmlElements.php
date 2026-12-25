@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,14 +16,16 @@ namespace App\UIObjects\Concerns;
 use Spatie\Html\Elements\Element;
 
 /**
+ * Trait BuildsHtmlElements
+ *
  * Form UIObject가 HTML element를 생성하고 문자열 템플릿으로 변환하는 공통 경계를 제공한다.
  *
  * @category    UIObjects
  * @package     App\UIObjects\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait BuildsHtmlElements
 {

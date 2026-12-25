@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,10 +18,19 @@ namespace Xpressengine\Widget\Stores;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
+ * Class WidgetComponentStore
+ *
  * PluginRegister의 Widget component 항목을 Widget 도메인에서 쓰는 조회 형태로 정규화한다.
  *
  * PluginRegister는 component id와 class 값을 느슨한 타입으로 반환할 수 있으므로,
  * 이 store에서 id 경로와 class-string 후보를 먼저 정리한 뒤 상위 factory에 전달한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WidgetComponentStore
 {

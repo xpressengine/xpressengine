@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Illuminate\Http\RedirectResponse as BaseRedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
+ * Class RedirectResponse
+ *
  * XE Presenter에서 redirect 응답과 JSON 데이터 응답의 경계를 조정한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class RedirectResponse extends BaseRedirectResponse
 {

@@ -6,7 +6,7 @@
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\MediaLibrary\Services;
 use Xpressengine\MediaLibrary\Actions\NormalizeFileTitlesAction;
 
 /**
+ * Class NormalizeFileTitlesService
+ *
  * 미디어 라이브러리 파일 제목 NFC 정규화 작업을 서비스 계층에서 감싼다.
  *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class NormalizeFileTitlesService
 {

@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,6 +24,8 @@ use Xpressengine\Seo\Renderers\Contracts\BaseRenderer;
 use Xpressengine\Seo\SeoMetadata;
 
 /**
+ * Class StructuredDataRenderer
+ *
  * 구조화 데이터 Renderer.
  *
  * 검색 엔진이 사이트 구조를 더 잘 이해할 수 있도록
@@ -32,9 +34,9 @@ use Xpressengine\Seo\SeoMetadata;
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class StructuredDataRenderer extends BaseRenderer
 {

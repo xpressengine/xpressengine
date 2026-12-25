@@ -6,7 +6,7 @@
  * @category    Keygen
  * @package     Xpressengine\Keygen\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Facade;
 use Xpressengine\Keygen\Keygen as KeygenKeygen;
 
 /**
+ * Class Keygen
+ *
  * Keygen 모듈의 파사드다.
  *
  * @method static string generate()
@@ -28,9 +30,9 @@ use Xpressengine\Keygen\Keygen as KeygenKeygen;
  * @category    Keygen
  * @package     Xpressengine\Keygen\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class Keygen extends Facade
 {

@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\Policies\EditorPolicy;
 
 /**
+ * Class EditorPolicyServiceProvider
+ *
  * Editor 권한 정책을 Laravel Gate에 등록한다.
  *
  * - AbstractEditor 대상 Gate 호출이 EditorPolicy로 위임되도록 매핑한다.
@@ -29,9 +31,9 @@ use Xpressengine\Editor\Policies\EditorPolicy;
  * @category    Editor
  * @package     Xpressengine\Editor\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class EditorPolicyServiceProvider extends ServiceProvider
 {

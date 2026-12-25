@@ -6,7 +6,7 @@
  * @category    Http
  * @package     Xpressengine\Http\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,6 +24,8 @@ use Illuminate\Validation\Validator;
 use Xpressengine\Translation\Translator;
 
 /**
+ * Trait ValidatesRequests
+ *
  * XE request 인스턴스에 Laravel 스타일 validation entry point를 제공한다.
  *
  * - 현재 request 자신의 입력으로 validator를 생성한다.
@@ -33,7 +35,7 @@ use Xpressengine\Translation\Translator;
  * @category    Http
  * @package     Xpressengine\Http\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

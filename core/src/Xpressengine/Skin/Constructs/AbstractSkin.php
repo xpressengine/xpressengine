@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,16 @@ use Xpressengine\Skin\Events\SkinRenderingBefore;
 use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
 /**
+ * Class AbstractSkin
+ *
  * Skin 구현체가 공통으로 따라야 하는 render와 설정 처리 계약을 제공한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Constructs
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractSkin implements ComponentInterface, Renderable
 {

@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Scaffolds
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Throwable;
 use Xpressengine\Theme\ThemeHandler;
 
 /**
+ * Class ThemeMake
+ *
  * 플러그인 하위에 Theme 컴포넌트 scaffold를 생성한다.
  *
  * - 명령 입력에서 생성 경로, 클래스명, Theme ID를 해석한다.
@@ -29,9 +31,9 @@ use Xpressengine\Theme\ThemeHandler;
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Scaffolds
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ThemeMake extends ComponentScaffoldCommand
 {

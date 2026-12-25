@@ -6,7 +6,7 @@
  * @category    Foundation
  * @package     Xpressengine\Foundation\Operations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,12 +18,14 @@ namespace Xpressengine\Foundation\Operations;
 use Xpressengine\Doctor\Diagnostics\DoctorReport;
 
 /**
+ * Class OperationErrorClassifier
+ *
  * 작업 실패 로그와 환경 진단 결과를 사용자 친화적인 에러 카드로 가공한다.
  *
  * @category    Foundation
  * @package     Xpressengine\Foundation\Operations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

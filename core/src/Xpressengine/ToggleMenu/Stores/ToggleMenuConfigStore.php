@@ -6,7 +6,7 @@
  * @category    ToggleMenu
  * @package     Xpressengine\ToggleMenu\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use Xpressengine\Config\Exceptions\NotExistsException;
 use Xpressengine\ToggleMenu\Consts\ToggleMenuComponent;
 
 /**
+ * Class ToggleMenuConfigStore
+ *
  * ToggleMenu 설정 저장소 경계를 캡슐화한다.
+ *
+ * @category    ToggleMenu
+ * @package     Xpressengine\ToggleMenu\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ToggleMenuConfigStore
 {

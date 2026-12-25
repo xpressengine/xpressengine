@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Stringable;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class RequestLogPayload
+ *
  * HTTP Request에서 직접 추출 가능한 로그 기본 페이로드를 표현한다.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class RequestLogPayload
 {

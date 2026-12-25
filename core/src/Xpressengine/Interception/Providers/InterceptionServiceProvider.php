@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,6 +26,8 @@ use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
 /**
+ * Class InterceptionServiceProvider
+ *
  * Interception 런타임 조립을 애플리케이션 컨테이너에 연결한다.
  *
  * - `InterceptionHandler`의 기본 의존성 조합을 singleton으로 등록한다.
@@ -35,9 +37,9 @@ use Xpressengine\Interception\Proxy\ProxyGenerator;
  * @category    Interception
  * @package     Xpressengine\Interception\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class InterceptionServiceProvider extends ServiceProvider
 {

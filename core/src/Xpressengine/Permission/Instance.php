@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,11 +18,20 @@ namespace Xpressengine\Permission;
 use App\Facades\XeSite;
 
 /**
+ * Class Instance
+ *
  * 권한 검사에서 사용할 인스턴스 단위 식별 정보를 불변 객체로 보관한다.
  *
  * [책임]
  * - 권한 이름과 사이트 키를 함께 저장해 동일성 기준을 단일화한다.
  * - 사이트 키 미지정 시 현재 사이트 문맥을 자동으로 바인딩해 호출부 보일러플레이트를 줄인다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class Instance
 {

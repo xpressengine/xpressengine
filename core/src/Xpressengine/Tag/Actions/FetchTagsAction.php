@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,7 +23,16 @@ use Xpressengine\Tag\Models\Builders\TagBuilder;
 use Xpressengine\Tag\Models\Tag;
 
 /**
+ * Class FetchTagsAction
+ *
  * `tags` 테이블에 대한 생성과 조회 경계를 캡슐화한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 readonly class FetchTagsAction
 {

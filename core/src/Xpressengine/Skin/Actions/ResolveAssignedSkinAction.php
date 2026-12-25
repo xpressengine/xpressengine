@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,8 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
 use Xpressengine\Skin\Values\SkinTarget;
 
 /**
+ * Class ResolveAssignedSkinAction
+ *
  * target/mode 기준으로 실제 렌더 대상 SkinEntity를 선택한다.
  *
  * [선택 순서]
@@ -34,6 +36,13 @@ use Xpressengine\Skin\Values\SkinTarget;
  * - target별 선택 Skin
  * - target별 기본 Skin
  * - target에 등록된 첫 Skin
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ResolveAssignedSkinAction
 {

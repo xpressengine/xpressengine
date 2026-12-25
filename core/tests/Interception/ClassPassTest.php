@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,16 @@ use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
 use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
+/**
+ * Class ClassPassTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ClassPassTest extends TestCase
 {
     public function test_leading_backslash_resolves_to_the_same_global_proxy(): void
@@ -31,6 +41,16 @@ final class ClassPassTest extends TestCase
     }
 }
 
+/**
+ * Class ClassPipeTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ClassPipeTarget
 {
 }

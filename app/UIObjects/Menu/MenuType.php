@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Xpressengine\Menu\AbstractModule;
 use Xpressengine\UIObject\AbstractUIObject;
 
 /**
+ * Class MenuType
+ *
  * 메뉴 타입 객체의 뷰 액션을 실행해 결과를 렌더링한다.
  *
  * - menuType/action/param 인자를 이용해 모듈 타입별 render payload를 생성한다.
@@ -30,7 +32,7 @@ use Xpressengine\UIObject\AbstractUIObject;
  * @category    UIObjects
  * @package     App\UIObjects\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

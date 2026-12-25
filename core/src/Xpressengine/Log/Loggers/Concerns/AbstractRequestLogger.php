@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Loggers\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use Xpressengine\Log\RequestLogPayload;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class AbstractRequestLogger
+ *
  * 관리자 요청 로그 템플릿 파이프라인을 제공하는 공통 베이스 클래스.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Loggers\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractRequestLogger implements LoggerInterface
 {

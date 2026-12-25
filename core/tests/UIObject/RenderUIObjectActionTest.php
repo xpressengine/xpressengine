@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\Tests\UIObject
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -34,6 +34,16 @@ use Xpressengine\UIObject\UIObjectFactory;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
+/**
+ * Class RenderUIObjectActionTest
+ *
+ * @category    UIObject
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderUIObjectActionTest extends TestCase
 {
     public function test_render_returns_ui_object_html_string(): void
@@ -195,6 +205,16 @@ final class RenderUIObjectActionTest extends TestCase
     }
 }
 
+/**
+ * Class RenderUIObjectActionStub
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderUIObjectActionStub extends \Xpressengine\UIObject\AbstractUIObject
 {
     protected string $template = '<div>template</div>';

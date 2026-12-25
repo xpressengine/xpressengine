@@ -1,10 +1,32 @@
 <?php
 
+/**
+ * Enum OperationDiagnostic
+ *
+ * @category    Foundation
+ * @package     Xpressengine\Foundation\Operations
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Xpressengine\Foundation\Operations;
 
-/** Operation diagnostics shared by the CLI and the localized web UI. */
+/**
+ * Enum OperationDiagnostic
+ *
+ * 명령줄과 관리자 화면에서 공통으로 사용하는 작업 진단 메시지.
+ *
+ * @category    Foundation
+ * @package     Xpressengine\Foundation\Operations
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 enum OperationDiagnostic: string
 {
     case StateCorrupt = 'State is unreadable or corrupt. Preserve it and check storage permissions; recovery is refused.';

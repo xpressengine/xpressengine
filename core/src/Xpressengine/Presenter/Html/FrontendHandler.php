@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use ReflectionException;
 use Xpressengine\Presenter\Exceptions\InvalidFrontendTagException;
 
 /**
+ * Class FrontendHandler
+ *
  * HTML presenter가 출력할 frontend tag registry를 관리한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @method Tags\Title title($title) browser title을 입력한다.
  * @method Tags\Meta meta() meta tag를 추가한다.

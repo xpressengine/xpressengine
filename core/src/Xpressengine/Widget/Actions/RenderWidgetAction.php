@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,11 +24,20 @@ use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
 use Xpressengine\Widget\WidgetFactory;
 
 /**
+ * Class RenderWidgetAction
+ *
  * Widget 렌더링 대상 생성과 런타임 노출 조건 검사를 담당한다.
  *
  * Widget 인스턴스 생성은 WidgetFactory에 위임한다.
  * locale/rating 같은 마지막 노출 정책만 여기서 판정하고 실제 예외 노출 정책은 handler에 남긴다.
  * 렌더링 실패를 오류로 볼지 숨김 처리로 볼지는 상위 handler가 결정하도록 반환값 계약을 단순하게 유지한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class RenderWidgetAction
 {

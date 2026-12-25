@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Policies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,14 +22,16 @@ use Xpressengine\Permission\Permission;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class PermissionPolicy
+ *
  * 권한 액션 평가를 검사기 순회로 변환해 게이트의 허용/거부 결정을 산출한다.
  *
  * @category    Permission
  * @package     Xpressengine\Permission\Policies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class PermissionPolicy
 {

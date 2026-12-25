@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Illuminate\Http\UploadedFile;
 use Xpressengine\Editor\Constructs\AbstractEditor;
 
 /**
+ * Class ValidateUploadAction
+ *
  * Editor 인스턴스 설정을 기준으로 업로드 가능 여부를 판정한다.
  *
  * - 파일 크기와 확장자 제약을 Editor 도메인 경계에서 해석한다.
@@ -28,9 +30,9 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
  * @category    Editor
  * @package     Xpressengine\Editor\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ValidateUploadAction
 {

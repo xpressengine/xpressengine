@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -38,6 +38,16 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
+/**
+ * Class RenderSettingsSkinActionTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSettingsSkinActionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -202,6 +212,16 @@ final class RenderSettingsSkinActionTest extends TestCase
     }
 }
 
+/**
+ * Class RenderSettingsSkinActionSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSettingsSkinActionSkin extends AbstractSkin
 {
     protected static $id = 'module/a/skin/test';
@@ -212,6 +232,16 @@ final class RenderSettingsSkinActionSkin extends AbstractSkin
     }
 }
 
+/**
+ * Class RenderSettingsSkinActionFailingSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RenderSettingsSkinActionFailingSkin extends AbstractSkin
 {
     protected static $id = 'module/a/skin/failing';

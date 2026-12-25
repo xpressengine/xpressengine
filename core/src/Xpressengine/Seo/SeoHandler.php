@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Xpressengine\Seo\Renderers\Contracts\Renderer;
 use Xpressengine\Seo\Resolvers\Contracts\MetadataResolver;
 
 /**
+ * Class SeoHandler
+ *
  * SEO 메타 데이터 생성과 렌더링 흐름을 조율한다.
  *
  * 이 클래스는 개별 SEO 메타 생성 로직을 직접 구현하지 않고,
@@ -28,6 +30,13 @@ use Xpressengine\Seo\Resolvers\Contracts\MetadataResolver;
  * 1. SeoUsable 객체 추출
  * 2. MetadataResolver를 통한 데이터 가공
  * 3. Renderer들에게 메타 출력 위임
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class SeoHandler
 {

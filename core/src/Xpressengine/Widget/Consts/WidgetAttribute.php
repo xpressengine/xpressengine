@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,10 +18,19 @@ namespace Xpressengine\Widget\Consts;
 use Illuminate\Support\Arr;
 
 /**
+ * Class WidgetAttribute
+ *
  * 위젯 계층 전반에서 사용하는 배열 키와 경로 문자열을 단일 소스에서 관리한다.
  *
  * 파서/렌더러/에디터 보강기에서 동일한 속성 계약을 공유한다.
  * 중첩 배열 접근 경로(`@attributes.id` 등)를 상수화해 오타와 문자열 중복을 줄인다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Consts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetAttribute
 {

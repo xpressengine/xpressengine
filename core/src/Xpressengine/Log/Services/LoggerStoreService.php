@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use Xpressengine\Log\Loggers\Concerns\LoggerInterface;
 use Xpressengine\Log\Stores\LoggerStore;
 
 /**
+ * Class LoggerStoreService
+ *
  * Controller/Service 계층에서 logger 조회 기능을 노출하는 애플리케이션 서비스.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Services
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class LoggerStoreService
 {

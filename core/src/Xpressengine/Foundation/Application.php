@@ -6,7 +6,7 @@
  * @category    Foundation
  * @package     Xpressengine\Foundation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,12 +21,14 @@ use Override;
 use Xpressengine\Http\Request;
 
 /**
+ * Class Application
+ *
  * XE 런타임에서 사용하는 Laravel Application 확장 지점을 제공한다.
  *
  * @category    Foundation
  * @package     Xpressengine\Foundation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

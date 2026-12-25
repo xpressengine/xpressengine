@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -29,6 +29,16 @@ use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 use Xpressengine\Widget\Stores\WidgetBoxPresenterStore;
 use Xpressengine\Widget\WidgetBoxHandler;
 
+/**
+ * Class WidgetBoxHandlerTest
+ *
+ * @category    Widget
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class WidgetBoxHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;

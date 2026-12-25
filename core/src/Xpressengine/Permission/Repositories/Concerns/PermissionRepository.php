@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Repositories\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,12 +21,21 @@ use Throwable;
 use Xpressengine\Permission\Permission;
 
 /**
+ * Interface PermissionRepository
+ *
  * 권한 저장/조회 계층에 대한 계약을 정의한다.
  *
  * [책임 범위]
  * - 권한의 영속성(저장·수정·삭제)과 조회 경로를 일관되게 제공한다.
  * - 점 표기 계층(ancestor/descendant) 이동을 위한 구조 변경 명령을 분리한다.
  * - 상위 계층은 구현체의 예외 정책을 공통으로 처리할 수 있게 시그니처를 단순화한다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Repositories\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 interface PermissionRepository
 {

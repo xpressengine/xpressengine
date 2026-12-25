@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Illuminate\Contracts\Foundation\Application;
 use Xpressengine\Log\Stores\LoggerStore;
 
 /**
+ * Class InitializeLoggersAction
+ *
  * 등록된 logger를 순회하며 애플리케이션 부트 시점 초기화를 실행한다.
  *
  * - LoggerStore에 선언된 logger key/id를 기준으로 초기화 대상을 결정한다.
@@ -28,9 +30,9 @@ use Xpressengine\Log\Stores\LoggerStore;
  * @category    Log
  * @package     Xpressengine\Log\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class InitializeLoggersAction
 {

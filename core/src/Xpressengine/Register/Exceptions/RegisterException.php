@@ -6,7 +6,7 @@
  * @category    Register
  * @package     Xpressengine\Register\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Register\Exceptions;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
 /**
+ * Class RegisterException
+ *
  * Register 도메인 전용 예외의 기준 타입이다.
  *
  * @category    Register
  * @package     Xpressengine\Register\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class RegisterException extends XpressengineException
 {

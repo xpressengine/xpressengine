@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,16 @@ use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
+/**
+ * Class MethodDefinitionPassTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MethodDefinitionPassTest extends TestCase
 {
     public function test_generated_overrides_respect_parameter_types_and_visibility(): void
@@ -101,6 +111,16 @@ final class MethodDefinitionPassTest extends TestCase
     }
 }
 
+/**
+ * Class MethodPipeTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class MethodPipeTarget
 {
     public function apply(
@@ -126,10 +146,30 @@ class MethodPipeTarget
     }
 }
 
+/**
+ * Class MethodPipeBase
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class MethodPipeBase
 {
 }
 
+/**
+ * Class MethodPipeDeclaringTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class MethodPipeDeclaringTarget extends MethodPipeBase
 {
     public function choose(self $peer, parent $fallback, (Countable&IteratorAggregate)|null $items = null): parent
@@ -143,6 +183,16 @@ class MethodPipeDeclaringTarget extends MethodPipeBase
     }
 }
 
+/**
+ * Class MethodPipeDerivedTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class MethodPipeDerivedTarget extends MethodPipeDeclaringTarget
 {
 }

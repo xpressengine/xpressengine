@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,9 +16,18 @@ declare(strict_types=1);
 namespace Xpressengine\Widget\Consts;
 
 /**
+ * Class WidgetTag
+ *
  * Widget XML 태그 계약을 한 곳에서 관리한다.
  *
  * XML 생성, 파싱, HTMLPurifier 등록에서 공유하는 태그명을 한 곳에 모은다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Consts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetTag
 {

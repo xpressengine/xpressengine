@@ -6,7 +6,7 @@
  * @category    Console
  * @package     App\Console\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,6 +26,8 @@ use Xpressengine\Doctor\Diagnostics\DoctorReport;
 use Xpressengine\Foundation\Operator;
 
 /**
+ * Class XeDoctorCommand
+ *
  * XE 설치와 운영에 필요한 로컬 런타임 요구사항을 진단한다.
  *
  * - Artisan 입출력 옵션을 Doctor 모듈의 진단 서비스 호출로 변환한다.
@@ -34,7 +36,7 @@ use Xpressengine\Foundation\Operator;
  * @category    Console
  * @package     App\Console\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

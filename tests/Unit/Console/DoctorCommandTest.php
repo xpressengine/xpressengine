@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Tests\Unit\Console
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,16 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Process\Process;
 use Xpressengine\Foundation\Operator;
 
+/**
+ * Class DoctorCommandTest
+ *
+ * @category    Tests
+ * @package     Tests\Unit\Console
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class DoctorCommandTest extends TestCase
 {
     private string $storage;

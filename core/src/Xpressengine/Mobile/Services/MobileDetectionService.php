@@ -6,7 +6,7 @@
  * @category    Mobile
  * @package     Xpressengine\Mobile\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Device\Enums\DeviceMode;
 use Xpressengine\Mobile\Actions\ResolveMobileModeAction;
 
 /**
+ * Class MobileDetectionService
+ *
  * 외부 계층에 모바일 판별 결과만 제공하는 서비스 진입점이다.
  *
  * - detector 선택과 판별 우선순위는 action 내부에 숨긴다.
@@ -28,9 +30,9 @@ use Xpressengine\Mobile\Actions\ResolveMobileModeAction;
  * @category    Mobile
  * @package     Xpressengine\Mobile\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class MobileDetectionService
 {

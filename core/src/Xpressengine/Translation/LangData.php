@@ -6,7 +6,7 @@
  * @category    Translation
  * @package     Xpressengine\Translation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,13 +16,15 @@ namespace Xpressengine\Translation;
 use Closure;
 
 /**
+ * Class LangData
+ *
  * 중첩 구조의 다국어 데이터 파일을 다루는 클래스
  * .(dot) 기반의 item의 line으로 변형할 수 있게 도와주는 포매터 기능 제공
  *
  * @category    Translation
  * @package     Xpressengine\Translation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

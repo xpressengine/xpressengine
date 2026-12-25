@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Skin\Providers;
 use Illuminate\Support\ServiceProvider;
 
 /**
+ * Class SkinServiceProvider
+ *
  * Skin 도메인의 기존 서비스 provider entry point다.
  *
  * - 시장형 구조에 맞춘 세부 provider들을 조립한다.
@@ -26,9 +28,9 @@ use Illuminate\Support\ServiceProvider;
  * @category    Skin
  * @package     Xpressengine\Skin\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class SkinServiceProvider extends ServiceProvider
 {

@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,16 @@ use Illuminate\Support\ServiceProvider;
 use Xpressengine\Editor\Components\Textarea;
 use Xpressengine\Plugin\PluginRegister;
 
+/**
+ * Class EditorComponentServiceProvider
+ *
+ * @category    Editor
+ * @package     Xpressengine\Editor\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class EditorComponentServiceProvider extends ServiceProvider
 {
     private array $components = [

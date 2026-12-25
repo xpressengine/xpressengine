@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,8 @@ use Xpressengine\Storage\Values\StoredFileContent;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class WriteFileAction
+ *
  * 문자열 content를 storage 파일로 저장하고 파일 메타데이터를 생성한다.
  *
  * - 저장할 내용, 저장 위치, 파일 귀속 정보를 분리해 저장 흐름을 실행한다.
@@ -32,9 +34,9 @@ use Xpressengine\User\UserInterface;
  * @category    Storage
  * @package     Xpressengine\Storage\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WriteFileAction
 {

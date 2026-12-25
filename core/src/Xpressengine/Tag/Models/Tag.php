@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Models
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,9 +22,19 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Tag\Models\Builders\TagBuilder;
 
 /**
+ * Class Tag
+ *
  * 정규화된 태그 행과 태그 조회 scope를 함께 제공하는 도메인 모델이다.
  *
  * Columns
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ *
  * @property int $id 태그 ID
  * @property string|null $instance_id 인스턴스 ID
  * @property string $word 태그 원문

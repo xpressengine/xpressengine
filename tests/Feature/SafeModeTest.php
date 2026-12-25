@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,16 @@ use Tests\TestCase;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
 
+/**
+ * Class SafeModeTest
+ *
+ * @category    Tests
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SafeModeTest extends TestCase
 {
     use DatabaseTransactions;

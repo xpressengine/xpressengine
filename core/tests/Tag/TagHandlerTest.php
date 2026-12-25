@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Tag
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,6 +26,16 @@ use Xpressengine\Tag\Decomposers\Contracts\Decomposer;
 use Xpressengine\Tag\Support\TagWordNormalizer;
 use Xpressengine\Tag\TagHandler;
 
+/**
+ * Class TagHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class TagHandlerTest extends TestCase
 {
     public function test_set_delegates_to_action(): void
@@ -177,6 +187,16 @@ final class TagHandlerTest extends TestCase
         ];
     }
 }
+/**
+ * Class TagHandlerTestManageTagAction
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class TagHandlerTestManageTagAction extends ManageTagAction
 {
     public function __construct(private ?EloquentCollection $expected = null)
@@ -196,6 +216,16 @@ final readonly class TagHandlerTestManageTagAction extends ManageTagAction
     }
 }
 
+/**
+ * Class TagHandlerTestFetchTagsAction
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class TagHandlerTestFetchTagsAction extends FetchTagsAction
 {
     public function __construct(private ?EloquentCollection $expected = null)
@@ -215,6 +245,16 @@ final readonly class TagHandlerTestFetchTagsAction extends FetchTagsAction
     }
 }
 
+/**
+ * Class TagHandlerTestFetchTaggablesAction
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class TagHandlerTestFetchTaggablesAction extends FetchTaggablesAction
 {
     public function __construct(private ?BaseCollection $expected = null)
@@ -229,6 +269,16 @@ final readonly class TagHandlerTestFetchTaggablesAction extends FetchTaggablesAc
     }
 }
 
+/**
+ * Class TagHandlerTestSyncTaggablesAction
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class TagHandlerTestSyncTaggablesAction extends SyncTaggablesAction
 {
     public function __construct(private array $expectedTags = [])

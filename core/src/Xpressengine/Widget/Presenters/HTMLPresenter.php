@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Presenters
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,10 +18,19 @@ namespace Xpressengine\Widget\Presenters;
 use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
 
 /**
+ * Class HTMLPresenter
+ *
  * 이미 생성된 HTML 문자열을 presenter 계약으로 감싼다.
  *
  * 렌더링 과정을 다시 수행하지 않고, 외부에서 준비한 HTML을
  * PresenterInterface 반환 타입에 맞춰 전달해야 할 때 사용한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Presenters
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class HTMLPresenter implements PresenterInterface
 {

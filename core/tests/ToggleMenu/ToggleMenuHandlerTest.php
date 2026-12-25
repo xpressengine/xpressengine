@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,6 +30,16 @@ use Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore;
 use Xpressengine\ToggleMenu\ToggleMenuFactory;
 use Xpressengine\ToggleMenu\ToggleMenuHandler;
 
+/**
+ * Class ToggleMenuHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\ToggleMenu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -287,6 +297,16 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class ItemClass
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\ToggleMenu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ItemClass extends AbstractToggleMenu
 {
     protected static $id = 'someType/toggleMenu/xpressengine@test';
@@ -322,6 +342,16 @@ class ItemClass extends AbstractToggleMenu
     }
 }
 
+/**
+ * Class NonItemClass
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\ToggleMenu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class NonItemClass
 {
 }

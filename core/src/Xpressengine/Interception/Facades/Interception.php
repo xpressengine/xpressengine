@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Interception\Advisor\AdvisorRegistry;
 use Xpressengine\Interception\InterceptionHandler;
 
 /**
+ * Class Interception
+ *
  * Interception 서비스에 대한 정적 접근 지점을 제공한다.
  *
  * @method static AdvisorRegistry getAdvisorCollection()
@@ -29,9 +31,9 @@ use Xpressengine\Interception\InterceptionHandler;
  * @category    Interception
  * @package     Xpressengine\Interception\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Interception extends Facade
 {

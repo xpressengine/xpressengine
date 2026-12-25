@@ -6,7 +6,7 @@
  * @category    Test
  * @package     Xpressengine\Tests\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use Xpressengine\Menu\Exceptions\NotFoundModuleException;
 use Xpressengine\Menu\ModuleHandler;
 use Xpressengine\Plugin\PluginRegister;
 
+/**
+ * Class ModuleHandlerTest
+ *
+ * @category    Test
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ModuleHandlerTest extends TestCase
 {
     /** @var PluginRegister&MockObject */
@@ -138,6 +148,16 @@ final class ModuleHandlerTest extends TestCase
     }
 }
 
+/**
+ * Class ModuleHandlerTestModule
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ModuleHandlerTestModule
 {
     public stdClass $dependency;
@@ -148,6 +168,16 @@ final class ModuleHandlerTestModule
     }
 }
 
+/**
+ * Class ModuleHandlerTestModuleInfo
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ModuleHandlerTestModuleInfo
 {
     public static function getId(): string

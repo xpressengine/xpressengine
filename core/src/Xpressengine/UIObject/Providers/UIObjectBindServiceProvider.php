@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -33,7 +33,16 @@ use Xpressengine\UIObject\UIObjectFactory;
 use Xpressengine\UIObject\UIObjectHandler;
 
 /**
+ * Class UIObjectBindServiceProvider
+ *
  * UIObject 런타임 바인딩과 레거시 alias를 등록한다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class UIObjectBindServiceProvider extends ServiceProvider implements DeferrableProvider
 {

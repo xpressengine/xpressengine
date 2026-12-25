@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Translation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Illuminate\Filesystem\Filesystem;
 use Xpressengine\Translation\Translator;
 
 /**
+ * Class ImportTranslationsCommand
+ *
  * XE core 또는 plugin 번역 PHP 파일을 database 번역 데이터로 반영한다.
  *
  * - 명령 입력에서 번역 대상 이름, 파일/디렉터리 경로, 강제 갱신 여부를 해석한다.
@@ -29,9 +31,9 @@ use Xpressengine\Translation\Translator;
  * @category    Commands
  * @package     App\Console\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 #[Signature('translation:import
     {name=xe : The name of the plugin}

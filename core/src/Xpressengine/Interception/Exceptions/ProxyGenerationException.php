@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Interception\Exceptions;
 use Throwable;
 
 /**
+ * Class ProxyGenerationException
+ *
  * 프록시 클래스 생성 과정 전반이 실패했을 때 사용한다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ProxyGenerationException extends InterceptionException
 {

@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Throwable;
 use Xpressengine\UIObject\UIObjectFactory;
 
 /**
+ * Class RenderUIObjectAction
+ *
  * UIObject 생성과 helper 출력 경계를 HTML 문자열 응답으로 변환한다.
  *
  * 전역 helper의 공개 API는 유지하면서, 오류 응답 정책은 UIObjectErrorResponseAction에 위임한다.
@@ -27,9 +29,9 @@ use Xpressengine\UIObject\UIObjectFactory;
  * @category    UIObject
  * @package     Xpressengine\UIObject\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class RenderUIObjectAction
 {

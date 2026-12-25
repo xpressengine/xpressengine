@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -29,7 +29,16 @@ use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Theme\ThemeHandler;
 
 /**
+ * Class Presenter
+ *
  * 요청 format을 기준으로 HTML, JSON, redirect 렌더러를 선택하고 출력 컨텍스트를 보관한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class Presenter
 {

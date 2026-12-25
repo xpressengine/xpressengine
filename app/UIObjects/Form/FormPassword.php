@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -14,6 +14,8 @@
 namespace App\UIObjects\Form;
 
 /**
+ * Class FormPassword
+ *
  * 비밀번호 입력 전용 FormText 래퍼다.
  *
  * - FormText의 렌더링/label/description/속성 처리 로직을 재사용한다.
@@ -22,7 +24,7 @@ namespace App\UIObjects\Form;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

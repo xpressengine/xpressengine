@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,14 +16,16 @@ declare(strict_types=1);
 namespace Xpressengine\Skin\Stores;
 
 /**
+ * Class DefaultSkinStore
+ *
  * 설정 파일에서 주입된 target별 기본 Skin 선택 정보를 보관한다.
  *
  * @category    Skin
  * @package     Xpressengine\Skin\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class DefaultSkinStore
 {

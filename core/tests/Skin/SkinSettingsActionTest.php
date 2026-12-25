@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,6 +30,16 @@ use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
 
+/**
+ * Class SkinSettingsActionTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinSettingsActionTest extends TestCase
 {
     public function test_save_config_stores_uploaded_file_reference(): void
@@ -184,6 +194,16 @@ final class SkinSettingsActionTest extends TestCase
     }
 }
 
+/**
+ * Class SkinSettingsActionTestSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinSettingsActionTestSkin extends \Xpressengine\Skin\Constructs\AbstractSkin
 {
     protected static $id = 'skin/test';

@@ -6,7 +6,7 @@
  * @category    Theme
  * @package     Xpressengine\Theme\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,14 +22,16 @@ use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Exceptions\ThemeInvalidException;
 
 /**
+ * Class ThemeComponentServiceProvider
+ *
  * Theme 관련 기본 component를 PluginRegister에 등록한다.
  *
  * @category    Theme
  * @package     Xpressengine\Theme\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ThemeComponentServiceProvider extends ServiceProvider
 {

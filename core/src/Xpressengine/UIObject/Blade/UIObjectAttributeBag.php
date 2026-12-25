@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\UIObject\Blade
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use Illuminate\View\ComponentSlot;
 use Stringable;
 
 /**
+ * Class UIObjectAttributeBag
+ *
  * Blade component 속성을 UIObject 호출 인자 배열로 정규화한다.
+ *
+ * @category    UIObject
+ * @package     Xpressengine\UIObject\Blade
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class UIObjectAttributeBag
 {

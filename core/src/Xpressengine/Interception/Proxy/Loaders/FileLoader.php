@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy\Loaders
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Interception\Proxy\ProxyConfig;
 use Xpressengine\Interception\Proxy\ProxyDefinition;
 
 /**
+ * Class FileLoader
+ *
  * 생성된 프록시 코드를 지정된 저장소 경로에 기록하고 다시 적재한다.
  *
  * - 프록시 산출물을 파일로 저장하고 `require_once`로 현재 프로세스에 적재한다.
@@ -30,9 +32,9 @@ use Xpressengine\Interception\Proxy\ProxyDefinition;
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy\Loaders
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class FileLoader implements Loader
 {

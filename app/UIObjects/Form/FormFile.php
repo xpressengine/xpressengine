@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,8 @@ use Xpressengine\UIObject\Exceptions\UnexpectedUIObjectException;
 use Xpressengine\UIObject\UIObjectHandler;
 
 /**
+ * Class FormFile
+ *
  * 업로드 파일 입력과 기존 파일 미리보기/삭제 UI를 렌더링하는 Form UIObject다.
  *
  * - file/value 인자에서 현재 파일 상태를 해석한다.
@@ -36,7 +38,7 @@ use Xpressengine\UIObject\UIObjectHandler;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

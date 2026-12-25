@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Factories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,12 +22,21 @@ use Xpressengine\Permission\Inspects\Concerns\PermissionInspectInterface;
 use Xpressengine\Permission\Stores\InspectStore;
 
 /**
+ * Class InspectFactory
+ *
  * 권한 타입별 검사기 클래스 매핑을 해석해 런타임 검사기를 생성하는 팩토리.
  *
  * [책임]
  * - 통과 규칙(pass)과 예외 규칙(except) 검사기 매핑을 분리해 보관.
  * - 컨테이너 기반 생성 실패나 타입 불일치 시 즉시 실패를 전파해
  *   상위 권한 판단 로직에서 잘못된 타입을 조기에 감지.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Factories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class InspectFactory
 {

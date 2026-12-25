@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Tag\Providers;
 use Illuminate\Support\ServiceProvider;
 
 /**
+ * Class TagServiceProvider
+ *
  * Tag 도메인 Provider들을 하나의 진입점으로 묶어 등록한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class TagServiceProvider extends ServiceProvider
 {

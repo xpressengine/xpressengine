@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Decomposers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Tag\Decomposers;
 use Xpressengine\Tag\Decomposers\Contracts\Decomposer;
 
 /**
+ * Class SimpleDecomposer
+ *
  * 태그 검색에 사용할 분해 문자열을 한글 자모 기준으로 생성한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Decomposers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SimpleDecomposer implements Decomposer
 {

@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\Tests\UIObject
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,6 +25,16 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\UIObject\Blade\UIObjectBladeBridge;
 use Xpressengine\UIObject\Blade\UIObjectViewComponent;
 
+/**
+ * Class UIObjectBladeBridgeTest
+ *
+ * @category    UIObject
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class UIObjectBladeBridgeTest extends TestCase
 {
     public function test_register_alias_adds_uio_component_class_alias(): void

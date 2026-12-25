@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use Xpressengine\Skin\SkinEntityFactory;
 use Xpressengine\Skin\SkinFactory;
 use Xpressengine\Skin\SkinHandler;
 
+/**
+ * Class SkinSelectTest
+ *
+ * @category    Skin
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinSelectTest extends TestCase
 {
     public function test_render_outputs_skin_options(): void
@@ -83,6 +93,16 @@ final class SkinSelectTest extends TestCase
     }
 }
 
+/**
+ * Class DesktopFakeSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class DesktopFakeSkin extends \Xpressengine\Skin\Constructs\AbstractSkin
 {
     protected static $id = 'desktop';
@@ -93,6 +113,16 @@ final class DesktopFakeSkin extends \Xpressengine\Skin\Constructs\AbstractSkin
     }
 }
 
+/**
+ * Class MobileFakeSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MobileFakeSkin extends \Xpressengine\Skin\Constructs\AbstractSkin
 {
     protected static $id = 'mobile';

@@ -6,7 +6,7 @@
  * @category    Widgets
  * @package     Xpressengine\Widget\Components\Widgets
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,7 +23,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
 /**
+ * Class SystemInfo
+ *
  * 서버와 애플리케이션 런타임 정보를 관리자에게 보여주는 기본 위젯이다.
+ *
+ * @category    Widgets
+ * @package     Xpressengine\Widget\Components\Widgets
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SystemInfo extends AbstractWidget
 {

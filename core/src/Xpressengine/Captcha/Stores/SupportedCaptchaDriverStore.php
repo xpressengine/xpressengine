@@ -6,7 +6,7 @@
  * @category    Captcha
  * @package     Xpressengine\Captcha\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,14 +21,16 @@ use SensitiveParameter;
 use Xpressengine\Captcha\CaptchaManager;
 
 /**
+ * Class SupportedCaptchaDriverStore
+ *
  * 현재 런타임에서 지원 가능한 CAPTCHA 드라이버 목록을 계산한다.
  *
  * @category    Captcha
  * @package     Xpressengine\Captcha\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SupportedCaptchaDriverStore
 {

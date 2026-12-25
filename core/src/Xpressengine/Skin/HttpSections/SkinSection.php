@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\HttpSections
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,7 +26,16 @@ use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Skin\Values\SkinTarget;
 
 /**
+ * Class SkinSection
+ *
  * 스킨 설정 섹션 화면에 필요한 스킨 목록/선택 상태를 조립해 뷰를 렌더링한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\HttpSections
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SkinSection implements Renderable
 {

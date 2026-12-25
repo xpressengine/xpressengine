@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight\Importers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,7 +23,16 @@ use Xpressengine\Spotlight\SpotlightEntity;
 use Xpressengine\Translation\Translator;
 
 /**
+ * Class MenuItemImporter
+ *
  * 메뉴 아이템 관리용 Spotlight 바로가기를 생성한다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight\Importers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class MenuItemImporter extends AbstractImporter
 {

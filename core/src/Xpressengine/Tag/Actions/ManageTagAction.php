@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,7 +23,16 @@ use Xpressengine\Tag\Models\Tag;
 use Xpressengine\Tag\Support\TagWordNormalizer;
 
 /**
+ * Class ManageTagAction
+ *
  * 하나의 태깅 대상에 대해 요청 단어를 정규화하고 최종 태그 집합을 동기화한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 readonly class ManageTagAction
 {

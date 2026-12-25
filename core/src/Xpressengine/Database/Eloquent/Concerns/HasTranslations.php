@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Trait HasTranslations
+ *
+ * @category    Database
+ * @package     Xpressengine\Database\Eloquent\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Xpressengine\Database\Eloquent\Concerns;
@@ -12,7 +23,18 @@ use Override;
 use Xpressengine\Database\Eloquent\Casts\TranslationCast;
 use Xpressengine\Database\Eloquent\Casts\TranslationKeyCast;
 
-/** @mixin Model */
+/**
+ * Trait HasTranslations
+ *
+ * @category    Database
+ * @package     Xpressengine\Database\Eloquent\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ *
+ * @mixin Model
+ */
 trait HasTranslations
 {
     private const string LANG_KEY_SUFFIX = '_lang_key';

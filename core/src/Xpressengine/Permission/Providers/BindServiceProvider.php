@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,11 +25,20 @@ use Xpressengine\Permission\Repositories\MemoryDecorator;
 use Xpressengine\Permission\Stores\InspectStore;
 
 /**
+ * Class BindServiceProvider
+ *
  * 권한 처리기 바인딩을 앱 부팅 시점에 안정적으로 구성한다.
  *
  * [책임]
  * - PermissionHandler의 영속성 저장소를 환경별 정책에 따라 구성한다.
  * - 외부 모듈 호환성을 위해 별칭 바인딩까지 등록한다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class BindServiceProvider extends ServiceProvider implements DeferrableProvider
 {

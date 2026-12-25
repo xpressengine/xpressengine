@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -31,6 +31,8 @@ use Xpressengine\Interception\Values\ClassName;
 use Xpressengine\Interception\Values\PointCut;
 
 /**
+ * Class InterceptionHandler
+ *
  * Advisor 등록과 프록시 생성 진입점을 제공하는 Interception 서비스다.
  *
  * - 외부 입력을 값 객체와 내부 메타데이터 구조로 정규화한다.
@@ -40,7 +42,7 @@ use Xpressengine\Interception\Values\PointCut;
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

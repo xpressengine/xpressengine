@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Rules
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,14 +22,16 @@ use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Support\MimeFilter;
 
 /**
+ * Class StorageMimeFilterRule
+ *
  * 사이트 설정의 MIME filter 정책을 지정된 방식으로 적용하는 업로드 검증 rule이다.
  *
  * @category    Storage
  * @package     Xpressengine\Storage\Rules
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class StorageMimeFilterRule implements ValidationRule
 {

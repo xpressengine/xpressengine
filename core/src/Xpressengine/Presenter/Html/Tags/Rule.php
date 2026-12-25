@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Illuminate\Validation\Validator;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class Rule
+ *
  * 서버 측 Laravel Validation Rule 을
  * 프론트엔드에서 사용할 수 있는 형식(JSON)으로 변환·노출하는 Presenter 클래스.
  *
@@ -34,6 +36,13 @@ use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
  * NOTE:
  * - 이 클래스는 전역(static) 상태를 사용한다.
  * - 개별 인스턴스는 "하나의 rule 그룹"을 의미한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class Rule
 {

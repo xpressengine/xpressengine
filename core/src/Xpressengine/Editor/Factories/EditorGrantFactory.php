@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Factories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Permission\Grant;
 use Xpressengine\User\Rating;
 
 /**
+ * Class EditorGrantFactory
+ *
  * 에디터 기본 Grant를 생성하는 팩토리.
  *
  * @see EditorPolicy
@@ -27,9 +29,9 @@ use Xpressengine\User\Rating;
  * @category    Editor
  * @package     Xpressengine\Editor\Factories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class EditorGrantFactory
 {

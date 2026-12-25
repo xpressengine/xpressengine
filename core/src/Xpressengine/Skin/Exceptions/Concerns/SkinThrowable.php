@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Skin\Exceptions\Concerns;
 use Throwable;
 
 /**
+ * Interface SkinThrowable
+ *
  * Skin 도메인 예외를 횡단 처리하기 위한 마커 인터페이스다.
  *
  * [사용 시점]
@@ -27,9 +29,9 @@ use Throwable;
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface SkinThrowable extends Throwable
 {

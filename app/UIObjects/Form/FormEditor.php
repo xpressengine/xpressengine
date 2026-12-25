@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  *
@@ -26,6 +26,8 @@ use Xpressengine\UIObject\Exceptions\UnexpectedUIObjectException;
 use Xpressengine\UIObject\UIObjectHandler;
 
 /**
+ * Class FormEditor
+ *
  * Form editor 입력을 렌더링한다.
  *
  * - args를 정리해 editor() 헬퍼에 전달할 인자를 구성한다.
@@ -35,7 +37,7 @@ use Xpressengine\UIObject\UIObjectHandler;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

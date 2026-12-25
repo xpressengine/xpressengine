@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
+ * Class SpotlightEntityCollection
+ *
  * Spotlight 엔티티만 다루는 타입 제한 컬렉션이다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @extends Collection<string, SpotlightEntity>
  */

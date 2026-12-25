@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Loggers\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Illuminate\Http\Request;
 use Xpressengine\Log\Models\Log;
 
 /**
+ * Interface LoggerInterface
+ *
  * 로그 모듈 로거가 준수해야 하는 공통 계약.
  *
  * - 애플리케이션 부팅 시점에 필요한 이벤트/인터셉트 초기화를 노출한다.
@@ -28,9 +30,9 @@ use Xpressengine\Log\Models\Log;
  * @category    Log
  * @package     Xpressengine\Log\Loggers\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface LoggerInterface
 {

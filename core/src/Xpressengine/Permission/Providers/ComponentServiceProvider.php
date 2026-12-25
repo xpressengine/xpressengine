@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,11 +21,20 @@ use Xpressengine\Permission\Components\UIObjects\PermissionUIObject;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
+ * Class ComponentServiceProvider
+ *
  * 권한 UI Object를 플러그인 등록기에 등록해 Section 렌더링 경로를 제공한다.
  *
  * [책임]
  * - 기본 권한 UI 컴포넌트 후보를 정리한다.
  * - 등록 시점의 중복 등록을 방지해 idempotent하게 동작한다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class ComponentServiceProvider extends ServiceProvider
 {

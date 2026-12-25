@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -30,6 +30,16 @@ use Xpressengine\Widget\Presenters\BootstrapPresenter;
 use Xpressengine\Widget\Presenters\Concerns\AbstractWidgetLayoutPresenter;
 use Xpressengine\Widget\Presenters\ContainerPresenter;
 
+/**
+ * Class PresenterLifecycleTest
+ *
+ * @category    Widget
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PresenterLifecycleTest extends TestCase
 {
     /**

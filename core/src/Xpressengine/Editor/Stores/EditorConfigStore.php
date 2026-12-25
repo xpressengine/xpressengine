@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 
 /**
+ * Class EditorConfigStore
+ *
  * Editor 선택값과 설정 key 조립을 ConfigManager 경계 뒤로 분리한다.
  *
  * - 인스턴스별 Editor 선택값을 저장하고 조회한다.
@@ -29,9 +31,9 @@ use Xpressengine\Config\ConfigManager;
  * @category    Editor
  * @package     Xpressengine\Editor\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class EditorConfigStore
 {

@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,16 @@ use RuntimeException;
 use Xpressengine\Support\Exceptions\HttpXpressengineException;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
+/**
+ * Class ExceptionCompatibilityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ExceptionCompatibilityTest extends TestCase
 {
     public function test_http_exception_interpolates_declared_message_and_retains_cause(): void

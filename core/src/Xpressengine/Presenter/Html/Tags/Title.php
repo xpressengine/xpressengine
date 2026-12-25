@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,10 +18,19 @@ namespace Xpressengine\Presenter\Html\Tags;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class Title
+ *
  * HTML <title> 태그에 출력될 문자열을 관리하는 클래스.
  *
  * - 요청 생명주기 동안 단 하나의 title 값을 유지한다.
  * - 전역(static) 상태로 관리되며, 인스턴스 생성은 필요하지 않다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class Title
 {

@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Http\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,16 @@ use Xpressengine\Foundation\Application;
 use Xpressengine\Http\Providers\HttpServiceProvider;
 use Xpressengine\Http\Request;
 
+/**
+ * Class HttpServiceProviderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Http\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class HttpServiceProviderTest extends TestCase
 {
     public function test_rebound_locale_cookie_is_http_only_and_follows_scheme(): void

@@ -6,7 +6,7 @@
  * @category    ToggleMenus
  * @package     App\ToggleMenus\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class UserManagementToggleMenu
+ *
  * 회원 상세 관리 화면으로 이동하는 사용자 토글 메뉴 항목이다.
  *
  * - 관리자에게만 회원 관리 링크를 노출한다.
@@ -27,9 +29,9 @@ use Xpressengine\User\UserInterface;
  * @category    ToggleMenus
  * @package     App\ToggleMenus\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserManagementToggleMenu extends UserToggleMenu
 {

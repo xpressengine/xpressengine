@@ -6,7 +6,7 @@
  * @category    Exceptions
  * @package     Xpressengine\Support\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,13 +19,15 @@ use RuntimeException;
 use Throwable;
 
 /**
+ * Class XpressengineException
+ *
  * 이 Exception 클래스는 Xpressengine에서 범용적으로 사용되는 Exception이다.
  * Xpressengine에서 사용되는 Exception은 모두 이 Exception을 상속받아 사용해야 한다.
  *
  * @category    Exceptions
  * @package     Xpressengine\Support\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

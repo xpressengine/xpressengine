@@ -6,7 +6,7 @@
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Facade;
 use Xpressengine\AppConfig\Stores\DebugConfigStore;
 
 /**
+ * Class DebugConfig
+ *
  * application debug 설정 판정을 정적 API로 노출한다.
  *
  * @method static bool isDebugEnabled()
@@ -28,7 +30,7 @@ use Xpressengine\AppConfig\Stores\DebugConfigStore;
  * @category    AppConfig
  * @package     Xpressengine\AppConfig\Facades
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

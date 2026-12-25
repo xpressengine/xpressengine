@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Models
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,9 +25,19 @@ use Xpressengine\User\Models\UnknownUser;
 use Xpressengine\User\Models\User;
 
 /**
+ * Class Log
+ *
  * 관리자 감사 로그 레코드를 표현하는 Eloquent 모델이다.
  *
  * Columns
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ *
  * @property string $id
  * @property string $type
  * @property string $user_id

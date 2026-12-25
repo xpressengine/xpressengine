@@ -6,7 +6,7 @@
  * @category    Console
  * @package     App\Console\Commands\Plugin\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 use Xpressengine\Plugin\PluginHandler;
 
+/**
+ * Class PluginMigrateMakeCommand
+ *
+ * @category    Console
+ * @package     App\Console\Commands\Plugin\Migrations
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[Signature('plugin:make:migration {plugin : The name of the plugin}
     {name : The name of the migration}
     {--create= : The table to be created}

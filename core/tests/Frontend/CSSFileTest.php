@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Frontend
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,16 @@ namespace Xpressengine\Tests\Frontend;
 use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\CSSFile;
 
+/**
+ * Class CSSFileTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class CSSFileTest extends \PHPUnit\Framework\TestCase
 {
     /**

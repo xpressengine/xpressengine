@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Xpressengine\Log\Models\Log;
 
 /**
+ * Class LogStore
+ *
  * `admin_log` 모델 경계의 생성/수정/조회 연산을 캡슐화한다.
  *
  * - 로그 모델 인스턴스 생성과 쿼리 진입점을 일관된 API로 제공한다.
@@ -28,9 +30,9 @@ use Xpressengine\Log\Models\Log;
  * @category    Log
  * @package     Xpressengine\Log\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class LogStore
 {

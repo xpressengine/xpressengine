@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight\Importers\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Spotlight\Importers\Concerns;
 use Xpressengine\Spotlight\SpotlightEntity;
 
 /**
+ * Interface SpotlightImporter
+ *
  * 다양한 도메인 입력을 Spotlight 검색 엔티티로 정규화하는 importer 계약이다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight\Importers\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 interface SpotlightImporter
 {

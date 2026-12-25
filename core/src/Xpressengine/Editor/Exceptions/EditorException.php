@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Editor\Exceptions;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
 /**
- *  Shared exception base retaining the public legacy catch hierarchy.
+ * Class EditorException
+ *
+ * Shared exception base retaining the public legacy catch hierarchy.
  *
  * @category    Editor
  * @package     Xpressengine\Editor\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class EditorException extends XpressengineException
 {

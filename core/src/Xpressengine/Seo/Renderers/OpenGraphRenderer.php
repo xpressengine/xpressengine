@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,10 +21,19 @@ use Xpressengine\Seo\Resolvers\Contracts\BaseMetadataResolver;
 use Xpressengine\Seo\SeoMetadata;
 
 /**
+ * Class OpenGraphRenderer
+ *
  * Open Graph 메타 태그 Renderer.
  *
  * 소셜 미디어(Facebook, KakaoTalk 등) 공유 시 사용되는
  * Open Graph 프로토콜 메타 태그를 생성합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Renderers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class OpenGraphRenderer extends BaseRenderer
 {

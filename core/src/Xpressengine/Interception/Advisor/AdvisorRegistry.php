@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Advisor
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Interception\Values\PointCut;
 use Xpressengine\Support\Sorter;
 
 /**
+ * Class AdvisorRegistry
+ *
  * PointCut별 advisor 등록과 실행 순서를 관리한다.
  *
  * - advisor 정의를 pointcut 단위로 저장한다.
@@ -29,9 +31,9 @@ use Xpressengine\Support\Sorter;
  * @category    Interception
  * @package     Xpressengine\Interception\Advisor
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class AdvisorRegistry
 {

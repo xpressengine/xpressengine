@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Models\Builders
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,14 +20,16 @@ use Xpressengine\Database\Eloquent\Builder;
 use Xpressengine\Storage\Models\File;
 
 /**
+ * Class FileBuilder
+ *
  * Storage 파일 조회에서 반복되는 파생 파일 조건을 표현하는 Eloquent builder다.
  *
  * @category    Storage
  * @package     Xpressengine\Storage\Models\Builders
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class FileBuilder extends Builder
 {

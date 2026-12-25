@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class DynamicModelBuilderTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Tests\Feature;
@@ -20,6 +31,16 @@ use Xpressengine\Storage\Models\File;
 use Xpressengine\Tag\Models\Builders\TagBuilder;
 use Xpressengine\Tag\Models\Tag;
 
+/**
+ * Class DynamicModelBuilderTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class DynamicModelBuilderTest extends DatabaseTestCase
 {
     public function test_attribute_precedes_model_default_without_changing_other_models(): void
@@ -93,6 +114,16 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
     }
 }
 
+/**
+ * Class BuilderProduct
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class BuilderProduct extends DynamicModel
 {
     protected $table = 'products';
@@ -100,20 +131,60 @@ class BuilderProduct extends DynamicModel
     protected array $translatable = ['title'];
 }
 
+/**
+ * Class CustomBuilderProduct
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class CustomBuilderProduct extends BuilderProduct
 {
     protected static string $builder = ProductBuilder::class;
 }
 
+/**
+ * Class FeaturedProduct
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[UseEloquentBuilder(FeaturedProductBuilder::class)]
 final class FeaturedProduct extends CustomBuilderProduct
 {
 }
 
+/**
+ * Class ProductBuilder
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class ProductBuilder extends Builder
 {
 }
 
+/**
+ * Class FeaturedProductBuilder
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class FeaturedProductBuilder extends Builder
 {
 }

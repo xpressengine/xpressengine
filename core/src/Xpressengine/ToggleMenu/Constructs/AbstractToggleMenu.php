@@ -6,7 +6,7 @@
  * @category    ToggleMenu
  * @package     Xpressengine\ToggleMenu\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use Xpressengine\Plugin\ComponentTrait;
 use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
 
 /**
+ * Class AbstractToggleMenu
+ *
  * 토글 메뉴 아이템 구현체가 공유하는 기본 계약을 제공한다.
+ *
+ * @category    ToggleMenu
+ * @package     Xpressengine\ToggleMenu\Constructs
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @implements Arrayable<string, string|null>
  */

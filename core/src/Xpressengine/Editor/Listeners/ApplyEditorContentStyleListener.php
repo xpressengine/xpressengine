@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Listeners
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use Xpressengine\Editor\Values\FontFamily;
 use Xpressengine\Editor\Values\FontSize;
 use Xpressengine\Presenter\Html\FrontendHandler;
 
+/**
+ * Class ApplyEditorContentStyleListener
+ *
+ * @category    Editor
+ * @package     Xpressengine\Editor\Listeners
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final readonly class ApplyEditorContentStyleListener
 {
     public function __construct(

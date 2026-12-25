@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,8 @@ use Xpressengine\Presenter\Html\Tags\Concerns\ParameterTrait;
 use Xpressengine\Presenter\Html\Tags\Concerns\SortTrait;
 
 /**
+ * Class CSSFile
+ *
  * CSS 자산(CSS 파일)을 location(head.append, async.append 등) 단위로 관리하고,
  * HTML <link> 태그 형태로 렌더링하는 책임을 가진 Presenter 레이어 클래스.
  *
@@ -38,6 +40,13 @@ use Xpressengine\Presenter\Html\Tags\Concerns\SortTrait;
  * NOTE:
  * 이 클래스는 전역(static) 상태를 사용하여 요청 생명주기 동안
  * CSS 자산 목록을 누적·관리한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class CSSFile
 {

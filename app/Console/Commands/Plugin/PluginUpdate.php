@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Throwable;
 use Xpressengine\Plugin\PluginEntity;
 
 /**
+ * Class PluginUpdate
+ *
  * 마켓 플러그인 갱신 명령을 처리한다.
  *
  * - 명령 입력을 갱신할 플러그인 패키지 정보로 해석한다.
@@ -30,7 +32,7 @@ use Xpressengine\Plugin\PluginEntity;
  * @category    Commands
  * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

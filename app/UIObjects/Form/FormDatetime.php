@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ namespace App\UIObjects\Form;
 use Illuminate\Support\Arr;
 
 /**
+ * Class FormDatetime
+ *
  * 날짜/시간 입력에 공통 포맷 메타를 보관하는 FormText 기반 추상 클래스다.
  *
  * - dateFormat 인자를 받아 저장하고, 입력 타입과 렌더는 상위 FormText에 위임한다.
@@ -24,7 +26,7 @@ use Illuminate\Support\Arr;
  * @category    UIObjects
  * @package     App\UIObjects\Form
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

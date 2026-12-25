@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Tests\Presenter
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -31,6 +31,16 @@ use Xpressengine\Presenter\Providers\PresenterServiceProvider;
 use Xpressengine\Presenter\Redirector;
 use Xpressengine\Site\SiteHandler;
 
+/**
+ * Class PresenterProvidersTest
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class PresenterProvidersTest extends TestCase
 {
     public function test_register_binds_presenter_related_providers(): void

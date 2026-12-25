@@ -6,7 +6,7 @@
  * @category    Feature
  * @package     Tests\Feature
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,16 @@ use RuntimeException;
 use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Draft\DraftEntity;
 
+/**
+ * Class DraftIntegrationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class DraftIntegrationTest extends ApplicationUserTestCase
 {
     public function test_guest_draft_writes_skip_content_validation(): void

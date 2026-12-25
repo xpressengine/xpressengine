@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class SaveMenuItemRequest
+ *
+ * @category    Http
+ * @package     App\Http\Requests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace App\Http\Requests\Menu;
@@ -12,6 +23,16 @@ use Illuminate\Validation\ValidationException;
 use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Rules\StorageFileUploadRule;
 
+/**
+ * Class SaveMenuItemRequest
+ *
+ * @category    Http
+ * @package     App\Http\Requests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SaveMenuItemRequest extends XeFormRequest
 {
     public function inheritsParentTheme(): bool

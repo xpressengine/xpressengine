@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,10 +21,19 @@ use Xpressengine\Widget\Models\Policies\WidgetBoxPolicy;
 use Xpressengine\Widget\Models\WidgetBox;
 
 /**
+ * Class WidgetServiceProvider
+ *
  * Widget provider 구성을 역할별 하위 provider로 위임하는 진입점이다.
  *
  * 외부 진입점인 service provider 클래스명은 유지한다.
  * 실제 bind/presenter/component 초기화는 하위 provider로 위임한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetServiceProvider extends ServiceProvider
 {

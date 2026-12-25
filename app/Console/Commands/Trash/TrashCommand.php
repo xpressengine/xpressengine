@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Trash
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,12 +19,14 @@ use Illuminate\Console\Command;
 use Xpressengine\Trash\TrashManager;
 
 /**
+ * Class TrashCommand
+ *
  * 등록된 휴지통 구현체의 이름과 요약 정보를 출력한다.
  *
  * @category    Commands
  * @package     App\Console\Commands\Trash
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

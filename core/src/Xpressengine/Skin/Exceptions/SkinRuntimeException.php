@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,8 @@ use Xpressengine\Skin\Exceptions\Concerns\SkinThrowable;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
 /**
+ * Class SkinRuntimeException
+ *
  * Skin 처리 중 실행 단계에서 발생한 오류를 나타낸다.
  *
  * [사용 시점]
@@ -28,9 +30,9 @@ use Xpressengine\Support\Exceptions\XpressengineException;
  * @category    Skin
  * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class SkinRuntimeException extends XpressengineException implements SkinThrowable
 {

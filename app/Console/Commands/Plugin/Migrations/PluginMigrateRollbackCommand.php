@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,12 +28,14 @@ use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Plugin\PluginHandler;
 
 /**
+ * Class PluginMigrateRollbackCommand
+ *
  * 지정한 플러그인에 속한 최근 마이그레이션만 롤백한다.
  *
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

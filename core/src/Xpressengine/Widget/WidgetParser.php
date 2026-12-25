@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,11 +27,20 @@ use Xpressengine\Widget\Consts\WidgetAttribute;
 use Xpressengine\Widget\Consts\WidgetTag;
 
 /**
+ * Class WidgetParser
+ *
  * Widget XML을 파싱해 각 위젯 태그를 렌더러 경계 호출로 변환한다.
  *
  * `<xe-widget>` 태그를 찾아 파싱/치환 파이프라인으로 편성한다.
  * XML 속성/하위 노드를 Widget 렌더 경계가 기대하는 배열 형태로 정규화한다.
  * 생성·권한·노출 정책은 RenderWidgetAction에서 처리하도록 의존성을 경계한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WidgetParser
 {

@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Skin\Components\UIObjects\SkinSelectUIObject;
 
 /**
+ * Class SkinComponentServiceProvider
+ *
  * Skin UI 컴포넌트의 PluginRegister 등록 타이밍을 연결한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SkinComponentServiceProvider extends ServiceProvider
 {

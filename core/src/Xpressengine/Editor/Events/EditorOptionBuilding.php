@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Events
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Editor\Events;
 use Xpressengine\Editor\Constructs\AbstractEditor;
 
 /**
+ * Class EditorOptionBuilding
+ *
  * Editor 옵션 조립이 시작되기 직전에 발행되는 이벤트다.
  *
  * - 권한 초기화처럼 옵션 생성 전에 완료되어야 하는 확장 지점을 제공한다.
@@ -26,9 +28,9 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
  * @category    Editor
  * @package     Xpressengine\Editor\Events
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class EditorOptionBuilding
 {

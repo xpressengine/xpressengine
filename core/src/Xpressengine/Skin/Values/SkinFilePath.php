@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use InvalidArgumentException;
 use Stringable;
 
 /**
+ * Class SkinFilePath
+ *
  * file 기반 skin render 대상 경로를 안전한 템플릿 파일 경로로 고정한다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Values
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SkinFilePath implements Stringable
 {

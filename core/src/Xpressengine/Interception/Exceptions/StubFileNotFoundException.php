@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Interception\Exceptions;
 use Throwable;
 
 /**
+ * Class StubFileNotFoundException
+ *
  * 프록시 생성용 stub 파일을 찾을 수 없을 때 발생한다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class StubFileNotFoundException extends InterceptionException
 {

@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,7 +16,16 @@ declare(strict_types=1);
 namespace Xpressengine\Seo;
 
 /**
+ * Class SeoMetadata
+ *
  * SEO 파이프라인이 resolver에서 renderer로 전달하는 정규화된 메타데이터 묶음이다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SeoMetadata
 {

@@ -6,7 +6,7 @@
  * @category    Spotlight
  * @package     Xpressengine\Spotlight\Services
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use Xpressengine\Spotlight\SpotlightEntity;
 use Xpressengine\Spotlight\SpotlightEntityCollection;
 
 /**
+ * Class SpotlightService
+ *
  * Spotlight 조회 유스케이스를 애플리케이션 레이어에 노출하는 서비스다.
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight\Services
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class SpotlightService
 {

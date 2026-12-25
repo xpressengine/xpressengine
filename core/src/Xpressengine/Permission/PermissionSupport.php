@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,12 +22,21 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
+ * Trait PermissionSupport
+ *
  * 권한 설정 화면과 저장 흐름에서 반복되는 권한 입력 변환을 한 곳에 집약한다.
  *
  * [Scope]
  * - 권한 액션 목록을 화면 전달용 구조로 정규화
  * - 요청/배열 입력을 Grant 구조로 변환
  * - XePermission 파사드의 등록/이동/삭제 진입점을 일관되게 위임
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 trait PermissionSupport
 {

@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Psr\Log\LoggerInterface;
 use Xpressengine\Storage\Consts\StorageMimeFilterType;
 
 /**
+ * Class FilesystemConfigStore
+ *
  * Storage가 사용하는 filesystems 설정 접근을 한 경계로 모은다.
  *
  * - MIME filter, disk URL, 분산 저장 설정처럼 런타임 filesystems 설정을 읽는다.
@@ -29,9 +31,9 @@ use Xpressengine\Storage\Consts\StorageMimeFilterType;
  * @category    Storage
  * @package     Xpressengine\Storage\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class FilesystemConfigStore
 {

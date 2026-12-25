@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,10 +25,19 @@ use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
 
 /**
+ * Class SeoSetting
+ *
  * SEO 설정 관리 클래스.
  *
  * SEO 관련 전역 설정 정보를 관리합니다.
  * 설정의 저장, 조회, 그리고 사이트 대표 이미지(오픈 그래프용)와 같은 미디어 리소스와의 연동을 처리합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SeoSetting
 {

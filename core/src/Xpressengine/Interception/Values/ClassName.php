@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,14 +19,16 @@ use Stringable;
 use Xpressengine\Interception\Exceptions\InvalidClassNameException;
 
 /**
+ * Class ClassName
+ *
  * interception 대상 클래스의 FQCN 형식을 보장하는 값 객체다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class ClassName implements Stringable
 {

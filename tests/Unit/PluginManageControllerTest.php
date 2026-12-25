@@ -1,6 +1,15 @@
 <?php
 
-/** @license http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL */
+/**
+ * Class PluginManageControllerTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 
 declare(strict_types=1);
 
@@ -29,6 +38,16 @@ use Xpressengine\Foundation\Operator;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Translation\Translator;
 
+/**
+ * Class PluginManageControllerTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class PluginManageControllerTest extends TestCase

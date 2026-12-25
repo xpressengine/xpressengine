@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class CredentialTraceTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\User;
 
 use Illuminate\Contracts\Auth\UserProvider;
@@ -15,6 +26,16 @@ use Throwable;
 use Xpressengine\User\Guard;
 use Xpressengine\User\PasswordValidator;
 
+/**
+ * Class CredentialTraceTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class CredentialTraceTest extends TestCase

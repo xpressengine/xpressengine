@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Components\Widgets
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Psr\Container\NotFoundExceptionInterface;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
 /**
+ * Class WelcomeMessage
+ *
  * 기본 환영 메시지를 출력하는 위젯이다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Components\Widgets
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WelcomeMessage extends AbstractWidget
 {

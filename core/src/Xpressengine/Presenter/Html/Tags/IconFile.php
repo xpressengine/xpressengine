@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Xpressengine\Presenter\Html\Tags\Concerns\AttributeTrait;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class IconFile
+ *
  * favicon 및 apple-touch-icon 관련 <link> 태그를
  * 전역(static) 상태로 관리하고 HTML 문자열로 렌더링하는 Presenter 클래스.
  *
@@ -33,6 +35,13 @@ use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
  * NOTE:
  * - 요청 생명주기 동안 static 상태를 사용한다.
  * - 개별 인스턴스는 "하나의 icon 정의"를 의미한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class IconFile
 {

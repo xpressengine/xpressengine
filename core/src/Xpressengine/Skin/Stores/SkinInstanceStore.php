@@ -6,7 +6,7 @@
  * @category    Skin
  * @package     Xpressengine\Skin\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Skin\Stores;
 use Xpressengine\Config\ConfigManager as ConfigStore;
 
 /**
+ * Class SkinInstanceStore
+ *
  * target별 선택 Skin과 Skin 설정값을 Config 저장소에 읽고 쓴다.
+ *
+ * @category    Skin
+ * @package     Xpressengine\Skin\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class SkinInstanceStore
 {

@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,14 +20,16 @@ use Throwable;
 use Xpressengine\Interception\Exceptions\InvalidPointCutFormatException;
 
 /**
+ * Class PointCut
+ *
  * `ClassName@methodName` 조합을 표현하는 interception pointcut 값 객체다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class PointCut implements Stringable
 {

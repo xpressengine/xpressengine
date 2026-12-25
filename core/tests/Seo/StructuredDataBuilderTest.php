@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Seo
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,16 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Seo\Builders\StructuredDataBuilder;
 use Xpressengine\Seo\SeoMetadata;
 
+/**
+ * Class StructuredDataBuilderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Seo
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class StructuredDataBuilderTest extends TestCase
 {
     public function test_structured_data_cannot_close_its_script_element(): void

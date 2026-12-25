@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -45,14 +45,16 @@ use Xpressengine\Skin\SkinHandler;
 use Xpressengine\User\UserInterface;
 
 /**
- *  Shared editor rendering, configuration and content compilation implementation.
+ * Class AbstractEditor
+ *
+ * Shared editor rendering, configuration and content compilation implementation.
  *
  * @category    Editor
  * @package     Xpressengine\Editor\Constructs
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractEditor implements ComponentInterface
 {

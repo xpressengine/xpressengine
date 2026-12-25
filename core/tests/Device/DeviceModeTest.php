@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Device
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,16 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Device\Concerns\DeviceSupport;
 use Xpressengine\Device\Enums\DeviceMode;
 
+/**
+ * Class DeviceModeTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Device
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class DeviceModeTest extends TestCase
 {
     public function test_backed_values_and_enums_resolve_the_same_device(): void

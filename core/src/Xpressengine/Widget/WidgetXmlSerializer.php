@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,9 +18,18 @@ namespace Xpressengine\Widget;
 use Xpressengine\Widget\Consts\WidgetXml;
 
 /**
+ * Class WidgetXmlSerializer
+ *
  * Widget 설정 배열을 `<xe-widget>` XML 저장 형식으로 직렬화한다.
  *
  * 기존 콘텐츠 호환을 위해 `@` prefix attribute 규칙을 유지하고, scalar 이외 값은 JSON 문자열로 보관한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetXmlSerializer
 {

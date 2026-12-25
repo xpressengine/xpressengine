@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Presenter\Html\Tags;
 use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
 
 /**
+ * Class BodyClass
+ *
  * HTML <body> 태그의 class 속성을 전역(static) 상태로 관리하고,
  * 최종적으로 공백으로 구분된 class 문자열을 출력하는 Presenter 레이어 클래스.
  *
@@ -34,6 +36,13 @@ use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
  * NOTE:
  * - 실제 <body> 태그를 생성하지 않는다.
  * - 출력 결과는 class 속성에 그대로 사용된다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class BodyClass
 {

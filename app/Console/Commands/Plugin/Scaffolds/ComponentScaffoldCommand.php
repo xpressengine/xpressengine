@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Scaffolds
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -32,6 +32,8 @@ use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 
 /**
+ * Class ComponentScaffoldCommand
+ *
  * 플러그인 하위 컴포넌트 scaffold 명령이 공유하는 경로와 메타데이터 해석을 제공한다.
  *
  * - 대상 플러그인과 원본 composer.json 정보를 해석한다.
@@ -41,9 +43,9 @@ use Xpressengine\Plugin\PluginProvider;
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Scaffolds
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class ComponentScaffoldCommand extends PluginScaffoldCommand
 {

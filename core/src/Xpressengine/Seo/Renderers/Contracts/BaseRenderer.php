@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Renderers\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,10 +24,19 @@ use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Seo\SeoMetadata;
 
 /**
+ * Class BaseRenderer
+ *
  * BaseRenderer 추상 클래스.
  *
  * 메타 태그를 생성하고 HTML 헤더에 주입하는 Renderer들의 기본 클래스입니다.
  * 데이터 추출, 태그 생성, URL 처리 등의 공통 기능을 제공합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Renderers\Contracts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class BaseRenderer implements Renderer
 {

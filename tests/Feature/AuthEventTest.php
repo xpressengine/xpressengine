@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class AuthEventTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Tests\Feature;
@@ -30,6 +41,16 @@ use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserHandler;
 
+/**
+ * Class AuthEventTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class AuthEventTest extends TestCase
 {
     use DatabaseTransactions;

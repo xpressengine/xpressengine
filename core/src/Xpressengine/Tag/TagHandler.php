@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,7 +28,16 @@ use Xpressengine\Tag\Decomposers\Contracts\Decomposer;
 use Xpressengine\Tag\Support\TagWordNormalizer;
 
 /**
+ * Class TagHandler
+ *
  * 레거시 호출부와 새 Tag 도메인 구조를 연결하는 호환 계층이다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @mixin FetchTagsAction
  * @mixin FetchTaggablesAction

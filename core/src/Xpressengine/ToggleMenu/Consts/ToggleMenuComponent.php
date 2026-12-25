@@ -6,7 +6,7 @@
  * @category    ToggleMenu
  * @package     Xpressengine\ToggleMenu\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\ToggleMenu\Consts;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
+ * Class ToggleMenuComponent
+ *
  * ToggleMenu 도메인이 공유하는 컴포넌트 타입 식별자를 정의한다.
+ *
+ * @category    ToggleMenu
+ * @package     Xpressengine\ToggleMenu\Consts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @see \Xpressengine\ToggleMenu\Stores\ToggleMenuComponentStore
  * @see \Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore

@@ -6,7 +6,7 @@
  * @category    Console
  * @package     App\Console\Commands\Database
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use RuntimeException;
 use Xpressengine\Database\DatabaseHandler;
 
 /**
+ * Class ConvertCharsetCommand
+ *
  * XE가 사용하는 데이터베이스와 테이블의 문자셋/Collation을 변환한다.
  *
  * - 현재 기본 DB connection의 database 이름을 해석한다.
@@ -31,9 +33,9 @@ use Xpressengine\Database\DatabaseHandler;
  * @category    Console
  * @package     App\Console\Commands\Database
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 #[Signature('xe:convert-charset
     {charset=utf8mb4 : Specify the charset for converting}

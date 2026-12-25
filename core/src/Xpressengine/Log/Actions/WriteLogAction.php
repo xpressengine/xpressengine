@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Xpressengine\Log\Models\Log;
 use Xpressengine\Log\Stores\LogStore;
 
 /**
+ * Class WriteLogAction
+ *
  * LogStore 경계에서 로그 payload를 생성(저장)한다.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WriteLogAction
 {

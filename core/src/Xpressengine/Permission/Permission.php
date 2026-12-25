@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -24,9 +24,18 @@ use Traversable;
 use Xpressengine\Support\Entity;
 
 /**
+ * Class Permission
+ *
  * 점 표기 권한명과 권한 설정값을 함께 보관하는 권한 엔티티.
  *
  * 부모 권한을 연결해 설정값을 상속하며, 저장소 경계에서는 grants 속성을 JSON으로 직렬화한다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  *
  * @property int $id 권한 고유 ID
  * @property string $site_key 사이트 키

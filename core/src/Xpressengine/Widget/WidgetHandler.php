@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,10 +28,19 @@ use Xpressengine\Widget\Exceptions\InvalidWidgetClassException;
 use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
 
 /**
+ * Class WidgetHandler
+ *
  * Widget 공개 API 경계에서 렌더링 요청을 조율하고 Factory/Action/오류 처리로 위임한다.
  *
  * Widget 생성은 `WidgetFactory`, 렌더링 조건 검사는 `RenderWidgetAction`에 위임하고,
  * XML 코드 생성과 오류 노출 정책은 이 핸들러에서 일관되게 조율한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class WidgetHandler
 {

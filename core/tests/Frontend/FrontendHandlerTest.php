@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Tests\Frontend
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,6 +28,16 @@ namespace Xpressengine\Tests\Frontend {
     use Xpressengine\Presenter\Exceptions\InvalidFrontendTagException;
     use Xpressengine\Presenter\Html\FrontendHandler;
 
+    /**
+     * Class FrontendHandlerTest
+     *
+     * @category    Presenter
+     * @package     Xpressengine\Tests\Frontend
+     * @author      XE Developers <developers@xpressengine.com>
+     * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+     * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+     * @link        https://www.xpressengine.com/
+     */
     final class FrontendHandlerTest extends TestCase
     {
         public function test_construct_initializes_registered_tags(): void
@@ -145,6 +155,16 @@ namespace Xpressengine\Tests\Frontend {
         }
     }
 
+    /**
+     * Class TagStub
+     *
+     * @category    Tests
+     * @package     Xpressengine\Tests\Frontend
+     * @author      XE Developers <developers@xpressengine.com>
+     * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+     * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+     * @link        https://www.xpressengine.com/
+     */
     final class TagStub
     {
         public static int $initCount = 0;
@@ -170,6 +190,16 @@ namespace Xpressengine\Tests\Frontend {
         }
     }
 
+    /**
+     * Class TagWithoutInitStub
+     *
+     * @category    Tests
+     * @package     Xpressengine\Tests\Frontend
+     * @author      XE Developers <developers@xpressengine.com>
+     * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+     * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+     * @link        https://www.xpressengine.com/
+     */
     final class TagWithoutInitStub
     {
     }

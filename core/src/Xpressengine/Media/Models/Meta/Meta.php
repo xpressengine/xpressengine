@@ -6,7 +6,7 @@
  * @category    Media
  * @package     Xpressengine\Media\Models\Meta
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,7 +16,7 @@ namespace Xpressengine\Media\Models\Meta;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
- * Abstract class Meta
+ * Class Meta
  *
  * Columns
  * @property int $id
@@ -26,7 +26,7 @@ use Xpressengine\Database\Eloquent\DynamicModel;
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

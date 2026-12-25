@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -37,6 +37,16 @@ use Xpressengine\Widget\Components\WidgetSkins\UserInfoSkin;
 use Xpressengine\Widget\Components\WidgetSkins\WelcomeMessageSkin;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
+/**
+ * Class WidgetComponentNamespaceTest
+ *
+ * @category    Widget
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class WidgetComponentNamespaceTest extends TestCase
 {
     public function test_core_widget_components_keep_existing_component_ids(): void

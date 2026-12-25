@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,10 +18,19 @@ namespace Xpressengine\Widget\Exceptions;
 use Throwable;
 
 /**
+ * Class InvalidWidgetClassException
+ *
  * WidgetFactory 경계에서 Widget 계약을 만족하지 않는 class 입력을 나타낸다.
  *
  * registry 문자열이나 container 반환 객체가 기대 타입을 벗어났을 때
  * 기대 계약(`expected`)과 실제 class(`actual`)를 함께 전달해 등록 오류를 추적할 수 있게 한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Exceptions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class InvalidWidgetClassException extends WidgetException
 {

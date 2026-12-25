@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     App\UIObjects\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use App\Facades\XeSite;
 use App\UIObjects\Form\FormSelect;
 
 /**
+ * Class MenuSelect
+ *
  * 메뉴 목록을 select 옵션으로 바인딩해 렌더링한다.
  *
  * - 현재 사이트의 메뉴 목록을 옵션 데이터로 정규화한다.
@@ -29,7 +31,7 @@ use App\UIObjects\Form\FormSelect;
  * @category    UIObjects
  * @package     App\UIObjects\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

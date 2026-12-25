@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,7 +25,16 @@ use Xpressengine\Permission\Exceptions\PermissionException;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 
 /**
+ * Class PermissionHandler
+ *
  * Permission 계층 규칙을 저장소 경계 안에서 조회/생성/이동한다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 readonly class PermissionHandler
 {

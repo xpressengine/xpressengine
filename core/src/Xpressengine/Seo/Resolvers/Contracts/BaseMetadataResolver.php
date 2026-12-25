@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Resolvers\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,10 +26,19 @@ use Xpressengine\Translation\Translator;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class BaseMetadataResolver
+ *
  * Metadata Resolver 기본 추상 클래스.
  *
  * SEO 데이터를 처리하기 위한 기본 구조와 공통 메서드를 제공합니다.
  * 다양한 소스(사이트 설정, SeoUsable 객체 등)에서 메타 태그 생성에 필요한 데이터를 추출하고 가공합니다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Resolvers\Contracts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class BaseMetadataResolver implements MetadataResolver
 {

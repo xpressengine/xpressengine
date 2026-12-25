@@ -6,7 +6,7 @@
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,14 +19,16 @@ use Illuminate\Support\ServiceProvider;
 use Xpressengine\MediaLibrary\MediaLibraryConfigHandler;
 
 /**
+ * Class MediaLibraryProvider
+ *
  * MediaLibrary 도메인의 세부 Provider를 등록하는 진입점이다.
  *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class MediaLibraryProvider extends ServiceProvider
 {

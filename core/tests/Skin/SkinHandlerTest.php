@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Skin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -48,6 +48,16 @@ use Xpressengine\Skin\Values\SkinTarget;
 use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
 
+/**
+ * Class SkinHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -476,6 +486,16 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class SkinHandlerTestSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerTestSkin extends AbstractSkin
 {
     protected static bool $supportDesktop = true;
@@ -490,46 +510,136 @@ class SkinHandlerTestSkin extends AbstractSkin
     }
 }
 
+/**
+ * Class AssignableSkinHandlerTestSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class AssignableSkinHandlerTestSkin extends AbstractSkin
 {
     protected static $id = 'foo';
 }
 
+/**
+ * Class SkinHandlerBoardBlueSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerBoardBlueSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@board/skin/pluginA@blue';
 }
 
+/**
+ * Class SkinHandlerBoardRedSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerBoardRedSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@board/skin/pluginA@red';
 }
 
+/**
+ * Class SkinHandlerForumBlueSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerForumBlueSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@forum/skin/pluginA@blue';
 }
 
+/**
+ * Class SkinHandlerForumSettingsBlueSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerForumSettingsBlueSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@forum/settingsSkin/pluginA@blue';
 }
 
+/**
+ * Class SkinHandlerForumSettingsRedSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerForumSettingsRedSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@forum/settingsSkin/pluginA@red';
 }
 
+/**
+ * Class SkinHandlerRealSettingsTestSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerRealSettingsTestSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@real/settingsSkin/test';
 }
 
+/**
+ * Class SkinHandlerRealTestSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerRealTestSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@real/skin/test';
 }
 
+/**
+ * Class SkinHandlerRealDefaultSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SkinHandlerRealDefaultSkin extends SkinHandlerTestSkin
 {
     protected static $id = 'module/pluginA@real/skin/default';

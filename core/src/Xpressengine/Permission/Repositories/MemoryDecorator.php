@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,11 +22,20 @@ use Xpressengine\Permission\Permission;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 
 /**
+ * Class MemoryDecorator
+ *
  * 요청 생명주기 안에서 권한 조회 결과를 재사용하는 메모리 데코레이터입니다.
  *
  * 영속 캐시가 비활성화된 환경에서도 같은 요청의 반복 조회를 줄이는 것이
  * 목적입니다. 쓰기 계열 작업은 계층 영향 범위를 정밀 계산하지 않고 요청
  * 메모리 캐시 전체를 비워 오래된 권한 결과가 재사용되지 않게 합니다.
+ *
+ * @category    Permission
+ * @package     Xpressengine\Permission\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class MemoryDecorator implements PermissionRepository
 {

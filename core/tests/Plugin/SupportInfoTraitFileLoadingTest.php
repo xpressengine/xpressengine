@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,6 +19,16 @@ use Illuminate\Foundation\Application;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Skin\Constructs\GenericSkin as BaseGenericSkin;
 
+/**
+ * Class SupportInfoTraitFileLoadingTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class SupportInfoTraitFileLoadingTest extends TestCase
 {
     public function test_inherited_info_slot_loads_legacy_info_file(): void
@@ -73,11 +83,31 @@ final class SupportInfoTraitFileLoadingTest extends TestCase
     }
 }
 
+/**
+ * Class LegacyInfoFileSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class LegacyInfoFileSkin extends BaseGenericSkin
 {
     protected static $path = 'legacy-skin';
 }
 
+/**
+ * Class LegacyDeclaredInfoFileSkin
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class LegacyDeclaredInfoFileSkin extends BaseGenericSkin
 {
     protected static $path = 'legacy-skin';

@@ -6,7 +6,7 @@
  * @category    Console
  * @package     App\Console\Commands\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace App\Console\Commands\Concerns;
 use RuntimeException;
 
 /**
+ * Trait ValidatesConsoleInput
+ *
  * Artisan 명령에서 재사용 가능한 콘솔 입력 검증 규칙을 제공한다.
  *
  * @category    Console
  * @package     App\Console\Commands\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait ValidatesConsoleInput
 {

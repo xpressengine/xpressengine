@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Policies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class InstancePolicy
+ *
  * 인스턴스 기반 게이트 요청을 실제 권한 정책 검사로 중계한다.
  *
  * 권한이 등록되지 않은 인스턴스는 거부한다.
@@ -28,9 +30,9 @@ use Xpressengine\User\UserInterface;
  * @category    Permission
  * @package     Xpressengine\Permission\Policies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class InstancePolicy
 {

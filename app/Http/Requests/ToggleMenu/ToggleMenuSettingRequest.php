@@ -6,7 +6,7 @@
  * @category    Http
  * @package     App\Http\Requests\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace App\Http\Requests\ToggleMenu;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
+ * Class ToggleMenuSettingRequest
+ *
  * 토글 메뉴 설정 저장 요청의 검증과 입력 정규화를 담당한다.
  *
  * - 설정 저장에 필요한 최소 입력을 검증한다.
@@ -26,9 +28,9 @@ use Illuminate\Foundation\Http\FormRequest;
  * @category    Http
  * @package     App\Http\Requests\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class ToggleMenuSettingRequest extends FormRequest
 {

@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class DraftContentRequest
+ *
+ * @category    Http
+ * @package     App\Http\Requests\Draft
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace App\Http\Requests\Draft;
@@ -7,6 +18,16 @@ namespace App\Http\Requests\Draft;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Class DraftContentRequest
+ *
+ * @category    Http
+ * @package     App\Http\Requests\Draft
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class DraftContentRequest extends FormRequest
 {
     protected const bool UPDATING = false;

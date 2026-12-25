@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -31,6 +31,16 @@ use Xpressengine\Widget\Components\UIObjects\WidgetGeneratorUIObject;
 use Xpressengine\Widget\Components\UIObjects\WidgetRenderUIObject;
 use Xpressengine\Widget\Providers\WidgetComponentServiceProvider;
 
+/**
+ * Class WidgetProvidersTest
+ *
+ * @category    Widget
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class WidgetProvidersTest extends TestCase
 {
     public function test_component_provider_registers_widget_ui_objects(): void

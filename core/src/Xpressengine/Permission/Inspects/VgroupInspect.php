@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Inspects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use Xpressengine\User\Repositories\VirtualGroupRepositoryInterface;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class VgroupInspect
+ *
  * 허용 규칙에서 사용자가 소속된 가상 그룹을 기준으로 pass 판단을 한다.
  *
  * - 사용자 ID를 기준으로 가상 그룹 저장소에서 멤버십을 조회한다.
@@ -31,9 +33,9 @@ use Xpressengine\User\UserInterface;
  * @category    Permission
  * @package     Xpressengine\Permission\Inspects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class VgroupInspect implements PermissionInspectInterface
 {

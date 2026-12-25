@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class RegistrationAuthorizationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature\Security
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Tests\Feature\Security;
@@ -13,6 +24,16 @@ use Xpressengine\User\Parts\RegisterFormPart;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserHandler;
 
+/**
+ * Class RegistrationAuthorizationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature\Security
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RegistrationAuthorizationTest extends ApplicationUserTestCase
 {
     #[TestWith([false], 'default form')]
@@ -92,6 +113,16 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
     }
 }
 
+/**
+ * Class RegistrationProfilePart
+ *
+ * @category    Feature
+ * @package     Tests\Feature\Security
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class RegistrationProfilePart extends RegisterFormPart
 {
     public const string ID = 'registration-profile';

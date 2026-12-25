@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor\Components
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,14 +19,16 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\Consts\EditorAsset;
 
 /**
- *  Built-in textarea implementation shared with the legacy public component.
+ * Class Textarea
+ *
+ * Built-in textarea implementation shared with the legacy public component.
  *
  * @category    Editor
  * @package     Xpressengine\Editor\Components
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class Textarea extends AbstractEditor
 {

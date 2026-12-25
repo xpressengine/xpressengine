@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -19,7 +19,16 @@ use Illuminate\Support\Collection as SupportCollection;
 use Xpressengine\Tag\Models\Tag;
 
 /**
+ * Class FetchTaggablesAction
+ *
  * taggable relation raw 조회를 별도 action 경계로 분리한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 readonly class FetchTaggablesAction
 {

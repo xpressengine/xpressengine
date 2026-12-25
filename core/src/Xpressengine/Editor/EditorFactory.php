@@ -6,7 +6,7 @@
  * @category    Editor
  * @package     Xpressengine\Editor
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,6 +26,8 @@ use Xpressengine\Editor\Stores\EditorComponentStore;
 use Xpressengine\Editor\Stores\EditorConfigStore;
 
 /**
+ * Class EditorFactory
+ *
  * 등록된 Editor/EditorTool 클래스를 검증한 뒤 런타임 인스턴스로 생성한다.
  *
  * - Editor ID를 component class로 해석하고 Editor 계약을 따르는지 먼저 확인한다.
@@ -35,9 +37,9 @@ use Xpressengine\Editor\Stores\EditorConfigStore;
  * @category    Editor
  * @package     Xpressengine\Editor
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class EditorFactory
 {

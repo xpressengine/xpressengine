@@ -6,7 +6,7 @@
  * @category    Foundation
  * @package     Xpressengine\Foundation\Operations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,12 +18,14 @@ namespace Xpressengine\Foundation\Operations;
 use Carbon\Carbon;
 
 /**
+ * Class Operation
+ *
  * XE 작업 상태의 공통 전이와 시간 정보를 보관한다.
  *
  * @category    Foundation
  * @package     Xpressengine\Foundation
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

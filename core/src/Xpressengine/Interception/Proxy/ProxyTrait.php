@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,23 +28,25 @@ use Xpressengine\Interception\Values\MethodName;
 use Xpressengine\Interception\Values\PointCut;
 
 /**
- * 생성된 프록시 클래스에 interception 진입 로직을 제공한다.
+ * Trait ProxyTrait
  *
- * - 원본 메서드 호출을 advisor 체인으로 우회시킨다.
- * - PointCut 값 객체를 메서드 단위로 캐시해 반복 생성 비용을 줄인다.
- * - readonly 프록시와 호환되도록 인스턴스 상태를 두지 않는다.
+ * 프록시가 가로챈 메서드 호출을 어드바이저 체인에 전달한다.
+ *
+ * - 생성자는 체인을 거치지 않고 부모 생성자를 직접 호출한다.
+ * - PointCut 객체는 메서드별로 캐시해 재사용한다.
+ * - readonly 프록시에서도 사용할 수 있도록 인스턴스 상태를 두지 않는다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
 trait ProxyTrait
 {
     /**
-     * 현재 애플리케이션의 advisor 저장소를 조회한다.
+     * 현재 애플리케이션의 어드바이저 저장소를 조회한다.
      */
     private function _getAdvisorCollection(): AdvisorRegistry
     {
@@ -52,9 +54,7 @@ trait ProxyTrait
     }
 
     /**
-     * 프록시 메서드 호출을 advisor 체인으로 위임한다.
-     *
-     * 생성자는 원본 생성자를 즉시 호출하고, 나머지 메서드는 advisor 체인을 거친다.
+     * 생성자와 일반 메서드를 구분해 호출한다.
      *
      * @param array<array-key, mixed> $arguments
      */

@@ -6,7 +6,7 @@
  * @category    MediaLibrary
  * @package     App\Http\Controllers\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -45,12 +45,14 @@ use Xpressengine\Storage\Storage;
 use Xpressengine\User\Models\User;
 
 /**
+ * Class MediaLibraryController
+ *
  * 미디어 라이브러리의 폴더/파일 조회와 변경 요청을 조율한다.
  *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    ToggleMenus
  * @package     App\ToggleMenus\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace App\ToggleMenus\User;
 use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
 
 /**
+ * Class UserProfileToggleMenu
+ *
  * 회원 프로필 화면으로 이동하는 사용자 토글 메뉴 항목이다.
  *
  * - 현재 토글 메뉴 문맥의 식별자를 사용자 프로필 라우트에 연결한다.
@@ -26,9 +28,9 @@ use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
  * @category    ToggleMenus
  * @package     App\ToggleMenus\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserProfileToggleMenu extends UserToggleMenu
 {

@@ -6,7 +6,7 @@
  * @category    Widgets
  * @package     Xpressengine\Widget\Components\Widgets
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,7 +20,16 @@ use Psr\Container\NotFoundExceptionInterface;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
 /**
+ * Class HtmlWidget
+ *
  * 관리자가 입력한 HTML 조각을 저장하고 그대로 렌더링하는 기본 위젯이다.
+ *
+ * @category    Widgets
+ * @package     Xpressengine\Widget\Components\Widgets
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class HtmlWidget extends AbstractWidget
 {

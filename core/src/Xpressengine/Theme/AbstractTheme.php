@@ -6,7 +6,7 @@
  * @category    Theme
  * @package     Xpressengine\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,6 +18,8 @@ namespace Xpressengine\Theme;
 use Xpressengine\Theme\Constructs\AbstractTheme as BaseAbstractTheme;
 
 /**
+ * Class AbstractTheme
+ *
  * 레거시 `Xpressengine\Theme\AbstractTheme` 타입 참조를
  * 신규 구현 클래스를 상속해 호환 처리한다.
  *
@@ -26,7 +28,7 @@ use Xpressengine\Theme\Constructs\AbstractTheme as BaseAbstractTheme;
  * @category    Theme
  * @package     Xpressengine\Theme
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

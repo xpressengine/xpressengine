@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     Xpressengine\Permission\Components\UIObjects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,12 +23,21 @@ use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\UIObject\Constructs\AbstractUIObject;
 
 /**
+ * Class PermissionUIObject
+ *
  * 권한 UI를 화면에 그릴 때 필요한 데이터/마크업/자원을 한 번에 준비한다.
  *
  * [책임 범위]
  * - 전달된 arguments를 최소 계약으로 정규화한다.
  * - 권한 데이터(grant)를 JS가 소비할 payload로 조립한다.
  * - 번들 자원과 라우트, 번역키를 등록하고 컨테이너에 출력용 div를 구성한다.
+ *
+ * @category    UIObjects
+ * @package     Xpressengine\Permission\Components\UIObjects
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class PermissionUIObject extends AbstractUIObject
 {

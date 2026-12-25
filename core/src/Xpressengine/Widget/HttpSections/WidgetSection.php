@@ -6,7 +6,7 @@
  * @category    Sections
  * @package     Xpressengine\Widget\HttpSections
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,10 +21,19 @@ use Illuminate\Support\Facades\View;
 use RuntimeException;
 
 /**
+ * Class WidgetSection
+ *
  * Widget 목록 section view를 위젯 도메인 경계에서 구성한다.
  *
  * Controller는 section 인스턴스만 조립하고,
  * 실제 widget 목록 조회와 view payload 구성은 이 클래스가 담당한다.
+ *
+ * @category    Sections
+ * @package     Xpressengine\Widget\HttpSections
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetSection extends Section
 {

@@ -6,7 +6,7 @@
  * @category    Seo
  * @package     Xpressengine\Seo\Builders
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,12 +22,21 @@ use Xpressengine\Seo\Resolvers\Contracts\BaseMetadataResolver;
 use Xpressengine\Seo\SeoMetadata;
 
 /**
+ * Class StructuredDataBuilder
+ *
  * Schema.org 구조화 데이터(WebPage 기준)를 조립하는 빌더.
  *
  * [설계 의도]
  * - build()는 조립 책임만 가진다.
  * - 세부 정책은 extract* 메서드에서 캡슐화한다.
  * - 향후 Product / Article 등 타입 확장 시 분기 지점을 최소화한다.
+ *
+ * @category    Seo
+ * @package     Xpressengine\Seo\Builders
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class StructuredDataBuilder
 {

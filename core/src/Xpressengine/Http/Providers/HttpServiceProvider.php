@@ -6,7 +6,7 @@
  * @category    Http
  * @package     Xpressengine\Http\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,6 +27,8 @@ use Xpressengine\Http\Request;
 use Xpressengine\Translation\Translator;
 
 /**
+ * Class HttpServiceProvider
+ *
  * XE request rebinding 시점의 locale 초기화와 request 보정을 담당한다.
  *
  * - 컨테이너에 rebound된 request 인스턴스에 XE config를 주입한다.
@@ -36,9 +38,9 @@ use Xpressengine\Translation\Translator;
  * @category    Http
  * @package     Xpressengine\Http\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class HttpServiceProvider extends ServiceProvider
 {

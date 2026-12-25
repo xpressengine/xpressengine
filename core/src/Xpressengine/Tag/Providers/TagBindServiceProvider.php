@@ -6,7 +6,7 @@
  * @category    Tag
  * @package     Xpressengine\Tag\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -28,7 +28,16 @@ use Xpressengine\Tag\Support\TagWordNormalizer;
 use Xpressengine\Tag\TagHandler;
 
 /**
+ * Class TagBindServiceProvider
+ *
  * Tag 도메인 서비스를 코어 provider에서 직접 바인딩한다.
+ *
+ * @category    Tag
+ * @package     Xpressengine\Tag\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class TagBindServiceProvider extends ServiceProvider
 {

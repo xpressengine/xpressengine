@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,10 +23,19 @@ use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
 use Xpressengine\Widget\Stores\WidgetComponentStore;
 
 /**
+ * Class WidgetFactory
+ *
  * 등록된 Widget 클래스를 검증한 뒤 런타임 인스턴스로 생성한다.
  *
  * registry lookup, Widget 계약 검증, container 인스턴스화 순서를 한 곳에서 고정한다.
  * 호출자는 widget class 유효성이나 container 반환 타입을 직접 확인할 필요가 없다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WidgetFactory
 {

@@ -6,7 +6,7 @@
  * @category    Tests
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -43,7 +43,7 @@ use Xpressengine\Widget\WidgetXmlSerializer;
  * @category    Tests
  * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -329,6 +329,16 @@ final class WidgetLayoutSecurityTest extends TestCase
     }
 }
 
+/**
+ * Class AttributeRenderingPresenter
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class AttributeRenderingPresenter extends XEUIPresenter
 {
     public function attributes(array $options): string
@@ -339,6 +349,16 @@ class AttributeRenderingPresenter extends XEUIPresenter
     }
 }
 
+/**
+ * Class WidgetRenderingPresenter
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class WidgetRenderingPresenter extends XEUIPresenter
 {
     public function widget(array $payload): string

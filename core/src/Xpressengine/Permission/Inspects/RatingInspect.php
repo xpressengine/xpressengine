@@ -6,7 +6,7 @@
  * @category    Permission
  * @package     Xpressengine\Permission\Inspects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,6 +21,8 @@ use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class RatingInspect
+ *
  * 허용 규칙에서 사용자 등급의 하한 조건을 평가한다.
  *
  * - 문자열 입력(단일 값)으로 전달된 등급 기준을 정책 비교 기준으로 정규화한다.
@@ -29,9 +31,9 @@ use Xpressengine\User\UserInterface;
  * @category    Permission
  * @package     Xpressengine\Permission\Inspects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class RatingInspect implements PermissionInspectInterface
 {

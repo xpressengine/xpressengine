@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Presenters
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Xpressengine\Widget\Events\Presenter\ContainerContentElementCreated;
 use Xpressengine\Widget\WidgetLayoutNormalizer;
 
 /**
+ * Class ContainerPresenter
+ *
  * XE UI grid 출력에 container wrapper를 추가하는 WidgetBox presenter다.
  *
  * container 단위 layout을 순회해 XE UI row/column HTML을 생성한다.
@@ -27,6 +29,13 @@ use Xpressengine\Widget\WidgetLayoutNormalizer;
  * row/column grid class 계산은 XEUIPresenter/BootstrapPresenter 계층에 위임한다.
  *
  * 일반 presenter가 row 목록을 바로 루트로 해석하는 것과 달리, 이 구현은 container를 최상위 반복 단위로 사용한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Presenters
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class ContainerPresenter extends XEUIPresenter
 {

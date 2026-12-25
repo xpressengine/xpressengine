@@ -6,7 +6,7 @@
  * @category    Interception
  * @package     Xpressengine\Interception\Proxy
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,6 +23,8 @@ use Xpressengine\Interception\Proxy\Contracts\ProxyPipe;
 use Xpressengine\Interception\Proxy\Loaders\FileLoader;
 
 /**
+ * Class ProxyGenerator
+ *
  * ProxyConfig를 stub과 pipe 체인에 통과시켜 실제 프록시 클래스를 생성한다.
  *
  * - stub 코드를 읽어 pipe 체인으로 최종 프록시 코드를 만든다.
@@ -32,7 +34,7 @@ use Xpressengine\Interception\Proxy\Loaders\FileLoader;
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

@@ -6,7 +6,7 @@
  * @category    UIObject
  * @package     Xpressengine\Tests\UIObject
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -29,6 +29,16 @@ use Xpressengine\UIObject\Stores\UIObjectAliasStore;
 use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 use Xpressengine\UIObject\UIObjectFactory;
 
+/**
+ * Class UIObjectFactoryTest
+ *
+ * @category    UIObject
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class UIObjectFactoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
@@ -122,6 +132,16 @@ final class UIObjectFactoryTest extends TestCase
     }
 }
 
+/**
+ * Class FactoryUIObjectStub
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\UIObject
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class FactoryUIObjectStub extends AbstractUIObject
 {
     public function getArguments(): mixed

@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -27,11 +27,20 @@ use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
 use Xpressengine\Widget\Stores\WidgetBoxPresenterStore;
 
 /**
+ * Class WidgetBoxHandler
+ *
  * WidgetBox aggregate의 저장과 presenter registry 접근을 조율한다.
  *
  * 생성/수정/삭제 저장 시나리오는 WidgetBoxAction 경계로 위임한다.
  * 조회와 query builder 접근은 이 handler에서 조율한다.
  * presenter 목록은 WidgetBoxPresenterStore를 통해 레지스트리 경계 뒤로 숨긴다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 readonly class WidgetBoxHandler
 {

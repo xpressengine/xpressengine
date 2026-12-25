@@ -6,14 +6,14 @@
  * @category    MediaLibrary
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
 
 /*
  * Original attribution and license notices:
- * @copyright 2020 Copyright (C) XEHub. <https://xehub.io>
+ * @copyright 2020 Copyright (C) XEHub. <https://www.xpressengine.com/>
  * @license http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html LGPL-2.1
  */
 
@@ -37,7 +37,7 @@ use Xpressengine\Support\Migration;
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

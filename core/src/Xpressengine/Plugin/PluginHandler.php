@@ -6,7 +6,7 @@
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -33,6 +33,16 @@ use Xpressengine\Plugin\Exceptions\PluginNotFoundException;
 use Xpressengine\Support\Archive\ZipArchiveExtractor;
 use Xpressengine\Support\Archive\ZipExtractionPolicy;
 
+/**
+ * Class PluginHandler
+ *
+ * @category    Plugin
+ * @package     Xpressengine\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class PluginHandler
 {
     public const string STATUS_ACTIVATED = 'activated';

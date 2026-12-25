@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Stores
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,7 +23,16 @@ use Xpressengine\Log\Loggers\Concerns\LoggerInterface;
 use Xpressengine\Register\Container as RegisterContainer;
 
 /**
+ * Class LoggerStore
+ *
  * logger 등록 정보 조회와 인스턴스 캐시 관리를 담당한다.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Stores
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class LoggerStore
 {

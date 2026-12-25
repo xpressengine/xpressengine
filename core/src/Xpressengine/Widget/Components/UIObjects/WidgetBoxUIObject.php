@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     Xpressengine\Widget\Components\UIObjects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -32,10 +32,19 @@ use Xpressengine\Widget\WidgetBoxHandler;
 use Xpressengine\Widget\WidgetParser;
 
 /**
+ * Class WidgetBoxUIObject
+ *
  * WidgetBox UIObject의 presenter 선택과 widget XML 파싱 경계를 조립한다.
  *
  * WidgetBox 조회는 WidgetBoxHandler에 위임하고,
  * 렌더링된 HTML 내부의 widget XML 치환은 WidgetParser 경계에 남긴다.
+ *
+ * @category    UIObjects
+ * @package     Xpressengine\Widget\Components\UIObjects
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetBoxUIObject extends AbstractUIObject
 {

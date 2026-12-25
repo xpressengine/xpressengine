@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Actions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -23,10 +23,19 @@ use Xpressengine\User\UserInterface;
 use Xpressengine\Widget\Stores\WidgetErrorDisplayRatingStore;
 
 /**
+ * Class WidgetErrorResponseAction
+ *
  * Widget 실행 실패를 사용자 노출 정책에 맞는 문자열 응답으로 변환한다.
  *
  * 예외 보고(report)와 사용자 노출 정책을 한 경계에서 처리한다.
  * 실패 시에도 본문 치환 파이프라인이 끊기지 않도록 항상 문자열로 수렴한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Actions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class WidgetErrorResponseAction
 {

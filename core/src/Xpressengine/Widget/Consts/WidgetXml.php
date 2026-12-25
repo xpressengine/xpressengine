@@ -6,7 +6,7 @@
  * @category    Widget
  * @package     Xpressengine\Widget\Consts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,10 +16,19 @@ declare(strict_types=1);
 namespace Xpressengine\Widget\Consts;
 
 /**
+ * Class WidgetXml
+ *
  * Widget XML 직렬화/역직렬화 경계에서 쓰는 계약을 한 곳에 묶는다.
  *
  * XML 생성기에서 사용하는 고정 키와 텍스트 변환 규칙을 집중 관리한다.
  * 직렬화 시 attribute key, numeric key 매핑, scalar/복합 값 문자열화 규칙을 캡슐화한다.
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Consts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetXml
 {

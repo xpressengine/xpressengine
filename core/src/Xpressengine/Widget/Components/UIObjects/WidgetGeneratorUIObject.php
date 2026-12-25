@@ -6,7 +6,7 @@
  * @category    UIObjects
  * @package     Xpressengine\Widget\Components\UIObjects
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -25,10 +25,19 @@ use Xpressengine\UIObject\UIObjectHandler;
 use Xpressengine\Widget\WidgetHandler;
 
 /**
+ * Class WidgetGeneratorUIObject
+ *
  * Widget 선택 UIObject의 view payload와 asset 등록을 조립한다.
  *
  * Widget 목록 조회는 WidgetHandler에 위임하고,
  * 실제 widget 생성/직렬화는 frontend script와 handler 경계에 남긴다.
+ *
+ * @category    UIObjects
+ * @package     Xpressengine\Widget\Components\UIObjects
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final class WidgetGeneratorUIObject extends AbstractUIObject
 {

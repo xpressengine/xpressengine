@@ -6,7 +6,7 @@
  * @category    Commands
  * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -22,6 +22,8 @@ use LogicException;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
 
 /**
+ * Class PluginComposerSync
+ *
  * 플러그인 설치 정보를 composer.plugins.json 파일과 동기화한다.
  *
  * - 현재 플러그인 목록을 ComposerFileWriter에 위임해 composer 파일로 재작성한다.
@@ -30,7 +32,7 @@ use Xpressengine\Plugin\Composer\ComposerFileWriter;
  * @category    Commands
  * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

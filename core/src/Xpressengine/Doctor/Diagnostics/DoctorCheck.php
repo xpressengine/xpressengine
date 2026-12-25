@@ -6,7 +6,7 @@
  * @category    Doctor
  * @package     Xpressengine\Doctor\Diagnostics
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Doctor\Diagnostics;
 
 /**
+ * Class DoctorCheck
+ *
  * 단일 Doctor 점검 항목의 판정과 사용자에게 보여줄 복구 단서를 담는다.
  *
  * - 점검 이름, 상태, 상세 메시지, 권장 조치를 하나의 불변 값으로 전달한다.
@@ -24,7 +26,7 @@ namespace Xpressengine\Doctor\Diagnostics;
  * @category    Doctor
  * @package     Xpressengine\Doctor\Diagnostics
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */

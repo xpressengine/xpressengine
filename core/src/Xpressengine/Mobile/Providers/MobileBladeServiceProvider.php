@@ -6,7 +6,7 @@
  * @category    Mobile
  * @package     Xpressengine\Mobile\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -20,6 +20,8 @@ use Illuminate\Support\ServiceProvider;
 use Xpressengine\Mobile\Directives\MobileBladeCondition;
 
 /**
+ * Class MobileBladeServiceProvider
+ *
  * Mobile Blade 공개 계약을 Laravel 조건부 directive로 등록한다.
  *
  * [Compatibility]
@@ -28,9 +30,9 @@ use Xpressengine\Mobile\Directives\MobileBladeCondition;
  * @category    Mobile
  * @package     Xpressengine\Mobile\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final class MobileBladeServiceProvider extends ServiceProvider
 {

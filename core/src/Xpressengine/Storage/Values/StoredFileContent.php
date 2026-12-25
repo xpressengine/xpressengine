@@ -6,7 +6,7 @@
  * @category    Storage
  * @package     Xpressengine\Storage\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,14 +18,16 @@ namespace Xpressengine\Storage\Values;
 use Xpressengine\Storage\Support\StorageFilename;
 
 /**
+ * Class StoredFileContent
+ *
  * 문자열 content 저장에 필요한 내용과 안전한 저장 파일명을 함께 전달한다.
  *
  * @category    Storage
  * @package     Xpressengine\Storage\Values
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 final readonly class StoredFileContent
 {

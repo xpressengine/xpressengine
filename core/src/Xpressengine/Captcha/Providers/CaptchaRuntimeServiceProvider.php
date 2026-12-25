@@ -6,7 +6,7 @@
  * @category    Captcha
  * @package     Xpressengine\Captcha\Providers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -26,6 +26,16 @@ use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
+/**
+ * Class CaptchaRuntimeServiceProvider
+ *
+ * @category    Captcha
+ * @package     Xpressengine\Captcha\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class CaptchaRuntimeServiceProvider extends ServiceProvider
 {
     public function boot(): void

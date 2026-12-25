@@ -6,7 +6,7 @@
  * @category    Presenter
  * @package     Xpressengine\Presenter\Html\Tags\Concerns
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -18,7 +18,16 @@ namespace Xpressengine\Presenter\Html\Tags\Concerns;
 use Xpressengine\Presenter\Exceptions\MinifyNotAllowedException;
 
 /**
+ * Trait MinifyTrait
+ *
  * 단일 CSS/JS asset tag에 minified 대체 파일 경로를 연결한다.
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 trait MinifyTrait
 {

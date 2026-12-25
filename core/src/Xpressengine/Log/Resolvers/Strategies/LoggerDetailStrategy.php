@@ -6,7 +6,7 @@
  * @category    Log
  * @package     Xpressengine\Log\Resolvers\Strategies
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
@@ -21,7 +21,16 @@ use Xpressengine\Log\Models\Log;
 use Xpressengine\Log\Stores\LoggerStore;
 
 /**
+ * Class LoggerDetailStrategy
+ *
  * logger 타입 식별자를 기준으로 상세 렌더링을 위임하는 기본 전략.
+ *
+ * @category    Log
+ * @package     Xpressengine\Log\Resolvers\Strategies
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 final readonly class LoggerDetailStrategy implements LogDetailResolveStrategy
 {
