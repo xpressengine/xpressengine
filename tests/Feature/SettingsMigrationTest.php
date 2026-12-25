@@ -52,6 +52,27 @@ use Xpressengine\Migrations\UserMigration;
 final class SettingsMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
+    public function test_config_install_preserves_empty_and_populated_site_settings(string $engine): void
+    {
+        $this->useEngine($engine);
+
+        $migration = new ConfigMigration();
+        $migration->install();
+
+        $manager = new ConfigManager(
+            new ConfigRepository($this->connection),
+        );
+
+        $manager->add('display', [], 'default');
+        $manager->add('display', ['enabled' => false], 'tenant');
+
+        $migration->install();
+
+        $this->assertSame([], $this->siteConfig('default', 'display'));
+        $this->assertSame(['enabled' => false], $this->siteConfig('tenant', 'display'));
+    }
+
+    #[DataProvider('engines')]
     public function test_captcha_upgrade_keeps_credentials_and_deduplicates_blocks(string $engine): void
     {
         $this->useEngine($engine);
@@ -59,10 +80,13 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
         $migration = new ConfigMigration();
         $migration->install();
 
-        $manager = new ConfigManager(new CacheDecorator(
-            new ConfigRepository($this->connection),
-            new CacheRepository(new ArrayStore()),
-        ));
+        $manager = new ConfigManager(
+            new CacheDecorator(
+                new ConfigRepository($this->connection),
+                new CacheRepository(new ArrayStore()),
+            )
+        );
+
         $this->app->instance(ConfigManager::class, $manager);
 
         $manager->add('captcha', [
@@ -78,6 +102,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
                 'secret' => 'active-legacy-secret',
             ],
         ], 'default');
+
         $manager->add('captcha', [
             'driver' => 'custom',
             'custom' => [
@@ -89,6 +114,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
                 'secret' => 'plugin-secret',
             ],
         ], 'tenant');
+
         $manager->add('unrelated', [
             'google' => [
                 'secret' => 'unrelated',
@@ -120,12 +146,15 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame('google', $default['driver']);
         $this->assertSame('keep', $default['note']);
+
         $this->assertSame([
             'siteKey' => 'canonical-site',
             'secretKey' => 'active-legacy-secret',
         ], $default['apis']['google']);
+
         $this->assertArrayNotHasKey('google', $default);
         $this->assertSame('tenant-secret', $tenant['apis']['custom']['apiSecret']);
+
         $this->assertSame([
             'siteKey' => 'plugin-site',
             'secret' => 'plugin-secret',
@@ -135,10 +164,13 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             $this->assertArrayNotHasKey($name, $tenant);
         }
 
-        $this->assertSame('unrelated', $manager->getVal(
-            'unrelated.google',
-            siteKey: 'tenant',
-        )['secret']);
+        $this->assertSame(
+            'unrelated',
+            $manager->getVal(
+                'unrelated.google',
+                siteKey: 'tenant',
+            )['secret']
+        );
 
         $this->assertTrue($migration->checkUpdated());
 
@@ -157,10 +189,12 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
         $migration = new ConfigMigration();
         $migration->install();
 
-        $manager = new ConfigManager(new CacheDecorator(
-            new ConfigRepository($this->connection),
-            new CacheRepository(new ArrayStore()),
-        ));
+        $manager = new ConfigManager(
+            new CacheDecorator(
+                new ConfigRepository($this->connection),
+                new CacheRepository(new ArrayStore()),
+            )
+        );
         $this->app->instance(ConfigManager::class, $manager);
 
         $manager->add('captcha', [
@@ -185,10 +219,13 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             $migration->update();
         } finally {
             $this->assertSame($before, $this->rows(['config']));
-            $this->assertSame('old-secret', $manager->getVal(
-                'captcha.google',
-                siteKey: 'default',
-            )['secret']);
+            $this->assertSame(
+                'old-secret',
+                $manager->getVal(
+                    'captcha.google',
+                    siteKey: 'default',
+                )['secret']
+            );
         }
     }
 
@@ -221,8 +258,10 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
 
         DB::table('config')->where('site_key', 'tenant')->where('name', 'user.register')
             ->update(['vars' => '{"joinable":false,"password_rules":"min:20"}']);
+
         DB::table('config')->where('site_key', 'default')->where('name', 'media_library')
             ->update(['vars' => '{"file":{"dimensions":{"MAX":{"width":123}}}}']);
+
         DB::table('permissions')->where('site_key', 'tenant')->where('name', 'settings')
             ->update(['grants' => '{"edit":{"user":["owner"]}}']);
 
@@ -239,7 +278,11 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
         $registration = $this->siteConfig('default', 'user.register');
 
         $this->assertTrue($registration['joinable']);
-        $this->assertSame('min:6|alpha|numeric|special_char', $registration['password_rules']);
+
+        $this->assertSame(
+            'min:6|alpha|numeric|special_char',
+            $registration['password_rules'],
+        );
 
         $themeCount = DB::table('config')
             ->where('name', 'theme.settings.theme/together@together')
@@ -249,7 +292,10 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
 
         $plugin = $this->siteConfig('tenant', 'plugin');
 
-        $this->assertSame('storage/framework/.composer', $plugin['composer_home']);
+        $this->assertSame(
+            'storage/framework/.composer',
+            $plugin['composer_home'],
+        );
     }
 
     private function siteConfig(string $siteKey, string $name): array

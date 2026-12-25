@@ -146,7 +146,6 @@ final class ConfigMigration extends Migration
                     ->comment('site name');
 
                 $blueprint->longText('vars')
-                    ->default('')
                     ->comment('setting values. JSON data type.');
 
                 $blueprint->primary([
