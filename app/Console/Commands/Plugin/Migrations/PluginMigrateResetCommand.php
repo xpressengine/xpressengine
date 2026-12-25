@@ -80,6 +80,7 @@ final class PluginMigrateResetCommand extends ResetCommand
             }
 
             $paths = $this->getMigrationPaths();
+
             $this->migrator->setOutput($this->output)->resetForPlugin(
                 $paths,
                 $this->getPretendOption(),

@@ -689,6 +689,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
         $this->output->writeln(
             'done',
         );
+
         $this->output->write(
             ' - Copying <info>core</info>: ',
         );
@@ -712,6 +713,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
         $this->output->writeln(
             'done',
         );
+
         $this->output->write(
             ' - Changing <info>vendor</info>: ',
         );
