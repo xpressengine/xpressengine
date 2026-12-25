@@ -304,6 +304,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_string_settings_views_receive_arguments_and_widget_class(): void
     {
+        /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldNotReceive('report');
         app()->instance(ExceptionHandler::class, $handler);
@@ -350,6 +351,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_missing_widget_schema_keeps_settings_without_reporting_an_error(): void
     {
+        /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldNotReceive('report');
         app()->instance(ExceptionHandler::class, $handler);
@@ -370,6 +372,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_widget_schema_errors_are_reported_and_keep_settings(): void
     {
+        /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldReceive('report')->once()->with(Mockery::on(
             static fn ($error) => $error instanceof RuntimeException && $error->getMessage() === 'Invalid field',

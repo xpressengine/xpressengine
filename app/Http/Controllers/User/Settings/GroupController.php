@@ -48,10 +48,14 @@ use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
  */
 final class GroupController extends Controller
 {
+    /** @var UserGroupRepository */
+    private readonly UserGroupRepositoryInterface $groups;
+
     public function __construct(
-        /** @var UserGroupRepository */
-        private readonly UserGroupRepositoryInterface $groups,
+        UserGroupRepositoryInterface $groups,
+        private readonly ConfigManager $configManager,
     ) {
+        $this->groups = $groups;
     }
 
     /**
@@ -69,7 +73,7 @@ final class GroupController extends Controller
             XeSite::getCurrentSiteKey(),
         )->orderBy('created_at')->get();
 
-        $config = app(ConfigManager::class)->get('user.register');
+        $config = $this->configManager->get('user.register');
         $joinGroup = $config->get('joinGroup');
 
         return XePresenter::make('user.settings.group.index', [
@@ -174,10 +178,10 @@ final class GroupController extends Controller
     {
         $groupId = $request->joinGroupId();
 
-        $joinConfig = app(ConfigManager::class)->get('user.register');
+        $joinConfig = $this->configManager->get('user.register');
 
         $joinConfig->set('joinGroup', $groupId);
-        app(ConfigManager::class)->modify($joinConfig);
+        $this->configManager->modify($joinConfig);
 
         return XePresenter::makeApi([
             'type' => 'success',
@@ -196,7 +200,7 @@ final class GroupController extends Controller
     {
         $groupIds = $request->groupIds();
 
-        $joinConfig = app(ConfigManager::class)->get('user.register');
+        $joinConfig = $this->configManager->get('user.register');
         $joinGroup = $joinConfig->get('joinGroup');
         $groups = $this->groups->query()->whereIn('id', $groupIds)->get();
 

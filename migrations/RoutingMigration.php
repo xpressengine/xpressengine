@@ -49,18 +49,18 @@ final class RoutingMigration extends Migration
 
     public function checkUpdated($installedVersion = null): bool
     {
-        return $this->missingLookupIndexes(self::ROUTING_TABLE) === [];
+        return $this->missingLookupIndexes(self::ROUTING_TABLE, self::LOOKUP_INDEXES) === [];
     }
 
     public function update($installedVersion = null): void
     {
-        $this->ensureLookupIndexes(self::ROUTING_TABLE);
+        $this->ensureLookupIndexes(self::ROUTING_TABLE, self::LOOKUP_INDEXES);
     }
 
     private function createRouting(): void
     {
         if (Schema::hasTable(self::ROUTING_TABLE)) {
-            $this->ensureLookupIndexes(self::ROUTING_TABLE);
+            $this->ensureLookupIndexes(self::ROUTING_TABLE, self::LOOKUP_INDEXES);
 
             return;
         }
@@ -89,7 +89,7 @@ final class RoutingMigration extends Migration
                     ->comment('site key. for multi web site support.');
 
                 $blueprint->unique('instance_id');
-                self::addLookupIndexes($blueprint);
+                self::addLookupIndexes($blueprint, self::LOOKUP_INDEXES);
             },
         );
     }

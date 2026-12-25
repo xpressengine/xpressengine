@@ -102,6 +102,7 @@ final class GoogleRecaptchaTest extends TestCase
 
     public function test_transport_failure_does_not_expose_exception_details_or_stale_errors(): void
     {
+        /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);
         $client->shouldReceive('setExpectedHostname')->twice()->with('localhost')->andReturnSelf();
         $client->shouldReceive('verify')->once()->ordered()->with('val', '0.0.0.0')

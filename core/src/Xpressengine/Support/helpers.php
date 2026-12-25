@@ -298,11 +298,11 @@ if (function_exists('xe_trans') === false) {
      *
      * @package Xpressengine\Translation
      *
-     * @param null $id 다국어 키
-     * @param array $parameters 파라매터
-     * @param null $locale 로케일
+     * @param string|null $id 다국어 키
+     * @param array $parameters 파라미터
+     * @param string|null $locale 로케일
      *
-     * @return string
+     * @return ($id is null ? Translator : string)
      */
     function xe_trans($id = null, $parameters = [], $locale = null)
     {

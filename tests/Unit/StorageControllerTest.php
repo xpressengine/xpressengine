@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Http\Controllers\StorageController;
 use Illuminate\Config\Repository;
 use Illuminate\Contracts\Auth\Factory;
+use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Response;
@@ -69,18 +70,20 @@ final class StorageControllerTest extends TestCase
                 ->andReturn('site')
                 ->getMock(),
         );
-        $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new Repository([
+        $filesystemConfig = new FilesystemConfigStore(new Repository([
             'filesystems' => ['disks' => [$disk => ['visibility' => $disk]]],
-        ])));
+        ]));
 
         /** @var Factory&\Mockery\MockInterface $auth */
         $auth = Mockery::mock(Factory::class);
-        $auth->shouldReceive('check')->andReturn($id !== null);
-        $auth->shouldReceive('user')->andReturn($id === null ? null : Mockery::mock([
+        /** @var Guard&\Mockery\MockInterface $guard */
+        $guard = Mockery::mock(Guard::class);
+        $auth->shouldReceive('guard')->andReturn($guard);
+        $guard->shouldReceive('user')->andReturn($id === null ? null : Mockery::mock([
             'getId' => $id, 'getRating' => $id === 'super' ? Rating::SUPER : Rating::USER,
         ]));
-        $app->instance(Factory::class, $auth);
 
+        /** @var File&MockInterface $file */
         $file = Mockery::mock(File::class);
         $file->shouldReceive('hasMacro')->andReturn(false);
         $file->shouldReceive('getAttribute')->andReturnUsing(fn ($key) => [
@@ -90,7 +93,7 @@ final class StorageControllerTest extends TestCase
 
         $storage = Mockery::mock(Storage::class);
         $storage->shouldReceive('find')->with('file')->andReturn($file);
-        $controller = new StorageController($storage);
+        $controller = new StorageController($storage, $filesystemConfig, $auth);
 
         if (! $allowed) {
             $file->shouldNotReceive('getContent');

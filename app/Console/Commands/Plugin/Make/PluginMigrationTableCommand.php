@@ -17,6 +17,9 @@ namespace App\Console\Commands\Plugin\Make;
 
 use App\Console\Commands\Plugin\Make\Concerns\ResolvesPluginTarget;
 use Illuminate\Console\MigrationGeneratorCommand;
+use Illuminate\Container\Attributes\Give;
+use Illuminate\Database\Migrations\MigrationCreator;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * Class PluginMigrationTableCommand
@@ -30,7 +33,18 @@ use Illuminate\Console\MigrationGeneratorCommand;
  */
 abstract class PluginMigrationTableCommand extends MigrationGeneratorCommand
 {
-    use ResolvesPluginTarget;
+    use ResolvesPluginTarget {
+        __construct as private initializePluginTarget;
+    }
+
+    public function __construct(
+        Filesystem $files,
+        PluginMakeContext $pluginMakeContext,
+        #[Give('migration.creator')]
+        private readonly MigrationCreator $migrationCreator,
+    ) {
+        $this->initializePluginTarget($files, $pluginMakeContext);
+    }
 
     protected function createBaseMigration($table)
     {
@@ -38,7 +52,7 @@ abstract class PluginMigrationTableCommand extends MigrationGeneratorCommand
             $this->resolvePluginEntity(),
         );
 
-        return $this->laravel['migration.creator']->create(
+        return $this->migrationCreator->create(
             'create_'.$table.'_table',
             $migrationDirectory,
         );

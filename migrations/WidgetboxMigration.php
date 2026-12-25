@@ -92,7 +92,7 @@ class WidgetboxMigration extends Migration
                 'site_key',
                 'id',
             ], 'primary')
-            && $this->missingLookupIndexes(self::WIDGETBOX_HISTORY_TABLE) === [];
+            && $this->missingLookupIndexes(self::WIDGETBOX_HISTORY_TABLE, self::LOOKUP_INDEXES) === [];
     }
 
     public function update($installedVersion = null)
@@ -139,7 +139,7 @@ class WidgetboxMigration extends Migration
             );
         }
 
-        $this->ensureLookupIndexes(self::WIDGETBOX_HISTORY_TABLE);
+        $this->ensureLookupIndexes(self::WIDGETBOX_HISTORY_TABLE, self::LOOKUP_INDEXES);
     }
 
     private function createHistoryTable(): void
@@ -156,7 +156,7 @@ class WidgetboxMigration extends Migration
                 $table->text('options')->comment('written options');
                 $table->timestamp('created_at')->nullable()->comment('created_at');
 
-                self::addLookupIndexes($table);
+                self::addLookupIndexes($table, self::LOOKUP_INDEXES);
             }
         );
     }

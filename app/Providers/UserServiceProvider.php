@@ -21,12 +21,16 @@ use App\ToggleMenus\User\UserProfileToggleMenu;
 use Closure;
 use Exception;
 use Illuminate\Auth\AuthManager;
+use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use SensitiveParameter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\Foundation\Application;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Media\MediaManager;
@@ -90,50 +94,48 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
-    {
+    public function boot(
+        Config $config,
+        Router $router,
+        Dispatcher $events,
+        PluginRegister $plugins,
+        Container $register,
+        SkinHandler $skins,
+    ) {
         $this->setModels();
+        $defaultImage = $config->get('xe.user.profileImage.default');
+        Guest::setName($config->get('xe.user.guest.name'));
+        Guest::setDefaultProfileImage($defaultImage);
+        UnknownUser::setName($config->get('xe.user.unknown.name'));
+        UnknownUser::setDefaultProfileImage($defaultImage);
 
-        // set guest's display name
-        Guest::setName($this->app['config']['xe.user.guest.name']);
-
-        // set guest's default profile image
-        Guest::setDefaultProfileImage($this->app['config']['xe.user.profileImage.default']);
-
-        // set unknown's display name
-        UnknownUser::setName($this->app['config']['xe.user.unknown.name']);
-
-        // set unknown's default profile image
-        UnknownUser::setDefaultProfileImage($this->app['config']['xe.user.profileImage.default']);
-
-        $this->setProfileImageResolverOfUser();
+        $this->setProfileImageResolverOfUser($config);
 
         // register default user skin
-        $this->registerDefaultSkins();
+        $this->registerDefaultSkins($plugins);
 
-        $this->registerSettingsPermissions();
+        $this->registerSettingsPermissions($events, $register);
 
         // register admin middleware
-        $this->app['router']->aliasMiddleware('admin', Admin::class);
+        $router->aliasMiddleware('admin', Admin::class);
 
         // register toggle menu
-        $this->registerToggleMenu();
+        $this->registerToggleMenu($plugins);
 
-        UserHandler::setContainer($this->app[Container::class]);
+        UserHandler::setContainer($register);
         // add RegiserForm
-        $this->addRegisterFormParts();
-
-        $this->addUserSettingSection();
+        $this->addRegisterFormParts($skins);
+        $this->addUserSettingSection($skins);
 
         $this->app->resolving('mailer', function ($mailer) {
-            $config = $this->app[ConfigManager::class]->get('user.common');
+            $config = $this->app->make(ConfigManager::class)->get('user.common');
 
             if (! empty($config->get('webmasterEmail'))) {
                 $mailer->alwaysFrom($config->get('webmasterEmail'), $config->get('webmasterName'));
             }
         });
 
-        $this->app['events']->listen('Illuminate\Auth\Events\Login', function ($event) {
+        $events->listen('Illuminate\Auth\Events\Login', function ($event) {
             if (method_exists($event->user, 'setLoginTime')) {
                 $event->user->setLoginTime();
                 $event->user->save();
@@ -162,7 +164,7 @@ final class UserServiceProvider extends ServiceProvider
         $this->registerUserRegisterHandler();
 
         // register validation extension for email prefix
-        $this->extendValidator();
+        $this->extendValidator($this->app->make(Config::class));
 
         $this->extendAuth();
     }
@@ -253,10 +255,10 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function registerToggleMenu()
+    protected function registerToggleMenu(PluginRegister $register)
     {
-        $this->app[PluginRegister::class]->add(UserProfileToggleMenu::class);
-        $this->app[PluginRegister::class]->add(UserManagementToggleMenu::class);
+        $register->add(UserProfileToggleMenu::class);
+        $register->add(UserManagementToggleMenu::class);
     }
 
     /**
@@ -340,7 +342,10 @@ final class UserServiceProvider extends ServiceProvider
      */
     protected function isInstalled()
     {
-        return file_exists(app()->getInstalledPath());
+        /** @var Application $app */
+        $app = $this->app;
+
+        return file_exists($app->getInstalledPath());
     }
 
     /**
@@ -348,9 +353,9 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function addRegisterFormParts()
+    protected function addRegisterFormParts(SkinHandler $skins)
     {
-        RegisterFormPart::setSkinResolver($this->app[SkinHandler::class]);
+        RegisterFormPart::setSkinResolver($skins);
         RegisterFormPart::setContainer($this->app);
 
         UserHandler::addRegisterPart(DefaultPart::class);
@@ -364,17 +369,17 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function addUserSettingSection()
+    protected function addUserSettingSection(SkinHandler $skins)
     {
         UserHandler::setSettingsSections('settings', [
             'title' => 'xe::defaultSettings',
-            'content' => function ($user) {
+            'content' => function ($user) use ($skins) {
                 // dynamic field
-                $fieldTypes = array_filter($this->app[DynamicFieldHandler::class]->gets('user'), function ($field) {
+                $fieldTypes = array_filter($this->app->make(DynamicFieldHandler::class)->gets('user'), function ($field) {
                     return $field->getConfig()->get('use');
                 });
 
-                $this->app[FrontendHandler::class]->js(
+                $this->app->make(FrontendHandler::class)->js(
                     [
                         'assets/core/xe-ui-component/js/xe-form.js',
                         'assets/core/xe-ui-component/js/xe-page.js',
@@ -384,7 +389,7 @@ final class UserServiceProvider extends ServiceProvider
                 expose_trans('xe::isYourCurrentDisplayName');
                 expose_trans('xe::inputUserDisplayName');
 
-                $skin = $this->app[SkinHandler::class]->getAssignedSkinEntity('user/settings');
+                $skin = $skins->getAssignedSkinEntity('user/settings');
 
                 return $skin->setView('edit')->setData([
                     'user' => $user,
@@ -623,11 +628,11 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function configValidation()
+    private function configValidation(Config $config)
     {
         // 설정 캐시에 저장할 수 있도록 클로저 대신 메서드를 등록한다.
         $installed = $this->isInstalled();
-        $this->app['config']->set([
+        $config->set([
             'xe.user.displayName.validate' => [
                 self::class,
                 $installed ? 'validDisplayName' : 'allowInstallValue',
@@ -644,14 +649,14 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function extendValidator()
+    private function extendValidator(Config $config)
     {
-        $this->configValidation();
+        $this->configValidation($config);
 
-        $this->app->resolving('validator', function ($validator) {
+        $this->app->resolving('validator', function ($validator) use ($config) {
             // 표시이름 validation 추가
             /** @var callable $displayNameValidate */
-            $displayNameValidate = app('config')->get('xe.user.displayName.validate');
+            $displayNameValidate = $config->get('xe.user.displayName.validate');
 
             $validator->extend(
                 'display_name',
@@ -660,12 +665,12 @@ final class UserServiceProvider extends ServiceProvider
                 },
                 xe_trans(
                     'xe::validationDisplayName',
-                    ['attribute' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'))],
+                    ['attribute' => xe_trans($this->app->make(ConfigManager::class)->getVal('user.register.display_name_caption'))],
                 ),
             );
 
             // loginId validation 추가
-            $loginIdValidate = app('config')->get('xe.user.loginId.validate');
+            $loginIdValidate = $config->get('xe.user.loginId.validate');
 
             $validator->extend(
                 'login_id',
@@ -676,11 +681,11 @@ final class UserServiceProvider extends ServiceProvider
             );
 
             $validator->extend('xe_password', function ($attribute, #[SensitiveParameter] $value, $parameters) {
-                return $this->app[PasswordValidator::class]->handle($value);
+                return $this->app->make(PasswordValidator::class)->handle($value);
             });
 
             $validator->replacer('xe_password', function () {
-                return $this->app[PasswordValidator::class]->getMessage();
+                return $this->app->make(PasswordValidator::class)->getMessage();
             });
         });
     }
@@ -690,9 +695,8 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function registerDefaultSkins()
+    private function registerDefaultSkins(PluginRegister $pluginRegister)
     {
-        $pluginRegister = $this->app[PluginRegister::class];
         $pluginRegister->add(AuthSkin::class);
         $pluginRegister->add(SettingsSkin::class);
         $pluginRegister->add(ProfileSkin::class);
@@ -703,10 +707,9 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function registerSettingsPermissions()
+    private function registerSettingsPermissions(Dispatcher $events, Container $register)
     {
-        $this->app['events']->listen(RouteMatched::class, function ($event) {
-            $register = $this->app[Container::class];
+        $events->listen(RouteMatched::class, function () use ($register) {
 
             $permissions = [
                 'user.list' => [
@@ -730,13 +733,13 @@ final class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function setProfileImageResolverOfUser()
+    private function setProfileImageResolverOfUser(Config $config)
     {
         User::setProfileImageResolver(
-            function ($imageId) {
-                $default = $this->app['config']['xe.user.profileImage.default'];
-                $storage = $this->app[Storage::class];
-                $media = $this->app[MediaManager::class];
+            function ($imageId) use ($config) {
+                $default = $config->get('xe.user.profileImage.default');
+                $storage = $this->app->make(Storage::class);
+                $media = $this->app->make(MediaManager::class);
 
                 try {
                     if ($imageId !== null) {

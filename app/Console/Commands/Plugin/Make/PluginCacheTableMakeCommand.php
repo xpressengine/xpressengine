@@ -16,6 +16,10 @@ declare(strict_types=1);
 namespace App\Console\Commands\Plugin\Make;
 
 use Illuminate\Console\Attributes\Description;
+use Illuminate\Container\Attributes\Give;
+use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Database\Migrations\MigrationCreator;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * Class PluginCacheTableMakeCommand
@@ -32,9 +36,18 @@ final class PluginCacheTableMakeCommand extends PluginMigrationTableCommand
 {
     protected $name = 'plugin:make:cache-table';
 
+    public function __construct(
+        Filesystem $files,
+        PluginMakeContext $pluginMakeContext,
+        #[Give('migration.creator')] MigrationCreator $migrationCreator,
+        private readonly Config $config,
+    ) {
+        parent::__construct($files, $pluginMakeContext, $migrationCreator);
+    }
+
     protected function migrationTableName()
     {
-        return $this->laravel['config']->get('cache.stores.database.table', 'cache');
+        return $this->config->get('cache.stores.database.table', 'cache');
     }
 
     protected function migrationStubFile()

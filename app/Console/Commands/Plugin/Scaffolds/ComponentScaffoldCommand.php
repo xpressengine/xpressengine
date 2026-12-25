@@ -223,7 +223,10 @@ abstract class ComponentScaffoldCommand extends PluginScaffoldCommand
             $path = substr($path, $prefixLength);
         }
 
-        $segments = $path === '' ? [] : array_map(Str::studly(...), explode('/', $path));
+        $segments = $path === '' ? [] : array_map(
+            static fn (string $segment): string => Str::studly($segment),
+            explode('/', $path),
+        );
 
         foreach ($segments as $segment) {
             $this->validateIdentifier($segment);

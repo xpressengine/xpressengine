@@ -58,14 +58,14 @@ final class TagMigration extends Migration
     {
         return $this->hasSiteKeyColumn(self::TAGS_TABLE)
             && $this->hasSiteKeyColumn(self::TAGGABLES_TABLE)
-            && $this->missingLookupIndexes(self::TAGGABLES_TABLE) === [];
+            && $this->missingLookupIndexes(self::TAGGABLES_TABLE, self::LOOKUP_INDEXES) === [];
     }
 
     public function update($installedVersion = null): void
     {
         $this->ensureSiteKeyColumn(self::TAGS_TABLE);
         $this->ensureSiteKeyColumn(self::TAGGABLES_TABLE);
-        $this->ensureLookupIndexes(self::TAGGABLES_TABLE);
+        $this->ensureLookupIndexes(self::TAGGABLES_TABLE, self::LOOKUP_INDEXES);
     }
 
     private function createTags(): void
@@ -111,7 +111,7 @@ final class TagMigration extends Migration
     private function createTaggables(): void
     {
         if (Schema::hasTable(self::TAGGABLES_TABLE)) {
-            $this->ensureLookupIndexes(self::TAGGABLES_TABLE);
+            $this->ensureLookupIndexes(self::TAGGABLES_TABLE, self::LOOKUP_INDEXES);
 
             return;
         }
@@ -148,7 +148,7 @@ final class TagMigration extends Migration
                     'tag_id',
                     'taggable_id',
                 ]);
-                self::addLookupIndexes($blueprint);
+                self::addLookupIndexes($blueprint, self::LOOKUP_INDEXES);
             },
         );
     }

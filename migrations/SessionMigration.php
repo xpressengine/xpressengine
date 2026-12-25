@@ -26,7 +26,7 @@ final class SessionMigration extends Migration
         $table = config('session.table', 'sessions');
         $schema = $this->sessionSchema($table);
 
-        return $schema === null || $this->missingLookupIndexes($table, $schema) === [];
+        return $schema === null || $this->missingLookupIndexes($table, self::LOOKUP_INDEXES, $schema) === [];
     }
 
     public function update($installedVersion = null): void
@@ -35,7 +35,7 @@ final class SessionMigration extends Migration
         $schema = $this->sessionSchema($table);
 
         if ($schema !== null) {
-            $this->ensureLookupIndexes($table, $schema);
+            $this->ensureLookupIndexes($table, self::LOOKUP_INDEXES, $schema);
         }
     }
 

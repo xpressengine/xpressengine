@@ -99,6 +99,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             ->assertOk()
             ->assertJsonPath('data.filter', $filter);
 
+        $this->assertIsArray($actualFilters);
         $this->assertInstanceOf(SensitiveParameterValue::class, $actualFilters['site_token']);
         $this->assertSame('legacy-store-token', $actualFilters['site_token']->getValue());
         unset($actualFilters['site_token']);
@@ -234,6 +235,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             'site_token' => 'request-store-token',
         ], false))->assertOk()->assertJsonMissingPath('pluginHandler');
 
+        $this->assertIsArray($filters);
         $this->assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
         $this->assertSame('server-store-token', $filters['site_token']->getValue());
         unset($filters['site_token']);

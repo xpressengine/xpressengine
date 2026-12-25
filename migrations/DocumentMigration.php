@@ -71,14 +71,14 @@ class DocumentMigration extends Migration
     {
         return Schema::hasColumn(self::DOCUMENT_TABLE, 'site_key')
             && Schema::hasColumn(self::REVISION_TABLE, 'site_key')
-            && $this->missingLookupIndexes(self::DOCUMENT_TABLE) === [];
+            && $this->missingLookupIndexes(self::DOCUMENT_TABLE, self::LOOKUP_INDEXES) === [];
     }
 
     public function update($installedVersion = null): void
     {
         $this->ensureSiteKeyColumn(self::DOCUMENT_TABLE);
         $this->ensureSiteKeyColumn(self::REVISION_TABLE);
-        $this->ensureLookupIndexes(self::DOCUMENT_TABLE);
+        $this->ensureLookupIndexes(self::DOCUMENT_TABLE, self::LOOKUP_INDEXES);
     }
 
     public function createDivision(Builder $builder, string $table): void
@@ -109,7 +109,7 @@ class DocumentMigration extends Migration
     private function createDocuments(string $table = self::DOCUMENT_TABLE): void
     {
         if (Schema::hasTable($table)) {
-            $this->ensureLookupIndexes($table);
+            $this->ensureLookupIndexes($table, self::LOOKUP_INDEXES);
 
             return;
         }
@@ -124,7 +124,7 @@ class DocumentMigration extends Migration
 
                 $blueprint = $this->addDocumentColumns($blueprint);
 
-                self::addLookupIndexes($blueprint);
+                self::addLookupIndexes($blueprint, self::LOOKUP_INDEXES);
                 $blueprint->index('site_key');
                 $blueprint->index('created_at');
                 $blueprint->unique([

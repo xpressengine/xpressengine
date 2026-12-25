@@ -74,9 +74,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $resource = file_get_contents(__DIR__.'/sample.png');
 
+        /** @var Guest&MockInterface $mockGuest */
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
+        /** @var UploadedFile&MockInterface $uploaded */
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')
@@ -153,9 +155,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $resource = file_get_contents(__DIR__.'/sample.png');
 
+        /** @var Guest&MockInterface $mockGuest */
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
+        /** @var UploadedFile&MockInterface $uploaded */
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')
@@ -222,9 +226,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         );
 
+        /** @var Guest&MockInterface $mockGuest */
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
+        /** @var UploadedFile&MockInterface $uploaded */
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(false);
         $uploaded->shouldReceive('getClientOriginalName')
@@ -269,9 +275,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $resource = file_get_contents(__DIR__.'/sample.png');
 
+        /** @var Guest&MockInterface $mockGuest */
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
+        /** @var UploadedFile&MockInterface $uploaded */
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')
@@ -339,6 +347,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
 
+        /** @var Guest&MockInterface $mockGuest */
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
@@ -454,6 +463,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockFile->shouldReceive('getRawDerives')
             ->andReturn(new \Illuminate\Database\Eloquent\Collection([$mockChild]));
 
+        /** @var \stdClass&MockInterface $conn */
         $conn = m::mock('stdClass');
         $conn->shouldReceive('afterCommit')
             ->twice()
@@ -528,6 +538,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockFile = m::mock('Xpressengine\Storage\Models\File')
             ->shouldAllowMockingProtectedMethods();
 
+        /** @var \stdClass&MockInterface $mockConn */
         $mockConn = m::mock('stdClass');
 
         $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
@@ -571,6 +582,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
 
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
+        /** @var \stdClass&MockInterface $mockConn */
         $mockConn = m::mock('stdClass');
 
         $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
@@ -630,6 +642,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->getMock();
 
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
+        /** @var \stdClass&MockInterface $mockConn */
         $mockConn = m::mock('stdClass');
 
         $mockFile->shouldReceive('getConnection')->andReturn($mockConn);

@@ -58,14 +58,14 @@ final class StorageMigration extends Migration
     {
         return $this->hasSiteKeyColumn(self::FILES_TABLE)
             && $this->hasSiteKeyColumn(self::FILEABLES_TABLE)
-            && $this->missingLookupIndexes(self::FILEABLES_TABLE) === [];
+            && $this->missingLookupIndexes(self::FILEABLES_TABLE, self::LOOKUP_INDEXES) === [];
     }
 
     public function update($installedVersion = null): void
     {
         $this->ensureSiteKeyColumn(self::FILES_TABLE);
         $this->ensureSiteKeyColumn(self::FILEABLES_TABLE);
-        $this->ensureLookupIndexes(self::FILEABLES_TABLE);
+        $this->ensureLookupIndexes(self::FILEABLES_TABLE, self::LOOKUP_INDEXES);
     }
 
     private function createFiles(): void
@@ -144,7 +144,7 @@ final class StorageMigration extends Migration
     private function createFileables(): void
     {
         if (Schema::hasTable(self::FILEABLES_TABLE)) {
-            $this->ensureLookupIndexes(self::FILEABLES_TABLE);
+            $this->ensureLookupIndexes(self::FILEABLES_TABLE, self::LOOKUP_INDEXES);
 
             return;
         }
@@ -177,7 +177,7 @@ final class StorageMigration extends Migration
                     'file_id',
                     'fileable_id',
                 ]);
-                self::addLookupIndexes($blueprint);
+                self::addLookupIndexes($blueprint, self::LOOKUP_INDEXES);
             },
         );
     }

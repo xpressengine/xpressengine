@@ -10,17 +10,17 @@ use Illuminate\Support\Facades\Schema;
 
 trait ManagesLookupIndexes
 {
-    private static function addLookupIndexes(Blueprint $table, array $indexes = self::LOOKUP_INDEXES): void
+    private static function addLookupIndexes(Blueprint $table, array $indexes): void
     {
         foreach ($indexes as $name => $columns) {
             $table->index($columns, $name);
         }
     }
 
-    private function missingLookupIndexes(string $table, ?Builder $schema = null): array
+    private function missingLookupIndexes(string $table, array $indexes, ?Builder $schema = null): array
     {
         $schema ??= Schema::getFacadeRoot();
-        $missing = self::LOOKUP_INDEXES;
+        $missing = $indexes;
 
         foreach ($schema->getIndexes($table) as $index) {
             foreach ($missing as $name => $columns) {
@@ -34,14 +34,11 @@ trait ManagesLookupIndexes
         return $missing;
     }
 
-    private function ensureLookupIndexes(string $table, ?Builder $schema = null): void
+    private function ensureLookupIndexes(string $table, array $indexes, ?Builder $schema = null): void
     {
         $schema ??= Schema::getFacadeRoot();
 
-        $missing = $this->missingLookupIndexes(
-            $table,
-            $schema,
-        );
+        $missing = $this->missingLookupIndexes($table, $indexes, $schema);
 
         if ($missing !== []) {
             $schema->table(

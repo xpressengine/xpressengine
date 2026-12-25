@@ -15,6 +15,7 @@ use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -51,6 +52,7 @@ final class AdditionFieldTest extends TestCase
             new \Illuminate\Validation\Factory(new Translator(new ArrayLoader(), 'en')),
         );
 
+        /** @var DynamicFieldHandler&MockInterface $fields */
         $fields = Mockery::mock(DynamicFieldHandler::class);
 
         foreach (['home' => true, 'disabled' => false] as $id => $use) {

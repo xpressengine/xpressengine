@@ -104,6 +104,7 @@ final class TranslationImportTest extends TestCase
         $this->files->makeDirectory($this->root.'/plugins/linked');
         symlink($this->root.'/plugins/other/langs', $this->root.'/plugins/linked/langs');
 
+        /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldNotReceive('putFromLangDataSource');
         $translator->shouldNotReceive('importLaravel');
@@ -120,6 +121,7 @@ final class TranslationImportTest extends TestCase
         $this->files->put($this->root.'/plugins/fixture/langs/notes.txt', 'notes');
         $this->files->put($this->root.'/plugins/fixture/plugin.php', '<?php return [];');
 
+        /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldReceive('putFromLangDataSource')
             ->once()
@@ -138,6 +140,7 @@ final class TranslationImportTest extends TestCase
     public function test_sync_rejects_force_partial_paths_and_non_plugin_targets(): void
     {
         $this->files->put($this->root.'/plugins/fixture/langs/text.php', '<?php return [];');
+        /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldNotReceive('catalog', 'putFromLangDataSource');
 

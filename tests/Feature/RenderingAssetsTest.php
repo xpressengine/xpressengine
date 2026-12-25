@@ -14,6 +14,7 @@
 namespace Tests\Feature;
 
 use App\Skins\Plugin\PluginSettingsSkin;
+use DOMElement;
 use DOMXPath;
 use Illuminate\Routing\Route;
 use Illuminate\Support\HtmlString;
@@ -153,7 +154,9 @@ final class RenderingAssetsTest extends RenderingTestCase
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
         $this->assertSame(1, $viewports->length);
-        $this->assertSame('width=720', $viewports->item(0)->getAttribute('content'));
+        $viewport = $viewports->item(0);
+        $this->assertInstanceOf(DOMElement::class, $viewport);
+        $this->assertSame('width=720', $viewport->getAttribute('content'));
     }
 
     public function test_public_wrapper_preserves_custom_head_viewport(): void
@@ -167,7 +170,9 @@ final class RenderingAssetsTest extends RenderingTestCase
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
         $this->assertSame(1, $viewports->length);
-        $this->assertSame('width=640', $viewports->item(0)->getAttribute('content'));
+        $viewport = $viewports->item(0);
+        $this->assertInstanceOf(DOMElement::class, $viewport);
+        $this->assertSame('width=640', $viewport->getAttribute('content'));
     }
 
     public function test_settings_wrapper_does_not_supply_public_viewport(): void
@@ -223,10 +228,9 @@ final class RenderingAssetsTest extends RenderingTestCase
         $this->assertSame($wrapper === 'common.base' ? 1 : 0, $viewports->length);
 
         if ($wrapper === 'common.base') {
-            $this->assertSame(
-                'width=device-width, initial-scale=1',
-                $viewports->item(0)->getAttribute('content'),
-            );
+            $viewport = $viewports->item(0);
+            $this->assertInstanceOf(DOMElement::class, $viewport);
+            $this->assertSame('width=device-width, initial-scale=1', $viewport->getAttribute('content'));
         }
 
         $this->assertSame(

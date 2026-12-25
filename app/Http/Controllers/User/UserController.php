@@ -69,12 +69,18 @@ final class UserController extends Controller
 {
     use ResolvesAdditionField;
 
+    /** @var UserRepository */
+    private readonly UserRepositoryInterface $users;
+
     public function __construct(
         private readonly UserHandler $handler,
-        /** @var UserRepository */
-        private readonly UserRepositoryInterface $users,
+        UserRepositoryInterface $users,
         private readonly UserEmailRepositoryInterface $emails,
+        private readonly ConfigManager $configManager,
+        private readonly PasswordValidator $passwordValidator,
+        private readonly EmailBroker $emailBroker,
     ) {
+        $this->users = $users;
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/settings');
         $this->middleware('auth');
@@ -151,7 +157,7 @@ final class UserController extends Controller
     public function validateDisplayName(ValidateDisplayNameRequest $request)
     {
         $error = $request->availabilityError($this->handler);
-        $displayNameCaption = xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'));
+        $displayNameCaption = xe_trans($this->configManager->getVal('user.register.display_name_caption'));
 
         return XePresenter::makeApi([
             'type' => 'success',
@@ -244,7 +250,7 @@ final class UserController extends Controller
 
         return XePresenter::makeApi([
             'type' => 'success',
-            'message' => $valid ? 'success' : app(PasswordValidator::class)->getMessage(),
+            'message' => $valid ? 'success' : $this->passwordValidator->getMessage(),
             'valid' => $valid,
         ]);
     }
@@ -329,7 +335,7 @@ final class UserController extends Controller
         $input = $request->validated();
 
         // 이미 인증 요청중인 이메일이 있는지 확인한다.
-        $useEmailConfirm = app(ConfigManager::class)->getVal('user.common.guard_forced') === true;
+        $useEmailConfirm = $this->configManager->getVal('user.common.guard_forced') === true;
 
         if ($useEmailConfirm && $request->user()->getPendingEmail() !== null) {
             throw new PendingEmailAlreadyExistsException();
@@ -344,7 +350,7 @@ final class UserController extends Controller
             $mail = $this->handler->createEmail($request->user(), $input, ! $useEmailConfirm);
 
             if ($useEmailConfirm) {
-                app(EmailBroker::class)->sendEmailForAddingEmail($mail);
+                $this->emailBroker->sendEmailForAddingEmail($mail);
             }
         } catch (Exception $e) {
             XeDB::rollback();
@@ -375,7 +381,7 @@ final class UserController extends Controller
         XeDB::beginTransaction();
 
         try {
-            app(EmailBroker::class)->confirmEmail($pendingMail, $code);
+            $this->emailBroker->confirmEmail($pendingMail, $code);
         } catch (InvalidConfirmationCodeException) {
             $e = new InvalidArgumentHttpException();
             $e->setMessage(xe_trans('xe::invalidConfirmationCodeCheckAndRetry'));
@@ -406,7 +412,7 @@ final class UserController extends Controller
             throw new PendingEmailNotExistsException();
         }
 
-        app(EmailBroker::class)->sendEmailForAddingEmail($pendingMail);
+        $this->emailBroker->sendEmailForAddingEmail($pendingMail);
 
         return XePresenter::makeApi(['message' => xe_trans('xe::resended')]);
     }

@@ -16,11 +16,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Facades\XeSite;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
 use Xpressengine\User\Rating;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class StorageController
@@ -36,6 +38,8 @@ final class StorageController extends Controller
 {
     public function __construct(
         private readonly Storage $storage,
+        private readonly FilesystemConfigStore $filesystemConfig,
+        private readonly AuthFactory $auth,
     ) {
     }
 
@@ -51,10 +55,11 @@ final class StorageController extends Controller
         $disk = $file->disk;
 
         $public = $disk !== null && $disk !== ''
-            && app(FilesystemConfigStore::class)->isPublicPath($disk, $file->getPathname());
+            && $this->filesystemConfig->isPublicPath($disk, $file->getPathname());
 
         if (! $public) {
-            $user = auth()->user();
+            /** @var UserInterface|null $user */
+            $user = $this->auth->guard()->user();
 
             if ($user === null) {
                 throw new NotFoundHttpException();

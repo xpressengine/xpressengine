@@ -64,10 +64,11 @@ final class JSVariable
     public static function output(string $location = OutputLocation::BODY_APPEND): string
     {
         $output = '';
+
         /** @var array<string, JSVariable>|null $variables */
         $variables = Arr::get(self::$variables, $location);
 
-        if (blank($variables)) {
+        if ($variables === null || $variables === []) {
             return $output;
         }
 

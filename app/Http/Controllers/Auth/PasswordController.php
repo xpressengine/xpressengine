@@ -23,6 +23,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,13 +63,18 @@ final class PasswordController extends Controller
     |
     */
 
+    /** @var StatefulGuard */
+    private readonly Guard $auth;
+
     public function __construct(
-        /** @var StatefulGuard */
-        private readonly Guard $auth,
+        Guard $auth,
         private readonly PasswordBroker $passwords,
         private readonly SmtpConfigService $smtpConfigService,
         private readonly UserHandler $handler,
+        private readonly Config $config,
+        private readonly PasswordValidator $passwordValidator,
     ) {
+        $this->auth = $auth;
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/auth');
 
@@ -170,7 +176,7 @@ final class PasswordController extends Controller
                 $this->handler->update($user, ['password' => $password]);
                 Event::dispatch(new PasswordReset($user));
 
-                if (app('config')->get('xe.user.registrationAutoLogin')) {
+                if ($this->config->get('xe.user.registrationAutoLogin')) {
                     $this->auth->login($user);
                 }
             },
@@ -178,7 +184,7 @@ final class PasswordController extends Controller
 
         switch ($passwordResetStatus) {
             case PasswordBroker::PASSWORD_RESET:
-                if (app('config')->get('xe.user.registrationAutoLogin')) {
+                if ($this->config->get('xe.user.registrationAutoLogin')) {
                     return redirect('/')->with('status', PasswordBroker::PASSWORD_RESET);
                 } else {
                     return redirect(route('login'))->with('status', PasswordBroker::PASSWORD_RESET);
@@ -206,7 +212,7 @@ final class PasswordController extends Controller
                     ->withInput(['email' => $credentials['email']])
                     ->with('alert', [
                         'type' => 'danger',
-                        'message' => app(PasswordValidator::class)->getMessage(),
+                        'message' => $this->passwordValidator->getMessage(),
                     ]);
         }
     }

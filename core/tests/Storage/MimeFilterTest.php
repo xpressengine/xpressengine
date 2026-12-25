@@ -73,6 +73,7 @@ final class MimeFilterTest extends TestCase
         ]);
 
         $policy = new MimeFilter(new FilesystemConfigStore($config));
+        /** @var UploadedFile&MockInterface $file */
         $file = m::mock(UploadedFile::class);
         $file->shouldReceive('getMimeType')->andReturn(
             'text/plain',
@@ -94,6 +95,7 @@ final class MimeFilterTest extends TestCase
     {
         $config = new Repository();
         $policy = new MimeFilter(new FilesystemConfigStore($config));
+        /** @var UploadedFile&MockInterface $file */
         $file = m::mock(UploadedFile::class);
         $file->shouldReceive('getMimeType')->andReturn('text/plain');
 
@@ -135,6 +137,7 @@ final class MimeFilterTest extends TestCase
         $filter = new MimeFilter(new FilesystemConfigStore($config));
 
         foreach (['none', 'black', 'white'] as $mode) {
+            /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
             $file->shouldReceive('getMimeType')->andReturn(
                 'text/plain',
@@ -157,8 +160,10 @@ final class MimeFilterTest extends TestCase
         $config = new Repository();
         $config->set('filesystems.mimes.white', ['txt' => 'text/plain']);
 
+        /** @var LoggerInterface&MockInterface $logger */
         $logger = m::mock(LoggerInterface::class);
         $filter = new MimeFilter(new FilesystemConfigStore($config, $logger));
+        /** @var UploadedFile&MockInterface $file */
         $file = m::mock(UploadedFile::class);
         $file->shouldReceive('getMimeType')->andReturn('text/plain');
 
