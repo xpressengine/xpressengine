@@ -40,7 +40,10 @@ final class OperatorTest extends TestCase
 
     public function test_unavailable_operations_return_null_and_keep_mode(): void
     {
-        $operator = new Operator(operationFilePath: $this->path);
+        $operator = new Operator(
+            operationFilePath: $this->path,
+        );
+
         $operator->setPrivateMode(
             runFlagOrLogFile: 'logs/private.log',
             legacyRunFlag: false,
@@ -119,7 +122,9 @@ final class OperatorTest extends TestCase
             $this->assertFalse($status['recoverable']);
 
             try {
-                (new Operator($this->path))->recover($operator->getId());
+                (new Operator($this->path))->recover(
+                    $operator->getId(),
+                );
 
                 $this->fail('A replacement lease bypassed process ownership.');
             } catch (RuntimeException $e) {
@@ -134,7 +139,9 @@ final class OperatorTest extends TestCase
     public function test_child_retains_lease_until_exit(): void
     {
         if (! function_exists('proc_open') || PHP_OS_FAMILY === 'Windows') {
-            $this->markTestSkipped('Requires POSIX child-process descriptor inheritance.');
+            $this->markTestSkipped(
+                'Requires POSIX child-process descriptor inheritance.',
+            );
         }
 
         $operator = new Operator($this->path);
@@ -274,13 +281,38 @@ final class OperatorTest extends TestCase
         }
     }
 
+    public function test_unassigned_operation_fields_can_be_null(): void
+    {
+        $json = '{"type":null,"id":null,"lock":null,"operations":null}';
+        file_put_contents($this->path, $json);
+
+        $status = (new Operator($this->path))->status();
+
+        self::assertFalse($status['diagnostic']);
+        self::assertNull($status['id']);
+        self::assertFalse($status['recoverable']);
+        self::assertStringEqualsFile($this->path, $json);
+    }
+
     public function test_corrupt_state_reports_diagnostics_without_writes(): void
     {
-        foreach ([
-            '{"lock":',
-            '{"type":"core","operations":{"core":{"status":[]}}}',
-            '{"operations":{"core":{"expires_at":"not-a-date"}}}',
-        ] as $json) {
+        foreach (
+            [
+                '{"lock":',
+                '{"type":"unknown"}',
+                '{"type":true}',
+                '{"id":""}',
+                '{"id":123}',
+                '{"id":[]}',
+                '{"id":"0123456789abcdef0123456789ABCDEF"}',
+                '{"id":"0123456789abcdef0123456789abcdef\n"}',
+                '{"lock":1}',
+                '{"operations":false}',
+                '{"type":"core","operations":{"core":{"status":"interrupted"}}}',
+                '{"type":"core","operations":{"core":{"status":[]}}}',
+                '{"operations":{"core":{"expires_at":"not-a-date"}}}',
+            ] as $json
+        ) {
             file_put_contents($this->path, $json);
 
             $status = (new Operator($this->path))->status();
@@ -372,15 +404,17 @@ final class OperatorTest extends TestCase
         $this->assertNull($read['error']);
         $this->assertStringContainsString('<img src=x onerror=alert(1)>', $read['text']);
 
-        foreach ([
-            'secret-one',
-            'secret-two',
-            'secret-three',
-            'secret-four',
-            'secret-five',
-            'secret-six',
-            'secret-seven',
-        ] as $secret) {
+        foreach (
+            [
+                'secret-one',
+                'secret-two',
+                'secret-three',
+                'secret-four',
+                'secret-five',
+                'secret-six',
+                'secret-seven',
+            ] as $secret
+        ) {
             $this->assertStringNotContainsString($secret, $read['text']);
         }
 
@@ -489,7 +523,7 @@ final class OperatorTest extends TestCase
         $saved = file_get_contents($this->path);
 
         try {
-            $first->assertOwner($id, fn () => $this->fail('The former owner entered recovery.'));
+            $first->assertOwner($id, fn() => $this->fail('The former owner entered recovery.'));
             $this->fail('The former owner retained access.');
         } catch (RuntimeException) {
             $this->assertSame($saved, file_get_contents($this->path));
@@ -546,10 +580,12 @@ final class OperatorTest extends TestCase
         mkdir($this->path);
 
         try {
-            foreach ([
-                'load',
-                'unlock',
-            ] as $method) {
+            foreach (
+                [
+                    'load',
+                    'unlock',
+                ] as $method
+            ) {
                 try {
                     $operator->$method();
 

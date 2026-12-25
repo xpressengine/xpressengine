@@ -50,6 +50,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Foundation\Application;
+use Xpressengine\Foundation\CoreUpdateRecovery;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Http\Request;
 use Xpressengine\Routing\Middlewares\AccessMiddleware;
@@ -168,10 +169,13 @@ $app->singleton(
     Handler::class,
 );
 
-// xe:doctor boots without application providers but needs the same operation state.
+// 서비스 프로바이더 없이 부팅하는 xe:doctor도 같은 작업 상태를 조회한다.
 $app->singleton(
     Operator::class,
-    static fn (Application $app) => new Operator($app->storagePath('app/operations.json')),
+    static fn (Application $app) => new Operator(
+        $app->storagePath('app/operations.json'),
+        new CoreUpdateRecovery($app->basePath(), $app->storagePath('app')),
+    ),
 );
 
 return $app;

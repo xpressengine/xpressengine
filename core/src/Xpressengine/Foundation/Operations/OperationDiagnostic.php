@@ -34,7 +34,7 @@ enum OperationDiagnostic: string
     case AlreadyRecovered = 'Already recovered. Review the cause before starting a new operation.';
     case WorkerRunning = 'The process is still running. A time limit is not proof of termination.';
     case WorkerUnconfirmed = 'Process termination cannot be confirmed. Check the worker host and preserve the state.';
-    case NotRecoverable = 'Only ended failed or expired operations can be recovered.';
+    case NotRecoverable = 'Only failed, expired or interrupted operations with a confirmed process exit can be recovered.';
     case OwnerUnverified = 'The operation has no verifiable owner.';
     case OwnerChanged = 'The operation was changed by another process. Refresh its status.';
     case WorkerLeaseUnconfirmed = 'The process is running or its ownership cannot be confirmed.';

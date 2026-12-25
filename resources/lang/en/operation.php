@@ -27,6 +27,7 @@ return [
         'running' => 'Running',
         'succeed' => 'Succeeded',
         'failed' => 'Failed',
+        'interrupted' => 'Interrupted',
         'expired' => 'Time limit exceeded',
         'ended' => 'Ended',
         'unknown' => 'Unknown',

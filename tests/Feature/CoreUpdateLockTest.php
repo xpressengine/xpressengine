@@ -17,6 +17,7 @@ use App\Console\Commands\Operation\OperationResetCommand;
 use App\Console\Commands\XeUpdateCommand;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
+use Xpressengine\Foundation\CoreUpdateRecovery;
 use Xpressengine\Foundation\Operator;
 
 /**
@@ -31,88 +32,285 @@ use Xpressengine\Foundation\Operator;
  */
 final class CoreUpdateLockTest extends TestCase
 {
-    public function test_interrupted_update_requires_owner_safe_recovery_before_retry(): void
+    private string $originalStoragePath;
+
+    private string $projectPath;
+
+    private string $operationDirectory;
+
+    private Operator $operator;
+
+    private CoreUpdateRecovery $recovery;
+
+    /** @var resource|null */
+    private $workerLease;
+
+    /** @var resource|null */
+    private $updateLock;
+
+    /**
+     * 테스트마다 프로젝트와 저장 경로를 격리하고 복구 서비스를 연결한다.
+     */
+    protected function setUp(): void
     {
-        $app = $this->app;
-        $storage = $app->storagePath();
+        parent::setUp();
 
-        $directory = sys_get_temp_dir().'/xe-core-lock-'.bin2hex(random_bytes(8));
+        $this->originalStoragePath = $this->app->storagePath();
+        $this->projectPath = sys_get_temp_dir().'/xe-core-lock-'.bin2hex(random_bytes(8));
+        $storagePath = $this->projectPath.'/storage';
+        $this->operationDirectory = $storagePath.'/app';
 
-        mkdir($directory.'/app', 0700, true);
-        mkdir($directory.'/logs', 0700);
+        mkdir($this->operationDirectory, permissions: 0700, recursive: true);
+        mkdir(
+            $storagePath.'/logs',
+            permissions: 0700,
+        );
+        $this->app->useStoragePath($storagePath);
 
-        $app->useStoragePath($directory);
+        $this->recovery = new CoreUpdateRecovery($this->projectPath, $this->operationDirectory);
+        $this->operator = new Operator($this->operationDirectory.'/operations.json', $this->recovery);
+        $this->app->instance(Operator::class, $this->operator);
+    }
 
-        $lock = fopen($directory.'/app/core-update.lock', 'w+');
+    /**
+     * 파일 잠금을 해제하고 원래 저장 경로를 복원한다.
+     */
+    protected function tearDown(): void
+    {
+        $this->stopWorker();
+        $this->app->useStoragePath($this->originalStoragePath);
+        app('files')->deleteDirectory($this->projectPath);
 
-        try {
-            $operator = new Operator($directory.'/app/operations.json');
-            $operator->setCoreMode()->expiresAt('2000-01-01 00:00:00');
+        parent::tearDown();
+    }
 
-            $lease = $operator->startProcess();
+    /**
+     * 실행 중인 업데이트의 vendor 교체에 복구 절차가 개입하지 않는지 확인한다.
+     */
+    public function test_active_update_prevents_vendor_restoration(): void
+    {
+        $this->startVendorSwap();
 
-            $operator->lock();
+        $this->recovery->restoreMissingVendor();
 
-            fclose($lease);
+        self::assertDirectoryDoesNotExist($this->projectPath.'/vendor');
+        self::assertFalse($this->operator->status()['recoverable']);
+    }
 
-            $command = $app->make(XeUpdateCommand::class, ['operator' => $operator]);
-            $command->setLaravel($app);
-            $tester = new CommandTester($command);
+    /**
+     * 잠금 소유자가 다르면 백업과 작업 잠금이 유지되어야 한다.
+     */
+    public function test_different_lock_owner_prevents_vendor_restoration(): void
+    {
+        $this->interruptVendorSwap();
 
-            // Stop at version validation, before any project or database changes.
-            $arguments = [
-                'version' => '99.0.0',
-                '--skip-download' => true,
-            ];
+        file_put_contents($this->updateLockPath(), str_repeat('0', 32));
 
-            $this->assertSame(1, $tester->execute($arguments));
-            $this->assertTrue($operator->isLocked());
+        $this->recovery->restoreMissingVendor();
 
-            $this->assertTrue(flock($lock, LOCK_EX | LOCK_NB));
+        self::assertDirectoryDoesNotExist($this->projectPath.'/vendor');
+        self::assertFileExists($this->projectPath.'/vendor-old/autoload.php');
+        self::assertTrue($this->operator->isLocked());
+    }
 
-            fwrite($lock, $operator->getId());
+    /**
+     * 부팅에 필요한 자동 로더만 복원하고 작업 잠금은 유지한다.
+     */
+    public function test_interrupted_vendor_swap_restores_boot_without_unlocking(): void
+    {
+        $this->interruptVendorSwap();
 
-            fflush($lock);
+        $this->recovery->restoreMissingVendor();
 
-            $this->assertSame(1, $tester->execute($arguments));
-            $this->assertStringContainsString('Another core update', $tester->getDisplay());
-            $this->assertTrue($operator->isLocked());
+        self::assertStringEqualsFile($this->projectPath.'/vendor/autoload.php', 'original loader');
 
-            flock($lock, LOCK_UN);
+        $status = $this->operator->status();
+        self::assertSame('interrupted', $status['status']);
+        self::assertSame('ended', $status['process']);
+        self::assertTrue($status['locked']);
+        self::assertTrue($status['recoverable']);
+    }
 
-            $this->assertSame(1, $tester->execute($arguments));
-            $this->assertStringContainsString('xe:operation:status', $tester->getDisplay());
-            $this->assertTrue($operator->isLocked());
+    /**
+     * 명시적 복구가 원래 잠금 파일을 복원하고 다른 작업 공간은 보존하는지 확인한다.
+     */
+    public function test_recovery_restores_composer_lock_and_removes_only_the_owned_workspace(): void
+    {
+        $this->interruptVendorSwap();
+        $this->recovery->restoreMissingVendor();
 
-            $reset = new OperationResetCommand();
-            $reset->setLaravel($app);
-            $recovery = new CommandTester($reset);
+        $ownerId = $this->operator->getId();
+        $unrelatedWorkspace = $this->operationDirectory.'/update-unrelated';
+        mkdir($unrelatedWorkspace);
 
-            // Explicit construction avoids resolving the production singleton path.
-            $app->instance(Operator::class, $operator);
+        $this->operator->recover($ownerId);
 
-            $this->assertSame(0, $recovery->execute([
-                'id' => $operator->getId(),
-                '--force' => true,
-            ]));
+        self::assertFalse($this->operator->isLocked());
+        self::assertStringEqualsFile($this->projectPath.'/composer.lock', 'original lock');
+        self::assertDirectoryDoesNotExist($this->projectPath.'/vendor-new');
 
-            $this->assertFalse($operator->isLocked());
-            $this->assertSame(1, $tester->execute($arguments));
+        self::assertDirectoryDoesNotExist($this->operationDirectory.'/update-'.$ownerId);
+        self::assertDirectoryExists($unrelatedWorkspace);
+    }
 
-            $this->assertStringContainsString(
-                '--skip-download requires',
-                $tester->getDisplay(),
-            );
+    /**
+     * 작업이 만료되어도 업데이트 잠금이 남아 있으면 중복 실행을 차단한다.
+     */
+    public function test_active_update_lock_blocks_a_second_update(): void
+    {
+        $this->startExpiredUpdate();
+        $this->acquireUpdateLock();
 
-            $this->assertSame(1, $tester->execute(['--skip-download' => true]));
-            $this->assertStringContainsString('Cannot update without a recorded installed version.', $tester->getDisplay());
-            $this->assertFalse($operator->isLocked());
-        } finally {
-            fclose($lock);
+        $this->assertUpdateRejected('Another core update');
 
-            $app->useStoragePath($storage);
+        self::assertTrue($this->operator->isLocked());
+    }
 
-            app('files')->deleteDirectory($directory);
+    /**
+     * 만료된 작업을 복구한 뒤에만 새 업데이트의 버전 검증을 진행한다.
+     */
+    public function test_expired_update_requires_explicit_recovery_before_retry(): void
+    {
+        $this->startExpiredUpdate();
+
+        $this->assertUpdateRejected('xe:operation:status');
+        self::assertTrue($this->operator->isLocked());
+
+        $this->resetCurrentOperation();
+        self::assertFalse($this->operator->isLocked());
+
+        $this->assertUpdateRejected(
+            '--skip-download requires',
+            version: '99.0.0',
+        );
+        $this->assertUpdateRejected('Cannot update without a recorded installed version.');
+        self::assertFalse($this->operator->isLocked());
+    }
+
+    /**
+     * vendor 교체 도중 작업자가 종료된 상태를 만든다.
+     */
+    private function interruptVendorSwap(): void
+    {
+        $this->startVendorSwap();
+        $this->stopWorker();
+    }
+
+    /**
+     * 기존 vendor를 백업하고 새 vendor를 적용하기 직전의 파일 배치를 만든다.
+     */
+    private function startVendorSwap(): void
+    {
+        $this->operator->setCoreMode();
+        $this->startWorker();
+        $this->acquireUpdateLock();
+
+        // 기존 vendor를 옮긴 직후, 새 vendor를 적용하기 전의 상태다.
+        $workspace = $this->operationDirectory.'/update-'.$this->operator->getId();
+
+        mkdir($workspace);
+        mkdir($this->projectPath.'/vendor-old');
+        mkdir($this->projectPath.'/vendor-new');
+
+        file_put_contents($this->projectPath.'/vendor-old/autoload.php', 'original loader');
+        file_put_contents($this->projectPath.'/composer.lock', 'new lock');
+        file_put_contents($workspace.'/previous.lock', 'original lock');
+    }
+
+    /**
+     * 만료된 작업 기록만 남기고 작업자 잠금을 해제한다.
+     */
+    private function startExpiredUpdate(): void
+    {
+        $this->operator->setCoreMode()->expiresAt('2000-01-01 00:00:00');
+        $this->startWorker();
+        $this->stopWorker();
+    }
+
+    /**
+     * 프로세스 잠금을 유지한 채 작업 상태를 잠근다.
+     */
+    private function startWorker(): void
+    {
+        $this->workerLease = $this->operator->startProcess();
+        $this->operator->lock();
+    }
+
+    /**
+     * 격리된 테스트 프로젝트의 코어 업데이트 잠금 경로를 반환한다.
+     */
+    private function updateLockPath(): string
+    {
+        return $this->operationDirectory.'/core-update.lock';
+    }
+
+    /**
+     * 현재 작업 ID를 기록하고 배타적 업데이트 잠금을 유지한다.
+     */
+    private function acquireUpdateLock(): void
+    {
+        $this->updateLock = fopen($this->updateLockPath(), 'w+');
+        self::assertTrue(flock($this->updateLock, LOCK_EX | LOCK_NB));
+
+        fwrite($this->updateLock, $this->operator->getId());
+        fflush($this->updateLock);
+    }
+
+    /**
+     * 작업 기록은 그대로 두고 작업자가 보유한 파일 잠금만 해제한다.
+     */
+    private function stopWorker(): void
+    {
+        foreach ([$this->workerLease, $this->updateLock] as $handle) {
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
         }
+
+        $this->workerLease = null;
+        $this->updateLock = null;
+    }
+
+    /**
+     * @param  class-string<\Illuminate\Console\Command>  $class
+     */
+    private function command(string $class): CommandTester
+    {
+        $command = $this->app->make($class);
+        $command->setLaravel($this->app);
+
+        return new CommandTester($command);
+    }
+
+    /**
+     * 현재 소유자 ID로 확인 질문을 생략하고 복구 명령을 실행한다.
+     */
+    private function resetCurrentOperation(): void
+    {
+        $tester = $this->command(OperationResetCommand::class);
+
+        $exitCode = $tester->execute([
+            'id' => $this->operator->getId(),
+            '--force' => true,
+        ]);
+
+        self::assertSame(0, $exitCode, $tester->getDisplay());
+    }
+
+    /**
+     * 실제 파일 교체 전에 업데이트가 지정한 사유로 거부되는지 확인한다.
+     */
+    private function assertUpdateRejected(string $message, ?string $version = null): void
+    {
+        $tester = $this->command(XeUpdateCommand::class);
+
+        // 버전 검증에서 중단해 실제 프로젝트와 DB를 변경하지 않는다.
+        $exitCode = $tester->execute([
+            'version' => $version,
+            '--skip-download' => true,
+        ]);
+
+        self::assertSame(1, $exitCode);
+        self::assertStringContainsString($message, $tester->getDisplay());
     }
 }

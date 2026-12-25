@@ -31,28 +31,37 @@ use Xpressengine\Support\LogMasker;
  * @link        https://www.xpressengine.com/
  */
 #[Signature('xe:operation:reset {id? : Expected current operation ID} {--force : Skip confirmation only, never safety checks}')]
-#[Description('Archive and recover an ended failed or expired operation without restarting it')]
+#[Description('Archive and recover a failed, expired or interrupted operation without restarting it')]
 final class OperationResetCommand extends Command
 {
+    /**
+     * 작업 소유자와 복구 가능 여부를 확인한 뒤 상태를 백업하고 잠금을 해제한다.
+     */
     public function handle(Operator $operator): int
     {
         $status = $operator->status();
         $id = $this->argument('id') ?? $status['id'];
 
-        if (! $status['recoverable'] || $id !== $status['id']) {
-            $this->error($id !== $status['id'] ? 'The operation owner changed. Refresh status.' : $status['recovery_reason']);
+        if ($id !== $status['id']) {
+            $this->error(
+                'The operation owner changed. Refresh status.',
+            );
 
             return self::FAILURE;
         }
 
-        if (
-            ! $this->option('force')
-            && (
-                ! $this->input->isInteractive()
-                || ! $this->confirm('Archive and unlock operation '.$id.'? This does not restart it.')
-            )
-        ) {
-            $this->warn('Recovery canceled. State was not changed. Use --force only to skip this confirmation.');
+        if (! $status['recoverable']) {
+            $this->error(
+                $status['recovery_reason'],
+            );
+
+            return self::FAILURE;
+        }
+
+        if (! $this->option('force') && ! $this->confirmRecovery($id)) {
+            $this->warn(
+                'Recovery canceled. State was not changed. Use --force only to skip this confirmation.',
+            );
 
             return self::FAILURE;
         }
@@ -60,14 +69,35 @@ final class OperationResetCommand extends Command
         try {
             $backup = $operator->recover($id);
         } catch (Throwable $e) {
-            $this->error(LogMasker::mask($e->getMessage()));
+            $this->error(
+                LogMasker::mask($e->getMessage()),
+            );
 
             return self::FAILURE;
         }
 
-        $this->info('Recovered without restarting. Original state backup: '.$backup);
-        $this->line('The original log is unchanged. Review the cause and existing update resume requirements before retrying.');
+        $this->info(
+            'Recovered without restarting. Original state backup: '.$backup,
+        );
+
+        $this->line(
+            'The original log is unchanged. Review the cause and existing update resume requirements before retrying.',
+        );
 
         return self::SUCCESS;
+    }
+
+    /**
+     * 대화형 터미널에서만 복구 동의를 받는다.
+     */
+    private function confirmRecovery(string $id): bool
+    {
+        if (! $this->input->isInteractive()) {
+            return false;
+        }
+
+        return $this->confirm(
+            'Archive and unlock operation '.$id.'? This does not restart it.',
+        );
     }
 }

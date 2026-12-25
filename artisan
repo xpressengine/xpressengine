@@ -23,6 +23,11 @@ define('LARAVEL_START', microtime(true));
 |
 */
 
+// 코어 업데이트 중 vendor 교체가 중단되면 Composer 자동 로더를 불러오기 전에 기존 vendor 복구를 시도한다.
+if (! is_dir(__DIR__.'/vendor') && is_dir(__DIR__.'/vendor-old')) {
+    require __DIR__.'/bootstrap/recover-vendor.php';
+}
+
 require __DIR__.'/vendor/autoload.php';
 
 $app = require_once __DIR__.'/bootstrap/app.php';
