@@ -48,40 +48,14 @@ final class PluginActivate extends PluginOperationCommand
      */
     public function handle(): int
     {
-        $plugins = $this->resolveActivationPlugins();
-
-        foreach ($plugins as $pluginId => $plugin) {
-            $this->activateResolvedPlugin($pluginId, $plugin);
+        foreach ($this->argument('plugin') as $pluginId) {
+            $this->activateResolvedPlugin(
+                $pluginId,
+                $this->pluginHandler->getPlugin($pluginId),
+            );
         }
 
         return self::SUCCESS;
-    }
-
-    /**
-     * 명령 인자로 전달된 플러그인 ID 목록을 조회한다.
-     *
-     * @throws Exception
-     * @throws Throwable
-     */
-    private function resolveActivationPlugins(): array
-    {
-        $pluginIds = $this->resolvePluginIdsInput();
-
-        $pluginCollection = $this->pluginHandler->getAllPlugins(
-            refresh: true,
-        );
-
-        return $pluginCollection->getList(
-            $pluginIds,
-        );
-    }
-
-    /**
-     * 활성화할 플러그인 ID 목록을 명령 인자에서 읽는다.
-     */
-    private function resolvePluginIdsInput(): array
-    {
-        return (array) $this->argument('plugin');
     }
 
     /**
@@ -106,7 +80,7 @@ final class PluginActivate extends PluginOperationCommand
 
         $this->components->task(
             "Activating {$pluginId}",
-            fn () => $this->pluginHandler->activatePlugin($plugin->getId()),
+            fn() => $this->pluginHandler->activatePlugin($plugin->getId()),
         );
     }
 }

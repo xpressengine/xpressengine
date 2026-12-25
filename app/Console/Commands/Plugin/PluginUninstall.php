@@ -19,6 +19,8 @@ use Illuminate\Support\Arr;
 use RuntimeException;
 use Throwable;
 use Xpressengine\Foundation\Operator;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGuard;
 use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
@@ -85,6 +87,15 @@ class PluginUninstall extends PluginOperationCommand
     public function handle(): int
     {
         $pluginPackages = $this->resolveUninstallPluginPackages();
+
+        // Check the whole request before --force can deactivate even the first plugin.
+        $guard = new PluginDependencyGuard(
+            new PluginDependencyGraph($this->pluginHandler->getPlugins()),
+        );
+
+        foreach ($pluginPackages as $package) {
+            $guard->assertCanUninstall($package['id']);
+        }
 
         $this->displayUninstallPluginPackages($pluginPackages);
         $this->warnPluginUninstallRisk();

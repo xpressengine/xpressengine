@@ -34,6 +34,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Http\Request;
 use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGuard;
+use Xpressengine\Plugin\Exceptions\PluginDependencyException;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Presenter\Presentable;
@@ -120,7 +123,7 @@ final class PluginManageController extends Controller
         if ($pluginEntity !== null) {
             XePresenter::share(
                 'dependencyGraph',
-                new \Xpressengine\Plugin\Dependencies\PluginDependencyGraph($pluginHandler->getPlugins()),
+                new PluginDependencyGraph($pluginHandler->getPlugins()),
             );
         }
 
@@ -169,7 +172,7 @@ final class PluginManageController extends Controller
         $unresolvedComponents = $handler->getUnresolvedComponents($pluginId);
         XePresenter::share(
             'dependencyGraph',
-            new \Xpressengine\Plugin\Dependencies\PluginDependencyGraph($handler->getPlugins()),
+            new PluginDependencyGraph($handler->getPlugins()),
         );
 
         return XePresenter::make('show', [
@@ -186,10 +189,7 @@ final class PluginManageController extends Controller
      */
     public function getActivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($request->pluginIds());
-
-        return api_render('manage.activate', ['plugins' => $plugins]);
+        return $this->confirmSelection($request, $handler, 'activate');
     }
 
     /**
@@ -207,6 +207,7 @@ final class PluginManageController extends Controller
         $plugins = $this->selectedPlugins($request, $handler);
 
         try {
+            $this->checkDependencies($handler, $plugins, 'activate');
             foreach ($plugins as $plugin) {
                 if (! $plugin->isActivated()) {
                     $handler->activatePlugin($plugin->getId());
@@ -231,10 +232,7 @@ final class PluginManageController extends Controller
      */
     public function getDeactivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($request->pluginIds());
-
-        return api_render('manage.deactivate', ['plugins' => $plugins]);
+        return $this->confirmSelection($request, $handler, 'deactivate');
     }
 
     /**
@@ -279,10 +277,7 @@ final class PluginManageController extends Controller
      */
     public function getDelete(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($request->pluginIds());
-
-        return api_render('manage.delete', ['plugins' => $plugins]);
+        return $this->confirmSelection($request, $handler, 'delete');
     }
 
     /**
@@ -294,6 +289,12 @@ final class PluginManageController extends Controller
     public function delete(PluginSelectionRequest $request, PluginHandler $handler)
     {
         $plugins = $this->selectedPlugins($request, $handler);
+
+        try {
+            $this->checkDependencies($handler, $plugins, 'delete');
+        } catch (PluginDependencyException $e) {
+            throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
+        }
 
         $this->runArtisanOperation($this->operator->setPluginMode(false), 'plugin:uninstall', [
             'plugin' => array_keys($plugins),
@@ -693,8 +694,37 @@ final class PluginManageController extends Controller
         ];
     }
 
-    private function selectedPlugins(PluginSelectionRequest $request, PluginHandler $handler): array
+    private function confirmSelection(PluginConfirmationRequest $request, PluginHandler $handler, string $operation)
     {
+        $plugins = $this->selectedPlugins($request, $handler);
+        $dependencyError = null;
+        try {
+            $this->checkDependencies($handler, $plugins, $operation);
+        } catch (PluginDependencyException $e) {
+            $dependencyError = $e->getMessage();
+        }
+
+        return api_render('manage.'.$operation, compact('plugins', 'dependencyError'));
+    }
+
+    private function checkDependencies(PluginHandler $handler, array $plugins, string $operation): void
+    {
+        $guard = new PluginDependencyGuard(new PluginDependencyGraph($handler->getPlugins()));
+        foreach ($plugins as $id => $plugin) {
+            if ($operation === 'delete') {
+                $guard->assertCanUninstall($id);
+            } elseif ($operation === 'activate' && ! $plugin->isActivated()) {
+                $guard->assertCanActivate($id);
+            } elseif ($operation === 'deactivate' && $plugin->isActivated()) {
+                $guard->assertCanDeactivate($id);
+            }
+        }
+    }
+
+    private function selectedPlugins(
+        PluginSelectionRequest|PluginConfirmationRequest $request,
+        PluginHandler $handler,
+    ): array {
         $pluginIds = $request->pluginIds();
         $plugins = $handler->getAllPlugins(true)->getList($pluginIds);
 

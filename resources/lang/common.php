@@ -2323,6 +2323,30 @@ return [
         'ko' => '플러그인을 껐습니다.',
         'en' => 'Plugin deactivated.',
     ],
+    'pluginActivationBlocked' => [
+        'ko' => ':plugin 플러그인을 켤 수 없습니다.',
+        'en' => 'Cannot activate :plugin.',
+    ],
+    'installRequiredPlugins' => [
+        'ko' => '다음 플러그인을 설치하세요: :missing.',
+        'en' => 'Install :missing.',
+    ],
+    'updateRequiredPlugins' => [
+        'ko' => '다음 플러그인을 요구 버전에 맞게 업데이트하세요: :updates.',
+        'en' => 'Update :updates.',
+    ],
+    'activateRequiredPlugins' => [
+        'ko' => '다음 플러그인을 먼저 켜세요: :inactive.',
+        'en' => 'Activate :inactive.',
+    ],
+    'pluginDeactivationBlocked' => [
+        'ko' => ':plugin 플러그인을 끌 수 없습니다. 다음 플러그인을 먼저 끄세요: :dependent.',
+        'en' => 'Cannot deactivate :plugin. Deactivate :dependent first.',
+    ],
+    'pluginUninstallBlocked' => [
+        'ko' => ':plugin 플러그인을 삭제할 수 없습니다. 다음 플러그인을 먼저 끄세요: :dependent.',
+        'en' => 'Cannot uninstall :plugin. Deactivate :dependent first.',
+    ],
     'confirmActivatePlugin' => [
         'ko' => '플러그인을 활성화하시겠습니까?',
         'en' => 'Do you want to activate the plugin?',

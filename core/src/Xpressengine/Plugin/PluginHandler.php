@@ -23,12 +23,13 @@ use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 use Xpressengine\Plugin\Constants\PluginFiles;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGuard;
 use Xpressengine\Plugin\Exceptions\CannotDeleteActivatedPluginException;
 use Xpressengine\Plugin\Exceptions\PluginActivationFailedException;
 use Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException;
 use Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException;
 use Xpressengine\Plugin\Exceptions\PluginDeactivationFailedException;
-use Xpressengine\Plugin\Exceptions\PluginDependencyException;
 use Xpressengine\Plugin\Exceptions\PluginNotFoundException;
 use Xpressengine\Support\Archive\ZipArchiveExtractor;
 use Xpressengine\Support\Archive\ZipExtractionPolicy;
@@ -129,6 +130,8 @@ class PluginHandler
             throw new PluginAlreadyActivatedException();
         }
 
+        $this->dependencyGuard()->assertCanActivate($pluginId);
+
         $installedVersion = $entity->getInstalledVersion();
 
         $entity->getObject();
@@ -158,15 +161,7 @@ class PluginHandler
             throw new PluginAlreadyDeactivatedException();
         }
 
-        $activatedPlugins = $this->getActivatedPlugins();
-
-        foreach ($activatedPlugins as $activatedPlugin) {
-            $dependencies = $this->getDependencies($activatedPlugin);
-
-            if (in_array($pluginId, $dependencies)) {
-                throw new PluginDependencyException();
-            }
-        }
+        $this->dependencyGuard()->assertCanDeactivate($pluginId);
 
         $installedVersion = $pluginEntity->getInstalledVersion();
 
@@ -188,30 +183,25 @@ class PluginHandler
 
     public function getDependencies(PluginEntity $entity)
     {
-        $dependencies = $entity->getMetaData('require');
+        $plugins = $this->getPlugins();
+        $pluginId = $entity->getId();
+        $graph = new PluginDependencyGraph(
+            $plugins->get($pluginId) === $entity
+                ? $plugins
+                : [...$plugins, $entity],
+        );
 
-        if ($dependencies === null) {
-            $dependencies = [];
-        }
+        $dependencies = [];
 
-        $collection = $this->getPlugins();
-        $dependencyPlugins = [];
+        foreach ($graph->requirements($pluginId) as $dependencyId => $_) {
+            $dependency = $plugins->get($dependencyId);
 
-        foreach ($dependencies as $dependency => $version) {
-            if ($this->isPlatformDependency($dependency)) {
-                continue;
-            }
-
-            [, $id] = explode('/', $dependency, 2);
-
-            $entity = $collection->get($id);
-
-            if ($entity !== null && $entity->getName() === $dependency) {
-                $dependencyPlugins[$id] = $entity;
+            if ($dependency !== null) {
+                $dependencies[$dependencyId] = $dependency;
             }
         }
 
-        return $dependencyPlugins;
+        return $dependencies;
     }
 
     public function updatePlugin(string $pluginId, bool $updateStatus = true)
@@ -247,6 +237,8 @@ class PluginHandler
     public function uninstallPlugin($pluginId)
     {
         $entity = $this->getPlugin($pluginId);
+
+        $this->dependencyGuard()->assertCanUninstall($pluginId);
 
         if ($entity->getStatus() === static::STATUS_ACTIVATED) {
             throw new CannotDeleteActivatedPluginException();
@@ -524,11 +516,11 @@ class PluginHandler
         return $this->application->make('files');
     }
 
-    private function isPlatformDependency(string $dependency): bool
+    private function dependencyGuard(): PluginDependencyGuard
     {
-        return in_array($dependency, ['php', 'php-64bit', 'hhvm'], true)
-            || 0 === stripos($dependency, 'ext-')
-            || 0 === stripos($dependency, 'lib-');
+        return new PluginDependencyGuard(
+            new PluginDependencyGraph($this->getPlugins()),
+        );
     }
 
     private function registerViewNamespace(PluginEntity $entity)

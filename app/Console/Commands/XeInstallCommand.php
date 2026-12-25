@@ -122,15 +122,15 @@ final class XeInstallCommand extends Command
      * @var array
      */
     protected $basePlugins = [
-        'board',
-        'together',
-        'claim',
         'ckeditor',
         'comment',
+        'board',
+        'banner',
+        'together',
+        'claim',
         'page',
         'news_client',
         'widget_page',
-        'banner',
     ];
 
     /**
@@ -209,16 +209,22 @@ final class XeInstallCommand extends Command
         $this->noInteraction = ! $this->input->isInteractive()
             || ($this->input->hasOption(self::OPTION_NO_INTERACTION) && $this->option(self::OPTION_NO_INTERACTION));
 
-        $this->defaultInfos = $this->loadInstallConfig($this->option(self::OPTION_CONFIG));
+        $this->defaultInfos = $this->loadInstallConfig(
+            $this->option(self::OPTION_CONFIG),
+        );
 
         try {
             $this->runInstallation();
 
-            $this->components->info('Install was completed successfully.');
+            $this->components->info(
+                'Install was completed successfully.',
+            );
 
             return self::SUCCESS;
         } catch (Throwable $e) {
-            $this->components->error('Install fail!! Try again.');
+            $this->components->error(
+                'Install fail!! Try again.',
+            );
 
             $note = [
                 'Check point for reinstall:',
@@ -246,37 +252,43 @@ final class XeInstallCommand extends Command
     {
         $this->runInstallationSection(
             title: '[Check the system requirement]',
-            callback: fn () => $this->stepRequirement(),
+            callback: fn() => $this->stepRequirement(),
         );
+
         $this->runInstallationSection(
             title: '[Setup Database]',
-            callback: fn () => $this->stepDB(),
+            callback: fn() => $this->stepDB(),
         );
+
         $this->runInstallationSection(
             title: '[Setup Site]',
-            callback: fn () => $this->stepSiteInfo(),
+            callback: fn() => $this->stepSiteInfo(),
         );
+
         $this->runInstallationSection(
             title: '[Base Framework load]',
-            callback: fn () => $this->installFramework(),
+            callback: fn() => $this->installFramework(),
         );
+
         $this->runInstallationSection(
             title: '[Setup Admin information]',
-            callback: fn () => $this->stepAdmin(),
+            callback: fn() => $this->stepAdmin(),
         );
+
         $this->runInstallationSection(
             title: '[Initialize core]',
-            callback: fn () => $this->initializeCore(),
+            callback: fn() => $this->initializeCore(),
         );
+
         $this->runInstallationSection(
             title: '[Disable debug mode]',
-            callback: fn () => $this->disableDebugMode(),
+            callback: fn() => $this->disableDebugMode(),
         );
 
         if (! windows_os()) {
             $this->runInstallationSection(
                 title: '[Setup Directory Permission]',
-                callback: fn () => $this->stepDirPermission(),
+                callback: fn() => $this->stepDirPermission(),
             );
         }
 
@@ -284,11 +296,11 @@ final class XeInstallCommand extends Command
 
         $this->runInstallationSection(
             title: '[Clear installation cache]',
-            callback: fn () => $this->clearInstallationCaches(),
+            callback: fn() => $this->clearInstallationCaches(),
         );
         $this->runInstallationSection(
             title: '[Mark installation complete]',
-            callback: fn () => $this->writeInstallationMarker(),
+            callback: fn() => $this->writeInstallationMarker(),
         );
     }
 
@@ -320,7 +332,10 @@ final class XeInstallCommand extends Command
         $extensionAvailability = [];
 
         foreach ($extensions as $extension) {
-            $extensionAvailability[$extension] = extension_loaded($extension);
+            $extensionAvailability[$extension] = extension_loaded(
+                $extension,
+            );
+
             $this->output->write("- check {$extension} extension: ");
 
             if ($extensionAvailability[$extension]) {
@@ -554,11 +569,11 @@ final class XeInstallCommand extends Command
         #[SensitiveParameter] $default = null,
     ) {
         $keepCurrent = filled($default) && $this->prompt(
-            new ConfirmationQuestion(
-                "Keep current {$question}?",
-                true,
-            ),
-        );
+                new ConfirmationQuestion(
+                    "Keep current {$question}?",
+                    true,
+                ),
+            );
 
         if ($keepCurrent) {
             return $default;
@@ -810,11 +825,16 @@ final class XeInstallCommand extends Command
 
     private function askSetting($key, $question)
     {
-        $default = data_get($this->defaultInfos, $key);
-        $answer = $this->askValidation($question, $default, fn ($value) => $this->validateSetting(
+        $default = data_get(
+            $this->defaultInfos,
+            $key,
+        );
+
+        $answer = $this->askValidation($question, $default, fn($value) => $this->validateSetting(
             $key,
             $value,
         ));
+
         data_set(
             $this->defaultInfos,
             $key,
@@ -949,10 +969,10 @@ final class XeInstallCommand extends Command
     private function resolveChoiceDefault(mixed $configuredValue, array $choices, string $fallback): string
     {
         $validChoice = is_string($configuredValue) && in_array(
-            $configuredValue,
-            $choices,
-            strict: true,
-        );
+                $configuredValue,
+                $choices,
+                strict: true,
+            );
 
         if ($validChoice) {
             return $configuredValue;
@@ -1082,12 +1102,19 @@ final class XeInstallCommand extends Command
     ): void {
         $configDirectory = $this->resolveConfigDirectory();
         $configFilePath = "{$configDirectory}/{$key}.php";
-        $this->ensureDirectoryExists($configDirectory);
+
+        $this->ensureDirectoryExists(
+            $configDirectory,
+        );
+
         $this->writeFileOrFail(
             $configFilePath,
             $this->buildConfigFileContents($configData),
         );
-        $this->invalidateCachedConfigFile($configFilePath);
+
+        $this->invalidateCachedConfigFile(
+            $configFilePath,
+        );
     }
 
     /**
@@ -1259,7 +1286,9 @@ final class XeInstallCommand extends Command
     private function applicationEncryptionKey()
     {
         if (! $this->appKey) {
-            $this->appKey = $this->generateApplicationEncryptionKey($this->laravel->make('config')->get('app.cipher'));
+            $this->appKey = $this->generateApplicationEncryptionKey(
+                $this->laravel->make('config')->get('app.cipher'),
+            );
         }
 
         return $this->appKey;
@@ -1268,10 +1297,10 @@ final class XeInstallCommand extends Command
     /**
      * 임의의 암호화 키를 생성한다.
      *
-     * @see \Illuminate\Foundation\Console\KeyGenerateCommand
-     *
      * @param  string  $cipher  암호화 알고리즘
      * @return string
+     * @see \Illuminate\Foundation\Console\KeyGenerateCommand
+     *
      */
     private function generateApplicationEncryptionKey($cipher)
     {
@@ -1531,7 +1560,7 @@ final class XeInstallCommand extends Command
         return $this->askValidation(
             $label,
             $defaultPermission,
-            fn ($permission) => $this->validateSetting('directory.permission', $permission),
+            fn($permission) => $this->validateSetting('directory.permission', $permission),
         );
     }
 

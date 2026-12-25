@@ -1,6 +1,8 @@
 @php
+    use Xpressengine\Plugin\PluginEntity;
+
     /**
-     * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
+     * @var iterable<PluginEntity> $plugins
      * @var 'activate'|'deactivate'|'delete' $operation
      * @var string $submitRoute
      */
@@ -10,6 +12,23 @@
     $isActivate = $operation === 'activate';
 @endphp
 
+@if (!empty($dependencyError))
+    @include('common._modalHeader', [
+        'modalTitle' => xe_trans('xe::plugin').' '.$actionLabel,
+    ])
+    <div class="xe-modal-body">
+        <div class="xe-plugin-blockers" role="alert">
+            @foreach (explode("\n", $dependencyError) as $reason)
+                <div>{{ $reason }}</div>
+            @endforeach
+        </div>
+    </div>
+    <div class="xe-modal-footer">
+        <button type="button" class="xe-btn xe-btn-secondary" data-dismiss="xe-modal">
+            {{ xe_trans('xe::close') }}
+        </button>
+    </div>
+@else
 <form
         action="{{ route($submitRoute) }}"
         method="post"
@@ -89,3 +108,4 @@
 
     @include('common._modalFooter', ['submitLabel' => $actionLabel])
 </form>
+@endif

@@ -92,7 +92,7 @@ abstract class PluginSandboxTestCase extends TestCase
         $this->writer->addRequire('vendor/retained', '3.0')->write();
     }
 
-    protected function createPluginFixture(string $id): void
+    protected function createPluginFixture(string $id, array $require = []): void
     {
         $path = plugins_path($id);
         mkdir($path);
@@ -100,6 +100,7 @@ abstract class PluginSandboxTestCase extends TestCase
         file_put_contents($path.'/composer.json', json_encode([
             'name' => 'vendor/'.$id,
             'version' => '1.0',
+            'require' => (object) $require,
         ], JSON_THROW_ON_ERROR));
         file_put_contents(
             $path.'/plugin.php',
