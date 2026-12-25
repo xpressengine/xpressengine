@@ -134,21 +134,25 @@ final class ComposerTransportAdmissionTest extends TestCase
         $root = sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8));
         $files = new Filesystem();
 
-        foreach ([
-            'storage/app',
-            'plugins',
-            'vendor/composer',
-            'config',
-        ] as $directory) {
+        foreach (
+            [
+                'storage/app',
+                'plugins',
+                'vendor/composer',
+                'config',
+            ] as $directory
+        ) {
             $files->makeDirectory($root.'/'.$directory, 0700, true);
         }
 
-        foreach ([
-            'storage/app/composer.plugins.json',
-            'storage/app/operations.json',
-            'composer.lock',
-            'vendor/composer/installed.json',
-        ] as $file) {
+        foreach (
+            [
+                'storage/app/composer.plugins.json',
+                'storage/app/operations.json',
+                'composer.lock',
+                'vendor/composer/installed.json',
+            ] as $file
+        ) {
             $files->put($root.'/'.$file, '{}');
         }
 
@@ -160,8 +164,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         $this->app->useStoragePath($root.'/storage');
         $this->app->useConfigPath($root.'/config');
 
-        $runner = new class() extends Command
-        {
+        $runner = new class() extends Command {
             use RunsComposer;
 
             protected $signature = 'test:composer-transport';
@@ -259,19 +262,21 @@ final class ComposerTransportAdmissionTest extends TestCase
             ['collection' => 'extension'],
             1,
             6,
-        )->andReturn((object) [
-            'items' => (object) [
-                'data' => [],
-                'total' => 0,
-                'per_page' => 6,
-                'current_page' => 1,
-            ],
-            'counts' => (object) [
-                'free' => 0,
-                'charge' => 0,
-                'mySite' => 0,
-            ],
-        ]);
+        )->andReturn(
+            (object)[
+                'items' => (object)[
+                    'data' => [],
+                    'total' => 0,
+                    'per_page' => 6,
+                    'current_page' => 1,
+                ],
+                'counts' => (object)[
+                    'free' => 0,
+                    'charge' => 0,
+                    'mySite' => 0,
+                ],
+            ]
+        );
         $provider->shouldNotReceive('sync');
 
         $presentable = Mockery::mock(Presentable::class);
@@ -367,12 +372,14 @@ final class ComposerTransportAdmissionTest extends TestCase
 
         $this->previousApp = Container::getInstance();
         $this->previousFacadeApp = Facade::getFacadeApplication();
+
         $this->app = new Application(dirname(__DIR__, 2));
         $this->app->instance('config', new Repository([
             'app' => [
                 'env' => 'testing',
             ],
         ]));
+
         Facade::setFacadeApplication($this->app);
         XePresenter::swap(Mockery::mock(Presenter::class));
 
@@ -381,11 +388,15 @@ final class ComposerTransportAdmissionTest extends TestCase
         }
 
         $routes = new RouteCollection();
-        $routes->add((new Route(
-            'GET',
-            '/plugins/install',
-            [],
-        ))->name('settings.plugins.install.items'));
+
+        $routes->add(
+            (new Route(
+                'GET',
+                '/plugins/install',
+                [],
+            ))->name('settings.plugins.install.items')
+        );
+
         $this->app->instance(
             'url',
             new UrlGenerator($routes, Request::create('http://localhost')),
