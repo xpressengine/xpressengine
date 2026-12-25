@@ -117,7 +117,7 @@ final class XeInstallCommand extends Command
     protected $laravel;
 
     /**
-     * The plugins for activate after install.
+     * 설치 후 활성화할 기본 플러그인 목록.
      *
      * @var array
      */
@@ -134,21 +134,21 @@ final class XeInstallCommand extends Command
     ];
 
     /**
-     * The list of class for migration.
+     * 설치와 초기화에서 공유하는 마이그레이션 인스턴스.
      *
      * @var array
      */
     protected $migrations = [];
 
     /**
-     * The key for the application.
+     * 애플리케이션 암호화 키.
      *
      * @var string
      */
     protected $appKey;
 
     /**
-     * Default information.
+     * 설치 설정 기본값.
      *
      * @var array
      */
@@ -177,7 +177,7 @@ final class XeInstallCommand extends Command
     ];
 
     /**
-     * Indicates if interaction is disabled.
+     * 사용자 입력 없이 설치할지 여부.
      *
      * @var bool
      */
@@ -189,7 +189,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Execute the console command
+     * 설치 명령을 실행한다.
      *
      * @throws Exception
      */
@@ -201,11 +201,7 @@ final class XeInstallCommand extends Command
             return self::FAILURE;
         }
 
-        // cache 가 활성화 되어있는 경우, 한번 읽은 파일은 한번의 요청처리 과정중
-        // 해당 파일을 변경하더라도 새로 읽지 않고 cache 된 파일내용을 이용하게 됨
-        // 설치 과정중 config 파일들이 생성된 후 오류 발생시 config 파일들이 남게 되고,
-        // 이 상태에서 재시도시 이전 파일이 읽혀지게되어 내용을 변경하였더라도 반영이 되지 않음
-        // cache disable 로 인해 성능이슈가 발생한다면 생성되었던 파일을 지우는 방식으로 변경
+        // 재설치 시 이전 설정 파일을 읽지 않도록 OPcache를 끈다.
         ini_set('opcache.enable', '0');
 
         $defaults = $this->defaultInfos;
@@ -241,32 +237,63 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Do process.
+     * 설치 단계를 순서대로 실행한다.
      *
      * @return void
      * @throws Exception
      */
     protected function runInstallation()
     {
-        $this->runInstallationSection(title: '[Check the system requirement]', callback: fn () => $this->stepRequirement());
-        $this->runInstallationSection(title: '[Setup Database]', callback: fn () => $this->stepDB());
-        $this->runInstallationSection(title: '[Setup Site]', callback: fn () => $this->stepSiteInfo());
-        $this->runInstallationSection(title: '[Base Framework load]', callback: fn () => $this->installFramework());
-        $this->runInstallationSection(title: '[Setup Admin information]', callback: fn () => $this->stepAdmin());
-        $this->runInstallationSection(title: '[Initialize core]', callback: fn () => $this->initializeCore());
-        $this->runInstallationSection(title: '[Disable debug mode]', callback: fn () => $this->disableDebugMode());
+        $this->runInstallationSection(
+            title: '[Check the system requirement]',
+            callback: fn () => $this->stepRequirement(),
+        );
+        $this->runInstallationSection(
+            title: '[Setup Database]',
+            callback: fn () => $this->stepDB(),
+        );
+        $this->runInstallationSection(
+            title: '[Setup Site]',
+            callback: fn () => $this->stepSiteInfo(),
+        );
+        $this->runInstallationSection(
+            title: '[Base Framework load]',
+            callback: fn () => $this->installFramework(),
+        );
+        $this->runInstallationSection(
+            title: '[Setup Admin information]',
+            callback: fn () => $this->stepAdmin(),
+        );
+        $this->runInstallationSection(
+            title: '[Initialize core]',
+            callback: fn () => $this->initializeCore(),
+        );
+        $this->runInstallationSection(
+            title: '[Disable debug mode]',
+            callback: fn () => $this->disableDebugMode(),
+        );
 
         if (! windows_os()) {
-            $this->runInstallationSection(title: '[Setup Directory Permission]', callback: fn () => $this->stepDirPermission());
+            $this->runInstallationSection(
+                title: '[Setup Directory Permission]',
+                callback: fn () => $this->stepDirPermission(),
+            );
         }
 
         $this->stepAgreeCollectEnv();
-        $this->runInstallationSection(title: '[Clear installation cache]', callback: fn () => $this->clearInstallationCaches());
-        $this->runInstallationSection(title: '[Mark installation complete]', callback: fn () => $this->writeInstallationMarker());
+
+        $this->runInstallationSection(
+            title: '[Clear installation cache]',
+            callback: fn () => $this->clearInstallationCaches(),
+        );
+        $this->runInstallationSection(
+            title: '[Mark installation complete]',
+            callback: fn () => $this->writeInstallationMarker(),
+        );
     }
 
     /**
-     * Check requirement.
+     * 설치 요구 사항을 확인한다.
      *
      * @return void
      * @throws Exception
@@ -274,7 +301,9 @@ final class XeInstallCommand extends Command
     protected function stepRequirement()
     {
         if (PHP_VERSION_ID < 80_300) {
-            throw new RuntimeException('PHP 8.3 or later is required.');
+            throw new RuntimeException(
+                'PHP 8.3 or later is required.',
+            );
         }
 
         $extensions = [
@@ -303,8 +332,16 @@ final class XeInstallCommand extends Command
 
         $this->output->newLine();
 
-        if (in_array(false, $extensionAvailability, true)) {
-            throw new RuntimeException('PHP extension is not ready! Please check php extensions. And retry install.');
+        $hasMissingExtension = in_array(
+            false,
+            $extensionAvailability,
+            true,
+        );
+
+        if ($hasMissingExtension) {
+            throw new RuntimeException(
+                'PHP extension is not ready! Please check php extensions. And retry install.',
+            );
         }
 
         $this->runDoctorPreflight(
@@ -319,7 +356,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Set database connect information.
+     * 데이터베이스 연결 정보를 설정한다.
      *
      * @return void
      * @throws Exception
@@ -343,28 +380,29 @@ final class XeInstallCommand extends Command
         }
 
         if (! $this->noInteraction) {
-            $this->askSetting('database.prefix', 'Table Prefix');
+            $this->askSetting(
+                'database.prefix',
+                'Table Prefix',
+            );
         }
 
         $this->writeDatabaseConfig($this->defaultInfos['database']);
     }
 
     /**
-     * Set site information.
+     * 사이트 정보를 설정한다.
      *
      * @return void
      */
     protected function stepSiteInfo()
     {
-        // get site info
         $this->collectSiteConfig();
 
-        // set site info
         $this->writeSiteConfigurationFiles($this->defaultInfos['site']);
     }
 
     /**
-     * Set administrator information.
+     * 관리자 정보를 설정한다.
      *
      * @return void
      * @throws Exception
@@ -389,7 +427,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Set permission to directory.
+     * 디렉터리 권한을 설정한다.
      *
      * @return void
      */
@@ -421,7 +459,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Confirm collecting to environment and set.
+     * 설치 환경 정보 수집 동의 여부를 저장한다.
      *
      * @return void
      */
@@ -442,11 +480,12 @@ final class XeInstallCommand extends Command
             'Do you agree to collect your system environmental information?',
             'yes',
             function ($value) {
-                if (! in_array($value, [
-                    'yes',
-                    'no',
-                ])) {
-                    throw new Exception('Input only yes or no.');
+                $validAnswer = in_array($value, ['yes', 'no']);
+
+                if (! $validAnswer) {
+                    throw new Exception(
+                        'Input only yes or no.',
+                    );
                 }
 
                 return $value === 'yes';
@@ -459,7 +498,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Install framework
+     * 프레임워크를 설치한다.
      *
      * @return void
      * @throws Exception
@@ -469,32 +508,25 @@ final class XeInstallCommand extends Command
     {
         $this->line('Base Framework is loading...');
 
-        // reboot for load config
-        $this->bootstrapFramework();
+        // 마이그레이션에 새 설치 설정을 반영한다.
+        $app = $this->bootstrapFramework();
+        $this->runCoreMigrations($app);
 
-        // migration
-        // 각 패키지마다 필요한 database table을 생성하고, seeding
-        // 필요한 directory와 file을 생성한다.
-        $this->runCoreMigrations();
-
-        // plugin 설치를 위해 core service 를 load 하기 위한 reboot
-        // booting framework with xpressengine service providers
+        // 플러그인 설치에 필요한 XE 서비스를 불러온다.
         $this->bootstrapFramework(true);
 
-        // install and activate default plugins
         $this->activateBasePlugins();
 
-        // plugin 의 menu 생성 작업을 위한 reboot
-        // booting framework with xpressengine service providers
+        // 메뉴 생성 전에 활성 플러그인을 불러온다.
         $this->bootstrapFramework(true);
 
         $this->line("Base Framework is loaded\n");
     }
 
     /**
-     * Create administrator account and login.
+     * 관리자 계정을 만들고 로그인한다.
      *
-     * @param array $config config for account
+     * @param  array  $config  관리자 계정 설정
      * @return void
      * @throws Exception
      */
@@ -502,28 +534,33 @@ final class XeInstallCommand extends Command
     {
         $config = $this->normalizeAdministratorConfig($config);
         $admin = $this->createAdministratorAccount($config);
+
         $this->writeAdministratorMailConfig($config);
         $this->writeAdministratorAuthConfig($config);
         $this->loginAsAdministrator($admin);
     }
 
     /**
-     * Prompt the user for input but hide the answer from the console.
+     * 입력값을 콘솔에 표시하지 않는다.
      *
-     * @param string $question question
-     * @param bool $fallback fallback
-     * @param string $default default answer
+     * @param  string  $question  질문
+     * @param  bool  $fallback  입력을 숨길 수 없을 때 일반 입력을 허용할지 여부
+     * @param  string  $default  기본 응답
      * @return string
      */
     private function secretDefault(
         $question,
         $fallback = true,
-        #[SensitiveParameter] $default = null
+        #[SensitiveParameter] $default = null,
     ) {
-        if (filled($default) && $this->prompt(new ConfirmationQuestion(
-            "Keep current {$question}?",
-            true
-        ))) {
+        $keepCurrent = filled($default) && $this->prompt(
+            new ConfirmationQuestion(
+                "Keep current {$question}?",
+                true,
+            ),
+        );
+
+        if ($keepCurrent) {
             return $default;
         }
 
@@ -534,11 +571,11 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Prompt the user for input and validation the answer.
+     * 입력을 받고 검증한다.
      *
-     * @param string $question question
-     * @param string $default default answer
-     * @param callable|null $validator validator
+     * @param  string  $question  질문
+     * @param  string  $default  기본 응답
+     * @param  callable|null  $validator  응답 검증 함수
      * @return string
      */
     private function askValidation($question, $default = null, ?callable $validator = null)
@@ -562,7 +599,7 @@ final class XeInstallCommand extends Command
 
     private function validateAdminEmail(mixed $email): string
     {
-        $email = trim((string) $email);
+        $email = trim((string)$email);
         $validator = app('validator')->make(['email' => $email], [
             'email' => [
                 'required',
@@ -571,7 +608,9 @@ final class XeInstallCommand extends Command
         ]);
 
         if ($validator->fails()) {
-            throw new RuntimeException('Invalid Email address.');
+            throw new RuntimeException(
+                'Invalid Email address.',
+            );
         }
 
         return $email;
@@ -597,7 +636,10 @@ final class XeInstallCommand extends Command
             ],
         ];
 
-        $this->writeConfigFile(self::CONFIG_MAIL, $mailConfig);
+        $this->writeConfigFile(
+            self::CONFIG_MAIL,
+            $mailConfig,
+        );
     }
 
     private function writeAdministratorAuthConfig(#[SensitiveParameter] array $adminConfig): void
@@ -610,7 +652,10 @@ final class XeInstallCommand extends Command
             ],
         ];
 
-        $this->writeConfigFile(self::CONFIG_AUTH, $authConfig);
+        $this->writeConfigFile(
+            self::CONFIG_AUTH,
+            $authConfig,
+        );
     }
 
     private function loginAsAdministrator(Authenticatable $authenticatable): void
@@ -620,7 +665,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Use YAML as prompt defaults, or validate all settings before unattended installation.
+     * 대화형 설치는 YAML을 기본값으로 쓰고, 무인 설치는 모든 설정을 미리 검증한다.
      */
     private function loadInstallConfig($path): array
     {
@@ -634,7 +679,10 @@ final class XeInstallCommand extends Command
             return $installationSettings;
         }
 
-        $installationSettings = $this->readInstallSettings($path, $installationSettings);
+        $installationSettings = $this->readInstallSettings(
+            $path,
+            $installationSettings,
+        );
 
         if (! $this->noInteraction) {
             return $installationSettings;
@@ -644,7 +692,7 @@ final class XeInstallCommand extends Command
             foreach ($settings as $key => $value) {
                 $installationSettings[$section][$key] = $this->validateSetting(
                     "{$section}.{$key}",
-                    $value
+                    $value,
                 );
             }
         }
@@ -654,37 +702,47 @@ final class XeInstallCommand extends Command
 
     private function readInstallSettings(
         $path,
-        #[SensitiveParameter] array $installationSettings
+        #[SensitiveParameter] array $installationSettings,
     ): array {
         if (
             ! is_string($path)
             || ! is_file($path)
             || ! is_readable($path)
         ) {
-            throw new InvalidArgumentException('Provide a readable installation file with --config.');
+            throw new InvalidArgumentException(
+                'Provide a readable installation file with --config.',
+            );
         }
 
         try {
             $config = Yaml::parseFile($path);
         } catch (ParseException $e) {
-            // A YAML error may contain the source line, including a password.
-            throw new InvalidArgumentException('Invalid installation YAML at line '.$e->getParsedLine().'.');
+            // 비밀번호 노출을 막기 위해 YAML 오류의 줄 번호만 표시한다.
+            throw new InvalidArgumentException(
+                'Invalid installation YAML at line '.$e->getParsedLine().'.',
+            );
         }
 
         if (! is_array($config) || ! $config) {
-            throw new InvalidArgumentException('Expected installation settings in --config.');
+            throw new InvalidArgumentException(
+                'Expected installation settings in --config.',
+            );
         }
 
         foreach ($config as $section => $settings) {
             if (! isset($installationSettings[$section]) || ! is_array($settings)) {
-                throw new InvalidArgumentException('Expected database, site or admin settings in --config.');
+                throw new InvalidArgumentException(
+                    'Expected database, site or admin settings in --config.',
+                );
             }
 
             foreach ($settings as $key => $value) {
                 $validValue = $value === null || is_string($value) || is_int($value);
 
                 if (! array_key_exists($key, $installationSettings[$section]) || ! $validValue) {
-                    throw new InvalidArgumentException("Invalid setting in --config: {$section}.{$key}");
+                    throw new InvalidArgumentException(
+                        "Invalid setting in --config: {$section}.{$key}",
+                    );
                 }
 
                 $installationSettings[$section][$key] = $value;
@@ -692,32 +750,36 @@ final class XeInstallCommand extends Command
         }
 
         if (! isset($config['database']['port'])) {
-            $installationSettings['database']['port'] = $this->defaultDatabasePort($installationSettings['database']['driver']);
+            $installationSettings['database']['port'] = $this->defaultDatabasePort(
+                $installationSettings['database']['driver'],
+            );
         }
 
         return $installationSettings;
     }
 
     /**
-     * Validate a setting from either the YAML file or an interactive answer.
+     * YAML과 콘솔 입력에 같은 검증 규칙을 적용한다.
      */
     private function validateSetting(
         $key,
-        #[SensitiveParameter] $value
+        #[SensitiveParameter] $value,
     ) {
         if ($key === 'database.password') {
-            return (string) $value;
+            return (string)$value;
         }
 
-        if ($key !== 'database.port' && blank((string) $value)) {
-            throw new InvalidArgumentException("A value is required for {$key}.");
+        if ($key !== 'database.port' && blank((string)$value)) {
+            throw new InvalidArgumentException(
+                "A value is required for {$key}.",
+            );
         }
 
         try {
             $value = match ($key) {
                 'site.url' => $this->validateUrlInput($value),
                 'admin.email' => $this->validateAdminEmail($value),
-                'admin.password' => (string) $value,
+                'admin.password' => (string)$value,
                 'directory.permission' => $this->validateDirectoryPermission($value),
                 'database.port' => $this->validateDatabasePort($value),
                 'site.timezone' => $this->validateTimezone($value),
@@ -725,7 +787,10 @@ final class XeInstallCommand extends Command
                 default => $this->validateRequiredInput($value, $key),
             };
         } catch (RuntimeException $e) {
-            throw new InvalidArgumentException("Invalid value for {$key}.", previous: $e);
+            throw new InvalidArgumentException(
+                "Invalid value for {$key}.",
+                previous: $e,
+            );
         }
 
         $valid = match ($key) {
@@ -735,7 +800,9 @@ final class XeInstallCommand extends Command
         };
 
         if (! $valid) {
-            throw new InvalidArgumentException("Invalid value for {$key}.");
+            throw new InvalidArgumentException(
+                "Invalid value for {$key}.",
+            );
         }
 
         return $value;
@@ -746,25 +813,31 @@ final class XeInstallCommand extends Command
         $default = data_get($this->defaultInfos, $key);
         $answer = $this->askValidation($question, $default, fn ($value) => $this->validateSetting(
             $key,
-            $value
+            $value,
         ));
-        data_set($this->defaultInfos, $key, $answer);
+        data_set(
+            $this->defaultInfos,
+            $key,
+            $answer,
+        );
     }
 
     private function prompt(Question $question)
     {
         $answer = $this->output->askQuestion($question);
 
-        // Symfony can return a default on EOF and silently disable further questions.
+        // 입력이 끊기면 Symfony가 남은 질문에 기본값을 쓸 수 있다.
         if (! $this->input->isInteractive()) {
-            throw new MissingInputException('Installation cancelled.');
+            throw new MissingInputException(
+                'Installation cancelled.',
+            );
         }
 
         return $answer;
     }
 
     /**
-     * Get database connect information.
+     * 데이터베이스 연결 정보를 받는다.
      *
      * @return void
      */
@@ -791,38 +864,59 @@ final class XeInstallCommand extends Command
 
     private function promptDatabaseConnection(): void
     {
-        $this->components->twoColumnDetail('Database', 'Configuration');
+        $this->components->twoColumnDetail(
+            'Database',
+            'Configuration',
+        );
         $currentDriver = $this->defaultInfos['database']['driver'];
-        $driver = $this->prompt(new ChoiceQuestion(
-            'Database driver',
-            self::DATABASE_DRIVERS,
-            $this->resolveChoiceDefault(
-                $currentDriver,
+
+        $driver = $this->prompt(
+            new ChoiceQuestion(
+                'Database driver',
                 self::DATABASE_DRIVERS,
-                self::DATABASE_DRIVER_MYSQL
-            ),
-        ));
+                $this->resolveChoiceDefault(
+                    $currentDriver,
+                    self::DATABASE_DRIVERS,
+                    self::DATABASE_DRIVER_MYSQL,
+                ),
+            )
+        );
 
         if ($driver !== $currentDriver) {
             $this->defaultInfos['database']['driver'] = $driver;
             $this->defaultInfos['database']['port'] = $this->defaultDatabasePort($driver);
         }
-        $this->askSetting('database.host', 'Host');
-        $this->askSetting('database.port', 'Port');
-        $this->askSetting('database.dbname', 'Database name');
 
-        $selectedCharset = $this->prompt(new ChoiceQuestion(
-            'Character set',
-            [...self::DATABASE_CHARSETS, 'custom'],
-            $this->resolveChoiceDefault(
-                $this->defaultInfos['database']['charset'],
-                self::DATABASE_CHARSETS,
-                'custom'
-            ),
-        ));
+        $this->askSetting(
+            'database.host',
+            'Host',
+        );
+        $this->askSetting(
+            'database.port',
+            'Port',
+        );
+        $this->askSetting(
+            'database.dbname',
+            'Database name',
+        );
+
+        $selectedCharset = $this->prompt(
+            new ChoiceQuestion(
+                'Character set',
+                [...self::DATABASE_CHARSETS, 'custom'],
+                $this->resolveChoiceDefault(
+                    $this->defaultInfos['database']['charset'],
+                    self::DATABASE_CHARSETS,
+                    'custom',
+                ),
+            )
+        );
 
         if ($selectedCharset === 'custom') {
-            $this->askSetting('database.charset', 'Character set');
+            $this->askSetting(
+                'database.charset',
+                'Character set',
+            );
         } else {
             $this->defaultInfos['database']['charset'] = $selectedCharset;
         }
@@ -830,8 +924,14 @@ final class XeInstallCommand extends Command
 
     private function promptDatabaseCredentials(): void
     {
-        $this->components->twoColumnDetail('Database', 'Credentials');
-        $this->askSetting('database.username', 'UserID');
+        $this->components->twoColumnDetail(
+            'Database',
+            'Credentials',
+        );
+        $this->askSetting(
+            'database.username',
+            'UserID',
+        );
         $this->defaultInfos['database']['password'] = $this->askDatabasePassword(
             $this->defaultInfos['database']['password'],
         );
@@ -839,12 +939,22 @@ final class XeInstallCommand extends Command
 
     private function askDatabasePassword(#[SensitiveParameter] ?string $currentPassword): string
     {
-        return (string) $this->secretDefault('database password', false, $currentPassword);
+        return (string)$this->secretDefault(
+            'database password',
+            false,
+            $currentPassword,
+        );
     }
 
     private function resolveChoiceDefault(mixed $configuredValue, array $choices, string $fallback): string
     {
-        if (is_string($configuredValue) && in_array($configuredValue, $choices, strict: true)) {
+        $validChoice = is_string($configuredValue) && in_array(
+            $configuredValue,
+            $choices,
+            strict: true,
+        );
+
+        if ($validChoice) {
             return $configuredValue;
         }
 
@@ -889,9 +999,9 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Validate database connect information.
+     * 데이터베이스 연결 정보를 검증한다.
      *
-     * @param array $dbInfo connect information
+     * @param  array  $dbInfo  데이터베이스 연결 정보
      * @throws Exception
      */
     private function validateDatabaseConnection(#[SensitiveParameter] array $dbInfo): void
@@ -908,19 +1018,19 @@ final class XeInstallCommand extends Command
                     );
                 } catch (Exception $e) {
                     $this->components->error('Connection failed. Check your database: '.$e->getMessage());
-    
+
                     throw $e;
                 }
-    
+
                 return true;
-            }
+            },
         );
     }
 
     /**
-     * Set database connect information.
+     * 데이터베이스 연결 정보를 설정한다.
      *
-     * @param array $dbInfo connect information
+     * @param  array  $dbInfo  데이터베이스 연결 정보
      */
     private function writeDatabaseConfig(#[SensitiveParameter] array $dbInfo): void
     {
@@ -954,56 +1064,74 @@ final class XeInstallCommand extends Command
             ],
         ];
 
-        $this->writeConfigFile(self::CONFIG_DATABASE, $databaseConfig);
+        $this->writeConfigFile(
+            self::CONFIG_DATABASE,
+            $databaseConfig,
+        );
     }
 
     /**
-     * Generate a config file.
+     * 설정 파일을 생성한다.
      *
-     * @param string $key key name
-     * @param array $data data
+     * @param  string  $key  설정 키
+     * @param  array  $data  설정 데이터
      */
     private function writeConfigFile(
         string $key,
-        #[SensitiveParameter] array $configData
+        #[SensitiveParameter] array $configData,
     ): void {
         $configDirectory = $this->resolveConfigDirectory();
         $configFilePath = "{$configDirectory}/{$key}.php";
         $this->ensureDirectoryExists($configDirectory);
-        $this->writeFileOrFail($configFilePath, $this->buildConfigFileContents($configData));
+        $this->writeFileOrFail(
+            $configFilePath,
+            $this->buildConfigFileContents($configData),
+        );
         $this->invalidateCachedConfigFile($configFilePath);
     }
 
     /**
-     * Make directory.
+     * 디렉터리를 생성한다.
      *
-     * @param string $dir directory path
+     * @param  string  $dir  디렉터리 경로
      * @return bool
      */
     private function ensureDirectoryExists(string $directory): void
     {
-        if (! $this->filesystem->isDirectory($directory) && ! $this->filesystem->makeDirectory(
+        if ($this->filesystem->isDirectory($directory)) {
+            return;
+        }
+
+        $directoryCreated = $this->filesystem->makeDirectory(
             $directory,
-            0755,
-            true
-        )) {
-            throw new RuntimeException("Failed to create directory [{$directory}].");
+            mode: 0755,
+            recursive: true,
+        );
+
+        if (! $directoryCreated) {
+            throw new RuntimeException(
+                "Failed to create directory [{$directory}].",
+            );
         }
     }
 
     /**
-     * Encode array to string.
+     * 배열을 문자열로 변환한다.
      *
-     * @param array $arr array
+     * @param  array  $arr  변환할 배열
      */
     private function encodeConfigArray(
         #[SensitiveParameter] array $configItems,
-        int $depth = 0
+        int $depth = 0,
     ): string {
         $encodedConfig = '';
 
         foreach ($configItems as $key => $value) {
-            $encodedConfig .= $this->formatConfigArrayItem(key: $key, value: $value, depth: $depth);
+            $encodedConfig .= $this->formatConfigArrayItem(
+                key: $key,
+                value: $value,
+                depth: $depth,
+            );
         }
 
         return $encodedConfig;
@@ -1012,13 +1140,16 @@ final class XeInstallCommand extends Command
     private function formatConfigArrayItem(
         string|int $key,
         #[SensitiveParameter] mixed $value,
-        int $depth
+        int $depth,
     ): string {
         $indent = str_repeat(' ', ($depth + 1) * 4);
         $formattedKey = var_export($key, true);
 
         if (is_array($value)) {
-            $nestedItems = $this->encodeConfigArray($value, depth: $depth + 1);
+            $nestedItems = $this->encodeConfigArray(
+                $value,
+                depth: $depth + 1,
+            );
 
             return $indent.$formattedKey.' => ['.PHP_EOL.$nestedItems.$indent.'],'.PHP_EOL;
         }
@@ -1034,14 +1165,14 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Get indent.
+     * 깊이에 맞춰 들여쓰기를 생성한다.
      *
-     * @param int $depth depth
+     * @param  int  $depth  들여쓰기 깊이
      * @return string
      */
 
     /**
-     * Get site information.
+     * 사이트 정보를 받는다.
      *
      * @return void
      */
@@ -1058,22 +1189,40 @@ final class XeInstallCommand extends Command
 
     private function promptSiteConfig(): void
     {
-        $this->components->twoColumnDetail('Site', 'Configuration');
-        $this->askSetting('site.url', 'site url');
-        $this->askSetting('site.timezone', 'Timezone');
-        $this->askSetting('site.locale', 'Locale (ko or en)');
+        $this->components->twoColumnDetail(
+            'Site',
+            'Configuration',
+        );
+        $this->askSetting(
+            'site.url',
+            'site url',
+        );
+        $this->askSetting(
+            'site.timezone',
+            'Timezone',
+        );
+        $this->askSetting(
+            'site.locale',
+            'Locale (ko or en)',
+        );
     }
 
     /**
-     * Set site information.
+     * 사이트 정보를 설정한다.
      *
-     * @param array $siteInfo information
-     * @param bool $debug set debug mode
+     * @param  array  $siteInfo  사이트 정보
+     * @param  bool  $debug  디버그 모드 사용 여부
      */
     private function writeSiteConfigurationFiles(array $siteInfo, bool $debug = true): void
     {
-        $this->writeConfigFile(self::CONFIG_APP, $this->buildApplicationConfig($siteInfo, $debug));
-        $this->writeConfigFile(self::CONFIG_XE, $this->buildLocaleConfig($siteInfo));
+        $this->writeConfigFile(
+            self::CONFIG_APP,
+            $this->buildApplicationConfig($siteInfo, $debug),
+        );
+        $this->writeConfigFile(
+            self::CONFIG_XE,
+            $this->buildLocaleConfig($siteInfo),
+        );
     }
 
     private function buildApplicationConfig(array $siteInfo, bool $debug): array
@@ -1103,7 +1252,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Get application key for encryption.
+     * 애플리케이션 암호화 키를 가져온다.
      *
      * @return string
      */
@@ -1117,11 +1266,11 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Generate a random key for the application.
+     * 임의의 암호화 키를 생성한다.
      *
-     * Illuminate\Foundation\Console\KeyGenerateCommand
+     * @see \Illuminate\Foundation\Console\KeyGenerateCommand
      *
-     * @param string $cipher cipher
+     * @param  string  $cipher  암호화 알고리즘
      * @return string
      */
     private function generateApplicationEncryptionKey($cipher)
@@ -1134,46 +1283,55 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Boot framework.
+     * 프레임워크를 부팅한다.
      *
-     * @param bool $withXE enable XE
+     * @param  bool  $withXE  XE 서비스 프로바이더를 등록할지 여부
      * @throws RuntimeException
      */
-    private function bootstrapFramework(bool $withXE = false): void
+    private function bootstrapFramework(bool $withXE = false): Application
     {
         require base_path(self::PATH_VENDOR_AUTOLOAD);
 
         $appFile = base_path(self::PATH_BOOTSTRAP_APP);
 
         if (! file_exists($appFile)) {
-            throw new RuntimeException('Unable to find app loader: ~/bootstrap/app.php');
+            throw new RuntimeException(
+                'Unable to find app loader: ~/bootstrap/app.php',
+            );
         }
 
         $app = include($appFile);
 
         $consoleKernel = $app->make(ConsoleKernelContract::class);
 
-        $consoleKernel->bootstrap(withXE: $withXE);
+        $consoleKernel->bootstrap(
+            withXE: $withXE,
+        );
+
+        return $app;
     }
 
     /**
-     * Execute migrations for XE core.
+     * XE 코어 마이그레이션을 실행한다.
      *
      * @return void
      */
-    private function runCoreMigrations()
+    private function runCoreMigrations(Application $app): void
     {
-        $files = $this->filesystem->files(base_path(self::PATH_MIGRATIONS));
-
-        usort($files, fn ($pre, $post): int => $pre->getFilename() <=> $post->getFilename());
-
         config([self::CONFIG_DATABASE.'.default' => $this->defaultInfos['database']['driver']]);
 
-        foreach ($files as $file) {
-            $class = '\\Xpressengine\\Migrations\\'.$file->getBasename('.php');
-            $this->migrations[] = $migration = new $class();
+        foreach ($this->filesystem->files(base_path(self::PATH_MIGRATIONS)) as $migrationFile) {
+            $basename = $migrationFile->getBasename('.php');
+            $migrationName = lcfirst(str_replace('Migration', '', $basename));
+            $this->output->write(" installing {$migrationName}.. ");
+
+            $class = 'Xpressengine\\Migrations\\'.$basename;
             /** @var Migration $migration */
+            $migration = $app->make($class);
+            $this->migrations[] = $migration;
             $migration->install();
+
+            $this->info('[success]');
         }
 
         foreach ($this->migrations as $migration) {
@@ -1184,7 +1342,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Install base plugins.
+     * 기본 플러그인을 설치한다.
      *
      * @return void
      *
@@ -1198,7 +1356,7 @@ final class XeInstallCommand extends Command
             } catch (Throwable $e) {
                 throw new RuntimeException(
                     "Failed to activate base plugin [{$plugin}].",
-                    (int) $e->getCode(),
+                    (int)$e->getCode(),
                     $e,
                 );
             }
@@ -1206,7 +1364,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Get administrator information.
+     * 관리자 정보를 받는다.
      *
      * @return void
      */
@@ -1223,35 +1381,57 @@ final class XeInstallCommand extends Command
 
     private function promptAdminAccount(): void
     {
-        $this->components->twoColumnDetail('Admin', 'Account');
-        $this->askSetting('admin.email', 'Email');
-        $this->askSetting('admin.login_id', 'ID');
-        $this->askSetting('admin.display_name', 'Nickname');
-        $this->defaultInfos['admin']['password'] = $this->askAdminPassword($this->defaultInfos['admin']);
+        $this->components->twoColumnDetail(
+            'Admin',
+            'Account',
+        );
+        $this->askSetting(
+            'admin.email',
+            'Email',
+        );
+        $this->askSetting(
+            'admin.login_id',
+            'ID',
+        );
+        $this->askSetting(
+            'admin.display_name',
+            'Nickname',
+        );
+
+        $this->defaultInfos['admin']['password'] = $this->askAdminPassword(
+            $this->defaultInfos['admin'],
+        );
     }
 
     /**
-     * Get administrator password for authentication.
+     * 인증에 사용할 관리자 비밀번호를 받는다.
      *
-     * @param array $adminInfo administrator information
+     * @param  array  $adminInfo  관리자 정보
      * @return string
      */
     private function askAdminPassword(#[SensitiveParameter] $adminInfo)
     {
         while (true) {
-            $password = $this->secretDefault('admin password', false, $adminInfo['password']);
+            $password = $this->secretDefault(
+                'admin password',
+                false,
+                $adminInfo['password'],
+            );
 
-            if (blank((string) $password)) {
+            if (blank((string)$password)) {
                 $this->output->error('Input a password.');
 
                 continue;
             }
 
-            if (
-                $password === $adminInfo['password']
-                || $password === $this->secretDefault('Password again', false)
-            ) {
-                return (string) $password;
+            $passwordConfirmed = $password === $adminInfo['password']
+                || $password === $this->secretDefault(
+                    'Password again',
+                    false,
+                );
+
+            if ($passwordConfirmed) {
+                return (string)$password;
             }
 
             $this->output->error('Password not matched');
@@ -1259,17 +1439,20 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Disable debug mode.
+     * 디버그 모드를 끈다.
      *
      * @return void
      */
     private function disableDebugMode()
     {
-        $this->writeSiteConfigurationFiles($this->defaultInfos['site'], false);
+        $this->writeSiteConfigurationFiles(
+            $this->defaultInfos['site'],
+            false,
+        );
     }
 
     /**
-     * Initialize XE core.
+     * XE 코어를 초기화한다.
      *
      * @return void
      */
@@ -1289,7 +1472,7 @@ final class XeInstallCommand extends Command
     }
 
     /**
-     * Set storage directory permission.
+     * 저장소 디렉터리 권한을 설정한다.
      *
      * @return void
      */
@@ -1301,11 +1484,14 @@ final class XeInstallCommand extends Command
             label: './storage directory permission',
         );
 
-        $this->runChmod($storagePath, $storagePermission);
+        $this->runChmod(
+            $storagePath,
+            $storagePermission,
+        );
     }
 
     /**
-     * Set bootstrap cache directory permission.
+     * 부트스트랩 캐시 디렉터리 권한을 설정한다.
      *
      * @return void
      */
@@ -1317,7 +1503,10 @@ final class XeInstallCommand extends Command
             label: './bootstrap/cache directory permission',
         );
 
-        $this->runChmod($bootstrapCachePath, $bootstrapCachePermission);
+        $this->runChmod(
+            $bootstrapCachePath,
+            $bootstrapCachePermission,
+        );
     }
 
     private function resolveDirectoryPermission(string $targetName, string $label): string
@@ -1357,34 +1546,50 @@ final class XeInstallCommand extends Command
         $process->run();
 
         if (! $process->isSuccessful()) {
-            throw new RuntimeException($process->getErrorOutput());
+            throw new RuntimeException(
+                $process->getErrorOutput(),
+            );
         }
     }
 
     private function clearInstallationCaches(): void
     {
-        // Installation runs before these repositories start refreshing their caches.
+        // 설치 중에는 저장소가 캐시를 자동으로 갱신하지 않는다.
         $databaseHandler = app('db');
         $cacheRepository = app('cache.store');
-        $this->clearInstalledConfigCache($databaseHandler, $cacheRepository);
-        $this->clearInstalledPermissionCache($databaseHandler, $cacheRepository);
-        $this->clearInstalledRouteCache($databaseHandler, $cacheRepository);
+        $this->clearInstalledConfigCache(
+            $databaseHandler,
+            $cacheRepository,
+        );
+        $this->clearInstalledPermissionCache(
+            $databaseHandler,
+            $cacheRepository,
+        );
+        $this->clearInstalledRouteCache(
+            $databaseHandler,
+            $cacheRepository,
+        );
     }
 
     private function clearInstalledConfigCache($databaseHandler, $cacheRepository): void
     {
         $keys = [];
 
-        foreach ($databaseHandler->table('config')->get([
-            'site_key',
-            'name',
-        ]) as $config) {
-            $head = explode('.', (string) $config->name, 2)[0];
+        foreach (
+            $databaseHandler->table('config')->get([
+                'site_key',
+                'name',
+            ]) as $config
+        ) {
+            $head = explode('.', (string)$config->name, 2)[0];
             $keys["config@{$config->site_key}:{$head}"] = true;
         }
 
         foreach ($keys as $key => $_) {
-            $this->forgetInstallationCache($cacheRepository, $key);
+            $this->forgetInstallationCache(
+                $cacheRepository,
+                $key,
+            );
         }
     }
 
@@ -1392,16 +1597,21 @@ final class XeInstallCommand extends Command
     {
         $keys = [];
 
-        foreach ($databaseHandler->table('permissions')->get([
-            'site_key',
-            'name',
-        ]) as $permission) {
-            $head = explode('.', (string) $permission->name, 2)[0];
+        foreach (
+            $databaseHandler->table('permissions')->get([
+                'site_key',
+                'name',
+            ]) as $permission
+        ) {
+            $head = explode('.', (string)$permission->name, 2)[0];
             $keys["permission@{$permission->site_key}:{$head}"] = true;
         }
 
         foreach ($keys as $key => $_) {
-            $this->forgetInstallationCache($cacheRepository, $key);
+            $this->forgetInstallationCache(
+                $cacheRepository,
+                $key,
+            );
         }
     }
 
@@ -1413,29 +1623,45 @@ final class XeInstallCommand extends Command
             $keys["route@{$siteKey}"] = true;
         }
 
-        foreach ($databaseHandler->table('instance_route')->get([
-            'site_key', 'url', 'instance_id', 'module',
-        ]) as $route) {
+        foreach (
+            $databaseHandler->table('instance_route')->get([
+                'site_key',
+                'url',
+                'instance_id',
+                'module',
+            ]) as $route
+        ) {
             $keys["route@{$route->site_key}_{$route->url}"] = true;
             $keys["route@{$route->instance_id}"] = true;
             $keys["route@{$route->module}"] = true;
         }
 
         foreach ($keys as $key => $_) {
-            $this->forgetInstallationCache($cacheRepository, $key);
+            $this->forgetInstallationCache(
+                $cacheRepository,
+                $key,
+            );
         }
     }
 
     private function forgetInstallationCache($cacheRepository, string $key): void
     {
-        if (! $cacheRepository->forget($key) && $cacheRepository->has($key)) {
-            throw new RuntimeException('Unable to clear the installation cache.');
+        $cacheCleared = $cacheRepository->forget($key);
+
+        if (! $cacheCleared && $cacheRepository->has($key)) {
+            throw new RuntimeException(
+                'Unable to clear the installation cache.',
+            );
         }
     }
 
     private function writeInstallationMarker(): void
     {
-        $this->filesystem->replace($this->laravel->getInstalledPath(), __XE_VERSION__, 0644);
+        $this->filesystem->replace(
+            $this->laravel->getInstalledPath(),
+            __XE_VERSION__,
+            0644,
+        );
     }
 
     private function buildDatabaseDsn(#[SensitiveParameter] array $dbInfo): string
@@ -1444,7 +1670,7 @@ final class XeInstallCommand extends Command
             ? 'cubrid:host='.$dbInfo['host'].';dbname='.$dbInfo['dbname']
             : 'mysql:host='.$dbInfo['host'].';dbname='.$dbInfo['dbname'];
 
-        $port = (string) ($dbInfo['port'] ?? '');
+        $port = (string)($dbInfo['port'] ?? '');
 
         if (filled($port)) {
             $dsn .= ';port='.$port;
@@ -1474,10 +1700,17 @@ final class XeInstallCommand extends Command
 
     private function writeFileOrFail(
         string $configFilePath,
-        #[SensitiveParameter] string $contents
+        #[SensitiveParameter] string $contents,
     ): void {
-        if (file_put_contents($configFilePath, $contents) !== strlen($contents)) {
-            throw new RuntimeException("Failed to write config file [{$configFilePath}].");
+        $bytesWritten = file_put_contents(
+            $configFilePath,
+            $contents,
+        );
+
+        if ($bytesWritten !== strlen($contents)) {
+            throw new RuntimeException(
+                "Failed to write config file [{$configFilePath}].",
+            );
         }
     }
 
