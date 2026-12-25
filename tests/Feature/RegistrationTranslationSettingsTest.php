@@ -15,13 +15,11 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\RegisterSettingsController;
 use App\Http\Middleware\LangPreprocessor;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Symfony\Component\DomCrawler\Crawler;
-use Tests\TestCase;
+use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Http\Request;
 use Xpressengine\Translation\Translator;
-use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserHandler;
 use Xpressengine\User\UserRegisterHandler;
@@ -36,15 +34,11 @@ use Xpressengine\User\UserRegisterHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-final class RegistrationTranslationSettingsTest extends TestCase
+final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
 {
-    use DatabaseTransactions;
-
     public function test_password_minimum_is_displayed_regardless_of_rule_position(): void
     {
-        $manager = new User();
-        $manager->rating = Rating::MANAGER;
-        $this->actingAs($manager);
+        $this->actingAs($this->user(Rating::MANAGER));
 
         $configs = app(ConfigManager::class);
         $config = $configs->get('user.register');
@@ -78,9 +72,7 @@ final class RegistrationTranslationSettingsTest extends TestCase
 
     public function test_registration_change_keeps_translation_not_editor_fields(): void
     {
-        $manager = new User();
-        $manager->rating = Rating::MANAGER;
-        $this->actingAs($manager);
+        $this->actingAs($this->user(Rating::MANAGER));
 
         $configs = app(ConfigManager::class);
         $config = $configs->get('user.register');
