@@ -62,7 +62,7 @@ final class WidgetBoxHistoryController extends Controller
 
         // 목록 응답은 비교/선택에 필요한 메타 정보만 노출하고, 원본 payload는 상세 조회에서만 반환한다.
         $histories->each(function (WidgetBoxHistory $history) {
-            $history->addHidden([
+            $history->makeHidden([
                 WidgetBoxField::WIDGETBOX_ID,
                 WidgetBoxField::SITE_KEY,
                 WidgetBoxField::CONTENT,

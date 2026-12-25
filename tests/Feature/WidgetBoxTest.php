@@ -168,11 +168,23 @@ final class WidgetBoxTest extends TestCase
 
         $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
 
-        Gate::shouldReceive('denies')->once()->with(
+        Gate::shouldReceive('denies')->twice()->with(
             'update',
             Mockery::on(static fn ($model) => $model instanceof WidgetBox
                 && $model->getKey() === $box->getKey() && $model->getSiteKey() === $siteKey),
         )->andReturn(false);
+
+        app(WidgetBoxHistoryController::class)->index(
+            app(WidgetBoxHandler::class),
+            $box->getKey(),
+        );
+
+        $summary = XePresenter::getData()[0];
+        $this->assertSame($history->getKey(), $summary['id']);
+
+        foreach (['widgetbox_id', 'site_key', 'content', 'options'] as $field) {
+            $this->assertArrayNotHasKey($field, $summary);
+        }
 
         app(WidgetBoxHistoryController::class)->code(
             app(WidgetBoxHandler::class),
