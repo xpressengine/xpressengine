@@ -9069,10 +9069,10 @@
         },
         {
             "name": "xpressengine-plugin/banner",
-            "version": "1.0.8",
+            "version": "1.0.9",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/banner?version_normalized=1.0.8.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/banner?version_normalized=1.0.9.0"
             },
             "require": {
                 "xpressengine/xpressengine": "^3.2.0"
@@ -9123,14 +9123,14 @@
                 "widget",
                 "xpressengine"
             ],
-            "time": "2026-12-23T00:15:06+09:00"
+            "time": "2026-12-26T18:51:32+09:00"
         },
         {
             "name": "xpressengine-plugin/board",
-            "version": "1.0.20",
+            "version": "1.0.21",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.20.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.21.0"
             },
             "require": {
                 "php": ">=7.1",
@@ -9354,7 +9354,7 @@
                 "Xpressengine3 board",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-26T17:36:00+09:00"
+            "time": "2026-12-26T18:51:41+09:00"
         },
         {
             "name": "xpressengine-plugin/ckeditor",
@@ -9503,10 +9503,10 @@
         },
         {
             "name": "xpressengine-plugin/comment",
-            "version": "1.0.7",
+            "version": "1.0.8",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.7.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.8.0"
             },
             "require": {
                 "xpressengine-plugin/ckeditor": "*",
@@ -9578,7 +9578,7 @@
                 "comment service",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-23T23:20:56+09:00"
+            "time": "2026-12-26T18:49:41+09:00"
         },
         {
             "name": "xpressengine-plugin/demo_import",
