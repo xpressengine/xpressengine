@@ -43,7 +43,7 @@ final class ProxyTraceFilterTest extends TestCase
             $exception,
             [
                 [
-                    'file' => '/example/storage/app/interception/Proxy_Xpressengine_Storage_Storage.php',
+                    'file' => $this->proxyFile('Proxy_Xpressengine_Storage_Storage.php'),
                     'line' => 99,
                     'function' => '_proxyTargetCall',
                     'class' => 'Proxy_Xpressengine_Storage_Storage',
@@ -99,7 +99,7 @@ final class ProxyTraceFilterTest extends TestCase
             $cause,
             [
                 [
-                    'file' => '/example/storage/app/interception/Proxy_Upload.php',
+                    'file' => $this->proxyFile('Proxy_Upload.php'),
                     'line' => 9,
                     'function' => '_proxyTargetCall',
                 ],
@@ -113,6 +113,13 @@ final class ProxyTraceFilterTest extends TestCase
         self::assertSame([$publicFrame], $cause->getTrace());
         self::assertStringContainsString('App\\Upload->upload', $cause->getTraceAsString());
         self::assertStringNotContainsString('_proxyTargetCall', (string) $exception);
+    }
+
+    private function proxyFile(string $filename): string
+    {
+        $storage = method_exists(app(), 'storagePath') ? storage_path() : '/example/storage';
+
+        return $storage.'/app/interception/'.$filename;
     }
 
     private function replaceTrace(Throwable $exception, array $trace): void
