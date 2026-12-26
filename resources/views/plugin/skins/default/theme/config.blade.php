@@ -1,9 +1,11 @@
 @php
+    use Xpressengine\Config\ConfigEntity;
+    use Xpressengine\Theme\ThemeEntity;
     use Xpressengine\Theme\Values\ThemeInstanceName;
 
     /**
-     * @var \Xpressengine\Theme\ThemeEntity $theme
-     * @var \Xpressengine\Config\ConfigEntity|null $config
+     * @var ThemeEntity $theme
+     * @var ConfigEntity|null $config
      * @var string $themeSettingHtml
      */
     $themeConfigId = (string) request()->query('theme');

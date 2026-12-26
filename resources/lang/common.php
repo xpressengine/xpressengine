@@ -3359,6 +3359,30 @@ return [
         'ko' => '오류가 발생하여 :name 플러그인이 비활성화 되었습니다.',
         'en' => 'An error occurred and the :name plugin was disabled.',
     ],
+    'pluginRequires' => [
+        'ko' => '필요한 플러그인',
+        'en' => 'Requires',
+    ],
+    'pluginRequiredBy' => [
+        'ko' => '이 플러그인을 쓰는 항목',
+        'en' => 'Required by',
+    ],
+    'pluginDirectDependency' => [
+        'ko' => '직접',
+        'en' => 'Direct',
+    ],
+    'pluginIndirectDependency' => [
+        'ko' => '간접',
+        'en' => 'Indirect',
+    ],
+    'pluginVersionConstraint' => [
+        'ko' => ':name 요구 버전: :version',
+        'en' => 'Required version of :name: :version',
+    ],
+    'storePluginRequirementsUnknown' => [
+        'ko' => '마켓에서 의존성 정보를 제공하지 않습니다.',
+        'en' => 'Dependency information is unavailable from the marketplace.',
+    ],
     'pluginRequiredVerHigherThanCurrentCore' => [
         'ko' => '플러그인의 요구버전(:ver 이상)이 설치된 XE버전보다 높습니다. 정상적으로 사용하려면 :action를 하세요.',
         'en' => 'The required version of the plugin (:ver or higher) is higher than the installed version of XE. :action for normal use.',

@@ -110,6 +110,19 @@ final class PluginManageController extends Controller
     ) {
         $storePluginItem = $pluginProvider->find($pluginId);
         $pluginEntity = $pluginHandler->getPlugin($pluginId);
+        if ($storePluginItem === null && $pluginEntity === null) {
+            throw new HttpException(
+                Response::HTTP_NOT_FOUND,
+                xe_trans('xe::pluginNotFound', ['plugin' => $pluginId])
+            );
+        }
+
+        if ($pluginEntity !== null) {
+            XePresenter::share(
+                'dependencyGraph',
+                new \Xpressengine\Plugin\Dependencies\PluginDependencyGraph($pluginHandler->getPlugins()),
+            );
+        }
 
         XeFrontend::js('assets/core/xe-ui-component/js/xe-form.js')->load();
         XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
@@ -154,6 +167,10 @@ final class PluginManageController extends Controller
         $provider->sync($plugin);
 
         $unresolvedComponents = $handler->getUnresolvedComponents($pluginId);
+        XePresenter::share(
+            'dependencyGraph',
+            new \Xpressengine\Plugin\Dependencies\PluginDependencyGraph($handler->getPlugins()),
+        );
 
         return XePresenter::make('show', [
             'plugin' => $plugin,

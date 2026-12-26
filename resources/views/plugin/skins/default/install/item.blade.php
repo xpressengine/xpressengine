@@ -1,7 +1,9 @@
 @php
+    use Xpressengine\Plugin\PluginHandler;
+
     /**
      * @var object $plugin
-     * @var \Xpressengine\Plugin\PluginHandler $handler
+     * @var PluginHandler $handler
      */
 @endphp
 
@@ -57,9 +59,11 @@
                             @endif
                         </span>
                     </div>
+
                     <small class="text-muted">
                         {{ $plugin->author }}
                     </small>
+
                     <p>
                         {{ data_get($plugin, 'latest_release.description') }}
                     </p>

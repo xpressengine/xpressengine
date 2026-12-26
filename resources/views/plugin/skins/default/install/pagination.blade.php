@@ -1,6 +1,8 @@
 @php
+    use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
     /**
-     * @var \Illuminate\Contracts\Pagination\LengthAwarePaginator $paginator
+     * @var LengthAwarePaginator $paginator
      * @var int $i
      */
 @endphp
@@ -50,6 +52,7 @@
                     <span class="page-link">…</span>
                 </li>
             @endif
+
             @for ($i = max(1, $paginator->currentPage() - 2); $i <= min($paginator->lastPage(), $paginator->currentPage() + 2); $i++)
                 @if ($i == $paginator->currentPage())
                     <li class="page-item active" aria-current="page">

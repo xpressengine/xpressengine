@@ -1,7 +1,11 @@
 @php
+    use Xpressengine\Plugin\PluginEntity;
+
     /**
-     * @var object $storePluginItem
+     * @var object|null $storePluginItem
+     * @var PluginEntity|null $pluginEntity
      */
+    $version = $storePluginItem->latest_release->version ?? $pluginEntity?->getVersion();
 @endphp
 
 <div
@@ -17,26 +21,41 @@
             <div class="admin-layer-plugin-popup-plugin__title-box">
                 <div
                         class="admin-layer-plugin-popup-plugin__thumb"
-                        @style(['background-image: url('.e($storePluginItem->icon_url).')'])
+                        @style(['background-image: url('.e($storePluginItem->icon_url ?? '').')'])
                 ></div>
 
                 <h3 class="admin-layer-plugin-popup-plugin__title">
-                    {{ $storePluginItem->title . ' v' . $storePluginItem->latest_release->version }}
+                    {{ $storePluginItem->title ?? $pluginEntity?->getTitle() }}
+                    @if ($version)
+                        v{{ $version }}
+                    @endif
                 </h3>
             </div>
             <p class="admin-layer-plugin-popup-plugin__title-sub-text">
-                {{ $storePluginItem->latest_release->description }}
+                {{ $storePluginItem->latest_release->description ?? $pluginEntity?->getDescription() }}
             </p>
         </div>
 
-        <div class="admin-layer-plugin-popup-body">
-            <iframe
-                    src="{{ 'https://store.xehub.io/plugins/' . $storePluginItem->plugin_id . '/iframe' }}"
-                    id="iframeStore"
-                    class="admin-layer-plugin-popup__iframe"
-                    width="100%"
-                    height="100%"
-            ></iframe>
+        <div class="admin-layer-plugin-popup-body" style="overflow-y: auto">
+            <div style="padding: 0 16px; overflow-wrap: anywhere">
+                @if ($pluginEntity)
+                    @include('plugin.skins.default.common.pluginRelationDetails', [
+                        'pluginId' => $pluginEntity->getId(),
+                    ])
+                @else
+                    @include('plugin.skins.default.common.storeRequirements')
+                @endif
+            </div>
+
+            @if (isset($storePluginItem->plugin_id))
+                <iframe
+                        src="{{ 'https://store.xehub.io/plugins/' . $storePluginItem->plugin_id . '/iframe' }}"
+                        id="iframeStore"
+                        class="admin-layer-plugin-popup__iframe"
+                        width="100%"
+                        height="100%"
+                ></iframe>
+            @endif
         </div>
 
         <div class="admin-layer-plugin-popup-footer">

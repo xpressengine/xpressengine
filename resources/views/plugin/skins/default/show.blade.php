@@ -1,8 +1,9 @@
 @php
     use Illuminate\Support\Arr;
+    use Xpressengine\Plugin\PluginEntity;
 
     /**
-     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     * @var PluginEntity $plugin
      * @var array<string, mixed> $unresolvedComponents
      * @var string $cId
      * @var mixed $info
@@ -303,6 +304,16 @@
                                     </table>
                                 </div>
                             </li>
+                            @if (
+                                $dependencyGraph->requirements($plugin->getId())
+                                || $dependencyGraph->dependents($plugin->getId())
+                            )
+                                <li class="list-group-item">
+                                    @include('plugin.skins.default.common.pluginRelationDetails', [
+                                        'pluginId' => $plugin->getId(),
+                                    ])
+                                </li>
+                            @endif
                             <li class="list-group-item">
                                 <p class="tit">
                                     Screenshot

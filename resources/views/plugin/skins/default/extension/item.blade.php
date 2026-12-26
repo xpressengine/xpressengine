@@ -1,12 +1,15 @@
 @php
+    use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
+    use Xpressengine\Plugin\PluginEntity;
+
     /**
      * @var object $extension
-     * @var \Xpressengine\Plugin\PluginHandler $pluginHandler
-     * @var \Xpressengine\Plugin\PluginEntity|null $extensionEntity
+     * @var PluginDependencyGraph $dependencyGraph
+     * @var PluginEntity|null $extensionEntity
      */
 
     $pluginId = data_get($extension, 'plugin_id');
-    $extensionEntity = $pluginHandler->getPlugin($pluginId);
+    $extensionEntity = $dependencyGraph->plugin($pluginId);
 
     $isPurchased = (bool) data_get($extension, 'is_purchased');
     $isFree = (bool) data_get($extension, 'is_free');
@@ -67,6 +70,15 @@
             </div>
         </div>
     </a>
+    <div style="padding: 0 17px; overflow-wrap: anywhere">
+        @if ($isInstalled)
+            @include('plugin.skins.default.common.pluginRelations')
+        @else
+            @include('plugin.skins.default.common.storeRequirements', [
+                'storePluginItem' => $extension,
+            ])
+        @endif
+    </div>
     <div class="list-card-footer">
         <div class="list-card-download" title="{{ xe_trans('xe::downloads') }}">
             <i class="xi-download"></i>

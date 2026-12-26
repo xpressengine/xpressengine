@@ -1,6 +1,8 @@
 @php
+    use Xpressengine\Skin\AbstractSkin;
+
     /**
-     * @var class-string<\Xpressengine\Skin\AbstractSkin> $_skin
+     * @var class-string<AbstractSkin> $_skin
      */
 @endphp
 

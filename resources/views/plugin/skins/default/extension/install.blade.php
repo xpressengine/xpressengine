@@ -1,10 +1,13 @@
 @php
+    use Illuminate\Pagination\LengthAwarePaginator;
+    use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
+
     /**
-     * @var \Illuminate\Pagination\LengthAwarePaginator<int, object> $extensions
+     * @var LengthAwarePaginator<int, object> $extensions
      * @var array<int|string, string> $extensionCategories
      * @var array<int, array{name: string, order: string, order_type: string}> $orderTypes
      * @var string $saleType
-     * @var \stdClass $storeExtensionCounts
+     * @var stdClass $storeExtensionCounts
      * @var string|null $storeError
      */
     $saleTabs = [
@@ -95,7 +98,10 @@
             <div class="panel-heading">
                 <div class="search-group-box">
                     <div class="input-group search-group">
-                        @include('plugin.skins.default.common.storeSearch', ['searchTypeId' => 'extension-search-type'])
+                        @include('plugin.skins.default.common.storeSearch', [
+                            'searchTypeId' => 'extension-search-type',
+                        ])
+
                         <div class="input-group-btn">
                             <a
                                     href="{{ route('settings.plugins.manage.upload', ['type' => 'extension']) }}"
@@ -125,6 +131,7 @@
                                     <span class="__xe_text">{{ $filter['label'] }}</span>
                                     <span class="caret" aria-hidden="true"></span>
                                 </button>
+
                                 <ul
                                         class="dropdown-menu dropdown-menu-right"
                                         style="overflow: auto; max-height: 240px;"
@@ -150,6 +157,10 @@
         </form>
 
         @if ($extensions->isNotEmpty())
+            @php
+                $dependencyGraph = new PluginDependencyGraph($pluginHandler->getPlugins());
+            @endphp
+
             <ul
                     class="list-group list-card list-extension"
                     aria-label="{{ xe_trans('xe::extension') }}"
@@ -164,6 +175,7 @@
             @php
                 $hasActiveFilter = request()->anyFilled(['query', 'authors', 'tags', 'category']);
             @endphp
+
             @include($_skin::view('empty'), [
                 'message' => xe_trans($hasActiveFilter ? 'xe::noSearchResults' : 'xe::noExistExtension'),
                 'icon' => $hasActiveFilter ? 'xi-search' : 'xi-puzzle',

@@ -1,8 +1,11 @@
 @php
+    use Xpressengine\Plugin\PluginEntity;
+    use Xpressengine\Plugin\PluginHandler;
+
     /**
-     * @var array<string, \Xpressengine\Plugin\PluginEntity> $themes
-     * @var \Xpressengine\Plugin\PluginEntity $item
-     * @var \Xpressengine\Plugin\PluginHandler $handler
+     * @var array<string, PluginEntity> $themes
+     * @var PluginEntity $item
+     * @var PluginHandler $handler
      * @var array<string, array<string, mixed>> $unresolvedComponents
      */
 @endphp

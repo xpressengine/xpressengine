@@ -1,7 +1,9 @@
 @php
+    use Xpressengine\Plugin\PluginEntity;
+
     /**
-     * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     * @var array<string, PluginEntity> $plugins
+     * @var PluginEntity $plugin
      * @var array<string, class-string> $targets
      * @var string $key
      * @var class-string $class

@@ -1,10 +1,11 @@
 @php
     use App\Facades\XeFrontend;
+    use Xpressengine\Theme\ThemeEntity;
 
     /**
-     * @var \Xpressengine\Theme\ThemeEntity $theme
-     * @var array<string, \Xpressengine\Theme\ThemeEntity> $themes
-     * @var \Xpressengine\Theme\ThemeEntity $editableTheme
+     * @var ThemeEntity $theme
+     * @var array<string, ThemeEntity> $themes
+     * @var ThemeEntity $editableTheme
      *
      * @var array<string, array{
      *     path: string,

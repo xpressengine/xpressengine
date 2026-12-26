@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Redirect;
 use Xpressengine\Http\Request;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Presenter\Presentable;
@@ -87,8 +88,12 @@ final class ThemeSettingsController extends Controller
 
         $unresolvedComponents = $handler->getUnresolvedComponents();
 
-        return XePresenter::make('theme.installed', [
+        XePresenter::share([
             'handler' => $handler,
+            'dependencyGraph' => new PluginDependencyGraph($handler->getPlugins()),
+        ]);
+
+        return XePresenter::make('theme.installed', [
             'themes' => $themes,
             'unresolvedComponents' => $unresolvedComponents,
         ]);

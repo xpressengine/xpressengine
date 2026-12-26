@@ -1,10 +1,11 @@
 @php
     use App\Facades\XePlugin;
     use Illuminate\Support\Arr;
+    use Xpressengine\Plugin\PluginEntity;
 
     /**
-     * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
-     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     * @var iterable<PluginEntity> $plugins
+     * @var PluginEntity $plugin
      * @var array<string, string> $componentTypes
      * @var string $installType
      */

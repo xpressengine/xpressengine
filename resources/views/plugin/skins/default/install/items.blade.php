@@ -1,8 +1,10 @@
 @php
+    use Illuminate\Pagination\LengthAwarePaginator;
+
     /**
      * @var string $filter
      * @var string|null $site_error
-     * @var \Illuminate\Pagination\LengthAwarePaginator<int, object> $plugins
+     * @var LengthAwarePaginator<int, object> $plugins
      * @var object $plugin
      */
 @endphp

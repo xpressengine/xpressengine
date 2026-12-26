@@ -1,8 +1,10 @@
 @php
+    use Illuminate\Pagination\LengthAwarePaginator;
     use Illuminate\Support\Facades\Request;
+    use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
 
     /**
-     * @var \Illuminate\Pagination\LengthAwarePaginator<int, object> $themes
+     * @var LengthAwarePaginator<int, object> $themes
      * @var object $theme
      * @var int $idx
      * @var array<array-key, mixed> $themeCategories
@@ -14,7 +16,7 @@
      *     order_type: string
      * }> $orderTypes
      *
-     * @var \stdClass $storeThemeCounts
+     * @var stdClass $storeThemeCounts
      * @var string|null $storeError
      */
 @endphp
@@ -258,6 +260,9 @@
         </form>
 
         @if ($themes->count() > 0)
+            @php
+                $dependencyGraph = new PluginDependencyGraph($pluginHandler->getPlugins());
+            @endphp
             <ul class="list-group list-card list-theme">
                 @foreach ($themes as $idx => $theme)
                     @include($_skin::view('theme.item'))

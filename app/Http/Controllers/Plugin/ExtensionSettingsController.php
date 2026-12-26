@@ -17,6 +17,7 @@ use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Plugin\InstalledListingRequest;
 use App\Http\Requests\Plugin\StoreListingRequest;
+use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Presenter\Html\FrontendHandler;
@@ -66,8 +67,12 @@ final class ExtensionSettingsController extends Controller
         $unresolvedComponents = $handler->getUnresolvedComponents();
         $componentTypes = $this->getComponentTypes();
 
-        return XePresenter::make('extension.installed', [
+        XePresenter::share([
             'handler' => $handler,
+            'dependencyGraph' => new PluginDependencyGraph($handler->getPlugins()),
+        ]);
+
+        return XePresenter::make('extension.installed', [
             'extensions' => $extensions,
             'unresolvedComponents' => $unresolvedComponents,
             'componentTypes' => $componentTypes,

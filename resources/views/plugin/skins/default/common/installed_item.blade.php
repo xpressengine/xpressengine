@@ -1,9 +1,11 @@
 @php
     use Illuminate\Support\Arr;
+    use Xpressengine\Plugin\PluginEntity;
+    use Xpressengine\Plugin\PluginHandler;
 
     /**
-     * @var \Xpressengine\Plugin\PluginEntity $item
-     * @var \Xpressengine\Plugin\PluginHandler $handler
+     * @var PluginEntity $item
+     * @var PluginHandler $handler
      * @var array<string, array<string, mixed>> $unresolvedComponents
      * @var string $cId
      * @var mixed $info
@@ -78,6 +80,8 @@
             {{ $item->getDescription() }}
         </p>
 
+        @include('plugin.skins.default.common.pluginRelations')
+
         @if (array_has($unresolvedComponents, $pluginId))
             <hr>
             <div
@@ -89,6 +93,7 @@
                     <i class="xi-info-o txt_red"></i>
                     {{ xe_trans('xe::componentNotRegisteredProperly') }}
                 </p>
+
                 <ul class="list-unstyled">
                     @foreach (array_get($unresolvedComponents, $pluginId) as $cId => $info)
                         {{ $cId }}
@@ -109,8 +114,11 @@
                             '</a>',
                     ]) !!}
                 </p>
-                <button type="button" class="notice__button-close"><i
-                        class="xi-close-thin"></i><span class="sr-only">notice 닫기</span></button>
+
+                <button type="button" class="notice__button-close">
+                    <i class="xi-close-thin"></i>
+                    <span class="sr-only">notice 닫기</span>
+                </button>
             </div>
         @endif
 
@@ -125,6 +133,7 @@
             >
                 @csrf
                 @method('PUT')
+
                 <div class="alert alert-danger" role="alert">
                     <i class="xi-info-o txt_red"></i>{{ xe_trans('xe::pluginIsChanged') }}
                     <a
@@ -165,7 +174,8 @@
                     class="xe-btn xe-btn-positive-outline __xe_activate_plugin"
                     data-plugin-id="{{ $pluginId }}"
                     @disabled(array_key_exists($pluginId, $handler->getErrors()))
-            >{{ xe_trans('xe::activation') }}
+            >
+                {{ xe_trans('xe::activation') }}
             </button>
 
             <button
@@ -189,6 +199,7 @@
             >
                 @csrf
                 @method('PUT')
+
                 <button type="submit" class="xe-btn xe-btn-warning-outline">
                     {{ xe_trans('xe::dependenciesUpdate') }}
                 </button>

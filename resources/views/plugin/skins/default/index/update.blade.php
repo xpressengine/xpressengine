@@ -1,7 +1,9 @@
 @php
+    use Xpressengine\Plugin\PluginEntity;
+
     /**
-     * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
-     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     * @var iterable<PluginEntity> $plugins
+     * @var PluginEntity $plugin
      * @var bool $available
      * @var object $release
      */

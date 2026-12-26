@@ -1,9 +1,11 @@
 @php
     use Illuminate\Support\Arr;
+    use Xpressengine\Plugin\PluginEntity;
+    use Xpressengine\Plugin\PluginHandler;
 
     /**
-     * @var \Xpressengine\Plugin\PluginEntity $plugin
-     * @var \Xpressengine\Plugin\PluginHandler $handler
+     * @var PluginEntity $plugin
+     * @var PluginHandler $handler
      * @var array<string, array<string, mixed>> $unresolvedComponents
      */
     $pluginId = $plugin->getId();
