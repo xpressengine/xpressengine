@@ -98,44 +98,6 @@
       ]
     },
     {
-      "type": "vcs",
-      "url": "https://github.com/xharpenParksuhyeon/plugin-board",
-      "canonical": false,
-      "only": [
-        "xpressengine-plugin/board"
-      ]
-    },
-    {
-      "type": "package",
-      "canonical": false,
-      "package": {
-        "name": "xpressengine-plugin/board",
-        "version": "1.0.17",
-        "type": "xpressengine-plugin",
-        "license": "LGPL-3.0-or-later",
-        "dist": {
-          "type": "zip",
-          "url": "https://codeload.github.com/xpressengine/plugin-board/zip/1de53132442b25866c2faacec0d99457b19d48a9",
-          "shasum": "adea0f6de1e5a4d3eb3eb866da33bcba605a1d3c"
-        },
-        "require": {
-          "php": ">=7.1",
-          "xpressengine/xpressengine": "^3.0.2",
-          "xpressengine-plugin/ckeditor": "*",
-          "xpressengine-plugin/comment": "*"
-        },
-        "autoload": {
-          "psr-4": {
-            "Xpressengine\\Plugins\\Board\\": "src/",
-            "Xpressengine\\Plugins\\Board\\Components\\": "components/"
-          },
-          "files": [
-            "src/helpers.php"
-          ]
-        }
-      }
-    },
-    {
       "type": "composer",
       "url": "https://store.xehub.io"
     }

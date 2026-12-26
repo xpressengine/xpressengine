@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "316cbcee9ec994ee0e828c6eb69fcd63",
+    "content-hash": "9ea7a122446b9e440f266787f06a8bdd",
     "packages": [
         {
             "name": "asika/agent",
@@ -9127,17 +9127,10 @@
         },
         {
             "name": "xpressengine-plugin/board",
-            "version": "1.0.19-p1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/xharpenParksuhyeon/plugin-board.git",
-                "reference": "9e391cbafeaebf9a7bca0adb08077b0f8001b877"
-            },
+            "version": "1.0.20",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/xharpenParksuhyeon/plugin-board/zipball/9e391cbafeaebf9a7bca0adb08077b0f8001b877",
-                "reference": "9e391cbafeaebf9a7bca0adb08077b0f8001b877",
-                "shasum": ""
+                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.20.0"
             },
             "require": {
                 "php": ">=7.1",
@@ -9343,6 +9336,7 @@
                     "src/helpers.php"
                 ]
             },
+            "notification-url": "https://store.xehub.io/download/notifies",
             "license": [
                 "LGPL-3.0-or-later"
             ],
@@ -9360,11 +9354,7 @@
                 "Xpressengine3 board",
                 "xpressengine bundle"
             ],
-            "support": {
-                "email": "developers@xpressengine.com",
-                "source": "https://github.com/xharpenParksuhyeon/plugin-board/tree/1.0.19-p1"
-            },
-            "time": "2026-12-26T06:25:12+00:00"
+            "time": "2026-12-26T17:36:00+09:00"
         },
         {
             "name": "xpressengine-plugin/ckeditor",
