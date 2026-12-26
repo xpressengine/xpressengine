@@ -9685,10 +9685,10 @@
         },
         {
             "name": "xpressengine-plugin/page",
-            "version": "1.0.6",
+            "version": "1.0.7",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/page?version_normalized=1.0.6.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/page?version_normalized=1.0.7.0"
             },
             "require": {
                 "xpressengine-plugin/ckeditor": "*",
@@ -9706,8 +9706,7 @@
                             "name": "Simple Page",
                             "description": "basic Page",
                             "screenshot": [
-                                "/plugins/page/assets/img/screenshots/page1.png",
-                                "/plugins/page/assets/img/screenshots/page2.png"
+                                "/plugins/page/assets/img/screenshots/page.png"
                             ]
                         },
                         "module/page@page/skin/page@default": {
@@ -9748,7 +9747,7 @@
                 "Xpressengine3 page",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-23T23:41:54+09:00"
+            "time": "2026-12-26T22:06:50+09:00"
         },
         {
             "name": "xpressengine-plugin/together",
