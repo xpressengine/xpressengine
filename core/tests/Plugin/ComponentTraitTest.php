@@ -34,8 +34,10 @@ final class ComponentTraitTest extends TestCase
     {
         $component = new class extends AbstractComponent
         {
+            /** @var string */
             protected static $id = 'module/demo@default';
 
+            /** @var array<string, mixed> */
             public static $componentInfo = ['title' => 'Default'];
         };
 
