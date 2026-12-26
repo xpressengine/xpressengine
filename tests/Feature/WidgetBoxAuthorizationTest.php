@@ -13,10 +13,13 @@
 
 namespace Tests\Feature;
 
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionHandler;
@@ -269,6 +272,55 @@ final class WidgetBoxAuthorizationTest extends TestCase
             ['editor'],
             $permissions->get('widgetbox.'.$id, 'other-'.$id)->pure('edit')['user'],
         );
+    }
+
+    public function test_editor_loads_the_authorized_widget_box(): void
+    {
+        $id = (string) Str::uuid();
+        app(WidgetBoxHandler::class)->create([
+            'id' => $id,
+            'content' => [],
+        ]);
+
+        $editor = new User();
+        $editor->id = 'editor';
+        $editor->rating = Rating::USER;
+        $this->actingAs($editor);
+
+        app(PermissionHandler::class)->register(
+            'widgetbox.'.$id,
+            (new Grant())->set('edit', Grant::USER_TYPE, [$editor->id]),
+        );
+
+        $response = $this->get(route('widgetbox.edit', ['id' => $id], false))
+            ->assertOk()
+            ->assertSeeText(xe_trans('xe::widgetManagement'));
+
+        $document = new DOMDocument();
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        $script = (new DOMXPath($document))->query('//script[contains(., "WidgetBox.init")]')->item(0);
+        self::assertNotNull($script);
+
+        $process = new Process([
+            'node',
+            '-e',
+            <<<'JS'
+            const source = require('node:fs').readFileSync(0, 'utf8');
+            const page = {
+                WidgetBox: { init(options) { process.stdout.write(JSON.stringify(options)); } },
+                document: { getElementById() { return { addEventListener() {} }; } },
+            };
+            require('node:vm').runInNewContext(source, page, { timeout: 1000 });
+            JS,
+        ]);
+        $process->setInput($script->textContent);
+        $process->setTimeout(5);
+        $process->mustRun();
+
+        $options = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($id, $options['widgetboxId']);
+        self::assertSame(route('widgetbox.code', ['id' => $id]), $options['loadUrl']);
     }
 
     public function test_inherited_edit_excludes_delegation(): void

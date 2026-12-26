@@ -1,13 +1,14 @@
 @php
-    use Illuminate\Support\Js;
     use App\Facades\XeFrontend;
+    use Illuminate\Support\Js;
+    use Xpressengine\Widget\Models\WidgetBox;
+    use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
 
     /**
-     * @var \Xpressengine\Widget\Models\WidgetBox $widgetbox
+     * @var WidgetBox $widgetbox
      * @var array<string, mixed>|null $permission
-     * @var array<int, class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface>> $presenters
-     * @var class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface> $presenter
-     * @var array<string, mixed> $widgetBoxOptions
+     * @var array<int, class-string<PresenterInterface>> $presenters
+     * @var class-string<PresenterInterface> $presenter
      */
 
     XeFrontend::js('/assets/core/widgetbox/js/widgetbox.js')
@@ -295,8 +296,8 @@
                     </div>
                 </div>
                 <div class="snb-section">
-                    <h3>{
-                        { xe_trans('xe::widgetManagement') }}
+                    <h3>
+                        {{ xe_trans('xe::widgetManagement') }}
                         <i
                                 class="xi-help-o"
                                 data-toggle="xe-tooltip"
@@ -454,13 +455,19 @@
         'widgetboxId' => (string) $widgetbox->id,
         'loadUrl' => route('widgetbox.code', ['id' => $widgetbox->id]),
     ]);
-    XeFrontend::html('widgetbox')->content("
-<script>
-    WidgetBox.init({ $widgetBoxOptions });
-    document.getElementById('btn-reset').addEventListener('click', function () {
-      window.location.reload();
-    });
-</script>")->load();
+
+    XeFrontend::html('widgetbox')
+        ->content(<<<HTML
+            <script>
+                WidgetBox.init($widgetBoxOptions);
+
+                document.getElementById('btn-reset').addEventListener('click', function () {
+                    window.location.reload();
+                });
+            </script>
+            HTML
+        )
+        ->load();
 @endphp
 
 @if ($permission !== null)
