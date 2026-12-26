@@ -26,12 +26,72 @@
     </h2>
 @endsection
 
+<style>
+    #__xe-operation {
+        max-width: 1040px;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+    #__xe-operation [hidden] { display: none; }
+    #__xe-operation .panel-body { padding: 24px; }
+    #__xe-operation h3 { margin: 0 0 8px; font-size: 18px; }
+    #__xe-operation dl {
+        display: grid;
+        grid-template-columns: minmax(170px, 22%) minmax(0, 1fr);
+        margin: 20px 0;
+        border-top: 1px solid #dfe1e6;
+    }
+    #__xe-operation dt, #__xe-operation dd {
+        margin: 0;
+        padding: 10px 14px;
+        border-bottom: 1px solid #ebecf0;
+    }
+    #__xe-operation dt { background: #f7f8fa; color: #505f79; }
+    #__xe-operation-state { font-weight: 600; }
+    #__xe-operation-state[data-state="failed"] { color: #b42318; }
+    #__xe-operation-state[data-state="succeed"] { color: #16734a; }
+    #__xe-operation-failure {
+        padding: 16px 18px;
+        background: #fff6f5;
+        border: 1px solid #f1d2ce;
+        border-left: 3px solid #d04437;
+        color: #72332e;
+    }
+    #__xe-operation-failure h4 { margin: 0 0 8px; font-size: 16px; }
+    #__xe-operation-failure h5 { margin: 14px 0 6px; font-weight: 600; }
+    #__xe-operation-failure code {
+        display: block;
+        padding: 10px 12px;
+        background: #fff;
+        color: #58312e;
+    }
+    #__xe-operation-failure .recommendation { margin-top: 12px; }
+    #__xe-operation .operation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+    }
+    #__xe-operation .operation-cli {
+        margin: 20px 0 0;
+        padding-top: 16px;
+        border-top: 1px solid #ebecf0;
+        color: #5e6c84;
+    }
+    #__xe-operation .operation-cli code { background: #f4f5f7; color: #344563; white-space: normal; }
+    @media (max-width: 600px) {
+        #__xe-operation .panel-body { padding: 16px; }
+        #__xe-operation dl { grid-template-columns: minmax(0, 1fr); }
+        #__xe-operation dt { padding: 8px 0 0; border: 0; background: none; font-size: 12px; }
+        #__xe-operation dd { padding: 2px 0 8px; }
+    }
+</style>
 <div class="panel" id="__xe-operation">
     <div class="panel-body">
         <h3>
             {{ xe_trans('operation.status') }}
         </h3>
-        <p>
+        <p class="text-muted">
             {{ xe_trans('operation.refreshHint') }}
         </p>
         <div
@@ -72,7 +132,6 @@
             </dt>
             <dd id="__xe-operation-error"></dd>
         </dl>
-        <p id="__xe-operation-reason"></p>
         <section
                 id="__xe-operation-failure"
                 class="alert alert-danger"
@@ -92,6 +151,8 @@
                 <ul></ul>
             </div>
         </section>
+        <p id="__xe-operation-reason"></p>
+        <div class="operation-actions">
         <button
                 type="button"
                 class="xe-btn"
@@ -124,8 +185,9 @@
         >
             {{ xe_trans('operation.retry') }}
         </a>
+        </div>
         <p id="__xe-operation-retry-reason"></p>
-        <p>
+        <p class="operation-cli">
             {!! strtr(e(xe_trans('operation.cliHint')), [
                 ':status' => '<code>php artisan xe:operation:status</code>',
                 ':log' => '<code>php artisan xe:operation:log</code>',
@@ -188,7 +250,7 @@
                 (data.host ?? messages.unknown) + ' / ' + (data.pid ?? messages.unknown);
 
             $('#__xe-operation-owner').text(owner);
-            $('#__xe-operation-state').text(state);
+            $('#__xe-operation-state').attr('data-state', data.status).text(state);
             $('#__xe-operation-worker').text(worker);
             $('#__xe-operation-elapsed').text(data.elapsed_seconds ?? messages.unknown);
 
