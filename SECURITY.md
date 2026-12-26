@@ -1,17 +1,33 @@
-# 보안 취약점 신고 / Security policy
+# Security Policy
 
-보안 취약점이 의심되면 공개 이슈나 PR 대신 [비공개로 신고해 주세요](https://github.com/xpressengine/xpressengine/security/advisories/new).
-GitHub 저장소의 **Security → Report a vulnerability**에서도 신고할 수 있습니다.
+## 보안 취약점 신고
 
-- 영향을 받는 버전, 예상되는 영향, 안전한 테스트 환경에서 확인한 내용을 적어 주세요.
-- 비밀번호, 인증 토큰, 개인정보와 운영 서버 로그 원본은 보내지 마세요.
-- 수정 사항이 배포되고 공개 시점을 협의할 때까지 기술 세부 사항은 비공개로 유지해 주세요.
+XE3의 보안 취약점이 의심되면 [GitHub 비공개 신고](https://github.com/xpressengine/xpressengine/security/advisories/new)를 이용해 주세요. 공개 이슈나 PR에 취약점의 세부 내용을 작성하지 말아 주세요.
 
-관리자는 비공개 보안 권고에서 제보를 검토하고 수정 및 배포를 조율합니다. 공개 시 제보자와 협의한 표기 방식으로 기여를 명시합니다.
+신고할 때 다음 내용을 함께 알려 주세요.
 
-## English
+- 취약점이 발생하는 XE3 버전과 실행 환경
+- 안전한 테스트 환경에서 확인한 재현 방법
+- 확인된 영향 또는 예상되는 피해
 
-[Report a vulnerability privately](https://github.com/xpressengine/xpressengine/security/advisories/new) instead of opening a public issue or pull request.
-Include the affected version, impact, and observations from a safe test environment. Omit secrets, personal data, and raw production logs.
+비밀번호, 인증 토큰, 개인정보 및 운영 서버의 원본 로그는 첨부하지 말아 주세요.
 
-Maintainers will coordinate review, fixes, and release through a private security advisory. Please keep technical details private until a fix is available and disclosure is coordinated. We will agree on attribution with the reporter before publication.
+관리자는 비공개로 신고 내용을 검토하고 수정 및 배포를 진행합니다. 수정 버전이 배포될 때까지 취약점의 세부 내용은 비공개로 유지해 주세요. 공개 시점과 제보자 표기는 사전에 협의합니다.
+
+일반 오류, 기능 제안 및 질문은 [Issues](https://github.com/xpressengine/xpressengine/issues)에서 작성해 주세요.
+
+## Reporting a vulnerability
+
+If you suspect a security vulnerability in XE3, [report it privately on GitHub](https://github.com/xpressengine/xpressengine/security/advisories/new). Do not include vulnerability details in public issues or pull requests.
+
+Please include:
+
+- Affected XE3 versions and environment
+- Steps to reproduce in a safe test environment
+- Observed or potential impact
+
+Do not include passwords, authentication tokens, personal data, or raw production logs.
+
+Maintainers will review reports privately and coordinate fixes and releases. Please keep vulnerability details private until a fix has been released. We will agree on the disclosure date and reporter attribution before publication.
+
+For non-security bugs, feature requests, and questions, use [Issues](https://github.com/xpressengine/xpressengine/issues).
