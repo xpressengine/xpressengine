@@ -29,6 +29,8 @@ use Xpressengine\Routing\InstanceRoute;
  * @property string|null $parent_id
  * @property string $title
  * @property string $url
+ * @property string|null $url_path
+ * @property array $url_queries
  * @property string|null $description
  * @property string $target Defaults to '_self' via the accessor.
  * @property string $type

@@ -105,6 +105,25 @@ final class SwapImageTest extends ModelTestCase
         ];
     }
 
+    public function test_non_xe_identity_cannot_replace_an_image(): void
+    {
+        [$entry, $replacement] = $this->files('other');
+        $auth = m::mock();
+        $auth->shouldReceive('authenticate')->andReturn(m::mock(\Illuminate\Contracts\Auth\Authenticatable::class));
+        $previous = app('auth');
+        app()->instance('auth', $auth);
+        Facade::clearResolvedInstance('auth');
+
+        try {
+            $this->expectException(\Xpressengine\Support\Exceptions\AccessDeniedHttpException::class);
+            app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+        } finally {
+            app()->instance('auth', $previous);
+            Facade::clearResolvedInstance('auth');
+            $this->assertSame($this->originalBytes, $this->disks->disk('media')->get('images/original.png'));
+        }
+    }
+
     #[DataProvider('placements')]
     public function test_cross_adapter_swap_keeps_original_tracking(string $replacementDisk): void
     {

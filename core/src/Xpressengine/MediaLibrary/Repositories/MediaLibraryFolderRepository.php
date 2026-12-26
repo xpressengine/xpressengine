@@ -100,6 +100,9 @@ final class MediaLibraryFolderRepository
         return $rootFolderItem;
     }
 
+    /**
+     * @return Collection<int, MediaLibraryFolder>
+     */
     public function getFolderItems(?string $keyword = null): Collection
     {
         $query = $this->newScopedQuery();

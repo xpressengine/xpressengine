@@ -73,7 +73,7 @@ class Menu extends Category
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'title',

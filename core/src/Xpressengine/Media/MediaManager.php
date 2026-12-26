@@ -31,6 +31,10 @@ use Xpressengine\Storage\Storage;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @method Handlers\ImageHandler|null images()
+ * @method Handlers\AudioHandler|null audios()
+ * @method Handlers\VideoHandler|null videos()
  */
 class MediaManager
 {

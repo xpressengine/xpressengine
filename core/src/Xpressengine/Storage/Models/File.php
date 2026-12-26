@@ -59,7 +59,7 @@ use Xpressengine\Storage\Support\UrlMaker;
  */
 class File extends DynamicModel
 {
-    /** @use HasBuilder<FileBuilder> */
+    /** @use HasBuilder<FileBuilder<static>> */
     use HasBuilder;
 
     protected static string $builder = FileBuilder::class;
@@ -125,6 +125,9 @@ class File extends DynamicModel
         return static::$urls->url($this, $callback);
     }
 
+    /**
+     * @return Collection<int, File>
+     */
     public function getDerives(): Collection
     {
         return $this->fileCollection(
@@ -134,6 +137,9 @@ class File extends DynamicModel
         );
     }
 
+    /**
+     * @return Collection<int, File>
+     */
     public function getRawDerives(): Collection
     {
         return $this->fileCollection(
@@ -168,6 +174,9 @@ class File extends DynamicModel
         static::saving($currentSiteKeyResolver);
     }
 
+    /**
+     * @return Collection<int, File>
+     */
     private function fileCollection(Collection $files): Collection
     {
         $storageFiles = [];

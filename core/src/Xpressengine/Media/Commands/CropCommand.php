@@ -32,7 +32,7 @@ class CropCommand extends AbstractCommand implements CommandInterface
     /**
      * Position instance
      *
-     * @var Position
+     * @var Position|null
      */
     protected $position;
 

@@ -32,6 +32,9 @@ use Xpressengine\Storage\Storage;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @extends AbstractHandler<Image>
+ * @mixin ImageRepository
  */
 class ImageHandler extends AbstractHandler
 {
@@ -81,7 +84,7 @@ class ImageHandler extends AbstractHandler
      * @param null|string $path saved path
      * @param null|string $originId origin file id
      * @param mixed $option disk option (ex. aws s3 'visibility: public')
-     * @return Media
+     * @return Image
      */
     public function createThumbnails(
         $origin,
@@ -133,7 +136,7 @@ class ImageHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
-     * @return Media
+     * @return Image
      * @throws NotAvailableException
      */
     public function make(File $file)

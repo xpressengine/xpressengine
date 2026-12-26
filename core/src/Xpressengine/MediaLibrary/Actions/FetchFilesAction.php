@@ -17,6 +17,7 @@ namespace Xpressengine\MediaLibrary\Actions;
 
 use App\Facades\XeSite;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage as StorageFacade;
 use Xpressengine\MediaLibrary\Consts\MediaLibraryIndexMode;
@@ -27,6 +28,7 @@ use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
 use Xpressengine\MediaLibrary\Repositories\MediaLibraryFileRepository;
 use Xpressengine\MediaLibrary\Repositories\MediaLibraryFolderRepository;
 use Xpressengine\Permission\Instance;
+use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\User\Models\User;
 
 /**
@@ -113,6 +115,17 @@ final readonly class FetchFilesAction
         $this->fileRepository->applyVisibleAttributes($file);
 
         return $file;
+    }
+
+    public function getFileForAuthenticatedUpdate(string $id): MediaLibraryFile
+    {
+        $user = Auth::authenticate();
+
+        if (! $user instanceof User) {
+            throw new AccessDeniedHttpException;
+        }
+
+        return $this->getFileForUpdate($id, $user);
     }
 
     public function getFileForUpdate(string $id, User $currentUser): MediaLibraryFile

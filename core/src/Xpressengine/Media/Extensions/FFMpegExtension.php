@@ -15,6 +15,7 @@ namespace Xpressengine\Media\Extensions;
 
 use FFMpeg\Coordinate\TimeCode;
 use FFMpeg\FFMpeg;
+use FFMpeg\Media\Video;
 use Xpressengine\Storage\Factories\TempFileFactory;
 
 /**
@@ -62,21 +63,30 @@ class FFMpegExtension implements ExtensionInterface
      *
      * @param string $content media content
      * @param int $fromSecond 영상에서의 시간(초 단위)
-     * @return string
+     * @return string|null
      */
     public function getSnapshot($content, $fromSecond = 10)
     {
         $videoFile = $this->temp->create($content);
-        $snapshotPathname = $this->temp->getTempPathname();
 
-        $video = $this->ffmpeg->open($videoFile->getPathname());
-        $video->frame(TimeCode::fromSeconds($fromSecond))->save($snapshotPathname);
+        try {
+            $video = $this->ffmpeg->open($videoFile->getPathname());
 
-        $imageContent = file_get_contents($snapshotPathname);
+            if (! $video instanceof Video) {
+                return null;
+            }
 
-        $videoFile->destroy();
-        @unlink($snapshotPathname);
+            $snapshotPathname = $this->temp->getTempPathname();
+            $video->frame(TimeCode::fromSeconds($fromSecond))->save($snapshotPathname);
+            $imageContent = file_get_contents($snapshotPathname);
 
-        return $imageContent;
+            return $imageContent === false ? null : $imageContent;
+        } finally {
+            $videoFile->destroy();
+
+            if (isset($snapshotPathname)) {
+                @unlink($snapshotPathname);
+            }
+        }
     }
 }

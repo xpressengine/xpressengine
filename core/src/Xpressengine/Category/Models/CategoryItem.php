@@ -68,7 +68,7 @@ class CategoryItem extends Node
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'category_id',
@@ -99,12 +99,12 @@ class CategoryItem extends Node
     /**
      * Get a children collection of model
      *
-     * @return Collection
+     * @return Collection<array-key, static>
      */
     public function getChildren()
     {
         if (! $this->children) {
-            $this->children = $this->where($this->getParentIdName(), $this->getKey())
+            $this->children = $this->newQuery()->where($this->getParentIdName(), $this->getKey())
                 ->get()
                 ->sort(function (Node $a, Node $b) {
                     $aOrdering = $a->{$a->getOrderKeyName()};

@@ -55,7 +55,7 @@ interface MediaHandler
      * 미디어에서 사진 추출
      *
      * @param Media $media media instance
-     * @return string 이미지 content
+     * @return string|null 이미지 content
      */
     public function getPicture(Media $media);
 

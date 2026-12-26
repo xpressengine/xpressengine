@@ -30,6 +30,8 @@ use Xpressengine\Storage\Models\File;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @extends AbstractHandler<Audio>
  */
 class AudioHandler extends AbstractHandler
 {
@@ -77,7 +79,7 @@ class AudioHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
-     * @return Media
+     * @return Audio
      * @throws NotAvailableException
      */
     public function make(File $file)

@@ -26,6 +26,8 @@ use Xpressengine\Media\Models\Media;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @extends MediaRepository<\Xpressengine\Media\Models\Image>
  */
 class ImageRepository extends MediaRepository
 {
@@ -46,7 +48,7 @@ class ImageRepository extends MediaRepository
         $defaultSelf = true,
         $strict = false,
     ) {
-        $images = $this->query()->derives($media)->get();
+        $images = $this->fileQuery()->derives($media)->get();
         $image = $images->first(function ($image) use ($type, $dimension) {
             return $image->meta->type === $type && $image->meta->code === $dimension;
         });
@@ -72,7 +74,7 @@ class ImageRepository extends MediaRepository
      */
     public function getThumbnails(Media $media, $type = null)
     {
-        $query = $this->query()->derives($media);
+        $query = $this->fileQuery()->derives($media);
 
         if ($type !== null) {
             $query->whereHas(

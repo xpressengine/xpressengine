@@ -30,6 +30,9 @@ use Xpressengine\Storage\Models\File;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @template TFile of \Illuminate\Database\Eloquent\Model = \Illuminate\Database\Eloquent\Model
+ * @extends Builder<TFile>
  */
 final class FileBuilder extends Builder
 {
@@ -68,6 +71,8 @@ final class FileBuilder extends Builder
 
     /**
      * Eloquent scope처럼 짧게 호출할 수 있도록 파생 파일 조회 조건을 적용한다.
+     *
+     * @return static
      */
     public function derives(File $file): self
     {
@@ -76,6 +81,8 @@ final class FileBuilder extends Builder
 
     /**
      * 주어진 파일 ID를 origin_id로 가진 파생 파일만 조회한다.
+     *
+     * @return static
      */
     public function whereDerivedFrom(File $file): self
     {

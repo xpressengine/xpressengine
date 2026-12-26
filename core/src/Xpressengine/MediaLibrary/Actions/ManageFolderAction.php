@@ -18,7 +18,7 @@ namespace Xpressengine\MediaLibrary\Actions;
 use App\Facades\XeDB;
 use App\Facades\XeSite;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Auth;
+
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFolderException;
 use Xpressengine\MediaLibrary\Exceptions\UnableRootFolderException;
@@ -116,7 +116,7 @@ final class ManageFolderAction
             if ($folder !== null) {
                 $this->collectDeletion($folder, $files, $folders);
             } else {
-                $file = $this->fetchFilesAction->getFileForUpdate($id, Auth::authenticate());
+                $file = $this->fetchFilesAction->getFileForAuthenticatedUpdate($id);
                 $files[$file->getKey()] = $file;
             }
         }
@@ -191,10 +191,7 @@ final class ManageFolderAction
         }
 
         foreach ($folder->files()->get() as $item) {
-            $file = $this->fetchFilesAction->getFileForUpdate(
-                (string) $item->getKey(),
-                Auth::authenticate(),
-            );
+            $file = $this->fetchFilesAction->getFileForAuthenticatedUpdate((string) $item->getKey());
             $files[$file->getKey()] = $file;
         }
         $folders[$folder->getKey()] = [

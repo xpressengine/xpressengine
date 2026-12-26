@@ -27,6 +27,9 @@ use Xpressengine\Storage\Models\File;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @template TMedia of Media = Media
+ * @extends FileRepository<TMedia>
  */
 abstract class MediaRepository extends FileRepository
 {
@@ -47,6 +50,8 @@ abstract class MediaRepository extends FileRepository
 
     /**
      * query
+     *
+     * @return Builder<TMedia>
      */
     public function query(): Builder
     {

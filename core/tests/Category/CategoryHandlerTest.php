@@ -19,6 +19,7 @@ use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use UnexpectedValueException;
 use Xpressengine\Category\CategoryHandler;
 use Xpressengine\Category\Repositories\CategoryItemRepository;
 use Xpressengine\Category\Repositories\CategoryRepository;
@@ -246,6 +247,17 @@ final class CategoryHandlerTest extends TestCase
         $result = $instance->deleteItem($mockItem, false);
 
         $this->assertTrue($result);
+    }
+
+    public function test_move_rejects_a_non_model_parent_before_saving(): void
+    {
+        [$categories, $items] = $this->getMocks();
+        $item = m::mock(\Xpressengine\Category\Models\CategoryItem::class);
+        $item->shouldReceive('getParent')->andReturn(m::mock(\Xpressengine\Support\Tree\NodeInterface::class));
+        $item->shouldNotReceive('save');
+
+        $this->expectException(UnexpectedValueException::class);
+        (new CategoryHandler($categories, $items))->moveTo($item);
     }
 
     public function test_move_to_rejects_self_parent(): void

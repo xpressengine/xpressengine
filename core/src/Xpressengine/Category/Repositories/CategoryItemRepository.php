@@ -21,6 +21,10 @@ use Xpressengine\Support\EloquentRepositoryTrait;
 /**
  * Class CategoryItemRepository
  *
+ * @method CategoryItem|null find(string|int $id, array $columns = ["*"])
+ * @method CategoryItem findOrFail(string|int $id, array $columns = ["*"])
+ * @method \Illuminate\Database\Eloquent\Collection<int, CategoryItem> all(array $columns = ["*"])
+ *
  * @category    Category
  * @package     Xpressengine\Category
  * @author      XE Developers <developers@xpressengine.com>
@@ -30,6 +34,7 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  */
 class CategoryItemRepository
 {
+    /** @use EloquentRepositoryTrait<CategoryItem> */
     use EloquentRepositoryTrait {
         delete as traitDelete;
     }
@@ -113,7 +118,7 @@ class CategoryItemRepository
             ->decrement($item->getDepthName());
 
         $parent = $item->getParent();
-        $parentId = $parent?->getKey();
+        $parentId = $parent?->getNodeIdentifier();
 
         $this->update($item, [$item->getParentIdName() => $parentId]);
     }
@@ -130,7 +135,7 @@ class CategoryItemRepository
     {
         $newParent = $delItem->getParent();
 
-        $newParentId = $newParent?->getKey();
+        $newParentId = $newParent?->getNodeIdentifier();
         $delItemOrdering = $delItem[$delItem->getOrderKeyName()];
 
         $this->update($desc, [

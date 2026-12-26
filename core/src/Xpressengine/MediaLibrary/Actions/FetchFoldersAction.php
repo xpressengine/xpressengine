@@ -159,7 +159,7 @@ final class FetchFoldersAction
         foreach ($ancestors->reverse() as $ancestor) {
             $paths[] = [
                 'id' => $ancestor->getKey(),
-                'name' => (string) $ancestor->name,
+                'name' => (string) $ancestor->getAttribute('name'),
             ];
         }
 

@@ -18,6 +18,11 @@ use Xpressengine\Support\EloquentRepositoryTrait;
 /**
  * Class CategoryRepository
  *
+ * @method \Xpressengine\Category\Models\Category|null find(string|int $id, array $columns = ["*"])
+ * @method \Xpressengine\Category\Models\Category findOrFail(string|int $id, array $columns = ["*"])
+ * @method \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\Category\Models\Category> all(array $columns = ["*"])
+ * @method \Xpressengine\Category\Models\Category create(array $attributes = [])
+ *
  * @category    Category
  * @package     Xpressengine\Category
  * @author      XE Developers <developers@xpressengine.com>
@@ -27,5 +32,6 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  */
 class CategoryRepository
 {
+    /** @use EloquentRepositoryTrait<\Xpressengine\Category\Models\Category> */
     use EloquentRepositoryTrait;
 }

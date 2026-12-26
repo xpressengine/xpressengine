@@ -273,7 +273,7 @@ final class MediaLibraryFileRepository
         }
         $svg = StorageFacade::disk($storedFile->disk)->get($storedFile->getPathname());
 
-        if ($svg === null || $svg === false) {
+        if (! is_string($svg)) {
             return [
                 null,
                 null,

@@ -61,7 +61,7 @@ final class MenuItemPolicy
 
         $menuId = $item->menu_id ?? $item->menu?->getKey();
         $permission = $this->permissionHandler->get(
-            $menuId.'.'.implode('.', $item->getBreadcrumbs()->modelKeys()),
+            $menuId.'.'.implode('.', $item->getBreadcrumbs()->map->getKey()->all()),
             $item->site_key ?? null,
         );
 

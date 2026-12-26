@@ -33,7 +33,7 @@ class MimeTypeScope implements Scope
      * Apply the scope to a given Eloquent query builder.
      *
      * @param Builder $builder query builder instance
-     * @param Model $model model instance
+     * @param Models\Media $model model instance
      * @return void
      */
     public function apply(Builder $builder, Model $model)

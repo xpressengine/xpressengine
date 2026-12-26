@@ -50,7 +50,7 @@ class Category extends Aggregator
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'name',
@@ -74,7 +74,7 @@ class Category extends Aggregator
     /**
      * Get category items of root level
      *
-     * @return Collection
+     * @return Collection<int, CategoryItem>
      */
     public function getProgenitors()
     {

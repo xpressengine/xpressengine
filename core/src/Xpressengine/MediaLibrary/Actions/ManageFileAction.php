@@ -18,7 +18,7 @@ namespace Xpressengine\MediaLibrary\Actions;
 use App\Facades\XeDB;
 use App\Facades\XeStorage;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Auth;
+
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -82,10 +82,7 @@ final class ManageFileAction
 
     public function uploadModifyFile(UploadedFile $uploadFile, MediaLibraryFile $mediaLibraryFile): File
     {
-        $item = $this->fetchFilesAction->getFileForUpdate(
-            (string) $mediaLibraryFile->getKey(),
-            Auth::authenticate(),
-        );
+        $item = $this->fetchFilesAction->getFileForAuthenticatedUpdate((string) $mediaLibraryFile->getKey());
         $this->assertValidUploadFile($uploadFile);
         $file = XeStorage::upload(
             $uploadFile,
@@ -166,7 +163,7 @@ final class ManageFileAction
         $files = [];
 
         foreach ($this->targetIds($fileIds) as $id) {
-            $files[] = $this->fetchFilesAction->getFileForUpdate($id, Auth::authenticate());
+            $files[] = $this->fetchFilesAction->getFileForAuthenticatedUpdate($id);
         }
         XeDB::transaction(function () use ($folder, $files): void {
             foreach ($files as $file) {

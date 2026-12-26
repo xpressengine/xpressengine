@@ -58,7 +58,7 @@ final class UrlMaker
 
     private function publicDiskUrl(File $file): ?string
     {
-        $disk = $file->disk;
+        $disk = $file->getAttribute('disk');
 
         if ($disk === null || $disk === '') {
             return null;

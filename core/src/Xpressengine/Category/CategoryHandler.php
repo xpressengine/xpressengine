@@ -19,12 +19,14 @@ use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use function is_string;
+use UnexpectedValueException;
 use Xpressengine\Category\Exceptions\UnableMoveToSelfException;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
-use Xpressengine\Category\Repositories\CategoryItemRepository;
 
+use Xpressengine\Category\Repositories\CategoryItemRepository;
 use Xpressengine\Category\Repositories\CategoryRepository;
+use Xpressengine\Support\Tree\Node;
 use Xpressengine\Support\Tree\NodePositionTrait;
 
 /**
@@ -235,6 +237,10 @@ class CategoryHandler
     public function moveTo(CategoryItem $item, ?CategoryItem $parent = null)
     {
         $oldParent = $item->getParent();
+
+        if ($oldParent !== null && ! $oldParent instanceof Node) {
+            throw new UnexpectedValueException('A persisted category parent must be a tree model.');
+        }
 
         if ($parent !== null) {
             if ($item->getKey() === $parent->getKey()) {

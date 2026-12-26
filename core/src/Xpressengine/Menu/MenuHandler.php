@@ -246,7 +246,7 @@ class MenuHandler
     {
         $menuId = $item->{$item->getAggregatorKeyName()} ?? $item->menu?->getKey();
 
-        return $menuId.'.'.implode('.', $item->getBreadcrumbs()->modelKeys());
+        return $menuId.'.'.implode('.', $item->getBreadcrumbs()->map->getKey()->all());
     }
 
     public function getInstanceSettingURI(MenuItem $item)

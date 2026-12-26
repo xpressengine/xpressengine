@@ -30,6 +30,9 @@ use Xpressengine\Storage\Models\File;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @template TFile of File = File
+ * @method FileBuilder whereUnusedOriginal()
  */
 class FileRepository
 {
@@ -54,6 +57,9 @@ class FileRepository
         return $file;
     }
 
+    /**
+     * @return Collection<int, File>
+     */
     public function fetchIn(
         array $ids,
         array $columns = ['*'],
@@ -63,6 +69,9 @@ class FileRepository
         );
     }
 
+    /**
+     * @return Collection<int, File>
+     */
     public function fetchByFileable(
         string $fileableId,
         array $columns = ['*'],
@@ -164,11 +173,17 @@ class FileRepository
         return $item->decrement($column, $amount);
     }
 
+    /**
+     * @return class-string<TFile>
+     */
     public function getModel(): string
     {
         return $this->modelClass();
     }
 
+    /**
+     * @return TFile
+     */
     public function createModel(): File
     {
         $class = $this->getModel();
@@ -176,6 +191,9 @@ class FileRepository
         return new $class;
     }
 
+    /**
+     * @return Builder<TFile>
+     */
     public function query(): Builder
     {
         return $this->createModel()->newQuery();
@@ -186,7 +204,10 @@ class FileRepository
         return File::class;
     }
 
-    private function fileQuery(): FileBuilder
+    /**
+     * @return FileBuilder<TFile>
+     */
+    protected function fileQuery(): FileBuilder
     {
         $query = $this->query();
 
@@ -199,6 +220,9 @@ class FileRepository
         return $query;
     }
 
+    /**
+     * @return Collection<int, File>
+     */
     private function fileCollection(Collection $files): Collection
     {
         $storageFiles = [];

@@ -49,7 +49,7 @@ class FilesystemHandler
             throw new FileDoesNotExistException([], 0, $error);
         }
 
-        if ($content === null || $content === false) {
+        if (! is_string($content)) {
             throw new FileDoesNotExistException;
         }
 
@@ -78,7 +78,7 @@ class FilesystemHandler
         if (
             $disk === 'local'
             && $filesystem instanceof LocalFilesystemAdapter
-            && app() instanceof \Illuminate\Contracts\Foundation\Application
+            && \Illuminate\Container\Container::getInstance() instanceof \Illuminate\Contracts\Foundation\Application
             && $filesystem->path('public') === storage_path('app/public')
         ) {
             $config = $filesystem->getConfig();

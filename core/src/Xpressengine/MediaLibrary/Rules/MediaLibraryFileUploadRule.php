@@ -43,11 +43,7 @@ final class MediaLibraryFileUploadRule implements ValidationRule
 
     public static function make(): self
     {
-        $rule = app()->make(self::class);
-
-        assert($rule instanceof self);
-
-        return $rule;
+        return app()->make(self::class);
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

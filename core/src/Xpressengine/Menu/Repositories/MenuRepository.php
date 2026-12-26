@@ -20,6 +20,10 @@ use Xpressengine\Support\EloquentRepositoryTrait;
 /**
  * Class MenuRepository
  *
+ * @method Menu|null find(string|int $id, array $columns = ["*"])
+ * @method Menu findOrFail(string|int $id, array $columns = ["*"])
+ * @method \Illuminate\Database\Eloquent\Collection<int, Menu> all(array $columns = ["*"])
+ *
  * @category    Menu
  * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>
@@ -29,6 +33,7 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  */
 class MenuRepository
 {
+    /** @use EloquentRepositoryTrait<Menu> */
     use EloquentRepositoryTrait;
 
     /**
@@ -88,7 +93,7 @@ class MenuRepository
      *
      * @param string $id identifier
      * @param string|array $with relation name
-     * @return mixed
+     * @return Menu|null
      */
     public function findWith($id, $with = [])
     {
@@ -100,7 +105,7 @@ class MenuRepository
      *
      * @param string $siteKey site key
      * @param string|array $with relation name
-     * @return mixed
+     * @return \Illuminate\Database\Eloquent\Collection<int, Menu>
      */
     public function fetchBySiteKey($siteKey, $with = [])
     {

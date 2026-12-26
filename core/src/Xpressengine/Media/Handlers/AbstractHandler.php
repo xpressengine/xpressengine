@@ -26,6 +26,8 @@ use Xpressengine\Storage\Models\File;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @template TMedia of Media
  */
 abstract class AbstractHandler implements MediaHandler
 {
@@ -88,7 +90,7 @@ abstract class AbstractHandler implements MediaHandler
      * Make model
      *
      * @param File $file file instance
-     * @return Media
+     * @return TMedia
      */
     public function makeModel(File $file)
     {

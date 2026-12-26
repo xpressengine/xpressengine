@@ -19,7 +19,7 @@ use App\Facades\XeSite;
 use App\Facades\XeStorage;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
+
 use Illuminate\Support\Facades\Storage as StorageFacade;
 use Throwable;
 use Xpressengine\Keygen\Keygen;
@@ -53,10 +53,7 @@ final readonly class SwapImageAction
 
     public function execute(MediaLibraryFile $mediaLibraryFile, File $newFile): void
     {
-        $item = app(FetchFilesAction::class)->getFileForUpdate(
-            (string) $mediaLibraryFile->getKey(),
-            Auth::authenticate(),
-        );
+        $item = app(FetchFilesAction::class)->getFileForAuthenticatedUpdate((string) $mediaLibraryFile->getKey());
         $this->assertSite($newFile);
         $originFile = $this->resolveMediaLibraryStorageFile($item);
         $this->assertSite($originFile);
@@ -100,6 +97,10 @@ final readonly class SwapImageAction
         }
     }
 
+    /**
+     * @param EloquentCollection<int, Image> $originThumbnails
+     * @param EloquentCollection<int, Image> $newThumbnails
+     */
     private function swapThumbnailFiles(EloquentCollection $originThumbnails, EloquentCollection $newThumbnails): void
     {
         foreach ($originThumbnails as $originThumbnail) {
@@ -158,6 +159,9 @@ final readonly class SwapImageAction
         return $storedFile;
     }
 
+    /**
+     * @param EloquentCollection<int, Image> $thumbnails
+     */
     private function findThumbnailByCode(EloquentCollection $thumbnails, string $thumbnailCode): ?Image
     {
         foreach ($thumbnails as $thumbnail) {
@@ -227,12 +231,7 @@ final readonly class SwapImageAction
         $originContent = $originDisk->get($originPath);
         $newContent = $newDisk->get($newPath);
 
-        if (
-            $originContent === null
-            || $originContent === false
-            || $newContent === null
-            || $newContent === false
-        ) {
+        if (! is_string($originContent) || ! is_string($newContent)) {
             throw new FileDoesNotExistException;
         }
 

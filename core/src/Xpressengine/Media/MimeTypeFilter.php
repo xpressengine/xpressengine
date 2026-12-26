@@ -35,7 +35,7 @@ trait MimeTypeFilter
     /**
      * MimeTypeScope instance
      *
-     * @var MimeTypeScope
+     * @var MimeTypeScope|null
      */
     protected static $mimeTypeScope;
 

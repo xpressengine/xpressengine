@@ -23,6 +23,10 @@ use Xpressengine\Support\EloquentRepositoryTrait;
 /**
  * Class MenuItemRepository
  *
+ * @method MenuItem|null find(string|int $id, array $columns = ["*"])
+ * @method MenuItem findOrFail(string|int $id, array $columns = ["*"])
+ * @method \Illuminate\Database\Eloquent\Collection<int, MenuItem> all(array $columns = ["*"])
+ *
  * @category    Menu
  * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>
@@ -32,6 +36,7 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  */
 class MenuItemRepository
 {
+    /** @use EloquentRepositoryTrait<MenuItem> */
     use EloquentRepositoryTrait {
         delete as traitDelete;
     }
@@ -132,7 +137,7 @@ class MenuItemRepository
      *
      * @param array $ids identifier list
      * @param string|array $with relation name
-     * @return mixed
+     * @return \Illuminate\Database\Eloquent\Collection<int, MenuItem>
      */
     public function fetchIn(array $ids, $with = [])
     {
@@ -140,7 +145,7 @@ class MenuItemRepository
     }
 
     /**
-     * @return mixed
+     * @return \Illuminate\Database\Eloquent\Collection<int, MenuItem>
      */
     public function fetchByUrl(string $url, array $with = [])
     {
@@ -243,7 +248,7 @@ class MenuItemRepository
     }
 
     /**
-     * @return mixed
+     * @return \Illuminate\Database\Eloquent\Collection<int, MenuItem>
      */
     protected function fetchByUrlPath(string $urlPath, array $with = [])
     {
