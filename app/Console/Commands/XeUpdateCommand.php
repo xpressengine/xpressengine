@@ -20,7 +20,9 @@ use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 use RuntimeException;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -45,7 +47,8 @@ use Xpressengine\Support\Migration;
 #[Signature('xe:update
     {version? : The target Xpressengine version}
     {--skip-composer : Skip Composer when updating to the local release}
-    {--skip-download : Update only to the local release}')]
+    {--skip-download : Update only to the local release}
+    {--migrations-only : Run pending core migrations without updating files, dependencies or the installed version}')]
 #[Description('Update the XpressEngine')]
 final class XeUpdateCommand extends ShouldOperationCommand
 {
@@ -107,6 +110,10 @@ final class XeUpdateCommand extends ShouldOperationCommand
      */
     public function handle(): int
     {
+        if ($this->option('migrations-only')) {
+            return $this->migrateOnly();
+        }
+
         $this->components->info(
             'Updating Xpressengine.',
         );
@@ -164,6 +171,49 @@ final class XeUpdateCommand extends ShouldOperationCommand
         $this->components->info(
             "Update the Xpressengine to ver.{$updateVersion}.",
         );
+
+        return self::SUCCESS;
+    }
+
+    #[Override]
+    protected function prepareQueuedOperation(InputInterface $input): ?string
+    {
+        $queuedId = parent::prepareQueuedOperation($input);
+
+        // A manual migration must neither consume nor fail an update queued by the dashboard.
+        if ($input->hasParameterOption('--migrations-only', true)
+            && $this->operator->getId() !== null && $this->operator->isReady()) {
+            throw new RuntimeException('Cannot run migrations while another operation is queued.');
+        }
+
+        return $queuedId;
+    }
+
+    private function migrateOnly(): int
+    {
+        if ($this->argument('version') !== null || $this->option('skip-download') || $this->option('skip-composer')) {
+            $this->error('--migrations-only cannot be combined with a version, --skip-download or --skip-composer.');
+
+            return self::INVALID;
+        }
+
+        $installedVersion = $this->laravel->getInstalledVersion();
+
+        if ($installedVersion === null || $installedVersion === '') {
+            throw new RuntimeException('Cannot migrate without a recorded installed version.');
+        }
+
+        $this->runDoctorPreflight(
+            checkDatabase: true,
+            failureMessage: 'Migration preflight failed. Run xe:doctor for details.',
+            checkDatabaseEngine: true,
+        );
+
+        $this->startCore(function () use ($installedVersion): void {
+            $this->runCoreMigrations($installedVersion);
+        });
+
+        $this->components->info("Core migrations completed. Installed version remains {$installedVersion}.");
 
         return self::SUCCESS;
     }

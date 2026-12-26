@@ -13,8 +13,11 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\Cache\ClearCacheCommand;
 use App\Console\Commands\Operation\OperationResetCommand;
 use App\Console\Commands\XeUpdateCommand;
+use Illuminate\Console\Application as Artisan;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 use Xpressengine\Foundation\CoreUpdateRecovery;
@@ -154,6 +157,83 @@ final class CoreUpdateLockTest extends TestCase
         );
         $this->assertUpdateRejected('Cannot update without a recorded installed version.');
         self::assertFalse($this->operator->isLocked());
+    }
+
+    public function test_migrations_only_rejects_release_options_and_uninstalled_sites(): void
+    {
+        $tester = $this->command(XeUpdateCommand::class);
+        $options = ['--migrations-only' => true];
+
+        foreach ([['version' => '99.0.0'], ['--skip-download' => true], ['--skip-composer' => true]] as $extra) {
+            self::assertSame(2, $tester->execute($options + $extra));
+            self::assertStringContainsString('cannot be combined', $tester->getDisplay());
+        }
+
+        self::assertSame(1, $tester->execute($options));
+        self::assertStringContainsString('without a recorded installed version', $tester->getDisplay());
+        self::assertFalse($this->operator->isLocked());
+    }
+
+    public function test_migrations_only_leaves_queued_and_active_updates_alone(): void
+    {
+        $this->operator->setCoreMode(false)->save();
+        $id = $this->operator->getId();
+        $tester = $this->command(XeUpdateCommand::class);
+        $options = ['--migrations-only' => true];
+        self::assertSame(1, $tester->execute($options));
+        self::assertStringContainsString('queued', $tester->getDisplay());
+        $this->operator->load();
+        self::assertSame($id, $this->operator->getId());
+        self::assertTrue($this->operator->isReady());
+
+        $this->acquireUpdateLock();
+        self::assertSame(1, $tester->execute($options));
+        self::assertStringContainsString('Another core update', $tester->getDisplay());
+    }
+
+    public function test_migrations_only_releases_failed_lock_and_skips_completed_changes(): void
+    {
+        $base = base_path();
+        $files = $this->app['files'];
+
+        foreach (['migrations', 'vendor', 'bootstrap/cache', 'config/testing'] as $path) {
+            $files->ensureDirectoryExists($this->projectPath.'/'.$path);
+        }
+        copy(base_path('migrations/RoutingMigration.php'), $this->projectPath.'/migrations/RoutingMigration.php');
+        symlink(base_path('vendor/autoload.php'), $this->projectPath.'/vendor/autoload.php');
+        file_put_contents($this->operationDirectory.'/installed', '3.1.3');
+        config([
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => ':memory:',
+            'cache.stores.file.driver' => 'array',
+            'cache.stores.schema.driver' => 'array',
+        ]);
+        Schema::clearResolvedInstance('db.schema');
+        $command = $this->app->make(XeUpdateCommand::class);
+        $console = new Artisan($this->app, $this->app['events'], 'test');
+        $console->addCommand($this->app->make(ClearCacheCommand::class));
+        $console->addCommand($command);
+        $tester = new CommandTester($command);
+        $options = ['--migrations-only' => true];
+        $this->app->setBasePath($this->projectPath);
+
+        try {
+            // The index cannot be created until the missing table has been restored.
+            self::assertNotSame(0, $tester->execute($options));
+            self::assertStringContainsString('instance_route', $tester->getDisplay());
+            self::assertFalse($this->operator->isLocked());
+            Schema::create('instance_route', static fn ($table) => $table->string('url'));
+
+            self::assertSame(0, $tester->execute($options), $tester->getDisplay());
+            self::assertTrue(Schema::hasIndex('instance_route', ['url']));
+            self::assertSame(0, $tester->execute($options), $tester->getDisplay());
+            self::assertStringContainsString('[skipped]', $tester->getDisplay());
+            self::assertFalse($this->operator->isLocked());
+            self::assertStringEqualsFile($this->operationDirectory.'/installed', '3.1.3');
+            self::assertFileDoesNotExist($this->projectPath.'/composer.lock');
+        } finally {
+            $this->app->setBasePath($base);
+        }
     }
 
     /**

@@ -395,28 +395,10 @@ abstract class ShouldOperationCommand extends Command
         $this->operator->save();
     }
 
-    private function acquireCoreUpdateLock(): void
-    {
-        // operations.json은 저장 시 교체되므로 별도 파일에 프로세스 수명 동안 잠금을 유지한다.
-        $coreUpdateLock = fopen($this->laravel->storagePath('app/core-update.lock'), 'c+e');
-
-        if ($coreUpdateLock === false) {
-            throw new RuntimeException('Cannot open the core update lock.');
-        }
-
-        if (! flock($coreUpdateLock, LOCK_EX | LOCK_NB)) {
-            fclose($coreUpdateLock);
-
-            throw new RuntimeException('Another core update is running.');
-        }
-
-        $this->coreUpdateLock = $coreUpdateLock;
-    }
-
     /**
      * @throws JsonException
      */
-    private function prepareQueuedOperation(InputInterface $input): ?string
+    protected function prepareQueuedOperation(InputInterface $input): ?string
     {
         $this->operator->load();
 
@@ -436,6 +418,24 @@ abstract class ShouldOperationCommand extends Command
         }
 
         return $queuedOperationId;
+    }
+
+    private function acquireCoreUpdateLock(): void
+    {
+        // operations.json은 저장 시 교체되므로 별도 파일에 프로세스 수명 동안 잠금을 유지한다.
+        $coreUpdateLock = fopen($this->laravel->storagePath('app/core-update.lock'), 'c+e');
+
+        if ($coreUpdateLock === false) {
+            throw new RuntimeException('Cannot open the core update lock.');
+        }
+
+        if (! flock($coreUpdateLock, LOCK_EX | LOCK_NB)) {
+            fclose($coreUpdateLock);
+
+            throw new RuntimeException('Another core update is running.');
+        }
+
+        $this->coreUpdateLock = $coreUpdateLock;
     }
 
     private function resolveOperationLogPath(string $operationLogFile): string

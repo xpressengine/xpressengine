@@ -16,8 +16,11 @@ declare(strict_types=1);
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Xpressengine\Support\Migration;
+use Xpressengine\Translation\LangData;
+use Xpressengine\Translation\Loaders\LangFileLoader;
 use Xpressengine\Translation\Translator;
 
 /**
@@ -44,7 +47,11 @@ final class TranslationMigration extends Migration
 
     public function checkUpdated($installedVersion = null): bool
     {
-        return false;
+        $translator = app(Translator::class);
+        $path = app()->langPath();
+
+        return $this->hasAllLines('xe', app(LangFileLoader::class)->load($path.'/common.php'))
+            && $this->hasAllLines($translator->getLaravelNamespace(), $translator->loadLaravel($path));
     }
 
     public function update($installedVersion = null): void
@@ -92,6 +99,27 @@ final class TranslationMigration extends Migration
                 ]);
             },
         );
+    }
+
+    private function hasAllLines(string $namespace, LangData $source): bool
+    {
+        // A customized value is already installed. Only missing item/locale pairs need importing.
+        $missing = [];
+        $source->each(static function ($item, $locale, $value) use (&$missing): void {
+            if (is_string($value)) {
+                $missing[trim($item)][trim($locale)] = true;
+            }
+        });
+
+        foreach (DB::table('translation')->useWritePdo()->where('namespace', $namespace)->select('item', 'locale')->cursor() as $line) {
+            unset($missing[$line->item][$line->locale]);
+
+            if (empty($missing[$line->item])) {
+                unset($missing[$line->item]);
+            }
+        }
+
+        return $missing === [];
     }
 
     private function loadTranslationSources(): void

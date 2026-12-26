@@ -64,6 +64,30 @@ final class TranslationCatalogTest extends DatabaseTestCase
     private Repository $cache;
 
     #[Test]
+    public function core_migration_only_imports_missing_locale_pairs(): void
+    {
+        $this->app->instance('files', new Filesystem);
+        $this->app->useLangPath($this->directory);
+        $this->writeCatalog(['title' => ['ko' => '제목', 'en' => 'Title']], 'common.php');
+        mkdir($this->directory.'/en');
+        $this->writeCatalog(['required' => 'Required'], 'en/validation.php');
+        $migration = new TranslationMigration;
+
+        self::assertFalse($migration->checkUpdated());
+        $migration->update();
+        self::assertTrue($migration->checkUpdated());
+        $this->translator->save('xe::title', 'en', 'Custom');
+        self::assertTrue($migration->checkUpdated());
+
+        $this->db->table('translation')->where('namespace', 'laravel')->where('item', 'validation.required')->delete();
+        self::assertFalse($migration->checkUpdated());
+        $migration->update();
+        self::assertSame('Custom', $this->translator->get('xe::title', [], 'en'));
+        self::assertSame('Required', $this->translator->get('laravel::validation.required', [], 'en'));
+        self::assertTrue($migration->checkUpdated());
+    }
+
+    #[Test]
     public function updatesOnlyUnmodifiedTranslations(): void
     {
         $this->writeCatalog([

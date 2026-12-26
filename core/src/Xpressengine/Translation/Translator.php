@@ -413,6 +413,11 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             return;
         }
 
+        $this->putLangData($this->getLaravelNamespace(), $this->loadLaravel($path), (bool) $force);
+    }
+
+    public function loadLaravel(string $path): LaravelLangData
+    {
         $langData = new LaravelLangData;
 
         foreach (scandir($path) ?: [] as $entry) {
@@ -463,7 +468,8 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             }
             $langData->setData($data);
         }
-        $this->putLangData($this->getLaravelNamespace(), $langData, (bool) $force);
+
+        return $langData;
     }
 
     public function getUserNamespace(): string
