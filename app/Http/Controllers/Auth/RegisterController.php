@@ -256,8 +256,10 @@ final class RegisterController extends Controller
     public function getRegisterAddInfo(RegisterAdditionalInfoRequest $request): Presentable
     {
         $fields = $request->fields();
-        XeFrontend::rule('add-info', $request->fieldRules($fields));
-        $userData = array_merge($request->all(), $request->user()->getAttributes());
+        $rules = $request->fieldRules($fields);
+        XeFrontend::rule('add-info', $rules);
+        $userData = array_intersect_key($request->user()->getAttributes(), $rules)
+            + array_intersect_key($request->all(), $rules);
 
         return XePresenter::make('register.add-info', [
             'fields' => $fields,

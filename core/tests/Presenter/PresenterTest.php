@@ -204,6 +204,15 @@ final class PresenterTest extends TestCase
         self::assertSame('plugins.board.index', $presenter->getId());
     }
 
+    public function test_html_only_view_rejects_json_even_when_renderer_is_registered(): void
+    {
+        $presenter = $this->createPresenter();
+        $presenter->register('json', static fn () => new FakePresentable('json'));
+        $this->request->queueFormats('json');
+        $this->expectException(NotFoundFormatException::class);
+        $presenter->make('register.add-info');
+    }
+
     public function test_get_rejects_unknown_request_format(): void
     {
         $presenter = $this->createPresenter();

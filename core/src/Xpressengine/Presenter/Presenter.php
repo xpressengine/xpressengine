@@ -460,7 +460,7 @@ class Presenter
     {
         $format = $this->request->format();
 
-        if (isset($this->presenterFactories[$format]) === false) {
+        if (! isset($this->presenterFactories[$format]) || ($format === JsonPresenter::format() && ! $this->supportsApi)) {
             throw new NotFoundFormatException([
                 'name' => $format,
             ]);
