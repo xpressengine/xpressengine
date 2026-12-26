@@ -20,10 +20,12 @@ use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Cookie\Factory as CookieFactory;
 use Illuminate\Contracts\Foundation\Application as FoundationApplication;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Http\Enums\LocaleSource;
 use Xpressengine\Http\Request;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Translation\Translator;
 
 /**
@@ -66,6 +68,11 @@ final class HttpServiceProvider extends ServiceProvider
     {
         /** @var FoundationApplication&Container $container */
         $container = $this->app;
+        // Drop request-local translations before LocaleUpdated selects the next locale.
+        RequestRebinding::listen($container, static function (Container $app): void {
+            $app->forgetInstance(Translator::class);
+            Facade::clearResolvedInstance(Translator::class);
+        });
         $container->rebinding(
             abstract: 'request',
             callback: $this->bootstrapReboundRequest(...),

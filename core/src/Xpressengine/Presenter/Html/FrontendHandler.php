@@ -79,11 +79,8 @@ class FrontendHandler
      */
     public function __construct(array $tags = [])
     {
-        foreach ($tags as $tag) {
-            $this->initializeTag($tag);
-        }
-
         $this->tags = $tags;
+        $this->resetTags();
     }
 
     /**
@@ -107,6 +104,13 @@ class FrontendHandler
         return $reflectionClass->newInstanceArgs(
             $arguments,
         );
+    }
+
+    public function resetTags(): void
+    {
+        foreach ($this->tags as $tag) {
+            $this->initializeTag($tag);
+        }
     }
 
     /**

@@ -120,12 +120,28 @@ class Presenter
      */
     public function __construct(
         private readonly ViewFactory $viewFactory,
-        private readonly Request $request,
+        private Request $request,
         private readonly ThemeHandler $themeHandler,
         private readonly SkinHandler $skinHandler,
         private readonly SettingsHandler $settingsHandler,
         private readonly InstanceConfig $instanceConfig,
     ) {
+    }
+
+    /**
+     * Keep registered renderer factories, but never carry a response into the next request.
+     */
+    public function resetForRequest(Request $request): void
+    {
+        $this->request = $request;
+        $this->viewId = null;
+        $this->sharedData = [];
+        $this->viewData = [];
+        $this->isSettings = false;
+        $this->skinTargetId = null;
+        $this->renderType = RenderType::All->value;
+        $this->setUse(true, false);
+        $this->widgetParsingEnabled = true;
     }
 
     /**

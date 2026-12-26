@@ -22,6 +22,7 @@ use Illuminate\View\View;
 use Xpressengine\AppConfig\Services\SmtpConfigService;
 use Xpressengine\Captcha\CaptchaManager;
 use Xpressengine\Config\ConfigManager;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Register\Container;
@@ -64,6 +65,11 @@ final class SettingsServiceProvider extends ServiceProvider
             },
         );
         $this->app->alias('xe.settings', SettingsHandler::class);
+        RequestRebinding::listen($this->app, static function ($app): void {
+            if ($app->resolved(SettingsHandler::class)) {
+                $app->make(SettingsHandler::class)->resetMenu();
+            }
+        });
     }
 
     /**

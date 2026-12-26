@@ -14,15 +14,19 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\XeInstallCommand;
-use App\Providers\SiteServiceProvider;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 use Xpressengine\Http\Request;
 use Xpressengine\Migrations\SiteMigration;
+use Xpressengine\Presenter\Html\FrontendHandler;
+use Xpressengine\Presenter\Presenter;
+use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Site\SiteHandler;
+use Xpressengine\Theme\Stores\ThemeSelectionStore;
 
 /**
  * Class SiteSelectionTest
@@ -98,8 +102,6 @@ final class SiteSelectionTest extends TestCase
             'host' => 'fallback.test',
         ]);
 
-        $provider = new SiteServiceProvider($this->app);
-
         $this->app->instance('request', Request::create(
             $url.'/posts',
             'GET',
@@ -112,13 +114,9 @@ final class SiteSelectionTest extends TestCase
             ],
         ));
 
-        $provider->boot();
-
         $this->assertSame('other', app(SiteHandler::class)->getCurrentSiteKey());
 
         $this->app->instance('request', Request::create('https://unregistered.test/'));
-
-        $provider->boot();
 
         $this->assertSame('default', app(SiteHandler::class)->getCurrentSiteKey());
     }
@@ -136,15 +134,11 @@ final class SiteSelectionTest extends TestCase
             ],
         ]);
 
-        $provider = new SiteServiceProvider($this->app);
-
         foreach ([
             8_080 => 'explicit',
             8_081 => 'portless',
         ] as $port => $expected) {
             $this->app->instance('request', Request::create('http://legacy.test:'.$port.'/'));
-
-            $provider->boot();
 
             $this->assertSame($expected, app(SiteHandler::class)->getCurrentSiteKey());
         }
@@ -156,10 +150,95 @@ final class SiteSelectionTest extends TestCase
             ->where('site_key', 'default')
             ->delete();
 
-        $this->app->instance('request', Request::create('https://unregistered.test/'));
+        $sites = app(SiteHandler::class);
+        $this->assertNotNull($sites->getCurrentSite());
 
-        $this->expectException(NotFoundHttpException::class);
+        try {
+            $this->app->instance('request', Request::create('https://unregistered.test/'));
+            self::fail('The previous site must not be used for an unknown host.');
+        } catch (NotFoundHttpException) {
+            self::assertNull($sites->getCurrentSite());
+        }
 
-        (new SiteServiceProvider($this->app))->boot();
+        DB::table('site')->insert(['site_key' => 'next', 'host' => 'next.test']);
+        $this->app->instance('request', Request::create('https://next.test/'));
+        self::assertSame('next', $sites->getCurrentSiteKey());
+    }
+
+    public function test_consecutive_requests_do_not_share_rendering_or_route_state(): void
+    {
+        DB::table('site')->insert([
+            ['site_key' => 'site-a', 'host' => 'a.test'],
+            ['site_key' => 'site-b', 'host' => 'b.test'],
+        ]);
+        DB::table('instance_route')->insert([
+            'instance_id' => 'post-a',
+            'module' => 'board',
+            'url' => 'posts',
+            'menu_id' => 'menu-a',
+            'site_key' => 'site-a',
+        ]);
+
+        $sites = app(SiteHandler::class);
+        $frontend = app(FrontendHandler::class);
+        $presenter = app(Presenter::class);
+        $theme = app(ThemeSelectionStore::class);
+        $instance = InstanceConfig::instance();
+        $validator = Route::getValidators()['module'];
+
+        $article = Request::create('https://a.test/posts/1');
+        $this->app->instance('request', $article);
+        self::assertSame('post-a', $validator->getInstanceRoute($article)?->instance_id);
+        $instance->setInstanceId('post-a');
+        $instance->addSelectedInstanceId('post-a');
+        $theme->select('theme/a@blue.0');
+        $frontend->title('Only A');
+        $frontend->css('/only-a.css')->load();
+        $frontend->js('/only-a.js')->load();
+        $frontend->meta()->name('description')->content('Only A')->load();
+        $presenter->share('private', 'article');
+        $presenter->setId('article');
+        $presenter->setData(['site' => 'a']);
+        $presenter->widgetParsing(false);
+
+        // The HTTP kernel binds the same object a second time before routing.
+        $this->app->instance('request', $article);
+        self::assertSame('Only A', $frontend->output('title'));
+        self::assertStringContainsString('only-a.css', $frontend->output('css'));
+        self::assertStringContainsString('only-a.js', $frontend->output('js'));
+        self::assertStringContainsString('Only A', $frontend->output('meta'));
+        self::assertSame('theme/a@blue.0', $theme->selectedThemeIdentifier());
+        self::assertSame('post-a', $instance->getInstanceId());
+
+        DB::table('instance_route')->where('instance_id', 'post-a')->delete();
+
+        foreach (['https://b.test/', 'https://b.test/settings', 'https://a.test/posts', 'https://a.test/missing'] as $url) {
+            $request = Request::create($url);
+            $this->app->instance('request', $request);
+            self::assertSame($request->getHost() === 'a.test' ? 'site-a' : 'site-b', $sites->getCurrentSiteKey());
+            self::assertSame($request, $presenter->getRequest());
+            self::assertNull($presenter->getId());
+            self::assertNull($presenter->getSkinTargetId());
+            self::assertFalse($presenter->getIsSettings());
+            self::assertSame(Presenter::RENDER_ALL, $presenter->getRenderType());
+            self::assertTrue($presenter->isWidgetParsing());
+            self::assertSame([], $presenter->getShared());
+            self::assertSame([], $presenter->getData());
+            self::assertNull($instance->getInstanceId());
+            self::assertSame([], $instance->getSelectedInstanceIds());
+            self::assertNull($theme->selectedThemeIdentifier());
+            self::assertNull($validator->getInstanceRoute($request));
+
+            foreach (['title', 'css', 'js', 'meta'] as $tag) {
+                self::assertSame('', $frontend->output($tag));
+            }
+
+            if ($request->is('settings')) {
+                $presenter->setSettingsSkinTargetId('settings');
+                $presenter->htmlRenderPopup();
+                $frontend->title('Admin only');
+                $frontend->js('/admin.js')->load();
+            }
+        }
     }
 }

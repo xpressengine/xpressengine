@@ -45,12 +45,12 @@ class SettingsHandler
     public const string SETTING_CONFIG_NAME = 'settings';
 
     /**
-     * @var Tree settings menu list
+     * @var Tree|null settings menu list
      */
     protected $menuList;
 
     /**
-     * @var SettingsMenu selected menu (linked current request)
+     * @var SettingsMenu|null selected menu (linked current request)
      */
     protected $selectedMenu = null;
 
@@ -86,6 +86,12 @@ class SettingsHandler
         $this->container = $container;
         $this->router = $router;
         $this->configManager = $configManger;
+    }
+
+    public function resetMenu(): void
+    {
+        $this->menuList = null;
+        $this->selectedMenu = null;
     }
 
     /**
@@ -133,7 +139,7 @@ class SettingsHandler
      *
      * @param boolean $isSuper 최고관리자 여부
      *
-     * @return SettingsMenu
+     * @return SettingsMenu|null
      */
     public function getSelectedMenu($isSuper)
     {

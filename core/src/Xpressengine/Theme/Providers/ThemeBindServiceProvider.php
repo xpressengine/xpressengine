@@ -15,12 +15,12 @@ declare(strict_types=1);
 
 namespace Xpressengine\Theme\Providers;
 
-use Illuminate\Container\Container as ContainerContainer;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Register\Container;
 use Xpressengine\Theme\Actions\RenderSettingThemeAction;
@@ -166,9 +166,7 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
 
     private function bindRequestRebind(): void
     {
-        /** @var Application&ContainerContainer $container */
-        $container = $this->app;
-        $container->rebinding('request', static function ($app): void {
+        RequestRebinding::listen($this->app, static function ($app): void {
             if ($app->resolved(ThemeSelectionStore::class)) {
                 $app[ThemeSelectionStore::class]->clear();
             }

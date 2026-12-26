@@ -17,9 +17,11 @@ namespace Xpressengine\Seo\Providers;
 
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Support\DeferrableProvider;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
 use Xpressengine\Foundation\Application;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Seo\Renderers\Contracts\Renderer;
 use Xpressengine\Seo\SeoHandler;
@@ -74,6 +76,11 @@ final class SeoBindServiceProvider extends ServiceProvider implements Deferrable
     {
         $this->registerSeoHandler();
         $this->registerAliases();
+        RequestRebinding::listen($this->app, static function ($app): void {
+            // The metadata resolver depends on the current public/settings route.
+            $app->forgetInstance(SeoHandler::class);
+            Facade::clearResolvedInstance(SeoHandler::class);
+        });
     }
 
     /**

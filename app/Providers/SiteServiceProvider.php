@@ -13,10 +13,11 @@
 
 namespace App\Providers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Http\Request;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
@@ -44,12 +45,38 @@ final class SiteServiceProvider extends ServiceProvider
         SiteRepository::setModel(Site::class);
 
         $sites = $this->app->make(SiteHandler::class);
-        $console = $this->app->runningInConsole();
+        $request = $this->app->runningInConsole() ? null : $this->app->make('request');
+        self::selectSite($sites, $request);
+
+        RequestRebinding::listen($this->app, static function ($app, Request $request): void {
+            self::selectSite($app->make(SiteHandler::class), $request);
+        });
+    }
+
+    /**
+     * Register the service provider.
+     *
+     * @return void
+     */
+    public function register()
+    {
+        $this->app->singleton(
+            SiteHandler::class,
+            function ($app) {
+                $proxyClass = $app[InterceptionHandler::class]->proxy(SiteHandler::class, 'XeSite');
+
+                return new $proxyClass(new SiteRepository, $app[ConfigManager::class]);
+            },
+        );
+        $this->app->alias(SiteHandler::class, 'xe.site');
+    }
+
+    private static function selectSite(SiteHandler $sites, ?Request $request): void
+    {
+        $sites->clearCurrentSite();
         $site = null;
 
-        if (! $console) {
-            /** @var Request $request */
-            $request = $this->app->make('request');
+        if ($request !== null) {
             $authority = $request->getHttpHost();
             $hostname = $request->getHost();
             $basePath = $request->getBasePath();
@@ -76,26 +103,8 @@ final class SiteServiceProvider extends ServiceProvider
 
         if ($site !== null) {
             $sites->setCurrentSite($site);
-        } elseif (! $console) {
+        } elseif ($request !== null) {
             throw new NotFoundHttpException('Site not found.');
         }
-    }
-
-    /**
-     * Register the service provider.
-     *
-     * @return void
-     */
-    public function register()
-    {
-        $this->app->singleton(
-            SiteHandler::class,
-            function ($app) {
-                $proxyClass = $app[InterceptionHandler::class]->proxy(SiteHandler::class, 'XeSite');
-
-                return new $proxyClass(new SiteRepository, $app[ConfigManager::class]);
-            },
-        );
-        $this->app->alias(SiteHandler::class, 'xe.site');
     }
 }

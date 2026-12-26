@@ -63,8 +63,7 @@ final class PresenterInterceptServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // presenter 렌더링 전 처리에서만 기본 title/asset/icon을 주입하기 위해 AJAX/콘솔 요청은 제외하고 인터셉트를 등록한다.
-        if (app()->runningInConsole() === false && ! request()->ajax()) {
+        if (! $this->app->runningInConsole()) {
             intercept(
                 pointCut: 'Presenter@make',
                 name: 'frontend.load.default',
@@ -76,6 +75,10 @@ final class PresenterInterceptServiceProvider extends ServiceProvider
                     $html = true,
                     $api = false,
                 ) {
+                    if (request()->ajax()) {
+                        return $method($id, $data, $mergeData, $html, $api);
+                    }
+
                     /** @var FrontendHandler $frontendHandler */
                     $frontendHandler = app(
                         abstract: FrontendHandler::class,

@@ -194,9 +194,14 @@ class MemoryDecorator implements RouteRepository
         $route = $this->repo->put($route);
 
         // 저장 후에는 원래 URL을 모델에서 읽을 수 없으므로 이전 조회 키를 함께 비운다.
-        $this->mapBySiteKey = $this->mapByModule = $this->mapByInstanceId = [];
+        $this->clear();
 
         return $route;
+    }
+
+    public function clear(): void
+    {
+        $this->mapBySiteKey = $this->mapByModule = $this->mapByInstanceId = [];
     }
 
     /**

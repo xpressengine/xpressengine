@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Xpressengine\Presenter\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Html\HtmlPresenter;
@@ -44,6 +45,16 @@ final class PresenterBindServiceProvider extends ServiceProvider
         $this->registerPresenter();
         $this->registerFrontend();
         $this->registerRedirector();
+
+        RequestRebinding::listen($this->app, static function ($app, $request): void {
+            if ($app->resolved(Presenter::class)) {
+                $app->make(Presenter::class)->resetForRequest($request);
+            }
+
+            if ($app->resolved(FrontendHandler::class)) {
+                $app->make(FrontendHandler::class)->resetTags();
+            }
+        });
     }
 
     /**

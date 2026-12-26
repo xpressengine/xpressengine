@@ -94,6 +94,11 @@ class SiteHandler
         $this->currentSite = $site;
     }
 
+    public function clearCurrentSite(): void
+    {
+        $this->currentSite = null;
+    }
+
     /**
      * getCurrentSiteKey
      *

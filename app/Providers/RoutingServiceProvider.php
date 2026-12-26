@@ -23,6 +23,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Http\Request;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Routing\InstanceRoute;
@@ -60,6 +61,16 @@ final class RoutingServiceProvider extends ServiceProvider
             $this->app->make(RouteRepository::class),
             $this->app->make(SiteHandler::class),
         );
+
+        RequestRebinding::listen($this->app, static function ($app): void {
+            // Unmatched requests and failures never reach RouteMatched.
+            InstanceConfig::instance()->reset();
+            $routes = $app->make(RouteRepository::class);
+
+            if ($routes instanceof MemoryDecorator) {
+                $routes->clear();
+            }
+        });
 
         $this->app->make('events')->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
             $module = $event->route->getAction('module');
