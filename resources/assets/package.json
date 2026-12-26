@@ -31,7 +31,7 @@
   ],
   "dependencies": {
     "lit": "^2.8.0",
-    "axios": "^0.31.0",
+    "axios": "^0.34.0",
     "babel-runtime": "^6.26.0",
     "blankshield": "^0.6.3",
     "bootstrap": "^3.4.1",
@@ -85,7 +85,7 @@
     "gulp-stylelint": "^9.0.0",
     "jsdoc": "^3.6.4",
     "jsdom": "^26.1.0",
-    "karma": "^4.1.0",
+    "karma": "^6.4.4",
     "karma-coverage": "^1.1.2",
     "karma-coverage-istanbul-reporter": "^2.1.1",
     "karma-jquery": "^0.2.4",
