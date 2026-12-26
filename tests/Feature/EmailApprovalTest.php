@@ -87,13 +87,17 @@ class EmailApprovalTest extends ApplicationUserTestCase
             ->createEmail($other, ['address' => $address], false);
 
         [$user, $link] = $this->pendingRegistration($address);
+        $otherEmail = $other->email;
         $this->actingAs($other);
 
         $this->get(route('auth.approve_email', $link))->assertOk();
 
         $this->assertAuthenticatedAs($other);
-        self::assertSame(User::STATUS_ACTIVATED, $user->fresh()->status);
-        self::assertNotNull($old->fresh());
+        $user->refresh();
+        self::assertSame(User::STATUS_ACTIVATED, $user->status);
+        self::assertSame($otherEmail, $other->fresh()->email);
+        self::assertSame($address, $old->fresh()->getAddress());
+        self::assertFalse(app(RegisterTokenRepository::class)->exists($link['token']));
     }
 
     public function test_another_members_code_for_the_same_address_is_rejected(): void

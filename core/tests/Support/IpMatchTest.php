@@ -20,6 +20,15 @@ final class IpMatchTest extends TestCase
         ]));
     }
 
+    public function test_adjacent_registered_networks_select_the_correct_policy(): void
+    {
+        $networks = ['192.0.2.0/25', '192.0.2.128/25'];
+        $this->assertTrue($this->match('192.0.2.127', $networks, $match));
+        $this->assertSame($networks[0], $match);
+        $this->assertTrue($this->match('192.0.2.128', $networks, $match));
+        $this->assertSame($networks[1], $match);
+    }
+
     public function test_first_matching_network_is_reported_with_its_prefix(): void
     {
         $this->assertTrue($this->match('192.0.2.128', ['192.0.2.0/25', '192.0.2.128', '0.0.0.0/0'], $match));

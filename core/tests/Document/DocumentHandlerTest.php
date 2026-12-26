@@ -342,6 +342,18 @@ final class DocumentHandlerTest extends TestCase
         self::assertSame($flags, array_intersect_key($attributes, $flags));
     }
 
+    public function test_document_edit_preserves_independent_publication_flags(): void
+    {
+        $doc = $this->getDocModel()->makePartial();
+        $doc->shouldReceive('getPureContent')->andReturn('revised');
+        $flags = ['approved' => 1, 'published' => 0, 'display' => 1];
+        $attributes = $doc->fixedAttributes(['content' => 'revised'] + $flags);
+
+        foreach ($flags as $key => $value) {
+            self::assertSame($value, $attributes[$key], $key);
+        }
+    }
+
     public function test_division_copies_dates_and_hidden_columns(): void
     {
         $stored = [

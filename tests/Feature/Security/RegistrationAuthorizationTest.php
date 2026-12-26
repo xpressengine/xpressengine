@@ -36,21 +36,35 @@ use Xpressengine\User\UserHandler;
  */
 final class RegistrationAuthorizationTest extends ApplicationUserTestCase
 {
+    #[TestWith([User::STATUS_ACTIVATED, true], 'immediate membership')]
+    #[TestWith([User::STATUS_PENDING_ADMIN, false], 'administrator approval')]
+    public function test_registration_auto_login_follows_the_site_approval_policy(string $status, bool $signedIn): void
+    {
+        $this->configureRegistration($status, true);
+        $email = Str::random(16).'@example.org';
+
+        $this->post(route('auth.register.store'), [
+            'email' => $email,
+            'display_name' => 'Member'.Str::random(8),
+            'password' => 'Register!47Secure',
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $member = User::where('email', $email)->firstOrFail();
+        self::assertSame($status, $member->status);
+        self::assertSame(Rating::USER, $member->rating);
+
+        if ($signedIn) {
+            $this->assertAuthenticatedAs($member);
+        } else {
+            $this->assertGuest();
+        }
+    }
+
     #[TestWith([false], 'default form')]
     #[TestWith([true], 'extension with reserved field names')]
     public function test_server_controls_approval_and_group(bool $extended): void
     {
-        $configs = app(ConfigManager::class);
-        $config = $configs->get('user.register');
-        $config->set('joinable', true);
-        $config->set('register_process', User::STATUS_PENDING_ADMIN);
-        $config->set('joinGroup', null);
-        $config->set('forms', []);
-        $config->set('use_display_name', true);
-        $config->set('use_login_id', false);
-        $configs->modify($config);
-
-        config(['xe.user.registrationAutoLogin' => false]);
+        $this->configureRegistration(User::STATUS_PENDING_ADMIN, false);
 
         $email = Str::random(16).'@example.org';
         $parts = UserHandler::getRegisterParts();
@@ -135,6 +149,21 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
             ],
         )
             ->assertUnprocessable();
+    }
+
+    private function configureRegistration(string $status, bool $autoLogin): void
+    {
+        $configs = app(ConfigManager::class);
+        $config = $configs->get('user.register');
+        $config->set('joinable', true);
+        $config->set('register_process', $status);
+        $config->set('joinGroup', null);
+        $config->set('forms', []);
+        $config->set('use_display_name', true);
+        $config->set('use_login_id', false);
+        $configs->modify($config);
+
+        config(['xe.user.registrationAutoLogin' => $autoLogin]);
     }
 }
 
