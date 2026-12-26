@@ -68,7 +68,7 @@
     "spatie/laravel-ignition": "^2.0"
   },
   "suggest": {
-    "php-ffmpeg/php-ffmpeg": "Required when xe.media.videoExtensionDefault is ffmpeg."
+    "php-ffmpeg/php-ffmpeg": "Required when xe.media.videoExtensionDefault is FFmpeg."
   },
   "conflict": {
     "symfony/error-handler": "<7.4.27",
