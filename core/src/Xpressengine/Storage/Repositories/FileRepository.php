@@ -32,7 +32,7 @@ use Xpressengine\Storage\Models\File;
  * @link        https://www.xpressengine.com/
  *
  * @template TFile of File = File
- * @method FileBuilder whereUnusedOriginal()
+ * @method FileBuilder<TFile> whereUnusedOriginal()
  */
 class FileRepository
 {

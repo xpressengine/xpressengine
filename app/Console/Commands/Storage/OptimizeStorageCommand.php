@@ -193,6 +193,7 @@ final class OptimizeStorageCommand extends Command
     {
         $ids = [];
         $sources = [DB::table('config')->where('name', 'like', ThemeInstanceName::prefix().'%')->select('vars')];
+
         if (Schema::hasColumn('banner_item', 'image')) {
             $sources[] = DB::table('banner_item')->select('image as vars');
         }
@@ -200,6 +201,7 @@ final class OptimizeStorageCommand extends Command
         foreach ($sources as $source) {
             foreach ($source->cursor() as $row) {
                 $payload = json_decode($row->vars ?: '{}', true, 512, JSON_THROW_ON_ERROR);
+
                 if (is_array($payload)) {
                     array_walk_recursive($payload, static function ($value, $key) use (&$ids): void {
                         if ($key === 'id' && is_scalar($value)) {
@@ -218,6 +220,7 @@ final class OptimizeStorageCommand extends Command
 
         foreach (DB::table('documents')->select('content')->where('content', 'like', '%xe-file-id%')->cursor() as $row) {
             preg_match_all('/\bxe-file-id\s*=\s*["\']([^"\']+)["\']/i', $row->content, $matches);
+
             foreach ($matches[1] as $id) {
                 $ids[$id] = true;
             }
@@ -226,9 +229,11 @@ final class OptimizeStorageCommand extends Command
         // Deleting an original also deletes its derivatives.
         $derived = DB::table('files')->whereNotNull('origin_id')->select('id', 'origin_id', 'use_count');
         $bound = DB::table((new File)->getFileableTable())->select('file_id');
+
         foreach ((clone $derived)->whereIn('id', $bound)->pluck('origin_id') as $origin) {
             $ids[$origin] = true;
         }
+
         foreach ($derived->cursor() as $row) {
             if (isset($ids[$row->id]) || $row->use_count > 0) {
                 $ids[$row->origin_id] = true;

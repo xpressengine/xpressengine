@@ -35,6 +35,7 @@ final class OptimizeStorageTest extends TestCase
         DB::table('files')->where('use_count', 0)->update(['use_count' => 1]);
         $settings = [];
         $ids = [];
+
         for ($i = 0; $i < 24; $i++) {
             $id = $ids[] = (string) Str::orderedUuid();
             DB::table('files')->insert([
@@ -42,6 +43,7 @@ final class OptimizeStorageTest extends TestCase
                 'filename' => 'image.png', 'clientname' => 'image.png', 'mime' => 'image/png', 'size' => 1,
                 'origin_id' => $i === 22 ? $ids[21] : null,
             ]);
+
             if ($i !== 21 && $i !== 23) {
                 $settings['images'][] = ['id' => $id];
             }

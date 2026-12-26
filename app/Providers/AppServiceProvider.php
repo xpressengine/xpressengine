@@ -86,9 +86,11 @@ final class AppServiceProvider extends ServiceProvider
 
         if ($missingHeader || $missingLogo) {
             $settings = $config->get(null);
+
             if ($missingHeader) {
                 unset($settings['headerImage']);
             }
+
             if ($missingLogo) {
                 $settings['logoType'] = 'text';
             }
