@@ -45,7 +45,27 @@ final class LoginTest extends DuskTestCase
                 ->waitForLocation('/settings/dashboard')
                 ->assertSee(self::$browserSettings['admin_display_name'])
                 ->screenshot('authenticated-dashboard')
-                ->storeConsoleLog('authenticated-dashboard')
+                ->storeConsoleLog('authenticated-dashboard');
+
+            foreach (['desktop' => [1_440, 900], 'mobile' => [390, 844]] as $mode => [$width, $height]) {
+                $browser->resize($width, $height);
+
+                foreach ([
+                    'setting' => 'form',
+                    'register' => 'input[name="password_rules[min]"]',
+                    'captcha' => '#captcha-default',
+                    'extension/installed' => '.panel',
+                    'category' => '.panel',
+                    'menu' => '#menuContainer',
+                ] as $page => $selector) {
+                    $path = '/settings/'.$page;
+                    $name = $mode.'-'.str_replace('/', '-', $page);
+                    $browser->visit($path)->waitForLocation($path)->assertPresent($selector)
+                        ->screenshot($name)->storeConsoleLog($name);
+                }
+            }
+
+            $browser->resize(1_440, 900)
                 ->visit('/auth/logout')
                 ->visit('/settings/dashboard')
                 ->waitForLocation('/auth/login')
