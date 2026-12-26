@@ -55,7 +55,7 @@ use Xpressengine\Translation\Translator;
  */
 final class TranslationCatalogTest extends DatabaseTestCase
 {
-    private const string NAMESPACE = 'catalog_test';
+    private const string CATALOG_NAMESPACE = 'catalog_test';
 
     private string $directory;
 
@@ -139,7 +139,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
         $this->db
             ->table('translation')
-            ->where('namespace', self::NAMESPACE)
+            ->where('namespace', self::CATALOG_NAMESPACE)
             ->where('item', 'product.title')
             ->where('locale', 'en')
             ->delete();
@@ -400,7 +400,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
                 0,
                 $this->db
                     ->table('translation')
-                    ->where('namespace', self::NAMESPACE)
+                    ->where('namespace', self::CATALOG_NAMESPACE)
                     ->count(),
             );
             self::assertNull($this->app
@@ -431,7 +431,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
                 0,
                 $this->db
                     ->table('translation')
-                    ->where('namespace', self::NAMESPACE)
+                    ->where('namespace', self::CATALOG_NAMESPACE)
                     ->count(),
             );
         }
@@ -514,7 +514,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
             self::assertSame(
                 0,
-                $tester->execute(['name' => self::NAMESPACE, '--sync' => true]),
+                $tester->execute(['name' => self::CATALOG_NAMESPACE, '--sync' => true]),
             );
         } finally {
             Container::setInstance($this->app);
@@ -540,7 +540,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
         copy($this->directory.'/messages.php', $path.'/messages.php');
         copy($this->directory.'/messages.php', $path.'/partial/messages.php');
-        $catalog = XeLang::catalog(self::NAMESPACE, $path);
+        $catalog = XeLang::catalog(self::CATALOG_NAMESPACE, $path);
 
         self::assertFalse($catalog->isCurrent());
         self::assertSame(0, $this->db->table('config')->count());
@@ -552,7 +552,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
         $this->expectException(LogicException::class);
 
-        XeLang::catalog(self::NAMESPACE, $path.'/partial')->sync();
+        XeLang::catalog(self::CATALOG_NAMESPACE, $path.'/partial')->sync();
     }
 
     #[Test]
@@ -621,7 +621,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $this->app->instance(Translator::class, $this->translator);
         $root = realpath(sys_get_temp_dir()).'/translation-catalog-'.bin2hex(random_bytes(8));
         $this->app->instance('path.plugins', $root.'/plugins');
-        $this->directory = $root.'/plugins/'.self::NAMESPACE.'/langs';
+        $this->directory = $root.'/plugins/'.self::CATALOG_NAMESPACE.'/langs';
         (new Filesystem())->makeDirectory($this->directory, 0700, true);
     }
 
@@ -636,7 +636,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
     private function catalog(): TranslationCatalog
     {
-        return XeLang::catalog(self::NAMESPACE, $this->directory);
+        return XeLang::catalog(self::CATALOG_NAMESPACE, $this->directory);
     }
 
     private function writeCatalog(mixed $messages, string $filename = 'messages.php'): void
@@ -651,7 +651,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     {
         return $this->db
             ->table('translation')
-            ->where('namespace', self::NAMESPACE)
+            ->where('namespace', self::CATALOG_NAMESPACE)
             ->where('item', $item)
             ->where('locale', $locale)
             ->value('value');
