@@ -247,15 +247,14 @@ final class EditorHandlerTest extends TestCase
         $mockConfig->shouldReceive('get')
             ->with('someinstanceid')
             ->andReturn('editor/foo@bar');
+        $mockConfig->shouldReceive('get')->with('unassigned')->andReturnNull();
 
         $configManager->shouldReceive('getOrNew')
-            ->once()
             ->with(EditorConfigStore::SELECTED_EDITOR_CONFIG_KEY)
             ->andReturn($mockConfig);
 
-        $editorId = $editorHandler->getEditorId('someinstanceid');
-
-        $this->assertEquals('editor/foo@bar', $editorId);
+        $this->assertSame('editor/foo@bar', $editorHandler->getEditorId('someinstanceid'));
+        $this->assertNull($editorHandler->getEditorId('unassigned'));
     }
 
     public function test_get_editor(): void

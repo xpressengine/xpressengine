@@ -62,6 +62,9 @@ class EditorHandler
     ) {
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getAll(): array
     {
         return $this->editorComponentStore->resolveEditorClasses();
@@ -78,6 +81,9 @@ class EditorHandler
         return $this->defaultEditorStore->getEditorId();
     }
 
+    /**
+     * @throws EditorNotFoundException
+     */
     public function setInstance(string $instanceId, ?string $editorId): void
     {
         if ($editorId !== null && ! $this->editorComponentStore->findEditorClass($editorId)) {
@@ -101,6 +107,11 @@ class EditorHandler
         );
     }
 
+    /**
+     * @throws EditorNotFoundException
+     * @throws \Xpressengine\Editor\Exceptions\InvalidEditorClassException
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     */
     public function get(string $instanceId): AbstractEditor
     {
         return $this->resolveEditor($instanceId);
@@ -178,6 +189,9 @@ class EditorHandler
         );
     }
 
+    /**
+     * @return list<\Xpressengine\Storage\Models\File>
+     */
     public function getFiles(string $targetId): array
     {
         return $this->resolveAttachedFilesAction->resolve(
