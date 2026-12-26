@@ -22,6 +22,7 @@ use Illuminate\Routing\Matching\SchemeValidator;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Http\Request;
 use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Routing\InstanceRoute;
@@ -85,7 +86,8 @@ final class RoutingServiceProvider extends ServiceProvider
                     $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
 
                     $menuConfig = $menu->getMenuItemTheme($item);
-                    $theme = $menuConfig?->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
+                    $isMobile = $event->request instanceof Request && $event->request->isMobile();
+                    $theme = $menuConfig?->get($isMobile ? 'mobileTheme' : 'desktopTheme');
 
                     if (is_string($theme) && $theme !== '') {
                         $instanceConfig->setTheme($theme);
@@ -191,7 +193,7 @@ final class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerSettingsMacro(Router $router)
     {
-        $manageMacro = function ($key, Closure $callback, $routeOptions = null) {
+        $this->registerGroupMacro($router, 'settings', function ($key, Closure $callback, $routeOptions = null) {
 
             $key = str_replace('.', '/', $key);
 
@@ -208,11 +210,8 @@ final class RoutingServiceProvider extends ServiceProvider
                 $attributes = array_merge($attributes, $routeOptions);
             }
 
-            /** @var Router $this */
             $this->group($attributes, $callback);
-        };
-
-        $router->macro('settings', $manageMacro);
+        });
     }
 
     /**
@@ -226,7 +225,7 @@ final class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerFixedMacro(Router $router)
     {
-        $fixedMacro = function ($key, Closure $callback, $routeOptions = null) {
+        $this->registerGroupMacro($router, 'fixed', function ($key, Closure $callback, $routeOptions = null) {
 
             $newKey = str_replace('@', '/', $key);
 
@@ -240,11 +239,8 @@ final class RoutingServiceProvider extends ServiceProvider
                 $attributes = array_merge($attributes, $routeOptions);
             }
 
-            /** @var Router $this */
             $this->group($attributes, $callback);
-        };
-
-        $router->macro('fixed', $fixedMacro);
+        });
     }
 
     /**
@@ -264,7 +260,7 @@ final class RoutingServiceProvider extends ServiceProvider
             return ++$seq;
         };
 
-        $instanceMacro = function ($key, Closure $callback, ?array $routeOptions = null) use ($nextGroup) {
+        $this->registerGroupMacro($router, 'instance', function ($key, Closure $callback, ?array $routeOptions = null) use ($nextGroup) {
             $pattern = '{instanceGroup'.$nextGroup().'}';
 
             $attributes = [
@@ -292,12 +288,9 @@ final class RoutingServiceProvider extends ServiceProvider
             }
 
             app('events')->listen('booted.plugins', function () use ($attributes, $callback) {
-                /** @var Router $this */
                 $this->group($attributes, $callback);
             });
-        };
-
-        $router->macro('instance', $instanceMacro);
+        });
 
     }
 
@@ -319,5 +312,13 @@ final class RoutingServiceProvider extends ServiceProvider
                 $routes->snapshotCacheableRoutes();
             });
         }
+    }
+
+    /**
+     * @param-closure-this Router $macro
+     */
+    private function registerGroupMacro(Router $router, string $name, Closure $macro): void
+    {
+        $router->macro($name, $macro);
     }
 }

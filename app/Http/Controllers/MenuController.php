@@ -525,7 +525,7 @@ final class MenuController extends Controller
         $menu = $item->menu;
 
         if ($menu->getKey() !== $menuId) {
-            throw new InvalidArgumentHttpException(400);
+            throw new InvalidArgumentHttpException(statusCode: 400);
         }
 
         try {
@@ -583,7 +583,7 @@ final class MenuController extends Controller
         $menu = $item->menu;
 
         if ($menu->getKey() !== $menuId) {
-            throw new InvalidArgumentHttpException(400);
+            throw new InvalidArgumentHttpException(statusCode: 400);
         }
 
         if (! $request->inheritsParentTheme()) {
@@ -715,7 +715,7 @@ final class MenuController extends Controller
         $menu = $item->menu;
 
         if ($menu->getKey() !== $menuId) {
-            throw new InvalidArgumentHttpException(400);
+            throw new InvalidArgumentHttpException(statusCode: 400);
         }
 
         $menuType = XeMenu::getModuleHandler()->getModuleObject($item->type);
@@ -746,7 +746,7 @@ final class MenuController extends Controller
         $menu = $item->menu;
 
         if ($menu->getKey() !== $menuId) {
-            throw new InvalidArgumentHttpException(400);
+            throw new InvalidArgumentHttpException(statusCode: 400);
         }
 
         if ($item->getKey() === XeSite::getHomeInstanceId()) {
@@ -798,7 +798,7 @@ final class MenuController extends Controller
         $menu = $item->menu;
 
         if ($menu->getKey() !== $menuId) {
-            throw new InvalidArgumentHttpException(400);
+            throw new InvalidArgumentHttpException(statusCode: 400);
         }
 
         try {
@@ -839,7 +839,7 @@ final class MenuController extends Controller
             $menu = $item->menu;
 
             if ($menu->getKey() !== $menuId) {
-                throw new InvalidArgumentHttpException(400);
+                throw new InvalidArgumentHttpException(statusCode: 400);
             }
 
             $this->permissionRegisterArray(
@@ -884,7 +884,6 @@ final class MenuController extends Controller
 
             $item = XeMenu::items()->find($itemId);
 
-            /** @var Menu $menu */
             if (! $parent = XeMenu::items()->find($parentId)) {
                 $menu = XeMenu::menus()->find($parentId);
             } else {

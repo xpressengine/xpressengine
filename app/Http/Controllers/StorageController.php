@@ -54,7 +54,7 @@ final class StorageController extends Controller
 
         $disk = $file->disk;
 
-        $public = $disk !== null && $disk !== ''
+        $public = $disk !== ''
             && $this->filesystemConfig->isPublicPath($disk, $file->getPathname());
 
         if (! $public) {

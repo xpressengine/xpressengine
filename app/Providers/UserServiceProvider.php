@@ -22,6 +22,7 @@ use App\ToggleMenus\User\UserProfileToggleMenu;
 use Closure;
 use Exception;
 use Illuminate\Auth\AuthManager;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Events\RouteMatched;
@@ -135,8 +136,8 @@ final class UserServiceProvider extends ServiceProvider
             }
         });
 
-        $events->listen('Illuminate\Auth\Events\Login', function ($event) {
-            if (method_exists($event->user, 'setLoginTime')) {
+        $events->listen(Login::class, function (Login $event) {
+            if (method_exists($event->user, 'setLoginTime') && is_callable([$event->user, 'save'])) {
                 $event->user->setLoginTime();
                 $event->user->save();
             }

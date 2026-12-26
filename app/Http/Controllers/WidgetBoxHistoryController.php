@@ -87,10 +87,6 @@ final class WidgetBoxHistoryController extends Controller
         /** @var WidgetBoxHistory $widgetBoxHistory */
         $widgetBoxHistory = WidgetBoxHistory::findOrFail($historyId);
 
-        if ($widgetBoxHistory === null) {
-            throw new NotFoundWidgetBoxHistoryException;
-        }
-
         $this->assertSiteScope(
             $widgetBoxHistory,
         );

@@ -51,7 +51,6 @@ use Xpressengine\User\HttpUserException;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\PasswordValidator;
 use Xpressengine\User\Repositories\UserEmailRepositoryInterface;
-use Xpressengine\User\Repositories\UserRepository;
 use Xpressengine\User\Repositories\UserRepositoryInterface;
 use Xpressengine\User\UserHandler;
 
@@ -69,7 +68,6 @@ final class UserController extends Controller
 {
     use ResolvesAdditionField;
 
-    /** @var UserRepository */
     private readonly UserRepositoryInterface $users;
 
     public function __construct(
@@ -186,7 +184,7 @@ final class UserController extends Controller
         $currentAuthPassword = $user->getAuthPassword();
 
         // 소셜 로그인 등 로컬 비밀번호가 없는 계정은 현재 비밀번호 검증을 건너뛴다.
-        if ($currentAuthPassword !== null && $currentAuthPassword !== '') {
+        if (! in_array($currentAuthPassword, [null, ''], true)) {
             if ($currentPassword === null || $currentPassword === '') {
                 return XePresenter::makeApi([
                     'type' => 'success',

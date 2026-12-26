@@ -381,9 +381,9 @@ abstract class RenderingTestCase extends TestCase
                     return $file->mime === 'image/png';
                 }
 
-                public function defaultThumbnail()
+                public function getFileType(File $file): ?string
                 {
-                    return '/media/default';
+                    return $this->is($file) ? 'image' : null;
                 }
 
                 public function make(File $file)

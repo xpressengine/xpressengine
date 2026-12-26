@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Install;
 
 use Illuminate\Foundation\Http\FormRequest;
+use LogicException;
 
 /**
  * Class InstallationRequest
@@ -72,6 +73,12 @@ abstract class InstallationRequest extends FormRequest
 
     public function isInstalled(): bool
     {
-        return file_exists(app()->getInstalledPath());
+        $app = app();
+
+        if (! $app instanceof \Xpressengine\Foundation\Application) {
+            throw new LogicException('Installation requires an Xpressengine application instance.');
+        }
+
+        return file_exists($app->getInstalledPath());
     }
 }

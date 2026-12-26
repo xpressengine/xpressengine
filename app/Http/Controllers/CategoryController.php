@@ -94,7 +94,6 @@ final class CategoryController extends Controller
         DB::beginTransaction();
 
         try {
-            /** @var CategoryItem $item */
             $item = XeCategory::createItem($category, $attributes);
         } catch (Exception $e) {
             DB::rollBack();
@@ -130,7 +129,7 @@ final class CategoryController extends Controller
      */
     public function updateItem(UpdateCategoryItemRequest $request, string $id)
     {
-        /** @var CategoryItem $item */
+        /** @var CategoryItem|null $item */
         $item = XeCategory::items()->find($request->itemId());
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
@@ -170,7 +169,7 @@ final class CategoryController extends Controller
      */
     public function destroyItem(DestroyCategoryItemRequest $request, $id, $force = false)
     {
-        /** @var CategoryItem $item */
+        /** @var CategoryItem|null $item */
         $item = XeCategory::items()->find($request->itemId());
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
@@ -199,7 +198,7 @@ final class CategoryController extends Controller
      */
     public function moveItem(MoveCategoryItemRequest $request, string $id)
     {
-        /** @var CategoryItem $item */
+        /** @var CategoryItem|null $item */
         $item = XeCategory::items()->find(
             $request->itemId(),
         );
@@ -241,7 +240,7 @@ final class CategoryController extends Controller
         if ($itemId === null) {
             $children = XeCategory::cates()->find($id)->getProgenitors();
         } else {
-            /** @var CategoryItem $item */
+            /** @var CategoryItem|null $item */
             $item = XeCategory::items()->find($itemId);
 
             if (! $item || $item->category->id !== Caster::cast($id)) {
@@ -252,7 +251,7 @@ final class CategoryController extends Controller
         }
 
         foreach ($children as $child) {
-            $child->setAttribute('readableWord', $child->word);
+            $child->setAttribute('readableWord', $child->getAttribute('word'));
         }
 
         return XePresenter::makeApi(

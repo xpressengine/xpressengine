@@ -16,6 +16,7 @@ namespace App\Themes;
 use App\Facades\XeFrontend;
 use App\Facades\XeSettings;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Foundation\Application;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\User\Guard;
@@ -48,7 +49,7 @@ class SettingsTheme extends AbstractTheme
     /**
      * Get the evaluated contents of the object.
      *
-     * @return string
+     * @return \Illuminate\Contracts\View\View
      */
     public function render()
     {
@@ -66,7 +67,7 @@ class SettingsTheme extends AbstractTheme
         $siteTitle = $siteTitle !== null ? xe_trans($siteTitle) : 'XpressEngine';
         $selectedMenu = XeSettings::getSelectedMenu($isSuper);
 
-        $installedVersion = app()->getInstalledVersion();
+        $installedVersion = app(Application::class)->getInstalledVersion();
 
         if ($installedVersion !== __XE_VERSION__) {
             XeFrontend::js([

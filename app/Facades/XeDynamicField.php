@@ -34,7 +34,9 @@ use Xpressengine\DynamicField\RegisterHandler as DynamicComponentRegisterHandler
  * @method static ViewFactory getViewFactory() 뷰 팩토리 반환
  * @method static void create(ConfigEntity $fieldConfigEntity, mixed $column = null) 새로운 동적 필드 생성
  *
- * @see DynamicFieldHandler
+ * @method static \Xpressengine\DynamicField\AbstractType|null get(string $group, string $id)
+ *
+ * @mixin DynamicFieldHandler
  *
  * @category    DynamicField
  * @package     Xpressengine\DynamicField

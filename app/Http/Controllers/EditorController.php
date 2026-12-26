@@ -394,8 +394,6 @@ final class EditorController extends Controller
      * @param string $instanceId 에디터 instance 식별자
      *
      * @throws InvalidArgumentException
-     *
-     * @noinspection PhpUndefinedMethodInspection
      */
     public function fileSource(EditorFileRequest $request, string $instanceId): IlluminateResponse
     {
@@ -508,8 +506,8 @@ final class EditorController extends Controller
 
         foreach ($tags as $tag) {
             $suggestions[] = [
-                'id' => $tag->id,
-                'word' => $tag->word,
+                'id' => $tag->getAttribute('id'),
+                'word' => $tag->getAttribute('word'),
             ];
         }
 
@@ -557,7 +555,7 @@ final class EditorController extends Controller
             $suggestions[] = [
                 'id' => $user->getId(),
                 'displayName' => $user->getDisplayName(),
-                'profileImage' => $user->profileImage,
+                'profileImage' => $user->getProfileImage(),
             ];
         }
 

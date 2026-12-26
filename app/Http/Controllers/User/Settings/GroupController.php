@@ -32,7 +32,6 @@ use Xpressengine\Config\Exceptions\NotExistsException;
 use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
 use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
-use Xpressengine\User\Repositories\UserGroupRepository;
 
 use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
 
@@ -48,7 +47,6 @@ use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
  */
 final class GroupController extends Controller
 {
-    /** @var UserGroupRepository */
     private readonly UserGroupRepositoryInterface $groups;
 
     public function __construct(

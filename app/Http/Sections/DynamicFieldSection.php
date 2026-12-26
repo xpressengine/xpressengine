@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\View;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\DynamicField\DynamicFieldHandler;
-use Xpressengine\DynamicField\RegisterHandler;
 
 /**
  * Class DynamicFieldSection
@@ -136,9 +135,6 @@ class DynamicFieldSection extends Section
             }
         }
 
-        /**
-         * @var RegisterHandler $registerHandler
-         */
         $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $registerHandler = $dynamicFieldHandler->getRegisterHandler();
         $fieldTypes = array_values($registerHandler->getTypes($dynamicFieldHandler));
@@ -159,6 +155,6 @@ class DynamicFieldSection extends Section
             'configs' => $configs,
             'fieldTypes' => $fieldTypes,
             'revision' => $this->revision,
-        ]);
+        ])->render();
     }
 }

@@ -20,6 +20,7 @@ use App\UIObjects\Form\FormFeedback;
 use App\UIObjects\Form\FormFile;
 use App\UIObjects\Form\FormImage;
 use App\UIObjects\Form\FormInputHidden;
+use App\UIObjects\Form\FormMediaLibraryImage;
 use App\UIObjects\Form\FormPassword;
 use App\UIObjects\Form\FormScriptEditor;
 use App\UIObjects\Form\FormText;
@@ -274,6 +275,21 @@ final class FormRenderingTest extends RenderingTestCase
                 'value' => 'A&B',
             ],
         ));
+    }
+
+    public function test_gallery_keeps_an_unsupported_file_with_a_default_preview(): void
+    {
+        $this->file->setAttribute('mime', 'application/pdf');
+
+        $gallery = new FormMediaLibraryImage(['files' => [$this->file]]);
+
+        self::assertSame([
+            [
+                'file_id' => 'file-one',
+                'mime' => 'application/pdf',
+                'preview' => 'http://render.test/assets/core/media_library/img/icon-file.png',
+            ],
+        ], $gallery->toNormalizeValue());
     }
 
     public function test_file_and_image_previews_are_escaped(): void

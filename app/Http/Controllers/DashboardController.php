@@ -74,8 +74,8 @@ final class DashboardController extends Controller
                         $widgetbox = $handler->create([
                             'id' => $id,
                             'title' => 'Dashboard',
-                            'content' => $dashboard?->content ?? WidgetboxMigration::getDefaultDashboard(),
-                            'options' => $dashboard?->options ?? ['presenter' => XEUIPresenter::class],
+                            'content' => $dashboard->content ?? WidgetboxMigration::getDefaultDashboard(),
+                            'options' => $dashboard->options ?? ['presenter' => XEUIPresenter::class],
                         ]);
                     }
 

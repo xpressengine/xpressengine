@@ -59,7 +59,7 @@ final class LangPreprocessor
      */
     public function handle(Request $request, Closure $next)
     {
-        if (! $request->has(Translator::PREPROCESSOR_FLAG) || ! $this->available()) {
+        if (! $this->available($request)) {
             return $next($request);
         }
 
@@ -67,9 +67,7 @@ final class LangPreprocessor
         $editors = $this->prepare($request);
         $response = $next($request);
 
-        if ($request->has(Translator::PREPROCESSOR_FLAG) && $this->available()) {
-            $this->conduct($request, $editors);
-        }
+        $this->conduct($request, $editors);
 
         return $response;
     }
@@ -80,8 +78,12 @@ final class LangPreprocessor
      * @return bool
      * @throws BindingResolutionException
      */
-    private function available()
+    private function available(Request $request)
     {
+        if (! $request->has(Translator::PREPROCESSOR_FLAG)) {
+            return false;
+        }
+
         return in_array($this->app->make('auth')->user()->getRating(), [
             Rating::SUPER,
             Rating::MANAGER,
@@ -144,6 +146,11 @@ final class LangPreprocessor
      */
     private function conduct(Request $request, array $editors)
     {
+        // Dispatch can consume the flag or change the authenticated user.
+        if (! $this->available($request)) {
+            return;
+        }
+
         $requestFields = $request->all();
 
         foreach ($editors as $editor) {

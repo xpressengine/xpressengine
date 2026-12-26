@@ -27,6 +27,7 @@ use Throwable;
 use Traversable;
 use Xpressengine\AppConfig\Facades\DebugConfig;
 use Xpressengine\Media\Models\Image;
+use Xpressengine\Media\Models\Media;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\UIObject\AbstractUIObject;
 use Xpressengine\UIObject\Exceptions\UnexpectedUIObjectException;
@@ -587,7 +588,7 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
      * 파일 모델을 UI 미리보기 payload로 변환한다.
      *
      * 해석 규칙:
-     * - 우선 `mime` 기준 기본 썸네일 URL을 preview로 사용한다.
+     * - 이미지가 아닌 파일에는 미디어 라이브러리의 기본 파일 아이콘을 사용한다.
      * - 미디어 모델을 생성해 이미지로 해석되면 preview를 원본 미디어 URL로 교체한다.
      * - 미디어 해석 실패 시에도 기본 preview를 유지해 렌더링은 중단하지 않는다.
      *
@@ -609,12 +610,10 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
             key: 'mime',
         );
 
-        $filePreviewUrl = XeMedia::defaultThumbnail(
-            $mime,
-        );
+        $filePreviewUrl = null;
 
         try {
-            $media = XeMedia::make($fileModel);
+            $media = XeMedia::getFileType($fileModel) === Media::TYPE_IMAGE ? XeMedia::make($fileModel) : null;
 
             if ($media instanceof Image) {
                 $filePreviewUrl = $media->url();
@@ -624,13 +623,12 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
                 throw $throwable;
             }
 
-            // 미디어 해석이 실패해도 앞에서 계산한 기본 preview URL을 유지하고 렌더링을 계속한다.
         }
 
         return [
             'file_id' => (string) $fileModel->getKey(),
             'mime' => $mime,
-            'preview' => $filePreviewUrl,
+            'preview' => $filePreviewUrl ?? asset('assets/core/media_library/img/icon-file.png'),
         ];
     }
 }

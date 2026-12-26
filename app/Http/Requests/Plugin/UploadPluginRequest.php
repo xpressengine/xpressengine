@@ -18,7 +18,7 @@ namespace App\Http\Requests\Plugin;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Symfony\Component\HttpFoundation\File\File;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Class UploadPluginRequest
@@ -32,7 +32,7 @@ use Symfony\Component\HttpFoundation\File\File;
  */
 final class UploadPluginRequest extends FormRequest
 {
-    public function pluginArchive(): File
+    public function pluginArchive(): UploadedFile
     {
         return $this->validated('plugin');
     }

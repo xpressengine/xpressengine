@@ -48,7 +48,9 @@ use Xpressengine\Presenter\Html\Tags\Translation;
  * @method static Preload preload() preload resources
  * @method static JSVariable jsVariable(string $key, mixed $value) javascript 전역 변수를 추가한다.
  *
- * @see FrontendHandler
+ * @method static \Xpressengine\Presenter\Html\Tags\Route route(string $routeName, array $route)
+ *
+ * @mixin FrontendHandler
  *
  * @category    Presenter
  * @package     Xpressengine\Presenter

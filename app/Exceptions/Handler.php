@@ -57,7 +57,7 @@ final class Handler extends ExceptionHandler
     /**
      * A list of the exception types that are not reported.
      *
-     * @var array
+     * @var array<int, class-string<Throwable>>
      */
     protected $dontReport = [
         HttpException::class,
@@ -266,12 +266,12 @@ final class Handler extends ExceptionHandler
     /**
      * 세션이 아직 시작되지 않았으면 쿠키와 세션 미들웨어를 선행해 오류 뷰가 정상 렌더링되도록 한다.
      */
-    private function runExceptionRenderingPipeline(Request $request, HttpExceptionInterface $e): SymfonyResponse
+    private function runExceptionRenderingPipeline(Request $request, HttpExceptionInterface $e): Response|JsonResponse
     {
         return (new Pipeline($this->container))
             ->send($request)
             ->through($this->exceptionRenderingMiddleware($e))
-            ->then(function (Request $request) use ($e): SymfonyResponse {
+            ->then(function (Request $request) use ($e): Response|JsonResponse {
                 // 치명적 오류이거나 테마를 사용할 수 없는 상태에서는 기본 오류 뷰로 안전하게 응답한다.
                 $response = $this->isFatalError($e) || ! $this->withTheme()
                     ? $this->renderWithoutTheme($e, $request)
@@ -377,7 +377,10 @@ final class Handler extends ExceptionHandler
     private function prepareAuthorizationHttpException(AuthorizationException $e): HttpException
     {
         $status = $e->status();
-        $responseMessage = $e->response()?->message();
+        // Laravel leaves the response unset when an exception is thrown directly.
+        /** @var \Illuminate\Auth\Access\Response|null $response */
+        $response = $e->response();
+        $responseMessage = $response?->message();
 
         $defaultMessage = SymfonyResponse::$statusTexts[$status] ?? 'xe::accessDenied';
         $message = $responseMessage ?: $defaultMessage;

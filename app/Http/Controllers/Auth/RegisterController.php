@@ -30,6 +30,7 @@ use Illuminate\Auth\AuthManager;
 use Illuminate\Foundation\Auth\RedirectsUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use InvalidArgumentException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Presenter\Presentable;
@@ -184,14 +185,14 @@ final class RegisterController extends Controller
             ->where('status', User::STATUS_PENDING_EMAIL)
             ->first();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return redirect('/')->with('alert', [
                 'type' => 'danger',
                 'message' => xe_trans('xe::userNotFound'),
             ]);
         }
 
-        $this->handler->pendingEmails()->deleteByUserIds($user->id);
+        $this->handler->pendingEmails()->deleteByUserIds($user->getId());
         $this->sendApproveEmail($user);
 
         return redirect('/')->with('alert', [
@@ -348,7 +349,7 @@ final class RegisterController extends Controller
     /**
      * 회원가입 인증 메일 발송
      *
-     * @param UserInterface $user userItem
+     * @param User $user userItem
      *
      * @return void
      */
@@ -356,11 +357,12 @@ final class RegisterController extends Controller
     {
         $tokenRepository = app(RegisterTokenRepository::class);
 
-        $mail = $this->handler->createEmail($user, ['address' => $user->email], false);
+        $address = $user->email;
+        $mail = $this->handler->createEmail($user, ['address' => $address], false);
 
         $token = $tokenRepository->create('register', [
-            'email' => $user->email,
-            'user_id' => $user->id,
+            'email' => $address,
+            'user_id' => $user->getId(),
         ]);
 
         $this->emailBroker->sendEmailForRegisterApprove($mail, $token);

@@ -51,7 +51,7 @@ use Xpressengine\Translation\Translator;
  * @method static void refreshAfterCommit()
  * @method static string getUserNamespace() 사용자 네임스페이스 반환
  *
- * @see Translator
+ * @mixin Translator
  *
  * @category    Translation
  * @package     Xpressengine\Translation

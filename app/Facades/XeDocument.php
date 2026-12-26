@@ -34,7 +34,7 @@ use Xpressengine\Document\Models\Document;
  * @method static array proxyOption(?ConfigEntity $config = null) 데이터베이스 프록시 옵션 반환
  * @method static Document add(array $attributes) 새로운 문서 추가
  *
- * @see DocumentHandler
+ * @mixin DocumentHandler
  *
  * @category    Document
  * @package     Xpressengine\Document

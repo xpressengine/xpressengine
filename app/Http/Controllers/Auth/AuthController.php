@@ -231,8 +231,11 @@ final class AuthController extends Controller
             User::STATUS_PENDING_EMAIL,
         ];
 
-        if ($this->auth->guard()->attempt($credentials, $request->rememberLogin())) {
-            $user = $this->auth->user();
+        /** @var Guard $guard */
+        $guard = $this->auth->guard();
+
+        if ($guard->attempt($credentials, $request->rememberLogin())) {
+            $user = $guard->user();
 
             return match ($user->getStatus()) {
                 User::STATUS_PENDING_ADMIN => redirect()->route('auth.pending_admin'),
@@ -259,7 +262,9 @@ final class AuthController extends Controller
      */
     public function pendingAdmin(Request $request)
     {
-        $user = $this->auth->user();
+        /** @var Guard $guard */
+        $guard = $this->auth->guard();
+        $user = $guard->user();
 
         if ($user->getStatus() === User::STATUS_ACTIVATED) {
             return redirect('/');
@@ -282,7 +287,9 @@ final class AuthController extends Controller
      */
     public function pendingEmail(Request $request)
     {
-        $user = $this->auth->user();
+        /** @var Guard $guard */
+        $guard = $this->auth->guard();
+        $user = $guard->user();
 
         if ($user->getStatus() === User::STATUS_ACTIVATED) {
             return redirect('/');

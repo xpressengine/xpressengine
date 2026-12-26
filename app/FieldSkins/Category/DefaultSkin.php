@@ -174,7 +174,7 @@ class DefaultSkin extends AbstractSkin
     private function getCategoryItems()
     {
         $items = [];
-        $categoryItems = Category::find($this->config->get('category_id'))->items;
+        $categoryItems = Category::query()->whereKey($this->config->get('category_id'))->firstOrFail()->items;
 
         foreach ($categoryItems as $categoryItem) {
             $items[] = [

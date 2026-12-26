@@ -35,7 +35,7 @@ final class StoreListingRequest extends FormRequest
         return (int) $this->validated('page', 1);
     }
 
-    public function saleType(): array|bool|float|int|string|Stringable
+    public function saleType(): array|string
     {
         return $this->query('sale_type', 'free');
     }

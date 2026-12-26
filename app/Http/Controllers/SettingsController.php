@@ -410,6 +410,11 @@ final class SettingsController extends Controller
         if (array_key_exists('siteImage', $inputs) && $inputs['siteImage'] !== null) {
             $file = XeStorage::upload($inputs['siteImage'], 'public/seo');
             $image = XeMedia::make($file);
+
+            if (! $image instanceof \Xpressengine\Media\Models\Image) {
+                throw new UnknownTypeException;
+            }
+
             $setting->setSiteImage($image);
         }
     }

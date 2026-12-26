@@ -346,7 +346,7 @@ final class UserController extends Controller
         } catch (UserException $e) {
             XeDB::rollback();
 
-            throw new HttpException('400', $e->getMessage());
+            throw new HttpException(400, $e->getMessage());
         } catch (Exception $e) {
             XeDB::rollback();
 

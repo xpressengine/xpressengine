@@ -14,7 +14,6 @@
 namespace App\Http\Sections;
 
 use App\Facades\XeToggleMenu;
-use Illuminate\Contracts\View\View;
 
 /**
  * Class ToggleMenuSection
@@ -57,7 +56,7 @@ class ToggleMenuSection extends Section
     /**
      * Get the evaluated contents of the object.
      *
-     * @return View
+     * @return string
      */
     public function render()
     {
@@ -86,6 +85,6 @@ class ToggleMenuSection extends Section
             'type' => $this->type,
             'instanceId' => $this->instanceId,
             'typeIdable' => $typeIdable,
-        ]);
+        ])->render();
     }
 }

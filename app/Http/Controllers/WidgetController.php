@@ -269,8 +269,6 @@ final class WidgetController extends Controller
             ];
         });
 
-        $options->prepend('설정 안함', '');
-
-        return $options->all();
+        return ['' => '설정 안함'] + $options->all();
     }
 }

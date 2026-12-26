@@ -32,7 +32,7 @@ use Xpressengine\Category\Repositories\CategoryRepository;
  * @method static CategoryRepository cates() 카테고리 저장소 반환
  * @method static CategoryItemRepository items() 카테고리 아이템 저장소 반환
  *
- * @see CategoryHandler
+ * @mixin CategoryHandler
  *
  * @category    Category
  * @package     Xpressengine\Category

@@ -23,7 +23,6 @@ use XePresenter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Config\Exceptions\NotExistsException;
 use Xpressengine\DynamicField\DynamicFieldHandler;
-use Xpressengine\DynamicField\RegisterHandler;
 use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
 use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
@@ -83,9 +82,6 @@ final class RegisterSettingsController extends Controller
             return array_search($field->getConfig()->get('id'), $dynamicFieldSortKeys);
         })->union($deActivateDynamicFields);
 
-        /**
-         * @var RegisterHandler $registerHandler
-         */
         $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $registerHandler = $dynamicFieldHandler->getRegisterHandler();
         $types = $registerHandler->getTypes($dynamicFieldHandler);

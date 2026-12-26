@@ -13,6 +13,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\MenuController;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Route;
@@ -22,6 +23,7 @@ use Xpressengine\Http\Request;
 use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
+use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
 /**
  * Class MenuSelectionTest
@@ -36,6 +38,26 @@ use Xpressengine\Site\SiteHandler;
 final class MenuSelectionTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function test_permission_form_rejects_an_item_from_another_menu(): void
+    {
+        DB::table('menu')->insert(['id' => '1f32b890', 'title' => 'Item owner']);
+        DB::table('menu_item')->insert([
+            'id' => '4a88c632',
+            'menu_id' => '1f32b890',
+            'title' => 'Item',
+            'url' => '/other-menu-item',
+            'target' => '_self',
+            'type' => 'link',
+        ]);
+
+        try {
+            app(MenuController::class)->editItemPermission('3e25c170', '4a88c632');
+            $this->fail('A mismatched menu must not expose the permission form.');
+        } catch (InvalidArgumentHttpException $exception) {
+            $this->assertSame(400, $exception->getStatusCode());
+        }
+    }
 
     public function test_absolute_home_checks_host_query_and_site(): void
     {

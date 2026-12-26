@@ -16,11 +16,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\SafeModePluginRequest;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\View\View;
 use JsonException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Xpressengine\Foundation\Application;
@@ -63,7 +63,10 @@ final class SafeModeController extends Controller
      */
     public function login(LoginRequest $request)
     {
-        if (Auth::guard('safe')->attempt($request->validated() + ['rating' => 'super'])) {
+        /** @var \Illuminate\Contracts\Auth\StatefulGuard $guard */
+        $guard = Auth::guard('safe');
+
+        if ($guard->attempt($request->validated() + ['rating' => 'super'])) {
             return redirect()->route('__safe_mode.dashboard');
         }
 

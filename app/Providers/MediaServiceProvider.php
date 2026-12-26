@@ -106,7 +106,7 @@ final class MediaServiceProvider extends ServiceProvider
                     new getID3,
                     $app[TempFileFactory::class],
                     $extension,
-                    isset($config['videoSnapshotFromSec']) ?: null,
+                    $config['videoSnapshotFromSec'] ?? 10,
                 ));
 
                 $mediaManager->extend(Media::TYPE_AUDIO, new AudioHandler(

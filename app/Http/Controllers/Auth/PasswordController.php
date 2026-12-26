@@ -63,9 +63,11 @@ final class PasswordController extends Controller
     |
     */
 
-    /** @var StatefulGuard */
-    private readonly Guard $auth;
+    private readonly StatefulGuard $auth;
 
+    /**
+     * @param StatefulGuard $auth
+     */
     public function __construct(
         Guard $auth,
         private readonly PasswordBroker $passwords,

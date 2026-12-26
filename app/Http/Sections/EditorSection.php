@@ -14,7 +14,6 @@
 namespace App\Http\Sections;
 
 use App\Facades\XeEditor;
-use Illuminate\Contracts\View\View;
 
 /**
  * Class EditorSection
@@ -48,7 +47,7 @@ class EditorSection extends Section
     /**
      * Get the evaluated contents of the object.
      *
-     * @return View
+     * @return string
      */
     public function render()
     {
@@ -59,6 +58,6 @@ class EditorSection extends Section
             'instanceId' => $this->instanceId,
             'editors' => $editors,
             'selected' => $selected,
-        ]);
+        ])->render();
     }
 }

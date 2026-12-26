@@ -17,8 +17,8 @@ namespace App\Http\Requests\User\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\UserHandler;
-use Xpressengine\User\UserInterface;
 
 /**
  * Class UpdateUserRequest
@@ -34,7 +34,7 @@ final class UpdateUserRequest extends FormRequest
 {
     use HasUserFields;
 
-    private UserInterface $targetUser;
+    private User $targetUser;
 
     public function status(): mixed
     {
@@ -51,7 +51,7 @@ final class UpdateUserRequest extends FormRequest
         return $this->input('group_id') ?: [];
     }
 
-    public function targetUser(): UserInterface
+    public function targetUser(): User
     {
         return $this->targetUser;
     }

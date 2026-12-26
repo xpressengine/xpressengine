@@ -30,7 +30,7 @@ use Xpressengine\Menu\Repositories\MenuRepository;
  * @method static MenuRepository menus() 메뉴 저장소 반환
  * @method static MenuItemRepository items() 메뉴 아이템 저장소 반환
  *
- * @see MenuHandler
+ * @mixin MenuHandler
  *
  * @category    Menu
  * @package     Xpressengine\Menu

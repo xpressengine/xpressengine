@@ -14,7 +14,7 @@
 namespace App\Skins\User;
 
 use App\Facades\XeFrontend;
-use Illuminate\View\View;
+use Illuminate\Contracts\View\View;
 use Xpressengine\Skin\Constructs\GenericSkin;
 
 /**

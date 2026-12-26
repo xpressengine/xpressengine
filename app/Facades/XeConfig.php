@@ -34,7 +34,7 @@ use Xpressengine\Config\ConfigManager;
  * @method static ConfigEntity put(string $group, array $collection, $toDesc = false, ?callable $filter = null, $siteKey = null) 설정 교체
  * @method static ConfigEntity modify(ConfigEntity $config) 설정 객체 갱신
  *
- * @see ConfigManager
+ * @mixin ConfigManager
  *
  * @category    Config
  * @package     Xpressengine\Config

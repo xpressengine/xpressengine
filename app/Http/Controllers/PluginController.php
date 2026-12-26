@@ -83,7 +83,7 @@ final class PluginController extends Controller
             $selectedPluginIds,
         );
 
-        $pluginIds = array_pluck($packages ?? [], 'plugin_id');
+        $pluginIds = array_pluck($packages, 'plugin_id');
 
         if (count($pluginIds) !== count($selectedPluginIds)) {
             throw new HttpException(

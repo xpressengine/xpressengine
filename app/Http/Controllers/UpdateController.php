@@ -384,7 +384,7 @@ final class UpdateController extends Controller
                 checkDatabase: false,
                 checkDiskSpace: true,
             );
-        } catch (ErrorException|RuntimeException $exception) {
+        } catch (ErrorException $exception) {
             report($exception);
             $report = null;
         }
