@@ -186,10 +186,10 @@
       "Xpressengine\\Plugin\\Composer\\Composer::preUpdateOrInstall"
     ],
     "post-install-cmd": [
-      "Xpressengine\\Plugin\\Composer\\Composer::postInstall"
+      "Xpressengine\\Plugin\\Composer\\Composer::postUpdateOrInstall"
     ],
     "post-update-cmd": [
-      "Xpressengine\\Plugin\\Composer\\Composer::postUpdate"
+      "Xpressengine\\Plugin\\Composer\\Composer::postUpdateOrInstall"
     ],
     "post-autoload-dump": [
       "Xpressengine\\Plugin\\Composer\\Composer::postAutoloadDump",

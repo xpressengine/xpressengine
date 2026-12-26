@@ -20,7 +20,6 @@ use Mockery;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Plugin\Composer\Composer;
 
 /**
  * Class ComposerProcessTest
@@ -36,7 +35,8 @@ final class ComposerProcessTest extends TestCase
 {
     public function test_store_auth_precedes_updates_and_installs(): void
     {
-        $runner = new class () {
+        $runner = new class
+        {
             use RunsComposer { runComposer as public; }
         };
 
@@ -51,12 +51,7 @@ final class ComposerProcessTest extends TestCase
             ->twice()
             ->andReturn(new Repository(['site_token' => $token]));
 
-        $scripts = json_decode(
-            file_get_contents(base_path('composer.json')),
-            true,
-            512,
-            JSON_THROW_ON_ERROR,
-        )['scripts'];
+        $scripts = $this->composerScripts();
 
         $manifest = [
             'name' => 'xe/authentication-test',
@@ -112,7 +107,7 @@ PHP);
                 'update',
                 'install',
             ] as $command) {
-                $output = new BufferedOutput();
+                $output = new BufferedOutput;
 
                 $code = $runner->runComposer(
                     [
@@ -156,20 +151,21 @@ PHP);
         } finally {
             $this->app->instance(ConfigManager::class, $manager);
 
-            (new Filesystem())->deleteDirectory($dir);
+            (new Filesystem)->deleteDirectory($dir);
         }
     }
 
     public function test_failed_install_keeps_missing_plugin_request(): void
     {
-        $runner = new class () {
+        $runner = new class
+        {
             use RunsComposer { runComposer as public; }
         };
 
         $dir = sys_get_temp_dir().'/xe-merge-'.bin2hex(random_bytes(8));
         mkdir($dir.'/storage/app', 0700, true);
 
-        $output = new BufferedOutput();
+        $output = new BufferedOutput;
         $plugin = 'wikimedia/composer-merge-plugin';
         $settings = 'storage/app/composer.plugins.json';
 
@@ -200,7 +196,7 @@ PHP);
                 ],
             ],
             'scripts' => [
-                'post-install-cmd' => Composer::class.'::postInstall',
+                'post-install-cmd' => $this->composerScripts()['post-install-cmd'],
             ],
         ];
 
@@ -243,13 +239,14 @@ PHP);
             $this->assertSame($lock, file_get_contents($dir.'/composer.lock'));
             $this->assertSame($request, file_get_contents($dir.'/'.$settings));
         } finally {
-            (new Filesystem())->deleteDirectory($dir);
+            (new Filesystem)->deleteDirectory($dir);
         }
     }
 
     public function test_solver_retry_preserves_caller_environment(): void
     {
-        $runner = new class () {
+        $runner = new class
+        {
             use RunsComposer { runComposer as public; }
         };
 
@@ -272,7 +269,7 @@ PHP);
             '--working-dir' => $dir,
         ];
 
-        $output = new BufferedOutput();
+        $output = new BufferedOutput;
 
         $manifest = [
             'name' => 'xe/isolated-update',
@@ -312,7 +309,7 @@ PHP);
                 json_encode($manifest, JSON_THROW_ON_ERROR),
             );
 
-            $failedOutput = new BufferedOutput();
+            $failedOutput = new BufferedOutput;
 
             $this->assertSame(2, $runner->runComposer($inputs, true, $failedOutput));
             $this->assertStringContainsString('xe/missing-package', $failedOutput->fetch());
@@ -343,7 +340,7 @@ PHP);
             $this->assertFalse($skip);
             $this->assertFileExists($dir.'/composer.lock');
 
-            $showOutput = new BufferedOutput();
+            $showOutput = new BufferedOutput;
 
             $this->assertSame(0, $runner->runComposer(
                 [
@@ -366,7 +363,17 @@ PHP);
             $this->assertSame($manifest['name'], $package['name']);
             $this->assertSame($before, $environment());
         } finally {
-            (new Filesystem())->deleteDirectory($dir);
+            (new Filesystem)->deleteDirectory($dir);
         }
+    }
+
+    private function composerScripts(): array
+    {
+        return json_decode(
+            file_get_contents(base_path('composer.json')),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        )['scripts'];
     }
 }
