@@ -194,7 +194,27 @@
     "post-autoload-dump": [
       "Xpressengine\\Plugin\\Composer\\Composer::postAutoloadDump",
       "@php artisan package:discover"
-    ]
+    ],
+    "test:core": "@php vendor/bin/phpunit -c core/phpunit.xml",
+    "test:app": "@php vendor/bin/phpunit -c phpunit.xml",
+    "test": [
+      "@test:core",
+      "@test:app"
+    ],
+    "test:composer": [
+      "@test:core core/tests/Plugin --filter Composer.*Test::",
+      "@test:app tests/Feature --filter Composer.*Test::"
+    ],
+    "format": "@php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php",
+    "format:check": "@format --dry-run --diff"
+  },
+  "scripts-descriptions": {
+    "test:core": "Run the XE core tests",
+    "test:app": "Run the application tests",
+    "test": "Run the core and application tests",
+    "test:composer": "Run the Composer integration tests",
+    "format": "Format PHP code in the application, core and tests",
+    "format:check": "Check PHP formatting without writing files"
   },
   "config": {
     "platform": {
