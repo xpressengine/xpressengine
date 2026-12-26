@@ -83,16 +83,28 @@ class CaptchaManager extends Manager
 
     public function verify(?string $driverName = null): bool
     {
+        if ($driverName === null && $this->configStore()->defaultDriverName() === null) {
+            return false;
+        }
+
         return $this->resolveDriver($driverName)->verify();
     }
 
     public function render(?string $driverName = null): string
     {
+        if ($driverName === null && $this->configStore()->defaultDriverName() === null) {
+            return '';
+        }
+
         return $this->resolveDriver($driverName)->render();
     }
 
     public function available(?string $driverName = null): bool
     {
+        if ($driverName === null && $this->configStore()->defaultDriverName() === null) {
+            return false;
+        }
+
         try {
             return $this->resolveDriver($driverName)->available();
         } catch (InvalidDriverException|MissingConfigurationException|RuntimeException $exception) {
@@ -106,6 +118,10 @@ class CaptchaManager extends Manager
 
     public function errors(?string $driverName = null): array
     {
+        if ($driverName === null && $this->configStore()->defaultDriverName() === null) {
+            return [];
+        }
+
         return $this->resolveDriver($driverName)->errors();
     }
 

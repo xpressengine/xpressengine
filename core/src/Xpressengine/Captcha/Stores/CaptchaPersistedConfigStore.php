@@ -75,7 +75,8 @@ final readonly class CaptchaPersistedConfigStore
     {
         $driverName = $payload[self::DEFAULT_DRIVER_KEY] ?? null;
 
-        if (! is_string($driverName) || $driverName === '') {
+        // null inherits the environment; an empty string explicitly disables the default.
+        if (! is_string($driverName)) {
             return null;
         }
 

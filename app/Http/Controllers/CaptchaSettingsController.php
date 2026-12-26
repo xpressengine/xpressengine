@@ -19,6 +19,7 @@ use App\Facades\XePresenter;
 use App\Http\Requests\UpdateCaptchaSettingsRequest;
 use Illuminate\Http\RedirectResponse;
 use Xpressengine\Captcha\Services\CaptchaSettingsService;
+use Xpressengine\Config\ConfigManager;
 
 /**
  * Class CaptchaSettingsController
@@ -57,7 +58,17 @@ final class CaptchaSettingsController extends Controller
         UpdateCaptchaSettingsRequest $request,
         CaptchaSettingsService $captchaSettingsService,
     ): RedirectResponse {
-        $captchaSettingsService->save($request->validated());
+        $settings = $request->validated();
+        if (array_key_exists('driver', $settings) && blank($settings['driver'])
+            && app(ConfigManager::class)->get('user.register')?->get('useCaptcha') === true
+        ) {
+            return redirect()->back()->with('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::captchaDisabledHint'),
+            ]);
+        }
+
+        $captchaSettingsService->save($settings);
 
         return redirect()->back()->with('alert', [
             'type' => 'success',

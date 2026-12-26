@@ -11,16 +11,16 @@
  * @link        https://www.xpressengine.com/
  */
 
+$siteKey = env('XE_CAPTCHA_GOOGLE_SITE_KEY', env('CAPTCHA_APIS_GOOGLE_SITEKEY'));
+$secretKey = env('XE_CAPTCHA_GOOGLE_SECRET_KEY', env('CAPTCHA_APIS_GOOGLE_SECRET'));
+
 return [
     'xe' => [
-        'driver' => env('XE_CAPTCHA_DRIVER', env('CAPTCHA_DEFAULT_DRIVER', 'google')),
+        'driver' => env('XE_CAPTCHA_DRIVER', env('CAPTCHA_DEFAULT_DRIVER', $siteKey && $secretKey ? 'google' : '')),
         'apis' => [
             'google' => [
-                'siteKey' => env('XE_CAPTCHA_GOOGLE_SITE_KEY', env('CAPTCHA_APIS_GOOGLE_SITEKEY')),
-                'secretKey' => env(
-                    'XE_CAPTCHA_GOOGLE_SECRET_KEY',
-                    env('CAPTCHA_APIS_GOOGLE_SECRET')
-                ),
+                'siteKey' => $siteKey,
+                'secretKey' => $secretKey,
             ],
         ],
     ],

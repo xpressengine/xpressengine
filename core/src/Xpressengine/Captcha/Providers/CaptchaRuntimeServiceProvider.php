@@ -61,7 +61,7 @@ final class CaptchaRuntimeServiceProvider extends ServiceProvider
         $runtime = $this->app->make(CaptchaRuntimeConfigStore::class);
         $supported = $this->app->make(SupportedCaptchaDriverStore::class);
 
-        if ($settings['driver'] !== null && $supported->supportsDriver($settings['driver'])) {
+        if ($settings['driver'] === '' || ($settings['driver'] !== null && $supported->supportsDriver($settings['driver']))) {
             $runtime->setDefaultDriverName($settings['driver']);
         }
         $runtime->mergeDriverConfigs($supported->filterDriverConfigs($settings['apis']));

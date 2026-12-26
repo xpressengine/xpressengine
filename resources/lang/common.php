@@ -268,6 +268,10 @@ return [
         'ko' => '기본 캡차 드라이버',
         'en' => 'Default CAPTCHA driver',
     ],
+    'captchaDisabledHint' => [
+        'ko' => '사용 안 함을 선택해도 인증 키는 유지됩니다. 로그인이나 게시판에서 캡차를 필수로 설정했다면 해당 기능에서 먼저 해제하세요.',
+        'en' => 'Disabling the default keeps your credentials. Turn off required CAPTCHA for login and boards first.',
+    ],
     'captchaDefaultDriverDescription' => [
         'ko' => 'CAPTCHA UI와 검증에서 기본으로 사용할 드라이버를 선택합니다.',
         'en' => 'Select the default driver used for CAPTCHA rendering and verification.',

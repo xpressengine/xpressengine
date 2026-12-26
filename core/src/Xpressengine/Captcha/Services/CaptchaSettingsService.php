@@ -226,11 +226,14 @@ final readonly class CaptchaSettingsService
             $this->captchaPersistedConfigStore->loadDriverConfigs(),
         );
 
-        $defaultDriverName = $this->resolveDefaultDriverName(
-            $input['driver'] ?? null,
-            $currentConfig['driver'],
-            $this->selectableDriverNames($currentConfig),
-        );
+        // Laravel converts the empty select value to null. An omitted field keeps the current choice.
+        $defaultDriverName = array_key_exists('driver', $input)
+            ? $this->resolveDefaultDriverName(
+                $input['driver'],
+                $currentConfig['driver'],
+                $this->selectableDriverNames($currentConfig),
+            )
+            : $currentConfig['driver'];
 
         $submitted = $this->normalizeDriverConfigs($input['apis'] ?? []);
 
@@ -332,9 +335,11 @@ final readonly class CaptchaSettingsService
         string $currentDefaultDriver,
         array $driverNames,
     ): string {
+        if ($submittedDefaultDriver === null || $submittedDefaultDriver === '') {
+            return '';
+        }
         if (
             is_string($submittedDefaultDriver)
-            && $submittedDefaultDriver !== ''
             && in_array($submittedDefaultDriver, $driverNames, true)
         ) {
             return $submittedDefaultDriver;

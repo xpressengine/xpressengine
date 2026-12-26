@@ -209,6 +209,49 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertSame('new-site', $store->loadDriverConfigs()['google']['siteKey']);
     }
 
+    public function test_disabling_captcha_cannot_lock_out_login(): void
+    {
+        $configs = $this->app->make(ConfigManager::class);
+        $this->stored['default']['user.register'] = [
+            'site_key' => 'default',
+            'name' => 'user.register',
+            'vars' => '{"useCaptcha":true}',
+        ];
+        $controller = new CaptchaSettingsController;
+        $controller->update($this->settingsRequest(['driver' => 'google']), $this->settings);
+        $controller->update($this->settingsRequest(['driver' => null]), $this->settings);
+        self::assertSame('google', $configs->get('captcha')->get('driver'));
+    }
+
+    public function test_disabling_default_survives_boot_and_preserves_google_credentials(): void
+    {
+        $controller = new CaptchaSettingsController;
+        $controller->update($this->settingsRequest([
+            'driver' => 'google',
+            'apis' => ['google' => ['siteKey' => 'site', 'secretKey' => 'secret']],
+        ]), $this->settings);
+        $this->app->make('config')->set('app.debug', true);
+        $provider = new CaptchaRuntimeServiceProvider($this->app);
+        $provider->boot();
+        foreach (['', null] as $empty) {
+            $controller->update($this->settingsRequest(['driver' => $empty]), $this->settings);
+            $this->app->make('config')->set('captcha.driver', 'google');
+            $provider->boot();
+            $captcha = new CaptchaManager($this->app);
+            self::assertSame('', $this->settings->config()['driver']);
+            self::assertFalse($captcha->available());
+            self::assertSame('', $captcha->render());
+            self::assertFalse($captcha->verify());
+            self::assertSame([], $captcha->errors());
+            self::assertContains('google', $this->settings->driverNames());
+        }
+
+        $controller->update($this->settingsRequest(['driver' => 'google']), $this->settings);
+        $provider->boot();
+        self::assertSame('google', $this->settings->config()['driver']);
+        self::assertSame('secret', $this->settings->config()['apis']['google']['secretKey']);
+    }
+
     public function test_saved_settings_reach_fresh_drivers(): void
     {
         /** @var FrontendHandler&MockInterface $frontend */
