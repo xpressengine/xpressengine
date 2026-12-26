@@ -8,7 +8,7 @@
      * @var \Xpressengine\Config\ConfigEntity $registerConfig
      * @var \Xpressengine\Config\ConfigEntity $pluginConfig
      * @var \Xpressengine\Site\Site $currentSite
-     * @var \Xpressengine\Captcha\CaptchaManager $captchaManager
+     * @var bool $captchaAvailable
      * @var bool $smtpRegistered
      *
      * @var array{
@@ -433,7 +433,7 @@
                                         name="useCaptcha"
                                         value="true"
                                         @checked($registerConfig->get('useCaptcha'))
-                                        @disabled($captchaManager->available() != true)
+                                        @disabled(!$captchaAvailable)
                                 > {{ xe_trans('xe::use') }}
                             </label>
                             <label>
@@ -442,12 +442,12 @@
                                         name="useCaptcha"
                                         value="false"
                                         @checked(!$registerConfig->get('useCaptcha'))
-                                        @disabled($captchaManager->available() != true)
+                                        @disabled(!$captchaAvailable)
                                 > {{ xe_trans('xe::disuse') }}
                             </label>
                         </div>
                     </div>
-                    @if ($captchaManager->available() !== true)
+                    @if (!$captchaAvailable)
                         <div
                                 class="alert alert-warning"
                                 role="alert"

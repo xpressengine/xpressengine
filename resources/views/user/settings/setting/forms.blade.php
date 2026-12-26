@@ -10,6 +10,15 @@
 {{-- 드래그 리스트 --}}
 <ul class="sort-list sort-list--custom-item __ui-sortable">
     @foreach ($parts as $key => $part)
+        @php
+            $implicit = $part::isImplicit();
+            try {
+                $available = $implicit || $part::isAvailable();
+            } catch (\Xpressengine\Captcha\Exceptions\MissingConfigurationException) {
+                // 디버그 모드에서도 CAPTCHA 설정 전에는 선택만 비활성화한다.
+                $available = false;
+            }
+        @endphp
         <li>
             <div class="sort-list__handler">
                 <button
@@ -29,7 +38,7 @@
             </p>
 
             <div class="sort-list__checkradio">
-                @if ($part::isImplicit())
+                @if ($implicit)
                     <label class="xu-label-checkradio xu-label-checkradio--disabled">
                         <input
                                 type="hidden"
@@ -43,7 +52,7 @@
                         />
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
-                @elseif ($part::isAvailable() === false)
+                @elseif (!$available)
                     <label class="xu-label-checkradio xu-label-checkradio--disabled">
                         <input
                                 type="checkbox"

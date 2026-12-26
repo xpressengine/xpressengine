@@ -21,6 +21,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View;
 use Xpressengine\AppConfig\Services\SmtpConfigService;
 use Xpressengine\Captcha\CaptchaManager;
+use Xpressengine\Captcha\Exceptions\MissingConfigurationException;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Interception\InterceptionHandler;
@@ -94,6 +95,12 @@ final class SettingsServiceProvider extends ServiceProvider
             $site = $this->app->make(SiteHandler::class);
             $config = $this->app->make(ConfigManager::class);
             $seoSetting = XeSEO::getSetting();
+            try {
+                $captchaAvailable = $this->app->make(CaptchaManager::class)->available();
+            } catch (MissingConfigurationException) {
+                // 디버그 모드에서도 설정 화면은 열고 미설정 안내를 표시한다.
+                $captchaAvailable = false;
+            }
 
             expose_trans('xe::browserTitle');
             expose_trans('xe::browserSubTitle');
@@ -106,7 +113,7 @@ final class SettingsServiceProvider extends ServiceProvider
                 'registerConfig' => $config->get('user.register'),
                 'pluginConfig' => $config->get('plugin'),
                 'currentSite' => $site->getCurrentSite(),
-                'captchaManager' => $this->app->make(CaptchaManager::class),
+                'captchaAvailable' => $captchaAvailable,
                 'smtpRegistered' => $this->app->make(SmtpConfigService::class)->isSmtpRegistered(),
                 'langs' => [
                     'mainTitle' => xe_trans($seoSetting->get('mainTitle', '')),
