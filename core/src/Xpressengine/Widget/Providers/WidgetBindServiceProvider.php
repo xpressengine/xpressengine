@@ -92,7 +92,7 @@ final class WidgetBindServiceProvider extends ServiceProvider
     {
         $this->app->singleton(
             WidgetXmlSerializer::class,
-            static fn (): WidgetXmlSerializer => new WidgetXmlSerializer(),
+            static fn (): WidgetXmlSerializer => new WidgetXmlSerializer,
         );
 
         $this->app->singleton(
@@ -104,7 +104,7 @@ final class WidgetBindServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             WidgetBoxGrantFactory::class,
-            static fn (): WidgetBoxGrantFactory => new WidgetBoxGrantFactory(),
+            static fn (): WidgetBoxGrantFactory => new WidgetBoxGrantFactory,
         );
 
         $this->app->singleton(
@@ -127,7 +127,7 @@ final class WidgetBindServiceProvider extends ServiceProvider
             static function (Application $application): WidgetErrorDisplayRatingStore {
                 $configuredDisplayRatings = $application['config']->get(
                     'xe.widget.error.display_ratings',
-                    []
+                    [],
                 );
                 $configuredDisplayRatings = is_array($configuredDisplayRatings) ? $configuredDisplayRatings : [];
 
@@ -272,7 +272,7 @@ final class WidgetBindServiceProvider extends ServiceProvider
 
         $proxyClass = $application['xe.interception']->proxy(
             $targetClass,
-            $normalizedInterceptionName
+            $normalizedInterceptionName,
         );
         $normalizedProxyClass = $this->normalizeProxyClass($proxyClass, $targetClass);
 

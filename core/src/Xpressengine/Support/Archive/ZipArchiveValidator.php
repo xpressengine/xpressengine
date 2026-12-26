@@ -42,7 +42,7 @@ final class ZipArchiveValidator
         $maxFileBytes = config('xe.zip.max_file_bytes', ZipExtractionPolicy::MAX_FILE_BYTES);
         $remainingTotalBytes = config(
             'xe.zip.max_total_bytes',
-            ZipExtractionPolicy::MAX_TOTAL_BYTES
+            ZipExtractionPolicy::MAX_TOTAL_BYTES,
         );
         $maxCompressionRatio = config('xe.zip.max_ratio', ZipExtractionPolicy::MAX_RATIO);
 

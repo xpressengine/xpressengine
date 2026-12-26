@@ -80,7 +80,7 @@ final class DashboardController extends Controller
                     }
 
                     if ($grantMissing) {
-                        $grant = new Grant();
+                        $grant = new Grant;
                         $grant->set('edit', [
                             Grant::RATING_TYPE => Rating::SUPER,
                             Grant::GROUP_TYPE => [],

@@ -216,7 +216,7 @@ class MultipleOutput implements OutputInterface
     public function getFormatter(): OutputFormatterInterface
     {
         if (! $output = $this->rep()) {
-            return new OutputFormatter();
+            return new OutputFormatter;
         }
 
         return $output->getFormatter();

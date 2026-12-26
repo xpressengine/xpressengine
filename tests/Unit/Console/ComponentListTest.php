@@ -102,7 +102,7 @@ final class ComponentListTest extends TestCase
 
     public function test_aliases_preserve_unique_groups(): void
     {
-        $register = new Container();
+        $register = new Container;
         $reader = new ComponentRegistryReader($register);
 
         $this->assertTrue($reader->supportsType('fieldType'));

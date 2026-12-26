@@ -131,7 +131,8 @@ trait ProxyTrait
      */
     private function _proxyTargetCall(
         string $method,
-        #[SensitiveParameter] array $arguments
+        #[SensitiveParameter]
+        array $arguments,
     ): mixed {
         return parent::$method(...$arguments);
     }

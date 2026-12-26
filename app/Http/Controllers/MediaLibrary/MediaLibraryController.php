@@ -283,7 +283,7 @@ final class MediaLibraryController extends Controller
     public function download(
         MediaUserRequest $request,
         string $mediaLibraryFileId,
-        Storage $storage
+        Storage $storage,
     ): BinaryFileResponse {
         $mediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
             $mediaLibraryFileId,
@@ -291,7 +291,7 @@ final class MediaLibraryController extends Controller
         );
 
         if ($mediaLibraryFile->file === null) {
-            throw new NotFoundFileException();
+            throw new NotFoundFileException;
         }
 
         return $storage->download(

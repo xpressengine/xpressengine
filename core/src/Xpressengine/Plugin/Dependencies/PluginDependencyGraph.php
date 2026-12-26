@@ -17,7 +17,9 @@ final class PluginDependencyGraph
     /** @var array<string, array<string, PluginEntity>> */
     private array $requiredBy = [];
 
-    /** @param iterable<PluginEntity> $plugins */
+    /**
+     * @param iterable<PluginEntity> $plugins
+     */
     public function __construct(iterable $plugins)
     {
         $pluginIdsByPackage = [];
@@ -55,7 +57,9 @@ final class PluginDependencyGraph
         }
     }
 
-    /** @return array<string, string> Plugin ID => Composer version constraint, including missing plugins. */
+    /**
+     * @return array<string, string> Plugin ID => Composer version constraint, including missing plugins.
+     */
     public static function requirementsFrom(array $require): array
     {
         $requirements = [];
@@ -71,25 +75,22 @@ final class PluginDependencyGraph
         return $requirements;
     }
 
-    private static function pluginId(string $package): ?string
-    {
-        $pattern = '~^xpressengine-plugin/([a-z0-9][a-z0-9_.-]*)$~D';
-
-        return preg_match($pattern, $package, $match) ? $match[1] : null;
-    }
-
     public function plugin(string $id): ?PluginEntity
     {
         return $this->plugins[$id] ?? null;
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     public function requirements(string $id): array
     {
         return $this->requires[$id] ?? [];
     }
 
-    /** @return array<string, PluginEntity> */
+    /**
+     * @return array<string, PluginEntity>
+     */
     public function dependents(string $id): array
     {
         return $this->requiredBy[$id] ?? [];
@@ -102,7 +103,7 @@ final class PluginDependencyGraph
     {
         $edges = $reverse ? $this->requiredBy : $this->requires;
         $paths = [$id => [$id]];
-        $queue = new SplQueue();
+        $queue = new SplQueue;
         $queue->enqueue($id);
 
         while (! $queue->isEmpty()) {
@@ -121,5 +122,12 @@ final class PluginDependencyGraph
         unset($paths[$id]);
 
         return $paths;
+    }
+
+    private static function pluginId(string $package): ?string
+    {
+        $pattern = '~^xpressengine-plugin/([a-z0-9][a-z0-9_.-]*)$~D';
+
+        return preg_match($pattern, $package, $match) ? $match[1] : null;
     }
 }

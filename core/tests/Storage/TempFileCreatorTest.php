@@ -46,7 +46,7 @@ final class TempFileCreatorTest extends TestCase
 
     public function test_creation_destruction_and_cleanup(): void
     {
-        $temps = new TempFileFactory(new CreateTempFileAction(new Filesystem()));
+        $temps = new TempFileFactory(new CreateTempFileAction(new Filesystem));
         $file = $temps->create("custom\0bytes");
 
         $this->assertSame("custom\0bytes", file_get_contents($file->getPathname()));
@@ -68,7 +68,7 @@ final class TempFileCreatorTest extends TestCase
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));
-        $app->instance('files', new Filesystem());
+        $app->instance('files', new Filesystem);
         $app->register(StorageServiceProvider::class);
         $temps = $app[TempFileFactory::class];
         /** @var getID3&MockInterface $reader */
@@ -93,7 +93,7 @@ final class TempFileCreatorTest extends TestCase
             ->once()
             ->andReturn("audio\0bytes");
 
-        $handler = new AudioHandler(new AudioRepository(), $reader, $temps);
+        $handler = new AudioHandler(new AudioRepository, $reader, $temps);
 
         try {
             try {
@@ -122,7 +122,7 @@ final class TempFileCreatorTest extends TestCase
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));
-        $app->instance('files', new Filesystem());
+        $app->instance('files', new Filesystem);
         $app->register(StorageServiceProvider::class);
         $temps = $app[TempFileFactory::class];
         $input = $temps->create("media\0bytes");

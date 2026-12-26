@@ -125,7 +125,7 @@ class PluginUninstall extends PluginOperationCommand
                     throw new RuntimeException(
                         'Uninstall failed. Could not remove '.implode(
                             ', ',
-                            $remainingPackageNames
+                            $remainingPackageNames,
                         ).'. '.
                         'Check plugin dependencies and directory permissions.',
                     );
@@ -384,7 +384,7 @@ class PluginUninstall extends PluginOperationCommand
 
         return array_values(array_diff(
             array_column($packages, 'name'),
-            array_keys($uninstalledPlugins)
+            array_keys($uninstalledPlugins),
         ));
     }
 

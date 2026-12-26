@@ -138,8 +138,8 @@ final class InterceptionHandlerTest extends TestCase
         parent::setUp();
 
         $this->handler = new InterceptionHandler(
-            new AdvisorRegistry(),
-            new ProxyGenerator(new EvalLoader(), [new ClassPipe(), new MethodDefinitionPipe()]),
+            new AdvisorRegistry,
+            new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]),
         );
     }
 }

@@ -151,7 +151,7 @@ final class GoogleRecaptchaTest extends TestCase
         $driver = new GoogleRecaptcha(
             'bad" onload="value',
             'secret',
-            new Request(),
+            new Request,
             $frontend,
         );
 

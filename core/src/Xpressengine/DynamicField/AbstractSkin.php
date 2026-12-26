@@ -189,7 +189,7 @@ abstract class AbstractSkin implements ComponentInterface
     {
         return $this->handler->getRegisterHandler()->getType(
             $this->handler,
-            $this->config->get('typeId')
+            $this->config->get('typeId'),
         );
     }
 

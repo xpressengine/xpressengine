@@ -190,7 +190,7 @@ namespace Xpressengine\Tests\User {
 
             /** @var PendingEmailRepositoryInterface&MockInterface $pendingEmails */
             $pendingEmails = $handler->pendingEmails();
-            $pending = $hasPendingEmail ? new PendingEmail() : null;
+            $pending = $hasPendingEmail ? new PendingEmail : null;
             $pendingEmails->shouldReceive('findByUserId')
                 ->once()
                 ->with('baz')
@@ -402,7 +402,7 @@ namespace Xpressengine\Tests\User {
 
         public function test_rejects_email_used_as_login_id(): void
         {
-            $translator = new Translator(new ArrayLoader(), 'en');
+            $translator = new Translator(new ArrayLoader, 'en');
             $validator = new ValidationFactory($translator);
             /** @var PresenceVerifierInterface&MockInterface $presence */
             $presence = Mockery::mock(PresenceVerifierInterface::class);
@@ -434,7 +434,7 @@ namespace Xpressengine\Tests\User {
 
         public function test_email_login_allows_non_login_id_address(): void
         {
-            $translator = new Translator(new ArrayLoader(), 'en');
+            $translator = new Translator(new ArrayLoader, 'en');
             $validator = new ValidationFactory($translator);
             /** @var PresenceVerifierInterface&MockInterface $presence */
             $presence = Mockery::mock(PresenceVerifierInterface::class);
@@ -550,7 +550,7 @@ namespace Xpressengine\Tests\User {
                     new Fluent(['joinGroup' => null]),
                 );
 
-            $container = new Container();
+            $container = new Container;
             $container->instance(ConfigManager::class, $configManager);
 
             $previous = Container::getInstance();
@@ -594,7 +594,7 @@ namespace Xpressengine\Tests\User {
                 $hasher ?? $this->getHasher(),
                 $validator ?? $this->getValidator(),
                 $configManager ?? $this->getConfigManager(),
-                new Dispatcher(),
+                new Dispatcher,
             ];
         }
 

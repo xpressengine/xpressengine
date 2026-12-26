@@ -40,16 +40,10 @@ use Xpressengine\User\PasswordValidator;
 #[PreserveGlobalState(false)]
 final class CredentialTraceTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        ini_set('zend.exception_ignore_args', '0');
-    }
-
     public function test_both_frames_hide_only_the_password(): void
     {
-        $validator = new class ($this->createStub(Application::class)) extends PasswordValidator {
+        $validator = new class($this->createStub(Application::class)) extends PasswordValidator
+        {
             public function getRule($level)
             {
                 return 'min:8|unknown';
@@ -109,6 +103,13 @@ final class CredentialTraceTest extends TestCase
             self::assertTrue($frames['checkAdminAuth'][0]);
             $this->assertSecretAbsent($exception, $password);
         }
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        ini_set('zend.exception_ignore_args', '0');
     }
 
     private function assertSecretAbsent(Throwable $exception, string $password): void

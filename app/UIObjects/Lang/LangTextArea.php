@@ -72,7 +72,7 @@ final class LangTextArea extends AbstractUIObject
         parent::__construct($args);
         $this->lines = isset($args['lines']) ? json_encode(
             $args['lines'],
-            JSON_THROW_ON_ERROR
+            JSON_THROW_ON_ERROR,
         ) : null;
 
         $this->initializeProperties($args);

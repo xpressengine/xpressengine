@@ -49,7 +49,7 @@ final class TagBuilder extends Builder
         return $this->where(
             column: $this->getModel()->getTable().'.instance_id',
             operator: '=',
-            value: $instanceId
+            value: $instanceId,
         );
     }
 

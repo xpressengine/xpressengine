@@ -228,7 +228,7 @@ class SkinHandler
             return $settingsSkinEntity;
         }
 
-        throw new SkinNotFoundException();
+        throw new SkinNotFoundException;
     }
 
     /**
@@ -239,7 +239,7 @@ class SkinHandler
     public function assign(
         array|string $target,
         SkinEntity $skinEntity,
-        string $mode = SkinInstanceStore::SKIN_MODE_DESKTOP
+        string $mode = SkinInstanceStore::SKIN_MODE_DESKTOP,
     ): void {
         $storeKey = SkinTarget::buildStoreKey(
             $target,
@@ -348,7 +348,7 @@ class SkinHandler
     public function buildAssignedSkinEntity(
         array|string $target,
         ?string $deviceMode = null,
-        ?string $instanceId = null
+        ?string $instanceId = null,
     ): SkinEntity {
         $assignedTarget = $this->buildAssignedSkinTarget(
             $target,
@@ -384,7 +384,7 @@ class SkinHandler
     public function buildAssignedSkinEntityByDevices(
         array|string $target,
         array $deviceModes,
-        ?string $instanceId = null
+        ?string $instanceId = null,
     ): array {
         $skinsByMode = [];
 
@@ -444,7 +444,7 @@ class SkinHandler
             return $firstSettingsSkin;
         }
 
-        throw new SkinNotFoundException();
+        throw new SkinNotFoundException;
     }
 
     /**

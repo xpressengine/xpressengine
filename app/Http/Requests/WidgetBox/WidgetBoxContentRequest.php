@@ -56,11 +56,6 @@ final class WidgetBoxContentRequest extends XeFormRequest
         return $box !== null && Gate::allows(WidgetBoxPolicy::EDIT, $box);
     }
 
-    protected function failedAuthorization(): never
-    {
-        throw new AccessDeniedHttpException();
-    }
-
     public function rules(): array
     {
         return [
@@ -71,5 +66,10 @@ final class WidgetBoxContentRequest extends XeFormRequest
                 'required',
             ],
         ];
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new AccessDeniedHttpException;
     }
 }

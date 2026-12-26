@@ -53,7 +53,7 @@ final class MobileBindServiceProvider extends ServiceProvider
         if (! $this->app->bound(MobileDetect::class)) {
             $this->app->singleton(
                 MobileDetect::class,
-                static fn (): MobileDetect => new MobileDetect(),
+                static fn (): MobileDetect => new MobileDetect,
             );
         }
 

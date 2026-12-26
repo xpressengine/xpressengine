@@ -134,7 +134,7 @@ final class Log extends DynamicModel
     {
         $user = $this->user()->getResults();
 
-        return $user instanceof User ? $user : new UnknownUser();
+        return $user instanceof User ? $user : new UnknownUser;
     }
 
     /**

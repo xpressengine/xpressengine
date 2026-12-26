@@ -74,7 +74,7 @@ final readonly class SkinEntityFactory
 
             $entities[$skinId] = $this->make(
                 $skinClass,
-                is_array($skinConfig) ? $skinConfig : null
+                is_array($skinConfig) ? $skinConfig : null,
             );
         }
 

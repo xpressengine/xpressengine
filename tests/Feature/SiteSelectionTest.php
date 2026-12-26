@@ -87,7 +87,7 @@ final class SiteSelectionTest extends TestCase
 
         config(['app.url' => XeInstallCommand::normalizeSiteUrl($input)]);
 
-        (new SiteMigration())->installed();
+        (new SiteMigration)->installed();
 
         DB::table('site')
             ->where('site_key', 'default')

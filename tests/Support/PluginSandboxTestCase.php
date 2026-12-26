@@ -119,7 +119,7 @@ abstract class PluginSandboxTestCase extends TestCase
     {
         $this->app->useStoragePath($this->storage);
 
-        (new Filesystem())->deleteDirectory($this->directory);
+        (new Filesystem)->deleteDirectory($this->directory);
 
         parent::tearDown();
     }

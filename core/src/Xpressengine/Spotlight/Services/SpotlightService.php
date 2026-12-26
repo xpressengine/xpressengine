@@ -72,7 +72,7 @@ final readonly class SpotlightService
         $entity = $this->spotlightContainer->find($id);
 
         if (! $entity instanceof SpotlightEntity) {
-            throw new SpotlightNotFoundException();
+            throw new SpotlightNotFoundException;
         }
 
         return $entity;

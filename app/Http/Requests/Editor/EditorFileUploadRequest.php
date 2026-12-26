@@ -38,17 +38,17 @@ use Xpressengine\Support\Exceptions\InvalidArgumentException;
  */
 final class EditorFileUploadRequest extends FormRequest
 {
+    private AbstractEditor $editor;
+
     public function uploadedFile(): UploadedFile
     {
         return $this->validated('file');
     }
 
-    private AbstractEditor $editor;
-
     public function authorize(EditorHandler $editorHandler): bool
     {
         if ($this->file('file') === null && $this->file('image') === null) {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException;
         }
 
         $instanceId = $this->route('instanceId');
@@ -60,11 +60,6 @@ final class EditorFileUploadRequest extends FormRequest
 
         return $this->editor->getConfig()->get('uploadActive')
             && ! Gate::denies('upload', $permission);
-    }
-
-    protected function failedAuthorization(): never
-    {
-        throw new AccessDeniedHttpException();
     }
 
     public function validationData(): array
@@ -82,5 +77,10 @@ final class EditorFileUploadRequest extends FormRequest
                 EditorFileUploadRule::make($this->editor),
             ],
         ];
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new AccessDeniedHttpException;
     }
 }

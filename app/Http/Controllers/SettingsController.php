@@ -123,7 +123,7 @@ final class SettingsController extends Controller
                 if ($permission === null) {
                     $permission = $permissionHandler->register(
                         'settings.'.$item['id'],
-                        new Grant()
+                        new Grant,
                     );
                 }
                 $item['id'] = 'settings.'.$item['id'];
@@ -145,7 +145,7 @@ final class SettingsController extends Controller
     public function updatePermission(
         PermissionHandler $permissionHandler,
         UpdatePermissionRequest $request,
-        $permissionId
+        $permissionId,
     ) {
         $permissionHandler->register(
             $permissionId,
@@ -233,7 +233,7 @@ final class SettingsController extends Controller
                 } else {
                     fwrite(
                         $file,
-                        sprintf('%s(%s)', $log->getUser()->getDisplayName(), $log->getUser()->email)."\t"
+                        sprintf('%s(%s)', $log->getUser()->getDisplayName(), $log->getUser()->email)."\t",
                     );
                 }
 
@@ -475,7 +475,7 @@ final class SettingsController extends Controller
         }
 
         if ($useCaptcha === 'true' && ! $captchaManager->available()) {
-            throw new MissingConfigurationException();
+            throw new MissingConfigurationException;
         }
 
         $registerConfig = XeConfig::get('user.register');
@@ -544,7 +544,7 @@ final class SettingsController extends Controller
      */
     protected function createAccessGrant(array $inputs)
     {
-        $grant = new Grant();
+        $grant = new Grant;
 
         $rating = array_get($inputs, 'accessRating', Rating::SUPER);
         $group = $this->innerParamParsing($inputs['accessGroup'] ?? '');

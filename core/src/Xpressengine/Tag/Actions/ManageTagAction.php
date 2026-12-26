@@ -57,7 +57,7 @@ readonly class ManageTagAction
     public function set(
         string|int $taggableId,
         array $normalizedWords = [],
-        ?string $instanceId = null
+        ?string $instanceId = null,
     ): EloquentCollection {
         $normalizedWords = $this->tagWordNormalizer->normalize($normalizedWords);
 
@@ -93,7 +93,7 @@ readonly class ManageTagAction
     private function resolveByWords(array $words, ?string $instanceId = null): EloquentCollection
     {
         if ($words === []) {
-            return new EloquentCollection();
+            return new EloquentCollection;
         }
 
         $resolvedTags = $this->fetchTagsAction->fetchByWords(

@@ -68,7 +68,7 @@ class ConfigHandler
             return $this->configManager->get(
                 sprintf('%s.%s', self::CONFIG_NAME, $instanceId),
                 false,
-                $site_key
+                $site_key,
             );
         }
     }
@@ -104,7 +104,7 @@ class ConfigHandler
             }
             $config[$name] = $value;
         }
-        $configEntity = new ConfigEntity();
+        $configEntity = new ConfigEntity;
 
         foreach ($config as $name => $value) {
             $configEntity->set($name, $value);

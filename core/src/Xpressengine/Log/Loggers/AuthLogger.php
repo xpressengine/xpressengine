@@ -78,9 +78,9 @@ final class AuthLogger extends AbstractRequestLogger
                 $this->persistRequestLog(
                     request(),
                     $event instanceof Login ? '로그인' : '로그아웃',
-                    $actor
+                    $actor,
                 );
-            }
+            },
         );
     }
 

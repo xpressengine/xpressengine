@@ -37,7 +37,7 @@ final class SkinFactoryTest extends TestCase
 {
     public function test_make_skin_component(): void
     {
-        $factory = new SkinFactory(new Container());
+        $factory = new SkinFactory(new Container);
 
         $skin = $factory->make(SkinFactoryTestSkin::class, ['foo' => 'bar']);
 
@@ -47,7 +47,7 @@ final class SkinFactoryTest extends TestCase
 
     public function test_make_rejects_invalid_skin_class(): void
     {
-        $factory = new SkinFactory(new Container());
+        $factory = new SkinFactory(new Container);
 
         $this->expectException(InvalidSkinClassException::class);
 
@@ -57,7 +57,7 @@ final class SkinFactoryTest extends TestCase
     public function test_skin_entity_factory_wraps_skin_component(): void
     {
         $factory = new SkinEntityFactory(
-            new SkinFactory(new Container()),
+            new SkinFactory(new Container),
         );
 
         $skinEntity = $factory->make(SkinFactoryTestSkin::class, ['foo' => 'bar']);
@@ -70,7 +70,7 @@ final class SkinFactoryTest extends TestCase
     public function test_skin_entity_factory_makes_many_entities(): void
     {
         $factory = new SkinEntityFactory(
-            new SkinFactory(new Container()),
+            new SkinFactory(new Container),
         );
 
         $skins = $factory->makeMany([

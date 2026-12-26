@@ -107,7 +107,7 @@ final class ThemeComponentServiceProvider extends ServiceProvider
             || ! is_subclass_of(
                 $blankThemeComponentClass,
                 class: AbstractTheme::class,
-                allow_string: true
+                allow_string: true,
             )
         ) {
             throw ThemeInvalidException::componentClass($blankThemeComponentClass);

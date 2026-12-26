@@ -36,21 +36,21 @@ final class StretchCommandTest extends TestCase
 
     public function test_get_name(): void
     {
-        $instance = new StretchCommand();
+        $instance = new StretchCommand;
 
         $this->assertEquals('stretch', $instance->getName());
     }
 
     public function test_get_method(): void
     {
-        $instance = new StretchCommand();
+        $instance = new StretchCommand;
 
         $this->assertEquals('resize', $instance->getMethod());
     }
 
     public function test_get_exec_args(): void
     {
-        $instance = new StretchCommand();
+        $instance = new StretchCommand;
 
         /** @var Dimension&MockInterface $dimension */
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');

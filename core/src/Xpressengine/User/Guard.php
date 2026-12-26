@@ -101,7 +101,7 @@ class Guard extends SessionGuard implements GuardInterface
             return $user;
         }
 
-        throw new AccessDeniedHttpException();
+        throw new AccessDeniedHttpException;
     }
 
     public function check()
@@ -155,7 +155,7 @@ class Guard extends SessionGuard implements GuardInterface
      */
     public function makeGuest()
     {
-        return new Guest();
+        return new Guest;
     }
 
     protected function refreshAdminAuth()

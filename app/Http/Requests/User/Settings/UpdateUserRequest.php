@@ -51,24 +51,6 @@ final class UpdateUserRequest extends FormRequest
         return $this->input('group_id') ?: [];
     }
 
-    protected function prepareForValidation(): void
-    {
-        $user = app(UserHandler::class)->users()->with(
-            'groups',
-            'emails',
-            'accounts'
-        )->find($this->route('id'));
-
-        if ($user === null) {
-            $e = new InvalidArgumentHttpException();
-            $e->setMessage(xe_trans('xe::userNotFound'));
-
-            throw $e;
-        }
-
-        $this->targetUser = $user;
-    }
-
     public function targetUser(): UserInterface
     {
         return $this->targetUser;
@@ -87,5 +69,23 @@ final class UpdateUserRequest extends FormRequest
                 'required',
             ],
         ] + $this->userFieldRules($handler);
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $user = app(UserHandler::class)->users()->with(
+            'groups',
+            'emails',
+            'accounts',
+        )->find($this->route('id'));
+
+        if ($user === null) {
+            $e = new InvalidArgumentHttpException;
+            $e->setMessage(xe_trans('xe::userNotFound'));
+
+            throw $e;
+        }
+
+        $this->targetUser = $user;
     }
 }

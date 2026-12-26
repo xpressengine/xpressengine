@@ -494,7 +494,7 @@ abstract class AbstractEditor implements ComponentInterface
             // Spatie treats false as a present boolean attribute and emits names verbatim.
             if ($value === false || $value === null || ! preg_match(
                 '/^[a-z_:][a-z0-9_.:-]*$/iD',
-                (string) $name
+                (string) $name,
             )) {
                 continue;
             }
@@ -568,7 +568,7 @@ abstract class AbstractEditor implements ComponentInterface
         $mentions = $this->collectNodeData(
             $content,
             selector: '.'.$this->getMentionClassName(),
-            attributes: 'data-id'
+            attributes: 'data-id',
         );
 
         foreach ($mentions as $mention) {

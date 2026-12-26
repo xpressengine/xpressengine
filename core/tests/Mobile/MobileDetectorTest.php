@@ -47,7 +47,7 @@ final class MobileDetectorTest extends TestCase
             ->with('mobile', '0', 120);
 
         $detector = new MobileDetector(
-            new MobileDetect(),
+            new MobileDetect,
             new MobileModeCookieStore($cookies),
         );
 
@@ -67,7 +67,7 @@ final class MobileDetectorTest extends TestCase
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
         $detector = new MobileDetector(
-            new MobileDetect(),
+            new MobileDetect,
             new MobileModeCookieStore($cookies),
         );
 
@@ -90,7 +90,7 @@ final class MobileDetectorTest extends TestCase
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
         $detector = new MobileDetector(
-            new MobileDetect(),
+            new MobileDetect,
             new MobileModeCookieStore($cookies),
         );
 

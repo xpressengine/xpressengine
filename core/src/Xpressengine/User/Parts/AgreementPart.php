@@ -139,7 +139,7 @@ class AgreementPart extends RegisterFormPart
         $this->traitValidate(
             $this->request,
             $rules,
-            ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')]
+            ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')],
         );
     }
 

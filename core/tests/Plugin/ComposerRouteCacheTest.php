@@ -75,7 +75,7 @@ final class ComposerRouteCacheTest extends TestCase
 
         self::assertIsString($cwd);
 
-        $files = new Filesystem();
+        $files = new Filesystem;
         $root = sys_get_temp_dir().'/xe-composer-routes-'.bin2hex(random_bytes(8));
         $files->ensureDirectoryExists($root);
 
@@ -112,7 +112,7 @@ final class ComposerRouteCacheTest extends TestCase
             $files->ensureDirectoryExists(dirname($unrelatedCache));
             $files->put($unrelatedCache, '<?php return [];');
 
-            $composer = new ComposerApplication();
+            $composer = new ComposerApplication;
             $config = new Config(
                 useEnvironment: false,
                 baseDir: dirname(__DIR__, 3),
@@ -123,7 +123,7 @@ final class ComposerRouteCacheTest extends TestCase
             Composer::postAutoloadDump(new Event(
                 ScriptEvents::POST_AUTOLOAD_DUMP,
                 $composer,
-                new NullIO(),
+                new NullIO,
             ));
 
             self::assertFalse(Application::getInstance()->isBooted());

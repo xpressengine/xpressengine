@@ -68,7 +68,7 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
 
         $file = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
 
-        $lastStoredFile = new File();
+        $lastStoredFile = new File;
         $lastStoredFile->disk = 's3';
 
         $fileRepository->shouldReceive('latestStoredFile')

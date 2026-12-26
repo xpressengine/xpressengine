@@ -35,7 +35,7 @@ final class PluginSchemaTest extends PluginSandboxTestCase
 {
     public function test_migration_loads_only_explicit_schema(): void
     {
-        $files = new Filesystem();
+        $files = new Filesystem;
         $directory = storage_path('database');
         /** @var Application $app */
         $app = $this->app;

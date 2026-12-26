@@ -69,7 +69,7 @@ final class TypedProxyTest extends TestCase
         $previous = Container::getInstance();
 
         $root = sys_get_temp_dir().'/xe-configured-alias-'.bin2hex(random_bytes(8));
-        $files = new Filesystem();
+        $files = new Filesystem;
 
         $files->makeDirectory($root.'/storage/app/interception', 0700, true);
 
@@ -115,7 +115,7 @@ final class TypedProxyTest extends TestCase
 
             $class = $handler->proxy(ConfiguredAliasTarget::class);
 
-            $this->assertSame('intercepted-original', (new $class())->value());
+            $this->assertSame('intercepted-original', (new $class)->value());
         } finally {
             Container::setInstance($previous);
 
@@ -218,13 +218,13 @@ final class TypedProxyTest extends TestCase
         $secret = bin2hex(random_bytes(24));
 
         $class = $this->handler->proxy(CredentialTarget::class);
-        $proxy = new $class();
+        $proxy = new $class;
 
         $parameters = (new ReflectionMethod($class, 'authenticate'))->getParameters();
 
         self::assertSame([], $parameters[0]->getAttributes());
 
-        foreach ([new CredentialTarget(), $proxy, $proxy] as $index => $target) {
+        foreach ([new CredentialTarget, $proxy, $proxy] as $index => $target) {
             if ($index === 2) {
                 $this->handler->addAdvisor(
                     CredentialTarget::class.'@authenticate',
@@ -266,7 +266,7 @@ final class TypedProxyTest extends TestCase
 
         $guard = new $class(
             'xe',
-            new EloquentUserProvider(new BcryptHasher(), User::class),
+            new EloquentUserProvider(new BcryptHasher, User::class),
             new Store('xe', new ArraySessionHandler(10)),
             [
                 'session' => 'auth.admin',
@@ -300,30 +300,11 @@ final class TypedProxyTest extends TestCase
         }
     }
 
-    private function protectedCalls(DomainException $exception, string $secret, string $method): array
-    {
-        $calls = [];
-
-        foreach ($exception->getTrace() as $frame) {
-            $args = $frame['args'] ?? [];
-
-            array_walk_recursive($args, static function ($value) use ($secret): void {
-                self::assertNotSame($secret, $value);
-            });
-
-            if ($frame['function'] === $method) {
-                $calls[] = $args;
-            }
-        }
-
-        return $calls;
-    }
-
     public function test_sensitive_parameters_keep_call_semantics(): void
     {
         $class = $this->handler->proxy(CredentialTarget::class);
 
-        $proxy = new $class();
+        $proxy = new $class;
         $parameters = (new ReflectionMethod($class, 'rotate'))->getParameters();
 
         foreach ($parameters as $parameter) {
@@ -349,8 +330,8 @@ final class TypedProxyTest extends TestCase
     {
         $class = $this->handler->proxy(VariadicTarget::class);
 
-        $original = new VariadicTarget();
-        $proxy = new $class();
+        $original = new VariadicTarget;
+        $proxy = new $class;
 
         foreach (
             [
@@ -403,8 +384,8 @@ final class TypedProxyTest extends TestCase
         );
 
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class();
-        $original = new VariadicTarget();
+        $proxy = new $class;
+        $original = new VariadicTarget;
 
         $args = [
             'news',
@@ -437,7 +418,7 @@ final class TypedProxyTest extends TestCase
         );
 
         $class = $this->handler->proxy(VoidMagicTarget::class);
-        $proxy = new $class();
+        $proxy = new $class;
         $proxy->record(method: 'POST');
 
         $this->assertSame(
@@ -454,7 +435,7 @@ final class TypedProxyTest extends TestCase
     public function test_fixed_and_variadic_references_propagate(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class();
+        $proxy = new $class;
         $first = $second = $third = 0;
 
         $proxy->increment(
@@ -484,7 +465,7 @@ final class TypedProxyTest extends TestCase
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('offline');
 
-        (new $class())->fail(reason: 'offline');
+        (new $class)->fail(reason: 'offline');
     }
 
     public function test_advice_updates_references_around_target(): void
@@ -500,7 +481,7 @@ final class TypedProxyTest extends TestCase
         );
 
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class();
+        $proxy = new $class;
         $first = $second = $third = 0;
 
         $proxy->increment(
@@ -602,15 +583,15 @@ final class TypedProxyTest extends TestCase
         $this->previousContainer = Container::getInstance();
 
         $generator = new ProxyGenerator(
-            new EvalLoader(),
+            new EvalLoader,
             [
-                new ClassPipe(),
-                new MethodDefinitionPipe(),
+                new ClassPipe,
+                new MethodDefinitionPipe,
             ],
         );
 
-        $this->handler = new InterceptionHandler(new AdvisorRegistry(), $generator);
-        $container = new Container();
+        $this->handler = new InterceptionHandler(new AdvisorRegistry, $generator);
+        $container = new Container;
         $container->instance(InterceptionHandler::class, $this->handler);
         $container->alias(InterceptionHandler::class, 'xe.interception');
         Container::setInstance($container);
@@ -621,6 +602,25 @@ final class TypedProxyTest extends TestCase
         Container::setInstance($this->previousContainer);
 
         parent::tearDown();
+    }
+
+    private function protectedCalls(DomainException $exception, string $secret, string $method): array
+    {
+        $calls = [];
+
+        foreach ($exception->getTrace() as $frame) {
+            $args = $frame['args'] ?? [];
+
+            array_walk_recursive($args, static function ($value) use ($secret): void {
+                self::assertNotSame($secret, $value);
+            });
+
+            if ($frame['function'] === $method) {
+                $calls[] = $args;
+            }
+        }
+
+        return $calls;
     }
 }
 
@@ -670,8 +670,10 @@ final class ProxyParameterMarker
 class CredentialTarget
 {
     public function authenticate(
-        #[ProxyParameterMarker] string $label,
-        #[SensitiveParameter] array $credentials,
+        #[ProxyParameterMarker]
+        string $label,
+        #[SensitiveParameter]
+        array $credentials,
     ): never {
         throw new DomainException('Authentication rejected.');
     }

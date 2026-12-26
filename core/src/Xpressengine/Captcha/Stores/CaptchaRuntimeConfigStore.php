@@ -99,7 +99,7 @@ final readonly class CaptchaRuntimeConfigStore
         if ($values !== []) {
             $this->setDriverConfigs(array_replace_recursive(
                 $this->resolveDriverConfigs(),
-                $values
+                $values,
             ));
         }
     }

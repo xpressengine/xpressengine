@@ -50,7 +50,7 @@ final class CaptchaValidationRuleProvider extends ServiceProvider
 
                     return $valid;
                 }, xe_trans('xe::msgFailToPassCAPTCHA'));
-            }
+            },
         );
     }
 

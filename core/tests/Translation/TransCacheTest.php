@@ -56,7 +56,7 @@ final class TransCacheTest extends TestCase
 
     public function test_rebuild_prevents_stale_destructor_writes(): void
     {
-        $store = new Repository(new ArrayStore());
+        $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
 
@@ -65,7 +65,7 @@ final class TransCacheTest extends TestCase
             ->where('namespace', 'catalog')
             ->update(['value' => 'New title']);
 
-        $data = new LangData();
+        $data = new LangData;
         $data->setData([]);
 
         $cache->putLangData('catalog', $data);
@@ -81,11 +81,11 @@ final class TransCacheTest extends TestCase
 
     public function test_post_rebuild_writes_survive_requests(): void
     {
-        $store = new Repository(new ArrayStore());
+        $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
 
-        $data = new LangData();
+        $data = new LangData;
         $data->setData([]);
         $cache->putLangData('catalog', $data);
 
@@ -103,8 +103,8 @@ final class TransCacheTest extends TestCase
     public function test_edits_keep_legacy_text_and_publish_on_commit(): void
     {
         $previous = Container::getInstance();
-        $container = new Container();
-        $cache = new TransCache(new Repository(new ArrayStore()), $this->repository);
+        $container = new Container;
+        $cache = new TransCache(new Repository(new ArrayStore), $this->repository);
 
         $translator = new Translator(
             [
@@ -114,17 +114,18 @@ final class TransCacheTest extends TestCase
                 ],
                 'localeTexts' => [],
             ],
-            new Keygen(),
+            new Keygen,
             $cache,
-            new LangFileLoader(new \Illuminate\Filesystem\Filesystem()),
-            new LangURLLoader(),
+            new LangFileLoader(new \Illuminate\Filesystem\Filesystem),
+            new LangURLLoader,
         );
 
         $container->instance(Translator::class, $translator);
         Container::setInstance($container);
 
         try {
-            $product = new class () extends DynamicModel {
+            $product = new class extends DynamicModel
+            {
                 protected array $translatable = ['title'];
             };
 
@@ -204,7 +205,7 @@ final class TransCacheTest extends TestCase
 
         /** @var VirtualConnectionInterface&MockInterface $connection */
         $connection = Mockery::mock(VirtualConnectionInterface::class);
-        $this->database->setTransactionManager(new DatabaseTransactionsManager());
+        $this->database->setTransactionManager(new DatabaseTransactionsManager);
         $connection->shouldReceive('transactionLevel')
             ->andReturnUsing($this->database->transactionLevel(...));
         $connection->shouldReceive('afterCommit')

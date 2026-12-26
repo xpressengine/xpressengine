@@ -136,7 +136,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             );
         }
 
-        $migration = new UserMigration();
+        $migration = new UserMigration;
         $migration->update();
         $usersAfterFirstUpdate = $this->rows(['user']);
 
@@ -182,7 +182,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             ]);
         }
 
-        $migration = new UserMigration();
+        $migration = new UserMigration;
         $migration->update();
 
         $before = $this->rows(['user']);
@@ -238,7 +238,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         ]
             + ($hasRequirement ? ['is_require' => null] : ['description' => 'Legacy description']));
 
-        $migration = new UserMigration();
+        $migration = new UserMigration;
 
         $migration->update();
 
@@ -289,7 +289,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             'login_id' => 'owner-login',
         ]);
 
-        (new UserMigration())->update();
+        (new UserMigration)->update();
 
         DB::table('user')->insert([
             'id' => 'new-user',
@@ -317,7 +317,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
         $this->app['config']->set('app.url', 'https://[::1]:8443/subdirectory');
 
-        $migration = new SiteMigration();
+        $migration = new SiteMigration;
         $migration->install();
         $migration->installed(false);
 
@@ -370,7 +370,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             ],
         );
 
-        $migration = new SiteMigration();
+        $migration = new SiteMigration;
         $migration->update();
 
         $before = $this->rows(['site']);
@@ -386,13 +386,13 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
 
     private function legacyUsers(bool $loginColumn, bool $requirement, bool $description): void
     {
-        (new ConfigMigration())->install();
-        (new UserMigration())->installed();
+        (new ConfigMigration)->install();
+        (new UserMigration)->installed();
 
         $manager = new ConfigManager(
             new CacheDecorator(
                 new ConfigRepository($this->connection),
-                new CacheRepository(new ArrayStore()),
+                new CacheRepository(new ArrayStore),
             ),
         );
 

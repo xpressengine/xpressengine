@@ -50,11 +50,6 @@ final class ImportLanguageRequest extends FormRequest
         return $this->user()->isAdmin();
     }
 
-    protected function failedAuthorization(): never
-    {
-        throw new AuthorizationException(xe_trans('xe::accessDenied'));
-    }
-
     public function rules(): array
     {
         return [
@@ -67,5 +62,10 @@ final class ImportLanguageRequest extends FormRequest
                 'string',
             ],
         ];
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new AuthorizationException(xe_trans('xe::accessDenied'));
     }
 }

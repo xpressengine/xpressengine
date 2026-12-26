@@ -76,7 +76,7 @@ class Admin
                 if ($request->isManageRequest() == true) {
                     return redirect()->route(
                         'settings.auth.admin',
-                        ['redirectUrl' => $request->fullUrl()]
+                        ['redirectUrl' => $request->fullUrl()],
                     );
                 } else {
                     return redirect()->route('auth.admin', ['redirectUrl' => $request->fullUrl()]);

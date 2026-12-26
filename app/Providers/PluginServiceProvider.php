@@ -124,7 +124,7 @@ final class PluginServiceProvider extends ServiceProvider
                     $app['path.plugins'],
                     $app['path.base'],
                 );
-            }
+            },
         );
     }
 
@@ -161,7 +161,7 @@ final class PluginServiceProvider extends ServiceProvider
                 $pluginHandler->setConfig($app[ConfigManager::class]);
 
                 return $pluginHandler;
-            }
+            },
         );
 
         $this->app->alias(PluginHandler::class, 'xe.plugin');
@@ -181,7 +181,7 @@ final class PluginServiceProvider extends ServiceProvider
                 $auth = $app['config']->get('xe.plugin.api.auth');
 
                 return new PluginProvider($url, $auth);
-            }
+            },
         );
 
         $this->app->alias(PluginProvider::class, 'xe.plugin.provider');
@@ -199,9 +199,9 @@ final class PluginServiceProvider extends ServiceProvider
             function ($app) {
                 return new ComposerFileWriter(
                     storage_path('app/composer.plugins.json'),
-                    $app[PluginScanner::class]
+                    $app[PluginScanner::class],
                 );
-            }
+            },
         );
 
         $this->app->alias(ComposerFileWriter::class, 'xe.plugin.writer');
@@ -220,7 +220,7 @@ final class PluginServiceProvider extends ServiceProvider
                 $repository = $app['migration.repository'];
 
                 return new PluginMigrator($repository, $app['db'], $app['files']);
-            }
+            },
         );
     }
 

@@ -119,7 +119,7 @@ final class WidgetRenderUIObjectTest extends TestCase
 
                 return true;
             })
-            ->andReturn(new WidgetRenderUIObjectFakeWidget());
+            ->andReturn(new WidgetRenderUIObjectFakeWidget);
 
         $widgetRenderUIObject = new WidgetRenderUIObject(
             new RenderWidgetAction($this->makeWidgetFactory()),
@@ -158,7 +158,7 @@ final class WidgetRenderUIObjectTest extends TestCase
 
                 return true;
             })
-            ->andReturn(new WidgetRenderUIObjectFakeWidget());
+            ->andReturn(new WidgetRenderUIObjectFakeWidget);
 
         $widgetRenderUIObject = new WidgetRenderUIObject(
             new RenderWidgetAction($this->makeWidgetFactory()),

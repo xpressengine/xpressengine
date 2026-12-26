@@ -40,11 +40,12 @@ final class SettingsControllerTest extends TestCase
         array $inputs,
         ?string $expectedTitle,
     ): void {
-        $siteHandler = new class (new ArrayObject([
+        $siteHandler = new class(new ArrayObject([
             'site_title' => 'DAPass',
             'favicon' => 'existing.ico',
             'locale' => 'ko',
-        ])) {
+        ]))
+        {
             public ?ArrayObject $savedConfig = null;
 
             public function __construct(
@@ -63,7 +64,7 @@ final class SettingsControllerTest extends TestCase
             }
         };
 
-        $container = new Container();
+        $container = new Container;
         $container->instance(SiteHandler::class, $siteHandler);
 
         $previousContainer = Container::getInstance();
@@ -72,7 +73,7 @@ final class SettingsControllerTest extends TestCase
 
         try {
             $method = new ReflectionMethod(SettingsController::class, 'updateDefaultSetting');
-            $method->invoke(new SettingsController(), $inputs);
+            $method->invoke(new SettingsController, $inputs);
         } finally {
             Container::setInstance($previousContainer);
         }

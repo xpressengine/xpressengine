@@ -116,7 +116,8 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      */
     public function findByConfirmationCode(
         $userId,
-        #[SensitiveParameter] $code
+        #[SensitiveParameter]
+        $code,
     ) {
         $email = $this->query()->where(
             'user_id',

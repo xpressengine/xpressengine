@@ -97,7 +97,7 @@ final readonly class WidgetParser
             return $content;
         }
 
-        $renderUser = $user ?? new Guest();
+        $renderUser = $user ?? new Guest;
 
         $parsedWidgetCount = 0;
 

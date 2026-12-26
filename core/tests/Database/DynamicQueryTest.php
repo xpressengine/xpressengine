@@ -241,7 +241,7 @@ final class DynamicQueryTest extends TestCase
         $proxy->shouldReceive('delete')->andReturnUsing(function (array $wheres) use ($db, $field) {
             $db
                 ->table('fields')
-                ->where($field->getWhere($wheres, new ConfigEntity()))
+                ->where($field->getWhere($wheres, new ConfigEntity))
                 ->delete();
         });
 

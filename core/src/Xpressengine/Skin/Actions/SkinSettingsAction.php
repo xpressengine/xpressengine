@@ -46,7 +46,7 @@ final readonly class SkinSettingsAction
         $payload = $skinEntity->setting();
         $payload = $this->skinSettingFileAction->resolveFileReferences(
             $previous,
-            is_array($payload) ? $payload : []
+            is_array($payload) ? $payload : [],
         );
         unset($payload['_configId']);
 

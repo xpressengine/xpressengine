@@ -64,7 +64,7 @@ final class SeoHandlerTest extends TestCase
             ->once()
             ->with($seoMetadata);
 
-        $seoRendererExecutor = new SeoRendererExecutor();
+        $seoRendererExecutor = new SeoRendererExecutor;
         $seoRendererExecutor->add($renderer);
 
         $handler = new SeoHandler(
@@ -73,7 +73,7 @@ final class SeoHandlerTest extends TestCase
             $this->seoSetting,
         );
 
-        $handler->import([$seoUsable, new stdClass()]);
+        $handler->import([$seoUsable, new stdClass]);
 
         $this->addToAssertionCount(1);
     }
@@ -90,7 +90,7 @@ final class SeoHandlerTest extends TestCase
                 static fn (SeoMetadata $metadata): bool => $metadata->robots === 'noindex',
             ));
 
-        $seoRendererExecutor = new SeoRendererExecutor();
+        $seoRendererExecutor = new SeoRendererExecutor;
         $seoRendererExecutor->add($renderer);
 
         $handler = new SeoHandler(
@@ -111,7 +111,7 @@ final class SeoHandlerTest extends TestCase
         $renderer = m::mock(Renderer::class);
         /** @var MetadataResolver&MockInterface $metadataResolver */
         $metadataResolver = m::mock(MetadataResolver::class);
-        $seoRendererExecutor = new SeoRendererExecutor();
+        $seoRendererExecutor = new SeoRendererExecutor;
         $seoMetadata = new SeoMetadata(browserTitle: 'SEO title');
 
         $handler = new SeoHandler(
@@ -144,16 +144,16 @@ final class SeoHandlerTest extends TestCase
 
         $handler = new SeoHandler(
             $metadataResolver,
-            new SeoRendererExecutor(),
+            new SeoRendererExecutor,
             $this->seoSetting,
         );
 
         self::assertSame(
             $seoUsable,
             $handler->extractSeoUsable([
-                new stdClass(),
+                new stdClass,
                 $seoUsable,
-                new stdClass(),
+                new stdClass,
             ]),
         );
     }

@@ -35,7 +35,7 @@ final class UserInfoTest extends TestCase
 {
     public function test_build_dates_returns_thirty_day_window(): void
     {
-        $widget = new UserInfo();
+        $widget = new UserInfo;
         $method = new ReflectionMethod($widget, 'buildDates');
 
         /** @var array<int, string> $dates */
@@ -48,7 +48,7 @@ final class UserInfoTest extends TestCase
 
     public function test_empty_days_start_at_zero(): void
     {
-        $widget = new UserInfo();
+        $widget = new UserInfo;
 
         $datesMethod = new ReflectionMethod($widget, 'buildDates');
 
@@ -67,7 +67,7 @@ final class UserInfoTest extends TestCase
 
     public function test_apply_user_counts_increments_matching_day(): void
     {
-        $widget = new UserInfo();
+        $widget = new UserInfo;
 
         $datesMethod = new ReflectionMethod($widget, 'buildDates');
 
@@ -80,7 +80,8 @@ final class UserInfoTest extends TestCase
         $counts = $countsMethod->invoke($widget, $dates);
 
         $targetDate = $dates[0];
-        $user = new class (Carbon::createFromFormat('Y-m-d H:i:s', $targetDate.' 10:00:00')) {
+        $user = new class(Carbon::createFromFormat('Y-m-d H:i:s', $targetDate.' 10:00:00'))
+        {
             public function __construct(private Carbon $createdAt)
             {
             }
@@ -103,7 +104,7 @@ final class UserInfoTest extends TestCase
 
     public function test_build_chart_data_preserves_date_order(): void
     {
-        $widget = new UserInfo();
+        $widget = new UserInfo;
 
         $dates = [
             '2026-06-01',

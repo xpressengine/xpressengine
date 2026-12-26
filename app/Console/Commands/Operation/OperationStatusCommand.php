@@ -80,7 +80,7 @@ final class OperationStatusCommand extends Command
     /**
      * 작업 상태를 표로 출력한다.
      *
-     * @param  array<string, mixed>  $status
+     * @param array<string, mixed> $status
      */
     private function displayOperationStatus(array $status): void
     {

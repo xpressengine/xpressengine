@@ -81,41 +81,6 @@ final class EditorDetailSettingRequest extends FormRequest
     }
 
     /**
-     * 에디터 업로드 설정이 PHP ini 한계를 넘지 않도록 검증 규칙을 조립한다.
-     *
-     * @return array<string, list<string>>
-     */
-    private function fileSizeRules(): array
-    {
-        $fileMaxSize = $this->positiveLimit($this->input('fileMaxSize'));
-        $attachMaxSize = $this->positiveLimit($this->input('attachMaxSize'));
-
-        // PHP의 무제한 설정은 제외하고, 총 첨부 한도가 PHP 한도를 완화하지 않도록 한다.
-        $limits = array_filter(
-            [
-                self::iniSizeToMb(ini_get('upload_max_filesize')),
-                self::iniSizeToMb(ini_get('post_max_size')),
-                $attachMaxSize,
-            ],
-            static fn (?float $limit): bool => $limit > 0,
-        );
-
-        return [
-            'fileMaxSize' => [
-                'nullable',
-                'numeric',
-                'min:1',
-                ...($limits ? ['max:'.min($limits)] : []),
-            ],
-            'attachMaxSize' => [
-                'nullable',
-                'numeric',
-                'min:'.max(1, $fileMaxSize ?? 1),
-            ],
-        ];
-    }
-
-    /**
      * 인스턴스/전역 설정 저장이 공유하는 에디터 config payload를 조립한다.
      *
      * `uploadActive`는 요청에 값이 없을 때 대체할 기본 상태다.
@@ -154,6 +119,41 @@ final class EditorDetailSettingRequest extends FormRequest
             'fileMaxSize' => $fileMaxSize,
             'attachMaxSize' => $attachMaxSize,
             'extensions' => blank($extensions) ? null : strtolower((string) $extensions),
+        ];
+    }
+
+    /**
+     * 에디터 업로드 설정이 PHP ini 한계를 넘지 않도록 검증 규칙을 조립한다.
+     *
+     * @return array<string, list<string>>
+     */
+    private function fileSizeRules(): array
+    {
+        $fileMaxSize = $this->positiveLimit($this->input('fileMaxSize'));
+        $attachMaxSize = $this->positiveLimit($this->input('attachMaxSize'));
+
+        // PHP의 무제한 설정은 제외하고, 총 첨부 한도가 PHP 한도를 완화하지 않도록 한다.
+        $limits = array_filter(
+            [
+                self::iniSizeToMb(ini_get('upload_max_filesize')),
+                self::iniSizeToMb(ini_get('post_max_size')),
+                $attachMaxSize,
+            ],
+            static fn (?float $limit): bool => $limit > 0,
+        );
+
+        return [
+            'fileMaxSize' => [
+                'nullable',
+                'numeric',
+                'min:1',
+                ...($limits ? ['max:'.min($limits)] : []),
+            ],
+            'attachMaxSize' => [
+                'nullable',
+                'numeric',
+                'min:'.max(1, $fileMaxSize ?? 1),
+            ],
         ];
     }
 

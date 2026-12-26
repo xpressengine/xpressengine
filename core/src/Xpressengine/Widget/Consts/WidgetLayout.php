@@ -92,6 +92,13 @@ final class WidgetLayout
     public const string REFRESH_TIME = '_time';
 
     /**
+     * 레이아웃 상수 집합이므로 인스턴스 생성을 막는다.
+     */
+    private function __construct()
+    {
+    }
+
+    /**
      * rows 키가 없으면 원본 노드를 반환하는 기존 배열 접근 API다.
      *
      * @param array<string, mixed> $layoutNode
@@ -99,12 +106,5 @@ final class WidgetLayout
     public static function rowsNode(array $layoutNode): mixed
     {
         return Arr::get($layoutNode, self::ROWS, $layoutNode);
-    }
-
-    /**
-     * 레이아웃 상수 집합이므로 인스턴스 생성을 막는다.
-     */
-    private function __construct()
-    {
     }
 }

@@ -117,7 +117,7 @@ class Thumbnailer
     public function generate()
     {
         if (count($this->commands) < 1 || $this->image === null) {
-            throw new PropertyNotSetException();
+            throw new PropertyNotSetException;
         }
 
         $image = static::$manager->read($this->image);

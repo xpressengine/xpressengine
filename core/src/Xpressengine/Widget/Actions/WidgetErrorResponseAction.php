@@ -105,7 +105,7 @@ final readonly class WidgetErrorResponseAction
         return in_array(
             $normalizedRating,
             $this->normalizeStringList($resolvedDisplayRatings),
-            strict: true
+            strict: true,
         );
     }
 

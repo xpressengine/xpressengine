@@ -13,11 +13,11 @@
 
 namespace App\Console\Commands\Operation\Concerns;
 
-use Tests\Feature\ComposerTransportAdmissionTest;
-
 use function config_file_generate as Globalconfig_file_generate;
+
 use function extension_loaded as Globalextension_loaded;
 use function ini_get as Globalini_get;
+use Tests\Feature\ComposerTransportAdmissionTest;
 
 function extension_loaded($extension)
 {
@@ -132,7 +132,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         ];
 
         $root = sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8));
-        $files = new Filesystem();
+        $files = new Filesystem;
 
         foreach (
             [
@@ -164,7 +164,8 @@ final class ComposerTransportAdmissionTest extends TestCase
         $this->app->useStoragePath($root.'/storage');
         $this->app->useConfigPath($root.'/config');
 
-        $runner = new class () extends Command {
+        $runner = new class extends Command
+        {
             use RunsComposer;
 
             protected $signature = 'test:composer-transport';
@@ -267,14 +268,14 @@ final class ComposerTransportAdmissionTest extends TestCase
                 6,
             )
             ->andReturn(
-                (object)[
-                    'items' => (object)[
+                (object) [
+                    'items' => (object) [
                         'data' => [],
                         'total' => 0,
                         'per_page' => 6,
                         'current_page' => 1,
                     ],
-                    'counts' => (object)[
+                    'counts' => (object) [
                         'free' => 0,
                         'charge' => 0,
                         'mySite' => 0,
@@ -330,7 +331,7 @@ final class ComposerTransportAdmissionTest extends TestCase
                 ->andReturn($presentable);
         }
 
-        $controller = new PluginInstallController();
+        $controller = new PluginInstallController;
 
         $this->assertSame($presentable, $controller->index($provider, $handler));
 
@@ -338,7 +339,7 @@ final class ComposerTransportAdmissionTest extends TestCase
             sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8)).'.json',
         );
 
-        $release = new ReleaseProvider(new Filesystem(), new Client([
+        $release = new ReleaseProvider(new Filesystem, new Client([
             'handler' => new MockHandler([new Response(200, [], '3.0.0.zip')]),
         ]));
 
@@ -395,7 +396,7 @@ final class ComposerTransportAdmissionTest extends TestCase
             class_alias(XePresenter::class, 'XePresenter');
         }
 
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
 
         $routes->add(
             (new Route(

@@ -33,16 +33,6 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    private function makeEntity(): PluginEntity
-    {
-        return new PluginEntity(
-            'plugin_sample',
-            __DIR__.'/plugins/plugin_sample/plugin.php',
-            '\Xpressengine\Tests\Plugin\Sample\PluginSample',
-            $this->getMetaData(),
-        );
-    }
-
     public function test_returns_the_plugin_id()
     {
         $entity = $this->makeEntity();
@@ -81,7 +71,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
     public function test_composer_files_run_once_across_copies(): void
     {
-        $files = new Filesystem();
+        $files = new Filesystem;
         $suffix = bin2hex(random_bytes(8));
         $root = sys_get_temp_dir().'/xe-plugin-autoload-'.$suffix;
         $package = 'example/plugin-'.$suffix;
@@ -214,6 +204,16 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(['xpressengine', 'board'], $entity->getKeywords());
         $this->assertSame($metadata['authors'], $entity->getAuthors());
         $this->assertSame('LGPL-2.0', $entity->getLicense());
+    }
+
+    private function makeEntity(): PluginEntity
+    {
+        return new PluginEntity(
+            'plugin_sample',
+            __DIR__.'/plugins/plugin_sample/plugin.php',
+            '\Xpressengine\Tests\Plugin\Sample\PluginSample',
+            $this->getMetaData(),
+        );
     }
 
     private function getMetaData()

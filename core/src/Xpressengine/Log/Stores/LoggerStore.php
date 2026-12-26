@@ -168,7 +168,7 @@ final readonly class LoggerStore
         // 그리고 로거 인터페이스 계약을 준수하는지 검증한다.
         if (! is_string($class) || ! class_exists($class) || ! is_subclass_of(
             $class,
-            LoggerInterface::class
+            LoggerInterface::class,
         )) {
             return null;
         }

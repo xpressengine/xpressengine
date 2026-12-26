@@ -132,7 +132,7 @@ final class MenuServiceProvider extends ServiceProvider
                     new ModuleHandler($app[PluginRegister::class]),
                     $app[RouteRepository::class],
                 );
-            }
+            },
         );
         $this->app->alias(MenuHandler::class, 'xe.menu');
     }

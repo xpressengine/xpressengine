@@ -129,7 +129,7 @@ final class PluginInstallController extends Controller
                         'link' => sprintf(
                             '<a href="%s">%s</a>',
                             $link,
-                            xe_trans('xe::moveToSetting')
+                            xe_trans('xe::moveToSetting'),
                         ),
                     ]);
 
@@ -206,7 +206,7 @@ final class PluginInstallController extends Controller
             // A transport error can include the site token in its query string.
             throw new HttpException(
                 Response::HTTP_SERVICE_UNAVAILABLE,
-                xe_trans('xe::failToLoadStorePlugins')
+                xe_trans('xe::failToLoadStorePlugins'),
             );
         }
     }
@@ -219,7 +219,7 @@ final class PluginInstallController extends Controller
             || ! is_numeric($packages->current_page ?? null) || $packages->current_page < 1) {
             throw new HttpException(
                 Response::HTTP_SERVICE_UNAVAILABLE,
-                xe_trans('xe::failToLoadStorePlugins')
+                xe_trans('xe::failToLoadStorePlugins'),
             );
         }
 

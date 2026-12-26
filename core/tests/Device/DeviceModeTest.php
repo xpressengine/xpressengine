@@ -57,7 +57,8 @@ final class DeviceModeTest extends TestCase
 
     public function test_distinguishes_unknown_and_unsupported_modes(): void
     {
-        $component = new class () {
+        $component = new class
+        {
             use DeviceSupport;
 
             public function __construct()

@@ -315,7 +315,7 @@ final class DynamicFieldDdlTest extends TestCase
 
             $this->app->instance(DynamicFieldHandler::class, $this->handler);
 
-            $migration = new DynamicFieldMigration();
+            $migration = new DynamicFieldMigration;
             $migration->update();
             $migration->update();
 
@@ -396,7 +396,7 @@ final class DynamicFieldDdlTest extends TestCase
 
         $manager = new ConfigManager(new CacheDecorator(
             new DatabaseRepository($this->db),
-            new Repository(new ArrayStore()),
+            new Repository(new ArrayStore),
         ));
 
         $manager->add('dynamicField', []);

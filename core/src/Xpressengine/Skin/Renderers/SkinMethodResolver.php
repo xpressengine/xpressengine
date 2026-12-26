@@ -129,7 +129,7 @@ final class SkinMethodResolver
         return $type === null || ($type instanceof ReflectionNamedType && in_array(
             $type->getName(),
             ['string', 'mixed'],
-            true
+            true,
         ));
     }
 

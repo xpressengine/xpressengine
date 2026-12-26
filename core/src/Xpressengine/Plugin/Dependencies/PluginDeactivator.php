@@ -12,7 +12,9 @@ final readonly class PluginDeactivator
     {
     }
 
-    /** @param list<string> $ids */
+    /**
+     * @param list<string> $ids
+     */
     public function preflight(array $ids): PluginDeactivationResult
     {
         $graph = new PluginDependencyGraph($this->handler->getPlugins());
@@ -89,6 +91,48 @@ final readonly class PluginDeactivator
     }
 
     /**
+     * @param list<string> $ids
+     */
+    public function deactivate(array $ids): PluginDeactivationResult
+    {
+        $plan = $this->preflight($ids);
+
+        if (! $plan->succeeded() || $plan->pending === []) {
+            return $plan;
+        }
+
+        foreach ($plan->pending as $index => $pluginId) {
+            try {
+                $this->handler->deactivatePlugin($pluginId);
+            } catch (Throwable $exception) {
+                $error = PluginDependencyMessage::translate(
+                    'pluginDeactivationFailed',
+                    'Deactivation failed',
+                ).': '.$pluginId;
+
+                if ($exception instanceof PluginDependencyException) {
+                    $error .= ' '.$exception->getMessage();
+                } else {
+                    report($exception);
+                }
+
+                return new PluginDeactivationResult(
+                    completed: array_slice($plan->pending, 0, $index),
+                    failed: $pluginId,
+                    pending: array_slice($plan->pending, $index + 1),
+                    skipped: $plan->skipped,
+                    error: $error,
+                );
+            }
+        }
+
+        return new PluginDeactivationResult(
+            completed: $plan->pending,
+            skipped: $plan->skipped,
+        );
+    }
+
+    /**
      * @param list<string> $activeIds
      * @return list<string> Plugins that can be ordered, dependents first.
      */
@@ -128,45 +172,5 @@ final readonly class PluginDeactivator
         }
 
         return $orderedIds;
-    }
-
-    /** @param list<string> $ids */
-    public function deactivate(array $ids): PluginDeactivationResult
-    {
-        $plan = $this->preflight($ids);
-
-        if (! $plan->succeeded() || $plan->pending === []) {
-            return $plan;
-        }
-
-        foreach ($plan->pending as $index => $pluginId) {
-            try {
-                $this->handler->deactivatePlugin($pluginId);
-            } catch (Throwable $exception) {
-                $error = PluginDependencyMessage::translate(
-                    'pluginDeactivationFailed',
-                    'Deactivation failed',
-                ).': '.$pluginId;
-
-                if ($exception instanceof PluginDependencyException) {
-                    $error .= ' '.$exception->getMessage();
-                } else {
-                    report($exception);
-                }
-
-                return new PluginDeactivationResult(
-                    completed: array_slice($plan->pending, 0, $index),
-                    failed: $pluginId,
-                    pending: array_slice($plan->pending, $index + 1),
-                    skipped: $plan->skipped,
-                    error: $error,
-                );
-            }
-        }
-
-        return new PluginDeactivationResult(
-            completed: $plan->pending,
-            skipped: $plan->skipped,
-        );
     }
 }

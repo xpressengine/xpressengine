@@ -183,7 +183,7 @@ class WidgetHandler
     {
         $guardUser = $this->guard->user();
 
-        return $guardUser instanceof UserInterface ? $guardUser : new Guest();
+        return $guardUser instanceof UserInterface ? $guardUser : new Guest;
     }
 
     /**

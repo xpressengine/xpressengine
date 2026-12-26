@@ -161,7 +161,7 @@ final class ThemeSettingsController extends Controller
      */
     public function createConfig(
         CreateThemeSettingRequest $request,
-        ThemeSettingsActionService $themeSettingsActionService
+        ThemeSettingsActionService $themeSettingsActionService,
     ) {
 
         $themeComponentId = $request->themeComponentId();
@@ -382,7 +382,7 @@ final class ThemeSettingsController extends Controller
                 file_put_contents($cachePath, $content);
             }
         } catch (Exception) {
-            throw new FileAccessDeniedHttpException();
+            throw new FileAccessDeniedHttpException;
         }
 
         return redirect()->back()->with('alert', [

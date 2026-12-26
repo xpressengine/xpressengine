@@ -127,7 +127,7 @@ class PluginHandler
         }
 
         if ($entity->getStatus() === static::STATUS_ACTIVATED) {
-            throw new PluginAlreadyActivatedException();
+            throw new PluginAlreadyActivatedException;
         }
 
         $this->dependencyGuard()->assertCanActivate($pluginId);
@@ -158,7 +158,7 @@ class PluginHandler
         $pluginEntity = $this->getPlugin($pluginId);
 
         if ($pluginEntity->getStatus() !== static::STATUS_ACTIVATED) {
-            throw new PluginAlreadyDeactivatedException();
+            throw new PluginAlreadyDeactivatedException;
         }
 
         $this->dependencyGuard()->assertCanDeactivate($pluginId);
@@ -170,7 +170,7 @@ class PluginHandler
         try {
             $pluginObject->deactivate($installedVersion);
         } catch (Exception) {
-            throw new PluginDeactivationFailedException();
+            throw new PluginDeactivationFailedException;
         }
 
         $pluginEntity->setStatus(static::STATUS_DEACTIVATED);
@@ -241,7 +241,7 @@ class PluginHandler
         $this->dependencyGuard()->assertCanUninstall($pluginId);
 
         if ($entity->getStatus() === static::STATUS_ACTIVATED) {
-            throw new CannotDeleteActivatedPluginException();
+            throw new CannotDeleteActivatedPluginException;
         }
 
         $this->registerPlugin($entity);

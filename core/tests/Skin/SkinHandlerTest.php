@@ -278,7 +278,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $key = 'module/pluginA@real';
         $instanceId = 'notice';
-        $skin = new SkinEntity(new AssignableSkinHandlerTestSkin());
+        $skin = new SkinEntity(new AssignableSkinHandlerTestSkin);
 
         $storeKey = $key.SkinTarget::INSTANCE_DELIMITER.$instanceId;
         $store = $this->getStore(function ($configStore) use ($storeKey): void {
@@ -323,9 +323,9 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     protected function newHandler(SkinInstanceStore $skinInstanceStore): SkinHandler
     {
         $skinComponentStore = new SkinComponentStore($this->getContainer());
-        $skinFactory = new SkinFactory(new Container());
+        $skinFactory = new SkinFactory(new Container);
         $skinEntityFactory = new SkinEntityFactory($skinFactory);
-        $defaultSkinStore = new DefaultSkinStore();
+        $defaultSkinStore = new DefaultSkinStore;
 
         return new SkinHandler(
             $skinComponentStore,
@@ -463,7 +463,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
             new SkinErrorResponseAction(
                 $exceptionHandler,
                 $viewFactory,
-                new SkinErrorDisplayRatingStore(new RegisterContainer()),
+                new SkinErrorDisplayRatingStore(new RegisterContainer),
             ),
             $guard,
         );
@@ -472,8 +472,8 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     private function makeMobileDetector(): MobileDetector
     {
         return new MobileDetector(
-            new MobileDetect(),
-            new MobileModeCookieStore(new CookieJar()),
+            new MobileDetect,
+            new MobileModeCookieStore(new CookieJar),
         );
     }
 

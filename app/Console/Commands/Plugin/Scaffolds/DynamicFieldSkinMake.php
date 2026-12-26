@@ -152,7 +152,7 @@ class DynamicFieldSkinMake extends ComponentScaffoldCommand
         $className = $this->resolveDynamicFieldSkinClassName();
         $dynamicFieldSkinClassFile = $this->resolveComponentClassFile(
             $dynamicFieldSkinScaffoldPath,
-            $className
+            $className,
         );
         $dynamicFieldSkinComponentId = $this->resolveDynamicFieldSkinId();
         $title = $this->resolveComponentTitleInput();

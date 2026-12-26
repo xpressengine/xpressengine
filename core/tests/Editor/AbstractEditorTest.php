@@ -274,7 +274,7 @@ final class AbstractEditorTest extends TestCase
             $instanceId,
         );
 
-        $configEntity = new ConfigEntity();
+        $configEntity = new ConfigEntity;
         $configEntity->set('fileMaxSize', '2');
         $configEntity->set('extensions', 'JPG, png');
         $dummy->setConfig($configEntity);
@@ -361,7 +361,7 @@ final class AbstractEditorTest extends TestCase
             $instanceId,
         );
 
-        $configEntity = new ConfigEntity();
+        $configEntity = new ConfigEntity;
         $configEntity->set('fileMaxSize', 1);
         $configEntity->set('extensions', '*');
         $dummy->setConfig($configEntity);
@@ -371,14 +371,14 @@ final class AbstractEditorTest extends TestCase
         $uploadedFile->method('getClientOriginalExtension')
             ->willReturn('php');
 
-        $container = new Container();
+        $container = new Container;
         $container->instance(Translator::class, $this->createStub(Translator::class));
         Container::setInstance($container);
 
         $editorFileUploadRule = EditorFileUploadRule::make($dummy);
 
         $validator = (new Factory(
-            new IlluminateTranslator(new ArrayLoader(), 'en'),
+            new IlluminateTranslator(new ArrayLoader, 'en'),
         ))->make(
             ['file' => $uploadedFile],
             [
@@ -399,7 +399,7 @@ final class AbstractEditorTest extends TestCase
             ->willReturn(null);
 
         $extensionlessValidator = (new Factory(
-            new IlluminateTranslator(new ArrayLoader(), 'en'),
+            new IlluminateTranslator(new ArrayLoader, 'en'),
         ))->make(
             ['file' => $extensionlessUploadedFile],
             [

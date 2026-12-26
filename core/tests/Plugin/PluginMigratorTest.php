@@ -34,7 +34,7 @@ final class PluginMigratorTest extends TestCase
 {
     public function test_rollback_preserves_order_and_other_plugins(): void
     {
-        $capsule = new Manager();
+        $capsule = new Manager;
 
         $capsule->addConnection([
             'driver' => 'sqlite',
@@ -48,7 +48,7 @@ final class PluginMigratorTest extends TestCase
         $repository = new DatabaseMigrationRepository($db, 'migrations');
         $repository->createRepository();
 
-        $files = new Filesystem();
+        $files = new Filesystem;
         $migrator = new PluginMigrator($repository, $db, $files);
 
         $board = '2021_01_01_000001_create_boards';

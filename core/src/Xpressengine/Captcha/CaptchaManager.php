@@ -45,12 +45,12 @@ class CaptchaManager extends Manager
         $siteKey = $this->resolveRequiredConfigString(
             config: $googleConfig,
             key: 'siteKey',
-            driverName: 'google'
+            driverName: 'google',
         );
         $secretKey = $this->resolveRequiredConfigString(
             config: $googleConfig,
             key: 'secretKey',
-            driverName: 'google'
+            driverName: 'google',
         );
 
         return new GoogleRecaptcha(
@@ -66,7 +66,7 @@ class CaptchaManager extends Manager
         $name = $this->configStore()->defaultDriverName();
 
         if ($name === null) {
-            throw new MissingConfigurationException();
+            throw new MissingConfigurationException;
         }
 
         return $name;
@@ -157,7 +157,7 @@ class CaptchaManager extends Manager
             throw new InvalidDriverException(
                 $driverName,
                 $exception->getCode(),
-                previous: $exception
+                previous: $exception,
             );
         }
 

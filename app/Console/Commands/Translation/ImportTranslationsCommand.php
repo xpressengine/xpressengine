@@ -73,7 +73,7 @@ final class ImportTranslationsCommand extends Command
             if ($force || $this->option('path') !== null || in_array(
                 $targetName,
                 ['xe', 'user'],
-                true
+                true,
             )) {
                 $this->components->error('Use --sync with a plugin name only, without --force or --path.');
 
@@ -84,7 +84,7 @@ final class ImportTranslationsCommand extends Command
 
             if ($directory === false || $this->resolveTranslationFiles(
                 $targetName,
-                null
+                null,
             ) === null) {
                 $this->components->error('Invalid plugin catalog path.');
 
@@ -137,10 +137,10 @@ final class ImportTranslationsCommand extends Command
     {
         if (! preg_match(
             '/\A[a-z0-9][a-z0-9._-]*\z/i',
-            $name
+            $name,
         ) || str_contains(
             (string) $path,
-            "\0"
+            "\0",
         )) {
             return false;
         }
@@ -165,12 +165,17 @@ final class ImportTranslationsCommand extends Command
 
         if (! is_dir($realPath) && (! is_file($realPath) || strtolower(pathinfo(
             $realPath,
-            PATHINFO_EXTENSION
+            PATHINFO_EXTENSION,
         )) !== 'php')) {
             return false;
         }
 
         return $realPath;
+    }
+
+    protected function isSameOrChildPath($path, $directory)
+    {
+        return $path === $directory || strpos($path, $directory.DIRECTORY_SEPARATOR) === 0;
     }
 
     private function resolveAllowedDirectory(string $root, string $name): string
@@ -180,11 +185,6 @@ final class ImportTranslationsCommand extends Command
         }
 
         return $root.DIRECTORY_SEPARATOR.$name.DIRECTORY_SEPARATOR.'langs';
-    }
-
-    protected function isSameOrChildPath($path, $directory)
-    {
-        return $path === $directory || strpos($path, $directory.DIRECTORY_SEPARATOR) === 0;
     }
 
     /**

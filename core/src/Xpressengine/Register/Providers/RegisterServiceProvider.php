@@ -75,11 +75,11 @@ final class RegisterServiceProvider extends ServiceProvider implements Deferrabl
                         'XeRegister',
                     );
 
-                    return new $proxyClass();
+                    return new $proxyClass;
                 } catch (ProxyGenerationException) {
 
                     // 프록시 생성 실패 시에도 레지스트리 서비스 자체는 정상 제공한다.
-                    return new Container();
+                    return new Container;
                 }
             },
         );

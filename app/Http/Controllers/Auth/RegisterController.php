@@ -202,7 +202,7 @@ final class RegisterController extends Controller
 
     public function postApproveEmail(
         ApproveEmailRequest $request,
-        RegisterTokenRepository $tokenRepository
+        RegisterTokenRepository $tokenRepository,
     ): Presentable {
         $tokenId = $request->token();
 
@@ -217,7 +217,7 @@ final class RegisterController extends Controller
         if ($email === null || $email->getAddress() !== $token->value('email')) {
             throw new HttpException(
                 Response::HTTP_FORBIDDEN,
-                xe_trans('xe::invalidConfirmationCode')
+                xe_trans('xe::invalidConfirmationCode'),
             );
         }
 
@@ -239,7 +239,7 @@ final class RegisterController extends Controller
             throw new HttpException(
                 Response::HTTP_FORBIDDEN,
                 xe_trans('xe::invalidConfirmationCode'),
-                $e
+                $e,
             );
         } catch (Exception $e) {
             XeDB::rollback();
@@ -292,7 +292,7 @@ final class RegisterController extends Controller
             'type' => 'success',
             'message' => xe_trans(
                 $error ?? 'xe::usableDisplayName',
-                ['displayName' => xe_trans($caption)]
+                ['displayName' => xe_trans($caption)],
             ),
             'displayName' => trim($request->displayName()),
             'valid' => $error === null,

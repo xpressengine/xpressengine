@@ -41,7 +41,7 @@ class TermsRepository
     {
         return $this->query()->where(
             'site_key',
-            XeSite::getCurrentSiteKey()
+            XeSite::getCurrentSiteKey(),
         )->orderBy('order')->orderBy('id')->get();
     }
 

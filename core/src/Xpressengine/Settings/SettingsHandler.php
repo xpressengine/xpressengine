@@ -125,7 +125,7 @@ class SettingsHandler
             // resolve id
             if (! isset($permission['id'])) {
                 if (! is_string($id)) {
-                    throw new PermissionIDNotFoundException();
+                    throw new PermissionIDNotFoundException;
                 } else {
                     $permission['id'] = $id;
                 }
@@ -229,7 +229,7 @@ class SettingsHandler
 
                     $perm = app(PermissionHandler::class)->get(
                         $instance->getName(),
-                        $instance->getSiteKey()
+                        $instance->getSiteKey(),
                     );
 
                     if ($perm === null) {
@@ -308,7 +308,7 @@ class SettingsHandler
         foreach ($menus as $id => $menuInfo) {
             if (! isset($menuInfo['id'])) {
                 if (! is_string($id)) {
-                    throw new Exception();
+                    throw new Exception;
                 } else {
                     $menuInfo['id'] = $id;
                 }

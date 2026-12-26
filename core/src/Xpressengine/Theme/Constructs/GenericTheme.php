@@ -82,11 +82,11 @@ abstract class GenericTheme extends AbstractTheme
             static function (View $view): void {
                 $path = realpath($view->getPath());
                 $handler = app(ThemeHandler::class);
-    
+
                 if (is_string($path) && $handler->hasCache($path)) {
                     $view->setPath($handler->getCacheFilePath($path));
                 }
-            }
+            },
         );
 
         return $name;

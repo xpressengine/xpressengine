@@ -68,7 +68,7 @@ abstract class Media extends File
 
     public static function make(File $file)
     {
-        $model = new static();
+        $model = new static;
 
         foreach ($file->getAttributes() as $key => $value) {
             $model->{$key} = $value;
@@ -86,7 +86,7 @@ abstract class Media extends File
     public function meta()
     {
         $class = $this->getMetaModel();
-        $instance = new $class();
+        $instance = new $class;
 
         return $this->hasOne($class, $instance->getForeignKey());
     }

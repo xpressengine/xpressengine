@@ -92,14 +92,14 @@ final class PermissionBulkTest extends TestCase
         self::assertSame([], $handler->getManyWithNames([], 'A')->all());
         self::assertSame([], $handler->getManyWithNames(['board.news.item'], 'B')->all());
 
-        $container = new Container();
+        $container = new Container;
         $container->instance(
             VirtualGroupRepositoryInterface::class,
             Mockery::mock(VirtualGroupRepositoryInterface::class),
         );
 
-        $policy = new PermissionPolicy(new InspectFactory($container, new InspectStore()));
-        $guest = new Guest();
+        $policy = new PermissionPolicy(new InspectFactory($container, new InspectStore));
+        $guest = new Guest;
 
         self::assertTrue($policy->read($guest, $item));
         self::assertFalse($policy->write($guest, $item));
@@ -115,7 +115,7 @@ final class PermissionBulkTest extends TestCase
 
     public function test_cache_isolates_site_reads_and_writes(): void
     {
-        $cache = new CacheRepository(new ArrayStore());
+        $cache = new CacheRepository(new ArrayStore);
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
 
         self::assertSame(
@@ -142,7 +142,7 @@ final class PermissionBulkTest extends TestCase
 
         $handler->register(
             'board',
-            (new Grant())->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
             'A',
         );
 
@@ -188,7 +188,7 @@ final class PermissionBulkTest extends TestCase
 
         $handler->register(
             'board.archive',
-            (new Grant())->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
             'A',
         );
 
@@ -208,12 +208,13 @@ final class PermissionBulkTest extends TestCase
     public function test_array_input_saves_grants_and_inheritance(): void
     {
         $previous = Container::getInstance();
-        $app = new Container();
+        $app = new Container;
         $handler = new PermissionHandler($this->repository);
         XePermission::swap($handler);
         Container::setInstance($app);
 
-        $support = new class () {
+        $support = new class
+        {
             use PermissionSupport;
         };
 

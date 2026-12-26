@@ -36,21 +36,21 @@ final class LetterCommandTest extends TestCase
 
     public function test_get_name(): void
     {
-        $instance = new LetterCommand();
+        $instance = new LetterCommand;
 
         $this->assertEquals('letter', $instance->getName());
     }
 
     public function test_get_method(): void
     {
-        $instance = new LetterCommand();
+        $instance = new LetterCommand;
 
         $this->assertEquals('resize', $instance->getMethod());
     }
 
     public function test_get_exec_args(): void
     {
-        $instance = new LetterCommand();
+        $instance = new LetterCommand;
 
         /** @var Dimension&MockInterface $dimension */
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');

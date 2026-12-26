@@ -78,15 +78,15 @@ final readonly class Doctor
         private Application $application,
         private Filesystem $filesystem,
         private DatabaseManager $databaseManager,
-        private ClientInterface $httpClient = new Client(),
+        private ClientInterface $httpClient = new Client,
     ) {
     }
 
     /**
      * 기본 실행 환경과 선택한 추가 항목을 점검해 보고서로 반환한다.
      *
-     * @param  array<int, string>  $additionalDiskPaths  디스크 여유 공간을 추가로 확인할 경로
-     * @param  Operator|null  $operator  작업 상태를 함께 점검할 때만 전달한다.
+     * @param array<int, string> $additionalDiskPaths 디스크 여유 공간을 추가로 확인할 경로
+     * @param Operator|null $operator 작업 상태를 함께 점검할 때만 전달한다.
      *
      * @throws ErrorException Laravel이 파일 시스템 경고를 예외로 변환한 경우
      */
@@ -175,7 +175,8 @@ final readonly class Doctor
 
         if (! $supported) {
             $recommendation = sprintf(
-                'Run XE with PHP %s or newer.', self::MINIMUM_PHP_VERSION,
+                'Run XE with PHP %s or newer.',
+                self::MINIMUM_PHP_VERSION,
             );
         }
 
@@ -187,7 +188,7 @@ final readonly class Doctor
                     ? 'PHP %s satisfies XE minimum %s.'
                     : 'PHP %s is lower than XE minimum %s.',
                 PHP_VERSION,
-                self::MINIMUM_PHP_VERSION
+                self::MINIMUM_PHP_VERSION,
             ),
             recommendation: $recommendation,
             context: [
@@ -387,7 +388,7 @@ final readonly class Doctor
      */
     private function checkApplicationKey(): DoctorCheck
     {
-        $configured = (string)config('app.key', '') !== '';
+        $configured = (string) config('app.key', '') !== '';
         $recommendation = null;
 
         if (! $configured) {
@@ -419,7 +420,7 @@ final readonly class Doctor
             );
         }
 
-        $version = trim((string)$this->filesystem->get($path));
+        $version = trim((string) $this->filesystem->get($path));
 
         if ($version === '') {
             return new DoctorCheck(
@@ -481,7 +482,7 @@ final readonly class Doctor
                 '%s: %s (process: %s).',
                 $state['type'] ?? 'Operation',
                 $state['status'],
-                $state['process']
+                $state['process'],
             ),
         };
 
@@ -570,9 +571,9 @@ final readonly class Doctor
                 $sufficient
                     ? 'Free disk space is %d MB at %s (minimum %d MB).'
                     : 'Free disk space is %d MB at %s, below the minimum %d MB.',
-                (int)floor($freeBytes / 1_048_576),
+                (int) floor($freeBytes / 1_048_576),
                 $path,
-                (int)floor($minimumBytes / 1_048_576),
+                (int) floor($minimumBytes / 1_048_576),
             ),
             recommendation: $recommendation,
             context: [
@@ -648,7 +649,7 @@ final readonly class Doctor
      */
     private function checkDatabaseConnection(): DoctorCheck
     {
-        $connection = (string)config('database.default', 'mysql');
+        $connection = (string) config('database.default', 'mysql');
 
         try {
             $this->databaseManager->connection($connection)->getPdo();
@@ -682,7 +683,7 @@ final readonly class Doctor
      */
     private function checkDatabaseEngine(): DoctorCheck
     {
-        $connection = (string)config('database.default', 'mysql');
+        $connection = (string) config('database.default', 'mysql');
 
         try {
             $database = $this->databaseManager->connection($connection);
@@ -714,13 +715,13 @@ final readonly class Doctor
         }
 
         foreach ($engineRows as $engineRow) {
-            $engineName = strtoupper((string)($engineRow->Engine ?? $engineRow->engine ?? ''));
+            $engineName = strtoupper((string) ($engineRow->Engine ?? $engineRow->engine ?? ''));
 
             if ($engineName !== 'INNODB') {
                 continue;
             }
 
-            $support = strtoupper((string)($engineRow->Support ?? $engineRow->support ?? ''));
+            $support = strtoupper((string) ($engineRow->Support ?? $engineRow->support ?? ''));
 
             $available = in_array(
                 $support,

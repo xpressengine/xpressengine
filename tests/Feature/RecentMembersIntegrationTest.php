@@ -160,7 +160,7 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $viewData['latestUsers']->pluck('id')->all(),
             );
 
-            $document = new DOMDocument();
+            $document = new DOMDocument;
             $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
             $rows = $xpath->query('//table[contains(@class, "xe-userinfo-table")]/tbody/tr');

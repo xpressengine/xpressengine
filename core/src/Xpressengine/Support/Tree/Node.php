@@ -290,7 +290,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     {
         return $query->whereNull($this->getParentIdName())->orderBy(
             $this->getOrderKeyName(),
-            'asc'
+            'asc',
         );
     }
 
@@ -305,7 +305,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     {
         return $this->scopeRoots($query)->where(
             $this->getAggregatorKeyName(),
-            $aggregator->getKey()
+            $aggregator->getKey(),
         );
     }
 
@@ -366,7 +366,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     protected function children()
     {
         if (! $this->children) {
-            $this->children = new Collection();
+            $this->children = new Collection;
         }
 
         return $this->children;

@@ -87,7 +87,7 @@ abstract class ShouldOperationCommand extends Command
                 'operation-id',
                 null,
                 InputOption::VALUE_REQUIRED,
-                'Queued operation ID'
+                'Queued operation ID',
             );
         }
     }

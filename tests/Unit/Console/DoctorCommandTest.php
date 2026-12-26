@@ -35,21 +35,6 @@ final class DoctorCommandTest extends TestCase
 {
     private string $storage;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->storage = sys_get_temp_dir().'/xe-doctor-'.bin2hex(random_bytes(8));
-        mkdir($this->storage.'/app', 0700, true);
-    }
-
-    protected function tearDown(): void
-    {
-        (new Filesystem())->deleteDirectory($this->storage);
-
-        parent::tearDown();
-    }
-
     public function test_checks_extensions_even_when_db_is_skipped(): void
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
@@ -257,6 +242,21 @@ final class DoctorCommandTest extends TestCase
         $this->assertStringContainsString('xe:operation:status', $check['recommendation']);
         $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
         $this->assertSame('{"lock":', file_get_contents($path));
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->storage = sys_get_temp_dir().'/xe-doctor-'.bin2hex(random_bytes(8));
+        mkdir($this->storage.'/app', 0700, true);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem)->deleteDirectory($this->storage);
+
+        parent::tearDown();
     }
 
     private function operationCheck(int $exitCode = Command::SUCCESS): array

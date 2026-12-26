@@ -412,7 +412,7 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->andReturn(['type' => 'routeable']);
 
-        $module = new MenuHandlerTestRouteableModule();
+        $module = new MenuHandlerTestRouteableModule;
         $modules->shouldReceive('getModuleObject')
             ->once()
             ->with('routeable')
@@ -505,7 +505,7 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->andReturn(['type' => 'non-routeable']);
 
-        $module = new MenuHandlerTestNonRouteableModule();
+        $module = new MenuHandlerTestNonRouteableModule;
         $modules->shouldReceive('getModuleObject')
             ->once()
             ->with('non-routeable')
@@ -581,8 +581,8 @@ final class MenuHandlerTest extends TestCase
                 'url' => '/updated',
             ]);
 
-        $module = new MenuHandlerTestRouteableModule();
-        $route = new InstanceRoute();
+        $module = new MenuHandlerTestRouteableModule;
+        $route = new InstanceRoute;
         $route->url = '/old';
 
         $modules->shouldReceive('getModuleObject')
@@ -655,7 +655,7 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->andReturn(['type' => 'non-routeable']);
 
-        $module = new MenuHandlerTestNonRouteableModule();
+        $module = new MenuHandlerTestNonRouteableModule;
         $modules->shouldReceive('getModuleObject')
             ->once()
             ->with('non-routeable')

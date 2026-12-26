@@ -100,7 +100,7 @@ final class ComponentServiceProvider extends ServiceProvider
             // PluginRegister::exists()가 제공되면 기존 동의한 정체성(클래스 기준)으로 중복 등록을 선차단한다.
             if (method_exists(
                 $pluginRegister,
-                'exists'
+                'exists',
             ) && $pluginRegister->exists($resolvedComponent)) {
                 continue;
             }
@@ -108,7 +108,7 @@ final class ComponentServiceProvider extends ServiceProvider
             // getId() 기반 등록이 이미 존재하면 별도 조회 경로를 통해 중복 생성을 차단한다.
             if (method_exists(
                 $resolvedComponent,
-                'getId'
+                'getId',
             ) && $pluginRegister->get($resolvedComponent::getId()) !== null) {
                 continue;
             }
@@ -135,7 +135,7 @@ final class ComponentServiceProvider extends ServiceProvider
             // 문자열이 아니거나 빈 문자열이면 후보로 사용할 수 없으므로 스킵한다.
             if (! is_string($componentClass) || ($normalized = ltrim(
                 trim($componentClass),
-                '\\'
+                '\\',
             )) === '') {
                 continue;
             }

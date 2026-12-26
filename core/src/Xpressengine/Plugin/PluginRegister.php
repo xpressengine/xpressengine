@@ -152,7 +152,7 @@ class PluginRegister
 
         $parts = explode(
             self::KEY_DELIMITER,
-            substr($id, 0, strrpos($id, self::NAME_DELIMITER.$name))
+            substr($id, 0, strrpos($id, self::NAME_DELIMITER.$name)),
         );
         $plugin = null;
 
@@ -175,7 +175,7 @@ class PluginRegister
                 0,
                 strrpos(
                     $id,
-                    self::KEY_DELIMITER.$type.self::KEY_DELIMITER.$plugin.self::NAME_DELIMITER.$name
+                    self::KEY_DELIMITER.$type.self::KEY_DELIMITER.$plugin.self::NAME_DELIMITER.$name,
                 ),
             );
         }

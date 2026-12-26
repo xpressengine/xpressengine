@@ -77,7 +77,7 @@ final class UploadPolicyTest extends TestCase
                 test: true,
             );
 
-            self::assertNull(app(ValidateUploadAction::class)->validate($noExtension));
+            self::assertSame(406, app(ValidateUploadAction::class)->validate($noExtension)['statusCode']);
         });
     }
 
@@ -126,7 +126,7 @@ final class UploadPolicyTest extends TestCase
     private function withConfig(array $config, callable $run): void
     {
         $previous = Container::getInstance();
-        $app = new Container();
+        $app = new Container;
         $app->instance('config', new Repository([
             'xe' => [
                 'media' => [

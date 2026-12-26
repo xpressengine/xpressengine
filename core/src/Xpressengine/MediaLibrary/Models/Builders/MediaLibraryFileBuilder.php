@@ -49,7 +49,7 @@ final class MediaLibraryFileBuilder extends Builder
         return $this->whereNotNull('media_library_files.title')->where(
             'media_library_files.title',
             '<>',
-            ''
+            '',
         );
     }
 
@@ -72,7 +72,7 @@ final class MediaLibraryFileBuilder extends Builder
             $this->where(
                 'media_library_files.user_id',
                 '=',
-                $user->isAdmin() ? $currentUserId : $user->getId()
+                $user->isAdmin() ? $currentUserId : $user->getId(),
             );
         }
         $site = $this->currentSiteKey();
@@ -80,7 +80,7 @@ final class MediaLibraryFileBuilder extends Builder
             'file',
             function (Builder $query) use ($site): void {
                 $query->where('files.site_key', '=', $site);
-            }
+            },
         );
 
         if (isset($attributes['folder_id'])) {
@@ -128,7 +128,7 @@ final class MediaLibraryFileBuilder extends Builder
                             $query->orWhere('files.mime', 'like', (string) $mime);
                         }
                     });
-                }
+                },
             );
         }
 
@@ -142,11 +142,11 @@ final class MediaLibraryFileBuilder extends Builder
         return match ($resolvedOrderType) {
             MediaLibraryFileOrderType::CREATED_DESC => $this->orderBy(
                 'media_library_files.created_at',
-                'desc'
+                'desc',
             ),
             MediaLibraryFileOrderType::TITLE_ASC => $this->orderBy(
                 'media_library_files.title',
-                'asc'
+                'asc',
             ),
             MediaLibraryFileOrderType::FILE_SIZE_DESC => $this->select('media_library_files.*')->with('file')
                 ->join('files', 'files.id', '=', 'media_library_files.file_id')->orderBy('files.size', 'desc'),
@@ -218,7 +218,7 @@ final class MediaLibraryFileBuilder extends Builder
 
         throw new InvalidArgumentException(sprintf(
             'Unsupported media library search target [%s].',
-            $column
+            $column,
         ));
     }
 

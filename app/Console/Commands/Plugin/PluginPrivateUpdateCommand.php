@@ -77,7 +77,7 @@ final class PluginPrivateUpdateCommand extends PluginOperationCommand
                 function () use ($path, &$unlinked) {
                     $this->whileOperationIsOwned(fn () => $this->unlinkPrivatePlugin($path));
                     $unlinked = true;
-                }
+                },
             );
 
             $this->installPrivatePluginPackage($name);

@@ -20,10 +20,11 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemManager;
 use InvalidArgumentException;
 use League\Flysystem\UnableToWriteFile;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use RuntimeException;
+use stdClass;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Xpressengine\Storage\Exceptions\InvalidFileException;
@@ -57,7 +58,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -141,7 +142,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -219,7 +220,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -269,7 +270,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -344,7 +345,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -406,7 +407,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -447,7 +448,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -481,7 +482,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockFile->shouldReceive('getRawDerives')
             ->andReturn(new \Illuminate\Database\Eloquent\Collection([$mockChild]));
 
-        /** @var \stdClass&MockInterface $conn */
+        /** @var stdClass&MockInterface $conn */
         $conn = m::mock('stdClass');
         $conn->shouldReceive('afterCommit')
             ->twice()
@@ -542,7 +543,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -558,7 +559,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockFile = m::mock('Xpressengine\Storage\Models\File')
             ->shouldAllowMockingProtectedMethods();
 
-        /** @var \stdClass&MockInterface $mockConn */
+        /** @var stdClass&MockInterface $mockConn */
         $mockConn = m::mock('stdClass');
 
         $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
@@ -591,7 +592,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -605,7 +606,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
 
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
-        /** @var \stdClass&MockInterface $mockConn */
+        /** @var stdClass&MockInterface $mockConn */
         $mockConn = m::mock('stdClass');
 
         $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
@@ -648,7 +649,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ] = $this->getMocks();
 
         $instance = $this->getMockBuilder(Storage::class)
@@ -667,7 +668,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->getMock();
 
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
-        /** @var \stdClass&MockInterface $mockConn */
+        /** @var stdClass&MockInterface $mockConn */
         $mockConn = m::mock('stdClass');
 
         $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
@@ -713,7 +714,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ) = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -749,7 +750,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->andReturn(true);
 
-        $expected = new File();
+        $expected = new File;
 
         $repo->shouldReceive('create')
             ->once()
@@ -792,7 +793,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ) = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -832,7 +833,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
                 return $attributes['mime'] === 'image/png'
                     && $attributes['clientname'] === 'imported.png';
             }), 'made-key')
-            ->andReturn(new File());
+            ->andReturn(new File);
 
         $instance->upload(
             $upload,
@@ -865,7 +866,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $temps = new \Xpressengine\Storage\Factories\TempFileFactory(
             new \Xpressengine\Storage\Actions\CreateTempFileAction(
-                new Filesystem(),
+                new Filesystem,
             ),
         );
 
@@ -916,7 +917,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ) = $this->getMocks();
 
         $handler->shouldNotReceive('store');
@@ -950,7 +951,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $distributor,
             $temps,
             $response,
-            $filter
+            $filter,
         ) = $this->getMocks();
 
         $instance = $this->makeStorage(
@@ -963,7 +964,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         );
 
-        $file = new File();
+        $file = new File;
 
         $repo->shouldReceive('increment')
             ->once()
@@ -1008,7 +1009,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
     public function test_registration_failure_removes_only_new_files()
     {
         $root = sys_get_temp_dir().'/xe-register-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container());
+        $manager = new FilesystemManager(new Container);
 
         $disk = $manager->createLocalDriver([
             'root' => $root,
@@ -1025,7 +1026,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         ] = $this->getMocks();
 
-        $keygen = new readonly class () extends \Xpressengine\Keygen\Keygen {
+        $keygen = new readonly class extends \Xpressengine\Keygen\Keygen
+        {
             private ArrayIterator $ids;
 
             public function __construct()
@@ -1054,7 +1056,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $keygen,
             $distributor,
             new \Xpressengine\Storage\Factories\TempFileFactory(
-                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem()),
+                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem),
             ),
             $response,
             $filter,
@@ -1125,7 +1127,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
             $this->assertCount(3, $disk->allFiles());
         } finally {
-            (new Filesystem())->deleteDirectory($root);
+            (new Filesystem)->deleteDirectory($root);
         }
     }
 
@@ -1134,11 +1136,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         return [
             m::mock('Xpressengine\Storage\Repositories\FileRepository'),
             m::mock('Xpressengine\Storage\FilesystemHandler'),
-            new StorageTestKeygen(),
+            new StorageTestKeygen,
             m::mock('Xpressengine\Storage\Distributors\Constructs\Distributor'),
             new \Xpressengine\Storage\Factories\TempFileFactory(
                 new \Xpressengine\Storage\Actions\CreateTempFileAction(
-                    new \Illuminate\Filesystem\Filesystem(),
+                    new \Illuminate\Filesystem\Filesystem,
                 ),
             ),
             m::mock('Illuminate\Contracts\Routing\ResponseFactory'),

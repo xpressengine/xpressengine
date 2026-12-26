@@ -41,6 +41,6 @@ class SpotlightRequest extends FormRequest
 
     protected function failedAuthorization(): void
     {
-        throw new AccessDeniedHttpException();
+        throw new AccessDeniedHttpException;
     }
 }

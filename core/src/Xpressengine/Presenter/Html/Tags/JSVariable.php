@@ -115,7 +115,7 @@ final class JSVariable
         $windowValue = Js::from($this->value);
         $script = sprintf('window[%s] = %s;', $windowKey, $windowValue);
 
-        return (new Html())
+        return (new Html)
             ->element('script')
             ->html($script)
             ->toHtml();

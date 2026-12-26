@@ -102,7 +102,7 @@ class SettingsMiddleware
         XeFrontend::title(sprintf(
             '%s %s',
             xe_trans(XeFrontend::output('title')),
-            xe_trans('xe::manage')
+            xe_trans('xe::manage'),
         ));
 
         // The settings theme uses Bootstrap 3. Keep the site's paginator views intact.
@@ -131,7 +131,7 @@ class SettingsMiddleware
         $user = $request->user();
 
         if ($user === null || $user instanceof Guest) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         if ($user->getRating() === Rating::SUPER) {
@@ -153,11 +153,11 @@ class SettingsMiddleware
         $permissionId = array_get($route->getAction(), 'permission');
 
         if ($permissionId === null) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         if ($this->gate->denies('access', new Instance('settings.'.$permissionId))) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
     }
 
@@ -171,7 +171,7 @@ class SettingsMiddleware
         $trusts = $this->app->make('config')['xe.settings.trusts'];
 
         if (! $this->match($request->ip(), $trusts)) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
     }
 

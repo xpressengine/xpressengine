@@ -40,7 +40,7 @@ final class CounterServiceProvider extends ServiceProvider
                 $interceptionHandler = $app[InterceptionHandler::class];
 
                 return new CounterFactory($interceptionHandler);
-            }
+            },
         );
 
         $this->app->alias(CounterFactory::class, 'xe.counter');

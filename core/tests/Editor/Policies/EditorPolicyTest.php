@@ -146,7 +146,7 @@ final class EditorPolicyTest extends TestCase
     {
         parent::setUp();
 
-        $container = new Container();
+        $container = new Container;
         $this->mock = Mockery::mock();
         $this->mock->shouldReceive('getCurrentSiteKey')
             ->andReturn('default');
@@ -172,7 +172,7 @@ final class EditorPolicyTest extends TestCase
         /** @var EditorPolicyTestEditor&Stub $editor */
         $editor = $this->createStub(EditorPolicyTestEditor::class);
 
-        $configEntity = new ConfigEntity();
+        $configEntity = new ConfigEntity;
         $configEntity->set('uploadActive', $uploadActive);
 
         $editor->method('getConfig')->willReturn($configEntity);
@@ -193,7 +193,7 @@ final class EditorPolicyTest extends TestCase
     {
         return new EditorPermissionStore(
             new PermissionHandler($mock ?: $this->makeRepository()),
-            new EditorGrantFactory(),
+            new EditorGrantFactory,
             new EditorConfigStore($this->createStub(\Xpressengine\Config\ConfigManager::class)),
         );
     }

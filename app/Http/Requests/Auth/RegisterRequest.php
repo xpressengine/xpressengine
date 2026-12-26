@@ -47,14 +47,6 @@ final class RegisterRequest extends XeFormRequest
         return $config->getVal('user.register.joinable') === true;
     }
 
-    protected function failedAuthorization(): never
-    {
-        throw new HttpResponseException(redirect()->back()->with('alert', [
-            'type' => 'danger',
-            'message' => xe_trans('xe::joinNotAllowed'),
-        ]));
-    }
-
     public function rules(): array
     {
         if (! $this->isMethod('POST') || $this->session()->has('user_agree_terms') || $this->has('agree')) {
@@ -86,6 +78,19 @@ final class RegisterRequest extends XeFormRequest
 
         // 가입 폼 확장 모듈은 Laravel FormRequest 대신 원본 XE 요청을 받는다.
         return $active->map(fn ($part) => new $part($this->originalRequest));
+    }
+
+    public function userData(): array
+    {
+        return $this->registrationData;
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new HttpResponseException(redirect()->back()->with('alert', [
+            'type' => 'danger',
+            'message' => xe_trans('xe::joinNotAllowed'),
+        ]));
     }
 
     protected function passedValidation(): void
@@ -137,10 +142,5 @@ final class RegisterRequest extends XeFormRequest
         }
 
         $this->registrationData = $data;
-    }
-
-    public function userData(): array
-    {
-        return $this->registrationData;
     }
 }

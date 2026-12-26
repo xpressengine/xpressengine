@@ -64,7 +64,7 @@ final class WidgetBoxHistoryObserver
             return;
         }
 
-        $history = new WidgetBoxHistory();
+        $history = new WidgetBoxHistory;
         $history->setConnection($widgetBox->getConnectionName());
         $history->fill($historyStoredData);
 

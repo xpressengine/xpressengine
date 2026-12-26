@@ -108,7 +108,7 @@ class VirtualGroupRepository implements VirtualGroupRepositoryInterface
         $user = $this->users->find($userId);
 
         if ($user === null) {
-            throw new UserNotFoundException();
+            throw new UserNotFoundException;
         }
 
         $groupIds = $getByUser($user);

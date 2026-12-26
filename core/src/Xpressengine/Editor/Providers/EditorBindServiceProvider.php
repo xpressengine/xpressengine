@@ -69,7 +69,7 @@ final class EditorBindServiceProvider extends ServiceProvider
         $this->app->singleton(
             abstract: DefaultEditorStore::class,
             concrete: function (Application $application): DefaultEditorStore {
-                $defaultEditorStore = new DefaultEditorStore();
+                $defaultEditorStore = new DefaultEditorStore;
 
                 $defaultEditorId = $application->make('config')->get(
                     key: self::DEFAULT_EDITOR_CONFIG_KEY,

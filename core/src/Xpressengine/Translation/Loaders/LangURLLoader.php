@@ -37,6 +37,6 @@ class LangURLLoader implements LoaderInterface
      */
     public function load($source)
     {
-        return new LangData();
+        return new LangData;
     }
 }

@@ -99,7 +99,7 @@ final class Operator
     /**
      * 현재 작업의 메서드를 호출한다.
      *
-     * @param  string  $name  메서드 이름
+     * @param string $name 메서드 이름
      * @return mixed
      */
     public function __call(string $name, array $arguments)
@@ -147,7 +147,7 @@ final class Operator
     /**
      * 코어 업데이트 작업을 준비한다.
      *
-     * @param  bool  $run  실행 중 상태로 시작할지 여부
+     * @param bool $run 실행 중 상태로 시작할지 여부
      */
     public function setCoreMode(bool $run = true): self
     {
@@ -313,7 +313,7 @@ final class Operator
     {
         $this->ensureLoaded();
 
-        return (bool)($this->operationFilePayload['lock'] ?? false);
+        return (bool) ($this->operationFilePayload['lock'] ?? false);
     }
 
     /**
@@ -677,7 +677,7 @@ final class Operator
         $operation = $this->getOperation();
 
         $operationSnapshot = $operation?->toArray() ?? [];
-        $expired = (bool)$operation?->timeover() || (bool)$operation?->isExpired();
+        $expired = (bool) $operation?->timeover() || (bool) $operation?->isExpired();
 
         $process ??= $this->processStatus();
         $storedStatus = $operation?->getStatus() ?? 'unknown';
@@ -708,7 +708,7 @@ final class Operator
 
         if ($startedAt !== null) {
             $started = Carbon::parse($startedAt);
-            $seconds = (int)$started->diffInSeconds(
+            $seconds = (int) $started->diffInSeconds(
                 Carbon::now(),
                 absolute: false,
             );
@@ -755,7 +755,7 @@ final class Operator
     }
 
     /**
-     * @param  array<string, mixed>  $operationSnapshot
+     * @param array<string, mixed> $operationSnapshot
      */
     private function recoveryReason(
         ?Operation $operation,
@@ -867,7 +867,7 @@ final class Operator
     }
 
     /**
-     * @param  resource  $file
+     * @param resource $file
      */
     private function matchesProcessLease($file, string $id): bool
     {
@@ -1077,7 +1077,7 @@ final class Operator
     }
 
     /**
-     * @param  array<string, mixed>  $operation
+     * @param array<string, mixed> $operation
      */
     private function validateOperationData(array $operation): void
     {
@@ -1186,7 +1186,7 @@ final class Operator
     }
 
     /**
-     * @param  array<string, mixed>  $payload
+     * @param array<string, mixed> $payload
      */
     private function encodePayload(array $payload): string
     {
@@ -1197,7 +1197,7 @@ final class Operator
     }
 
     /**
-     * @param  array<string, mixed>  $payload
+     * @param array<string, mixed> $payload
      */
     private function acceptSnapshot(array $payload, string $json, ?Operation $operation): void
     {
@@ -1240,7 +1240,7 @@ final class Operator
     /**
      * 호출자가 파일을 닫을 때까지 잠금을 유지한다.
      *
-     * @param  resource  $file
+     * @param resource $file
      */
     private function readLocked($file, int $lock): string
     {
@@ -1255,9 +1255,9 @@ final class Operator
         // 잠금을 기다리는 사이 파일이 교체되면 이전 파일의 잠금으로는 쓸 수 없다.
         if ($lock === LOCK_EX) {
             clearstatcache(
-            clear_realpath_cache: true,
-            filename: $this->operationFilePath,
-        );
+                clear_realpath_cache: true,
+                filename: $this->operationFilePath,
+            );
             $current = @stat($this->operationFilePath);
 
             if (

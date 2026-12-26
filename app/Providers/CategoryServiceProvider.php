@@ -59,9 +59,9 @@ final class CategoryServiceProvider extends ServiceProvider
 
                 return new $proxyClass(
                     $app->make(CategoryRepository::class),
-                    $app->make(CategoryItemRepository::class)
+                    $app->make(CategoryItemRepository::class),
                 );
-            }
+            },
         );
 
         $this->app->alias(CategoryHandler::class, 'xe.category');

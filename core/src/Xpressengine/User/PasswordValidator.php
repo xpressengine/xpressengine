@@ -58,8 +58,9 @@ class PasswordValidator
      * @return bool
      */
     public function handle(
-        #[SensitiveParameter] $password,
-        $level = null
+        #[SensitiveParameter]
+        $password,
+        $level = null,
     ) {
         $rule = $this->getRule($level);
 
@@ -129,7 +130,8 @@ class PasswordValidator
      */
     protected function doClassRule(
         $rule,
-        #[SensitiveParameter] $password
+        #[SensitiveParameter]
+        $password,
     ) {
         return $this->app->make($rule)->handle($password);
     }
@@ -143,7 +145,8 @@ class PasswordValidator
      */
     protected function doArrayCallbackRule(
         $rule,
-        #[SensitiveParameter] $password
+        #[SensitiveParameter]
+        $password,
     ) {
         return call_user_func($rule['validate'], $password);
     }
@@ -157,7 +160,8 @@ class PasswordValidator
      */
     protected function doRequiresRule(
         $rule,
-        #[SensitiveParameter] $password
+        #[SensitiveParameter]
+        $password,
     ) {
         $rules = explode('|', $rule);
         $fails = [];
@@ -241,7 +245,7 @@ class PasswordValidator
      */
     protected function getAlphaRequired()
     {
-        return new class()
+        return new class
         {
             /**
              * Handle validate.
@@ -267,7 +271,7 @@ class PasswordValidator
      */
     protected function getNumericRequired()
     {
-        return new class()
+        return new class
         {
             /**
              * Handle validate.
@@ -293,7 +297,7 @@ class PasswordValidator
      */
     protected function getSpecialCharRequired()
     {
-        return new class()
+        return new class
         {
             /**
              * Handle validate.

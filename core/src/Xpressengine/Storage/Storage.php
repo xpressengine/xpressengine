@@ -86,7 +86,7 @@ class Storage
 
     public function find(
         string|int $id,
-        array $columns = ['*']
+        array $columns = ['*'],
     ): ?File {
         return $this->fileRepository->find($id, $columns);
     }

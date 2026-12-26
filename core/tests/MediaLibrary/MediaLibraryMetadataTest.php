@@ -53,7 +53,8 @@ final class MediaLibraryMetadataTest extends ModelTestCase
     public function test_roots_use_null_parent_or_legacy_root(): void
     {
         MediaLibraryFolder::setKeyGen(
-            new readonly class () extends Keygen {
+            new readonly class extends Keygen
+            {
                 public function generate(): string
                 {
                     return 'root';
@@ -61,9 +62,9 @@ final class MediaLibraryMetadataTest extends ModelTestCase
             },
         );
 
-        (new MediaLibraryMigration())->init();
+        (new MediaLibraryMigration)->init();
 
-        $root = (new MediaLibraryFolderRepository())->getRootFolderItem();
+        $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
 
         $this->assertSame('root', $root->id);
         $this->assertNull($root->parent_id);
@@ -71,11 +72,11 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
         $root->update(['parent_id' => '']);
 
-        (new MediaLibraryMigration())->init();
+        (new MediaLibraryMigration)->init();
 
         $this->assertSame(
             'root',
-            (new MediaLibraryFolderRepository())->getRootFolderItem()->id,
+            (new MediaLibraryFolderRepository)->getRootFolderItem()->id,
         );
         $this->assertSame(1, MediaLibraryFolder::query()->count());
     }
@@ -131,7 +132,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
             'site_key' => 'foreign',
         ]);
 
-        $repository = new MediaLibraryFolderRepository();
+        $repository = new MediaLibraryFolderRepository;
 
         foreach ([
             '%' => 'percent',
@@ -175,7 +176,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
         $entry = MediaLibraryFile::find('entry');
         $entry->setRelation('file', new File(['clientname' => 'original.png']));
-        (new MediaLibraryFileRepository())->update($entry, ['title' => '0']);
+        (new MediaLibraryFileRepository)->update($entry, ['title' => '0']);
 
         $this->assertSame('0', $entry->title);
         $this->assertSame('0', $entry->fresh()->title);
@@ -205,6 +206,6 @@ final class MediaLibraryMetadataTest extends ModelTestCase
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         XeSite::swap($site);
 
-        (new MediaLibraryMigration())->install();
+        (new MediaLibraryMigration)->install();
     }
 }

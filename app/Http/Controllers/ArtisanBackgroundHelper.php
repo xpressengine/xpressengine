@@ -96,7 +96,7 @@ trait ArtisanBackgroundHelper
      */
     protected function runByProcess(string $command, array $parameters): int
     {
-        $php = (new PhpExecutableFinder())->find(false);
+        $php = (new PhpExecutableFinder)->find(false);
         $artisan = defined('ARTISAN_BINARY') ? ARTISAN_BINARY : 'artisan';
 
         if (! preg_match('~^(?:[A-Za-z]:)?[/\\\\]~', $artisan)) {
@@ -167,16 +167,16 @@ trait ArtisanBackgroundHelper
                 if ($exitCode === 0) {
                     return;
                 }
-    
+
                 $logFile = 'logs/operation-'.now()->format('YmdHis-u').'-'.$id.'.log';
-    
+
                 if ($operator->failPending($id, $logFile)) {
                     file_put_contents(
                         storage_path($logFile),
                         "Unable to start Artisan command [{$command}] (exit {$exitCode}).\n",
                     );
                 }
-            }
+            },
         );
     }
 
@@ -253,7 +253,7 @@ trait ArtisanBackgroundHelper
 
     private function hasPhpBinary(): bool
     {
-        return (new PhpExecutableFinder())->find(false) !== false;
+        return (new PhpExecutableFinder)->find(false) !== false;
     }
 
     private function allowsConsoleUrlFopen(): bool

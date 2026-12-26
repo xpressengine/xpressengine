@@ -49,7 +49,7 @@ final class AppConfigServiceProviderTest extends TestCase
         $facadeApp = Facade::getFacadeApplication();
 
         try {
-            $app = new Application();
+            $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance(DebugConfigStore::class);
 

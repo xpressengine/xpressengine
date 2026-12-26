@@ -197,7 +197,7 @@ class ThemeHandler
         try {
             $this->themeInstanceStore->persistThemeInstance(
                 $themeInstanceId,
-                $themeInstancePayload
+                $themeInstancePayload,
             );
         } finally {
             $this->clearThemeCache();
@@ -212,7 +212,7 @@ class ThemeHandler
     public function setThemeInstanceValueByKey(
         string $themeInstanceId,
         string|array $themeInstanceKeyPath,
-        mixed $themeInstanceValue
+        mixed $themeInstanceValue,
     ): void {
         try {
             $this->themeInstanceStore->persistThemeInstanceValue(

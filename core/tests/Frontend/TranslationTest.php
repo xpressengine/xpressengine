@@ -51,7 +51,7 @@ final class TranslationTest extends TestCase
         $container = new Application(dirname(__DIR__, 3));
         $container->instance(
             \Xpressengine\Translation\Translator::class,
-            new FakeTranslator(),
+            new FakeTranslator,
         );
 
         Facade::setFacadeApplication($container);

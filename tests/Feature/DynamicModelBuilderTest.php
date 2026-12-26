@@ -103,7 +103,7 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
             'value' => 'Zoom Camera',
         ]);
 
-        $model = new $class();
+        $model = new $class;
         $model->setProxyOptions(['group' => 'products'])->setDynamic($dynamic);
         $query = $model->newQuery();
 
@@ -130,7 +130,8 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
     {
         $this->db->statement('create table products (id integer, seller integer)');
         $this->db->statement('insert into products values (1, 7), (2, 8)');
-        $model = new class () extends CustomBuilderProduct {
+        $model = new class extends CustomBuilderProduct
+        {
             public function newEloquentBuilder($query): ProductBuilder
             {
                 return parent::newEloquentBuilder($query)->where('seller', 7);

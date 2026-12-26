@@ -76,8 +76,9 @@ final class AdvisorChainExecutor
      * PHP의 호출 모델상 `void` 메서드도 interception 경로에서는 `null` 반환처럼 관찰될 수 있다.
      */
     public function callProxy(
-        #[SensitiveParameter] array $args,
-        Closure $originMethodCall
+        #[SensitiveParameter]
+        array $args,
+        Closure $originMethodCall,
     ): mixed {
         $this->originMethodCall = $originMethodCall;
 

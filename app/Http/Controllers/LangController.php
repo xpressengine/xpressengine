@@ -205,7 +205,7 @@ final class LangController extends Controller
             Arr::get($conditions, 'namespace'),
             function ($query, $namespace) {
                 $query->where('namespace', $namespace);
-            }
+            },
         );
 
         $query->when(
@@ -215,28 +215,28 @@ final class LangController extends Controller
                     return $query->where('item', $keyword)
                         ->orWhere('value', 'LIKE', '%'.$keyword.'%');
                 });
-            }
+            },
         );
 
         $query->when(
             Arr::get($conditions, 'item'),
             function ($query, $item) {
                 $query->where('item', $item);
-            }
+            },
         );
 
         $query->when(
             Arr::get($conditions, 'locale'),
             function ($query, $locale) {
                 $query->where('locale', $locale);
-            }
+            },
         );
 
         $query->when(
             Arr::get($conditions, 'value'),
             function ($query, $value) {
                 $query->where('value', 'LIKE', '%'.$value.'%');
-            }
+            },
         );
 
         return $query;

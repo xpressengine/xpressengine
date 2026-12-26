@@ -116,7 +116,7 @@ class DynamicFieldHandler
         }
 
         if ($this->configHandler->get($group, $id) !== null) {
-            throw new Exceptions\AlreadyExistException();
+            throw new Exceptions\AlreadyExistException;
         }
 
         if ($column === null) {

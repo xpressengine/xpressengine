@@ -194,7 +194,7 @@ class InstanceConfig extends Singleton
         $selectedInstanceId = is_array($selectedInstanceId) ? $selectedInstanceId : [$selectedInstanceId];
         $this->selectedInstanceIds = array_unique(array_merge(
             $this->selectedInstanceIds,
-            $selectedInstanceId
+            $selectedInstanceId,
         ));
     }
 

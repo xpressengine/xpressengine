@@ -62,49 +62,6 @@ final class OperationRecoveryTest extends TestCase
     private $workerLease;
 
     /**
-     * 작업 기록과 로그를 테스트 전용 저장 경로에 격리한다.
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->storage = $this->app->storagePath();
-        $this->directory = sys_get_temp_dir().'/xe-operation-recovery-'.bin2hex(random_bytes(8));
-        mkdir(
-            $this->directory.'/app',
-            permissions: 0700,
-            recursive: true,
-        );
-
-        mkdir(
-            $this->directory.'/logs',
-            permissions: 0700,
-        );
-
-        $this->app->useStoragePath($this->directory);
-
-        $this->operationFile = $this->directory.'/app/operations.json';
-        $this->operator = new Operator($this->operationFile);
-        $this->app->instance(Operator::class, $this->operator);
-    }
-
-    /**
-     * 남은 작업자 잠금을 해제하고 테스트 저장 경로를 정리한다.
-     */
-    protected function tearDown(): void
-    {
-        if (is_resource($this->workerLease)) {
-            $this->stopWorker();
-        }
-
-        $this->app->useStoragePath($this->storage);
-
-        (new Filesystem())->deleteDirectory($this->directory);
-
-        parent::tearDown();
-    }
-
-    /**
      * 실행 중에는 진행 상황만 표시하고 복구 명령은 안내하지 않는다.
      */
     public function test_running_update_shows_progress_not_recovery(): void
@@ -390,7 +347,7 @@ final class OperationRecoveryTest extends TestCase
 
         foreach ([null, Rating::USER, Rating::MANAGER] as $rating) {
             if ($rating !== null) {
-                $user = new User();
+                $user = new User;
                 $user->id = 'operation-member';
                 $user->rating = $rating;
                 $this->actingAs($user);
@@ -416,7 +373,8 @@ final class OperationRecoveryTest extends TestCase
 
         $this->app->instance(
             VerifyCsrfToken::class,
-            new class ($this->app, $this->app['encrypter']) extends VerifyCsrfToken {
+            new class($this->app, $this->app['encrypter']) extends VerifyCsrfToken
+            {
                 /**
                  * 실제 요청과 동일하게 CSRF 검사를 수행한다.
                  */
@@ -637,8 +595,8 @@ final class OperationRecoveryTest extends TestCase
     }
 
     /**
-     * @param  array<string, string>  $input
-     * @param  list<string|null>  $indexResponses
+     * @param array<string, string> $input
+     * @param list<string|null> $indexResponses
      * @param  array{
      *     version: string,
      *     '--skip-download': bool,
@@ -756,11 +714,54 @@ final class OperationRecoveryTest extends TestCase
     }
 
     /**
-     * @param  list<string|null>  $responses
+     * 작업 기록과 로그를 테스트 전용 저장 경로에 격리한다.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->storage = $this->app->storagePath();
+        $this->directory = sys_get_temp_dir().'/xe-operation-recovery-'.bin2hex(random_bytes(8));
+        mkdir(
+            $this->directory.'/app',
+            permissions: 0700,
+            recursive: true,
+        );
+
+        mkdir(
+            $this->directory.'/logs',
+            permissions: 0700,
+        );
+
+        $this->app->useStoragePath($this->directory);
+
+        $this->operationFile = $this->directory.'/app/operations.json';
+        $this->operator = new Operator($this->operationFile);
+        $this->app->instance(Operator::class, $this->operator);
+    }
+
+    /**
+     * 남은 작업자 잠금을 해제하고 테스트 저장 경로를 정리한다.
+     */
+    protected function tearDown(): void
+    {
+        if (is_resource($this->workerLease)) {
+            $this->stopWorker();
+        }
+
+        $this->app->useStoragePath($this->storage);
+
+        (new Filesystem)->deleteDirectory($this->directory);
+
+        parent::tearDown();
+    }
+
+    /**
+     * @param list<string|null> $responses
      */
     private function mockReleaseIndex(array $responses): void
     {
-        $handler = new MockHandler();
+        $handler = new MockHandler;
 
         foreach ($responses as $index) {
             $response = $index === null
@@ -776,7 +777,7 @@ final class OperationRecoveryTest extends TestCase
         $client = new Client(['handler' => $handler]);
         $this->app->instance(
             ReleaseProvider::class,
-            new ReleaseProvider(new Filesystem(), $client),
+            new ReleaseProvider(new Filesystem, $client),
         );
     }
 
@@ -785,7 +786,7 @@ final class OperationRecoveryTest extends TestCase
      */
     private function admin(): void
     {
-        $user = new User();
+        $user = new User;
         $user->id = 'operation-admin';
         $user->rating = Rating::SUPER;
         $this->actingAs($user);
@@ -937,11 +938,11 @@ final class OperationRecoveryTest extends TestCase
     }
 
     /**
-     * @param  class-string<\Illuminate\Console\Command>  $class
+     * @param class-string<\Illuminate\Console\Command> $class
      */
     private function command(string $class): CommandTester
     {
-        $command = new $class();
+        $command = new $class;
         $command->setLaravel($this->app);
 
         return new CommandTester($command);

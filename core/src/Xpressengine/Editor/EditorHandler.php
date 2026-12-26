@@ -81,7 +81,7 @@ class EditorHandler
     public function setInstance(string $instanceId, ?string $editorId): void
     {
         if ($editorId !== null && ! $this->editorComponentStore->findEditorClass($editorId)) {
-            throw new EditorNotFoundException();
+            throw new EditorNotFoundException;
         }
 
         $this->editorConfigStore->persistSelectedEditorId(
@@ -110,7 +110,7 @@ class EditorHandler
         string $instanceId,
         array|false $args,
         ?string $targetId = null,
-        ?string $coverId = null
+        ?string $coverId = null,
     ): string {
         $editorId = $this->getEditorId($instanceId) ?: $this->getDefaultEditorId();
 

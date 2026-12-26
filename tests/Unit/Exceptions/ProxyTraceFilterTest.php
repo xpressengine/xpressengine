@@ -66,7 +66,7 @@ final class ProxyTraceFilterTest extends TestCase
             ],
         );
 
-        (new ProxyTraceFilter())->filter($exception);
+        (new ProxyTraceFilter)->filter($exception);
 
         self::assertSame(
             [
@@ -107,7 +107,7 @@ final class ProxyTraceFilterTest extends TestCase
             ],
         );
 
-        (new ProxyTraceFilter())->filter($exception);
+        (new ProxyTraceFilter)->filter($exception);
 
         self::assertSame($cause, $exception->getPrevious());
         self::assertSame([$publicFrame], $cause->getTrace());

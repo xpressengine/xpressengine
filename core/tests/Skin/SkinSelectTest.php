@@ -38,7 +38,7 @@ final class SkinSelectTest extends TestCase
     {
         $select = new CoreSkinSelect(
             $this->makeSkinHandler(),
-            new SkinEntityFactory(new SkinFactory(new Container())),
+            new SkinEntityFactory(new SkinFactory(new Container)),
             [
                 'target' => 'board',
                 'name' => 'skin.select',
@@ -62,7 +62,7 @@ final class SkinSelectTest extends TestCase
     {
         $select = new CoreSkinSelect(
             $this->makeSkinHandler(),
-            new SkinEntityFactory(new SkinFactory(new Container())),
+            new SkinEntityFactory(new SkinFactory(new Container)),
             [
                 'target' => 'board',
                 'selected' => [

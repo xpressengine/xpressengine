@@ -114,7 +114,7 @@ final class ReleaseProvider
             $releaseVersionsUrl = self::RELEASE_BASE_URL.'/versions.txt';
             $releaseVersionsResponse = $this->httpClient()->request(
                 method: 'GET',
-                uri: $releaseVersionsUrl
+                uri: $releaseVersionsUrl,
             );
 
             if ($releaseVersionsResponse->getStatusCode() !== 200) {
@@ -125,7 +125,7 @@ final class ReleaseProvider
 
             foreach (preg_split(
                 '/\r\n?|\n/',
-                $releaseVersionsResponse->getBody()->getContents()
+                $releaseVersionsResponse->getBody()->getContents(),
             ) as $releaseVersionLine) {
                 $normalizedVersion = basename(trim($releaseVersionLine), suffix: '.zip');
 
@@ -170,7 +170,7 @@ final class ReleaseProvider
             && ! $this->filesystem->makeDirectory(
                 $downloadDirectory,
                 self::DOWNLOAD_DIRECTORY_PERMISSION,
-                true
+                true,
             )
             && ! $this->filesystem->isDirectory($downloadDirectory)
         ) {

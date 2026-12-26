@@ -62,7 +62,7 @@ final class UIObjectBladeTest extends TestCase
         $resolved = new ReflectionProperty(Facade::class, 'resolvedInstance');
         $previousResolved = $resolved->getValue();
         $directory = sys_get_temp_dir().'/xe-uio-'.bin2hex(random_bytes(8));
-        $files = new Filesystem();
+        $files = new Filesystem;
         $files->makeDirectory($directory, 0755, true);
 
         try {
@@ -100,7 +100,7 @@ final class UIObjectBladeTest extends TestCase
 
             $app->instance(UIObjectHandler::class, $handler);
 
-            $bridge = new UIObjectBladeBridge();
+            $bridge = new UIObjectBladeBridge;
             $bridge->registerAlias('formButton');
             $events->subscribe($bridge);
 

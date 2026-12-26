@@ -89,7 +89,8 @@ final class JsonPresenterTest extends TestCase
                     ],
                     'owner' => (object) ['id' => 5],
                 ],
-                new class () implements Arrayable {
+                new class implements Arrayable
+                {
                     public function toArray(): array
                     {
                         return [

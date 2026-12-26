@@ -139,7 +139,7 @@ final class RenderSettingsSkinActionTest extends TestCase
     {
         parent::setUp();
 
-        $container = new \Illuminate\Container\Container();
+        $container = new \Illuminate\Container\Container;
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
             new \Xpressengine\AppConfig\Stores\DebugConfigStore(new \Illuminate\Config\Repository([
@@ -191,11 +191,11 @@ final class RenderSettingsSkinActionTest extends TestCase
         return new RenderSettingsSkinAction(
             new SkinComponentStore($pluginRegister),
             new SkinInstanceStore($configStore),
-            new SkinEntityFactory(new SkinFactory(new Container())),
+            new SkinEntityFactory(new SkinFactory(new Container)),
             new SkinErrorResponseAction(
                 $exceptions ?? Mockery::mock(ExceptionHandler::class),
                 $viewFactory ?? Mockery::mock(ViewFactory::class),
-                new SkinErrorDisplayRatingStore(new RegisterContainer()),
+                new SkinErrorDisplayRatingStore(new RegisterContainer),
             ),
             $guard ?? Mockery::mock(Guard::class),
         );

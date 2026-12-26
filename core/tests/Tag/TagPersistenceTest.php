@@ -341,7 +341,7 @@ final class TagPersistenceTest extends TestCase
 
     public function test_jamo_prefix_matches_final_consonant_tag(): void
     {
-        $decomposer = new SimpleDecomposer();
+        $decomposer = new SimpleDecomposer;
 
         $this->database->table('tags')->insert([
             [
@@ -362,7 +362,7 @@ final class TagPersistenceTest extends TestCase
         $this->previousContainer = Container::getInstance();
         $this->previousFacadeApplication = Facade::getFacadeApplication();
 
-        $app = new Container();
+        $app = new Container;
         Container::setInstance($app);
         Facade::setFacadeApplication($app);
         Facade::clearResolvedInstances();
@@ -410,7 +410,8 @@ final class TagPersistenceTest extends TestCase
             Mockery::mock(ProxyManager::class),
         );
 
-        $this->fetch = new readonly class () extends FetchTagsAction {
+        $this->fetch = new readonly class extends FetchTagsAction
+        {
             public function query(): TagBuilder
             {
                 return TagPersistenceTestTag::query();
@@ -418,12 +419,12 @@ final class TagPersistenceTest extends TestCase
         };
 
         $sync = new SyncTaggablesAction($this->fetch);
-        $decomposer = new SimpleDecomposer();
-        $normalizer = new TagWordNormalizer();
+        $decomposer = new SimpleDecomposer;
+        $normalizer = new TagWordNormalizer;
         $this->handler = new TagHandler(
             new ManageTagAction($this->fetch, $sync, $decomposer, $normalizer),
             $this->fetch,
-            new FetchTaggablesAction(),
+            new FetchTaggablesAction,
             $sync,
             $decomposer,
             $normalizer,

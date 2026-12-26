@@ -38,7 +38,8 @@ final class RequestTest extends TestCase
 {
     public function test_locale_requires_a_full_segment(): void
     {
-        $request = new class () extends Request {
+        $request = new class extends Request
+        {
             public function getLocale(): string
             {
                 return 'en';
@@ -64,12 +65,12 @@ final class RequestTest extends TestCase
     public function test_validation_keeps_input_and_named_error_bag(): void
     {
         $original = Container::getInstance();
-        $container = new Container();
+        $container = new Container;
         $container->instance(
             ValidationFactory::class,
             new Factory(
                 new Translator(
-                    new ArrayLoader(),
+                    new ArrayLoader,
                     'en',
                 ),
                 $container,

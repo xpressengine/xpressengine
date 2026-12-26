@@ -216,7 +216,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $frontend->shouldReceive('js->appendTo->load');
         $this->app->instance(FrontendHandler::class, $frontend);
 
-        (new CaptchaSettingsController())->update($this->settingsRequest([
+        (new CaptchaSettingsController)->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
                 'google' => [
@@ -272,7 +272,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        $controller = new CaptchaSettingsController();
+        $controller = new CaptchaSettingsController;
         $controller->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
@@ -343,13 +343,13 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        $controller = new CaptchaSettingsController();
+        $controller = new CaptchaSettingsController;
         $html = $controller->edit($this->settings)->render();
 
         self::assertStringContainsString('name="apis[custom][account]"', $html);
         self::assertStringContainsString('value="stored-account"', $html);
 
-        $document = new DOMDocument();
+        $document = new DOMDocument;
         $document->loadHTML($html);
         /** @var DOMNodeList<DOMElement> $secretFields */
         $secretFields = (new DOMXPath($document))->query(
@@ -455,7 +455,7 @@ final class CaptchaSettingsControllerTest extends TestCase
             ],
         ] as $apis) {
             try {
-                (new CaptchaSettingsController())->update($this->settingsRequest([
+                (new CaptchaSettingsController)->update($this->settingsRequest([
                     'driver' => 'custom',
                     'apis' => $apis,
                 ]), $this->settings);
@@ -467,17 +467,6 @@ final class CaptchaSettingsControllerTest extends TestCase
 
             self::assertSame($before, $configs->get('captcha')->getPureAll());
         }
-    }
-
-    private function settingsRequest(array $input): UpdateCaptchaSettingsRequest
-    {
-        $request = UpdateCaptchaSettingsRequest::createFrom(Request::create('/settings/captcha', 'POST', $input));
-        $request
-            ->setContainer($this->app)
-            ->setRedirector($this->app->make('redirect'))
-            ->validateResolved();
-
-        return $request;
     }
 
     protected function setUp(): void
@@ -520,9 +509,9 @@ final class CaptchaSettingsControllerTest extends TestCase
             ],
         ]));
 
-        $this->app->instance('files', new Filesystem());
+        $this->app->instance('files', new Filesystem);
 
-        $translator = new Translator(new ArrayLoader(), 'en');
+        $translator = new Translator(new ArrayLoader, 'en');
         $this->app->instance(TranslationTranslator::class, $translator);
         $this->app->instance('validator', new Factory($translator, $this->app));
         $this->app->alias('validator', ValidationFactory::class);
@@ -595,5 +584,16 @@ final class CaptchaSettingsControllerTest extends TestCase
         Container::setInstance($this->previous);
 
         parent::tearDown();
+    }
+
+    private function settingsRequest(array $input): UpdateCaptchaSettingsRequest
+    {
+        $request = UpdateCaptchaSettingsRequest::createFrom(Request::create('/settings/captcha', 'POST', $input));
+        $request
+            ->setContainer($this->app)
+            ->setRedirector($this->app->make('redirect'))
+            ->validateResolved();
+
+        return $request;
     }
 }

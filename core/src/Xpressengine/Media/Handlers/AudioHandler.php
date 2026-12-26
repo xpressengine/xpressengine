@@ -83,7 +83,7 @@ class AudioHandler extends AbstractHandler
     public function make(File $file)
     {
         if ($this->isAvailable($file->mime) !== true) {
-            throw new NotAvailableException();
+            throw new NotAvailableException;
         }
 
         $audio = $this->makeModel($file);

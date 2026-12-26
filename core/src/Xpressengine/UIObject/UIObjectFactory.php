@@ -58,7 +58,7 @@ final readonly class UIObjectFactory
         $componentClass = $this->uiObjectComponentStore->get($resolvedId);
 
         if ($componentClass === null) {
-            throw new UIObjectNotFoundException();
+            throw new UIObjectNotFoundException;
         }
 
         return $this->makeFromComponentClass(

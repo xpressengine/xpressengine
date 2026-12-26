@@ -77,7 +77,7 @@ final class FilesystemHandlerTest extends TestCase
     public function test_local_read_distinguishes_bytes_from_failure(bool $throw): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container());
+        $manager = new FilesystemManager(new Container);
         $manager->set('local', $manager->createLocalDriver([
             'root' => $root,
             'throw' => $throw,
@@ -133,7 +133,7 @@ final class FilesystemHandlerTest extends TestCase
                 }
             }
         } finally {
-            (new Filesystem())->deleteDirectory($root);
+            (new Filesystem)->deleteDirectory($root);
         }
     }
 
@@ -153,7 +153,7 @@ final class FilesystemHandlerTest extends TestCase
     public function test_only_new_public_folders_allow_traversal(): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container());
+        $manager = new FilesystemManager(new Container);
         $previous = Container::getInstance();
         $app = new \Illuminate\Foundation\Application($root);
         $app->useStoragePath($root);
@@ -239,7 +239,7 @@ final class FilesystemHandlerTest extends TestCase
 
             Container::setInstance($previous);
 
-            (new Filesystem())->deleteDirectory(dirname($root));
+            (new Filesystem)->deleteDirectory(dirname($root));
         }
     }
 

@@ -35,9 +35,10 @@ final class ExceptionCompatibilityTest extends TestCase
     {
         $cause = new RuntimeException('offline');
 
-        $error = new class ([
+        $error = new class([
             'plugin' => 'news',
-        ], 503, $cause, ['Retry-After' => '30'], 42) extends HttpXpressengineException {
+        ], 503, $cause, ['Retry-After' => '30'], 42) extends HttpXpressengineException
+        {
             protected $message = 'Unavailable: :plugin';
         };
 

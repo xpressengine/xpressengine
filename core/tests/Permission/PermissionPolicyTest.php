@@ -73,7 +73,7 @@ final class PermissionPolicyTest extends TestCase
         $user->method('getGroups')
             ->willReturn(collect([(object) ['id' => 'editors']]));
 
-        $container = new Container();
+        $container = new Container;
         $container->instance(PermissionRepository::class, $repository);
         $container->instance(
             VirtualGroupRepositoryInterface::class,

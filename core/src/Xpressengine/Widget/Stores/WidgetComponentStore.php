@@ -120,7 +120,7 @@ final readonly class WidgetComponentStore
         $collapsedComponentId = preg_replace(
             '/\/+/',
             '/',
-            $normalizedComponentId
+            $normalizedComponentId,
         ) ?? $normalizedComponentId;
 
         return rtrim($collapsedComponentId, '/');

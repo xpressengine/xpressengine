@@ -300,7 +300,7 @@ class Presenter
         array $data = [],
         array $mergeData = [],
         bool $html = true,
-        bool $api = false
+        bool $api = false,
     ): Presentable {
         $this->setUse($html, $api);
 

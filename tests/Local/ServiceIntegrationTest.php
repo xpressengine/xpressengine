@@ -218,7 +218,7 @@ final class ServiceIntegrationTest extends TestCase
         self::assertSame('127.0.0.1', $transport->getStream()->getHost());
         self::assertSame(self::$settings['smtp_port'], $transport->getStream()->getPort());
 
-        $message = (new Email())
+        $message = (new Email)
             ->from('local-sender@example.test')
             ->to('local-recipient@example.test')
             ->subject('Must not be delivered')
@@ -361,7 +361,8 @@ final class ServiceIntegrationTest extends TestCase
             ['g-recaptcha-response' => $token],
         );
 
-        $transport = new readonly class (self::$settings['captcha_url'].'/google') implements RequestMethod {
+        $transport = new readonly class(self::$settings['captcha_url'].'/google') implements RequestMethod
+        {
             public function __construct(private string $endpoint)
             {
             }

@@ -54,7 +54,7 @@ namespace Xpressengine\Tests\Frontend {
         {
             TagStub::$initCount = 0;
 
-            $frontend = new FrontendHandler();
+            $frontend = new FrontendHandler;
             $frontend->addTag('js', TagStub::class);
 
             self::assertSame(1, TagStub::$initCount);

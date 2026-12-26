@@ -49,12 +49,12 @@ class Tag extends DynamicModel
     /** @use HasBuilder<TagBuilder> */
     use HasBuilder;
 
-    protected static string $builder = TagBuilder::class;
-
     /**
      * 태그와 대상 엔티티를 연결하는 pivot 테이블 이름을 상수로 고정한다.
      */
     private const string TAGGABLE_TABLE = 'taggables';
+
+    protected static string $builder = TagBuilder::class;
 
     /**
      * 태그 원본 행을 저장하는 기본 테이블을 고정한다.
@@ -86,7 +86,7 @@ class Tag extends DynamicModel
      */
     public static function taggablesQuery(): Builder
     {
-        $model = new self();
+        $model = new self;
         $taggablesTable = $model->getTaggablesTable();
 
         return $model->getConnection()->table(

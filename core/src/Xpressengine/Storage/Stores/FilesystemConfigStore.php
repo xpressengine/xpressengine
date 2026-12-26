@@ -124,6 +124,40 @@ final readonly class FilesystemConfigStore
     }
 
     /**
+     * 기본 MIME filter 유형을 반환한다.
+     */
+    public function defaultMimeFilter(): string
+    {
+        $filter = $this->filesystems()['filter'] ?? 'none';
+
+        return is_string($filter) ? $filter : 'none';
+    }
+
+    /**
+     * 분산 저장 설정이 켜져 있는지 확인한다.
+     */
+    public function isDivisionEnabled(): bool
+    {
+        return ($this->filesystems()['division']['enable'] ?? false) === true;
+    }
+
+    /**
+     * 분산 저장에 사용할 disk 목록을 반환한다.
+     *
+     * @return list<string>
+     */
+    public function divisionDisks(): array
+    {
+        $disks = $this->filesystems()['division']['disks'] ?? [];
+
+        if (! is_array($disks)) {
+            return [];
+        }
+
+        return array_values(array_filter($disks, 'is_string'));
+    }
+
+    /**
      * 기존 설정에는 기본 차단 목록을 적용하고, 사용자 규칙은 기본 규칙에 추가한다.
      * 빈 배열은 유효한 규칙이 없다는 뜻이므로 MimeFilter에서 모든 업로드를 거부한다.
      *
@@ -220,39 +254,5 @@ final readonly class FilesystemConfigStore
         }
 
         return [];
-    }
-
-    /**
-     * 기본 MIME filter 유형을 반환한다.
-     */
-    public function defaultMimeFilter(): string
-    {
-        $filter = $this->filesystems()['filter'] ?? 'none';
-
-        return is_string($filter) ? $filter : 'none';
-    }
-
-    /**
-     * 분산 저장 설정이 켜져 있는지 확인한다.
-     */
-    public function isDivisionEnabled(): bool
-    {
-        return ($this->filesystems()['division']['enable'] ?? false) === true;
-    }
-
-    /**
-     * 분산 저장에 사용할 disk 목록을 반환한다.
-     *
-     * @return list<string>
-     */
-    public function divisionDisks(): array
-    {
-        $disks = $this->filesystems()['division']['disks'] ?? [];
-
-        if (! is_array($disks)) {
-            return [];
-        }
-
-        return array_values(array_filter($disks, 'is_string'));
     }
 }

@@ -58,13 +58,13 @@ class EventListener
             'xe.menu.menuitem.created',
             function ($item) {
                 $this->menuItemCreated($item);
-            }
+            },
         );
         $dispatcher->listen(
             'xe.menu.menuitem.deleted',
             function ($item) {
                 $this->menuItemDeleted($item);
-            }
+            },
         );
     }
 

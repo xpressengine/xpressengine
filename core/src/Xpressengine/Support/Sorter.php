@@ -147,7 +147,7 @@ class Sorter
                         array_push($tails, $tail);
 
                         if (++$infiniteCount > $count) {
-                            throw new InfiniteRecursionException();
+                            throw new InfiniteRecursionException;
                         }
 
                         continue;

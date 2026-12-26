@@ -179,12 +179,13 @@ final class PluginGeneratorTest extends TestCase
             ->once()
             ->with(true);
 
-        $command = new class (
+        $command = new class(
             $this->files,
             new Operator($this->root.'/storage/operations.json'),
             $handler,
             Mockery::mock(PluginProvider::class),
-        ) extends ThemeMake {
+        ) extends ThemeMake
+        {
             public bool $failRefresh = false;
 
             protected function getThemeId(): string
@@ -262,7 +263,8 @@ final class PluginGeneratorTest extends TestCase
             '<?php namespace DummyNamespace; class DummyClass {}',
         );
 
-        $command = new class ($this->files, $this->context) extends PluginGeneratorMakeCommand {
+        $command = new class($this->files, $this->context) extends PluginGeneratorMakeCommand
+        {
             protected $signature = 'plugin:make:fixture {name}';
 
             protected function getStub(): string
@@ -463,8 +465,8 @@ final class PluginGeneratorTest extends TestCase
 
         $this->app['view']->addNamespace('fixture', $this->root.'/views');
         $class = $this->namespace.$directory.'\\Notice';
-        $consumer = new $class();
-        $message = $kind === 'notification' ? $consumer->toMail(new stdClass()) : $consumer;
+        $consumer = new $class;
+        $message = $kind === 'notification' ? $consumer->toMail(new stdClass) : $consumer;
 
         $rendered = $message->render();
 
@@ -589,8 +591,8 @@ final class PluginGeneratorTest extends TestCase
         $first = $this->namespace.'Mail\\Notice';
         $second = $otherNamespace.'Mail\\Notice';
 
-        $this->assertSame('fixture message', (new $first())->render());
-        $this->assertSame('other message', (new $second())->render());
+        $this->assertSame('fixture message', (new $first)->render());
+        $this->assertSame('other message', (new $second)->render());
     }
 
     public function test_mail_views_reject_symlinks_outside_plugin(): void
@@ -700,7 +702,7 @@ final class PluginGeneratorTest extends TestCase
 
         $this->app['view']->addNamespace('fixture', $this->root.'/views');
         $component = $this->namespace.'View\\Components\\StatusCard';
-        $view = (new $component())->render();
+        $view = (new $component)->render();
 
         $this->assertSame('fixture::components.status-card', $view->name());
         $this->assertStringContainsString('<div>', $view->render());
@@ -1001,7 +1003,7 @@ final class PluginGeneratorTest extends TestCase
     {
         parent::setUp();
 
-        $this->files = new Filesystem();
+        $this->files = new Filesystem;
         $this->root = sys_get_temp_dir().'/xe-generator-'.bin2hex(random_bytes(8));
         $this->namespace = 'Acme\\Generator'.(++self::$sequence).'\\';
 

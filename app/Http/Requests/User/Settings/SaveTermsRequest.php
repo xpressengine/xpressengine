@@ -53,15 +53,6 @@ final class SaveTermsRequest extends FormRequest
         return $this->input('is_require') === 'require';
     }
 
-    protected function prepareForValidation(): void
-    {
-        $id = $this->route('id');
-
-        if ($id !== null && ! ($this->term = app(TermsHandler::class)->find($id))) {
-            throw new HttpException(422, "undefined [#{$id}]");
-        }
-    }
-
     public function term(): mixed
     {
         return $this->term;
@@ -74,5 +65,14 @@ final class SaveTermsRequest extends FormRequest
                 'langRequired',
             ],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $id = $this->route('id');
+
+        if ($id !== null && ! ($this->term = app(TermsHandler::class)->find($id))) {
+            throw new HttpException(422, "undefined [#{$id}]");
+        }
     }
 }

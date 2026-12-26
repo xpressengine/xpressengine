@@ -218,7 +218,7 @@ class DocumentHandler
                     $doc->setTable(Document::TABLE_NAME);
                     $dirty = $doc->filter(
                         $doc->getDirty(),
-                        $connection->getSchema(Document::TABLE_NAME)
+                        $connection->getSchema(Document::TABLE_NAME),
                     );
                     $connection->table(Document::TABLE_NAME)->where('id', $doc->id)->update($dirty);
                 }
@@ -309,7 +309,7 @@ class DocumentHandler
         $document = $model->where('id', '=', $id)->first();
 
         if ($document == null) {
-            throw new DocumentNotFoundException();
+            throw new DocumentNotFoundException;
         }
 
         return $document;
@@ -322,7 +322,7 @@ class DocumentHandler
 
     protected function newModel()
     {
-        return new $this->model();
+        return new $this->model;
     }
 
     protected function newRevisionModel(array $attributes = [])

@@ -56,7 +56,7 @@ final class PluginManageControllerTest extends TestCase
 
     public function test_upload_failure_hides_workspace_path(): void
     {
-        $app = new Application();
+        $app = new Application;
         Facade::setFacadeApplication($app);
         XePresenter::swap(Mockery::mock()->shouldIgnoreMissing());
 
@@ -85,7 +85,7 @@ final class PluginManageControllerTest extends TestCase
 
         $request = UploadPluginRequest::create('/settings/plugins/upload', 'POST');
         $request->files->set('plugin', UploadedFile::fake()->create('plugin.zip'));
-        $factory = new Factory(new \Illuminate\Translation\Translator(new ArrayLoader(), 'en'));
+        $factory = new Factory(new \Illuminate\Translation\Translator(new ArrayLoader, 'en'));
         $request->setValidator($factory->make($request->validationData(), $request->rules()));
 
         $operator = new Operator(sys_get_temp_dir().'/xe-operation-'.bin2hex(random_bytes(8)));

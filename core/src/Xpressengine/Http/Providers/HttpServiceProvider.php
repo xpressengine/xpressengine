@@ -107,7 +107,7 @@ final class HttpServiceProvider extends ServiceProvider
     private function determineRequestLocale(
         Application $application,
         Request $request,
-        ConfigRepository $configRepository
+        ConfigRepository $configRepository,
     ): string {
         $localeSource = LocaleSource::fromConfig(
             $configRepository->get('xe.lang.locale_type'),
@@ -118,12 +118,12 @@ final class HttpServiceProvider extends ServiceProvider
             LocaleSource::Route => $this->determineLocaleFromRouteSegment(
                 $application,
                 $request,
-                $configRepository
+                $configRepository,
             ),
             LocaleSource::Domain => $this->determineLocaleFromDomain($request, $configRepository),
             LocaleSource::Input => $this->determineLocaleFromInputOrCookie(
                 $request,
-                $configRepository
+                $configRepository,
             ),
         };
     }
@@ -138,7 +138,7 @@ final class HttpServiceProvider extends ServiceProvider
     private function determineLocaleFromRouteSegment(
         Application $application,
         Request $request,
-        ConfigRepository $configRepository
+        ConfigRepository $configRepository,
     ): string {
         $localeFromSegment = $request->rawSegment(
             self::LOCALE_SEGMENT_INDEX,

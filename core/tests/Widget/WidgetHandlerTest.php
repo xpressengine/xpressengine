@@ -178,7 +178,8 @@ namespace Xpressengine\Tests\Widget {
 
         public function test_disabled_skin_does_not_break_other_widgets(): void
         {
-            $widget = new class () extends FakeWidget {
+            $widget = new class extends FakeWidget
+            {
                 public function render()
                 {
                     return $this->renderSkin([]);
@@ -202,7 +203,7 @@ namespace Xpressengine\Tests\Widget {
             $this->reporter->shouldNotReceive('report');
 
             $previous = Container::getInstance();
-            $container = new Container();
+            $container = new Container;
             $container->instance(SkinHandler::class, $skins);
             Container::setInstance($container);
 
@@ -338,7 +339,8 @@ namespace Xpressengine\Tests\Widget {
 
         public function test_reports_type_errors_and_keeps_rendering(): void
         {
-            $broken = new class () extends FakeWidget {
+            $broken = new class extends FakeWidget
+            {
                 public function render()
                 {
                     throw new TypeError('broken widget');
@@ -427,7 +429,8 @@ namespace Xpressengine\Tests\Widget {
 
         public function test_serialization_failure_is_reported_once(): void
         {
-            $widget = new class () extends FakeWidget {
+            $widget = new class extends FakeWidget
+            {
                 public function resolveSetting(array $inputs = []): array
                 {
                     throw new TypeError('invalid settings');
@@ -477,17 +480,17 @@ namespace Xpressengine\Tests\Widget {
         {
             $factory = new WidgetFactory(
                 new WidgetComponentStore($this->register),
-                new Container(),
+                new Container,
             );
 
-            $serializer = new WidgetXmlSerializer();
+            $serializer = new WidgetXmlSerializer;
 
             return new WidgetHandler(
                 $factory,
                 new RenderWidgetAction($factory),
                 new SerializeWidgetCodeAction($factory, $serializer),
                 new WidgetErrorResponseAction($this->reporter, $this
-                    ->factory, new WidgetErrorDisplayRatingStore(new Registry())),
+                    ->factory, new WidgetErrorDisplayRatingStore(new Registry)),
                 $serializer,
                 $this->guard,
             );

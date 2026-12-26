@@ -63,7 +63,7 @@ final class WidgetBoxObserverTest extends TestCase
             ],
         ];
 
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
 
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
@@ -89,7 +89,7 @@ final class WidgetBoxObserverTest extends TestCase
             ],
         );
 
-        (new PresenterContainerPolicyObserver())->saving($widgetBox);
+        (new PresenterContainerPolicyObserver)->saving($widgetBox);
 
         self::assertSame(
             [
@@ -132,7 +132,7 @@ final class WidgetBoxObserverTest extends TestCase
             ],
         ];
 
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
 
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
@@ -159,7 +159,7 @@ final class WidgetBoxObserverTest extends TestCase
             ],
         );
 
-        (new PresenterContainerPolicyObserver())->saving($widgetBox);
+        (new PresenterContainerPolicyObserver)->saving($widgetBox);
 
         self::assertSame(
             [
@@ -174,7 +174,7 @@ final class WidgetBoxObserverTest extends TestCase
 
     public function test_widget_history_uses_original_json(): void
     {
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
 
         $widgetBox->setRawAttributes(
             [
@@ -186,7 +186,7 @@ final class WidgetBoxObserverTest extends TestCase
             true,
         );
 
-        $observer = new WidgetBoxHistoryObserver();
+        $observer = new WidgetBoxHistoryObserver;
         $reflection = new ReflectionMethod($observer, 'getHistoryStoredData');
 
         $storedData = $reflection->invoke($observer, $widgetBox);
@@ -223,7 +223,7 @@ final class WidgetBoxObserverTest extends TestCase
             ],
         ];
 
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, [$legacyRows]);
 
         $widgetBox->setAttribute(
@@ -258,7 +258,7 @@ final class WidgetBoxObserverTest extends TestCase
 
     public function test_non_container_flattens_containers_to_rows(): void
     {
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
 
         $widgetBox->setAttribute(
             WidgetBoxField::CONTENT,
@@ -306,7 +306,7 @@ final class WidgetBoxObserverTest extends TestCase
 
     public function test_widget_box_returns_normalized_site_key(): void
     {
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::SITE_KEY, ' site ');
 
         self::assertSame('site', $widgetBox->getSiteKey());
@@ -341,7 +341,7 @@ final class WidgetBoxObserverTest extends TestCase
             ->andReturn($query);
         DB::swap($database);
 
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::ID, 'box');
         $widgetBox->setAttribute(WidgetBoxField::SITE_KEY, 'site');
 
@@ -356,7 +356,7 @@ final class WidgetBoxObserverTest extends TestCase
         WidgetBox::setConnectionResolver($resolver);
 
         try {
-            (new WidgetBoxHistoryObserver())->deleted($widgetBox);
+            (new WidgetBoxHistoryObserver)->deleted($widgetBox);
         } finally {
             if ($previous === null) {
                 WidgetBox::unsetConnectionResolver();
@@ -372,7 +372,7 @@ final class WidgetBoxObserverTest extends TestCase
     {
         parent::setUp();
 
-        $container = new Container();
+        $container = new Container;
         $container->instance('app', $container);
         $container->instance('db', Mockery::mock());
         $container->instance('db.schema', Mockery::mock());

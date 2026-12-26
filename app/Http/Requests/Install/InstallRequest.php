@@ -98,6 +98,14 @@ final class InstallRequest extends InstallationRequest
         ] + self::DATABASE_RULES;
     }
 
+    // 설치 중 세션 키가 바뀌므로 입력값을 세션에 저장하지 않는다.
+    public function failureResponse(string $message, int $status): Response
+    {
+        $message = json_encode($message, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return response("<script>alert({$message}); history.back();</script>", $status);
+    }
+
     protected function failedAuthorization(): never
     {
         throw new HttpResponseException(
@@ -114,13 +122,5 @@ final class InstallRequest extends InstallationRequest
             $validator->errors()->first(),
             Response::HTTP_UNPROCESSABLE_ENTITY,
         ));
-    }
-
-    // 설치 중 세션 키가 바뀌므로 입력값을 세션에 저장하지 않는다.
-    public function failureResponse(string $message, int $status): Response
-    {
-        $message = json_encode($message, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
-
-        return response("<script>alert({$message}); history.back();</script>", $status);
     }
 }

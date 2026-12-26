@@ -130,7 +130,7 @@ final class UIObjectFactoryTest extends TestCase
         return new UIObjectFactory(
             new UIObjectAliasStore($aliases),
             new UIObjectComponentStore($pluginRegister ?? $this->pluginRegister()),
-            new Container(),
+            new Container,
         );
     }
 

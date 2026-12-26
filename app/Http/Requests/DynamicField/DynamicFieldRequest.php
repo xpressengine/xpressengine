@@ -35,6 +35,12 @@ abstract class DynamicFieldRequest extends FormRequest
         return $this->input('databaseName');
     }
 
+    public function settings(): array
+    {
+        // 플러그인별 설정과 다국어 입력은 기본 규칙에 없는 필드도 필요하다.
+        return $this->validated() + $this->except('databaseName');
+    }
+
     protected function passedValidation(): void
     {
         $dynamicFieldHandler = app(
@@ -60,11 +66,5 @@ abstract class DynamicFieldRequest extends FormRequest
                 $skin->getSettingsRules(),
             ),
         )->validate();
-    }
-
-    public function settings(): array
-    {
-        // 플러그인별 설정과 다국어 입력은 기본 규칙에 없는 필드도 필요하다.
-        return $this->validated() + $this->except('databaseName');
     }
 }

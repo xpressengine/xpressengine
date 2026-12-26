@@ -53,7 +53,8 @@ class PluginProvider
      */
     public function __construct(
         $url,
-        #[SensitiveParameter] ?array $auth = null
+        #[SensitiveParameter]
+        ?array $auth = null,
     ) {
         $this->url = $url;
         $this->auth = $auth;
@@ -249,7 +250,7 @@ class PluginProvider
     {
         $url = $this->url.'/'.trim($url, '/');
 
-        $client = new Client();
+        $client = new Client;
 
         $options = [
             'headers' => [

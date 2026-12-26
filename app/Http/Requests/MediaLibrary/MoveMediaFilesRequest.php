@@ -48,7 +48,7 @@ final class MoveMediaFilesRequest extends MediaAdminRequest
             'folder_id' => $this->input('folder_id'),
             'file_ids' => Arr::flatten(Arr::wrap($this->input(
                 'file_id',
-                $this->input('file_ids')
+                $this->input('file_ids'),
             ))),
         ];
     }

@@ -58,7 +58,7 @@ class RegisterTokenRepository
             'id' => $id,
             'guard' => $guard,
             'data' => serialize($data),
-            'created_at' => new Carbon(),
+            'created_at' => new Carbon,
         ];
         $this->getTable()->insert($payload);
 
@@ -110,9 +110,10 @@ class RegisterTokenRepository
     }
 
     protected function resolveToken(
-        #[SensitiveParameter] $id,
+        #[SensitiveParameter]
+        $id,
         $guard,
-        $data
+        $data,
     ) {
         $token = new Fluent($data);
         $token->id = $id;

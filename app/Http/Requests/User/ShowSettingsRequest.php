@@ -38,7 +38,7 @@ final class ShowSettingsRequest extends FormRequest
         $this->sections = UserHandler::getSettingsSections();
 
         if (! isset($this->sections[$this->route('section', 'settings')])) {
-            throw new NotFoundHttpException();
+            throw new NotFoundHttpException;
         }
     }
 }

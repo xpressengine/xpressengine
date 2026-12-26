@@ -303,7 +303,7 @@ final class MenuController extends Controller
             $this->permissionRegisterArray(
                 $request->validated(),
                 $menu->getKey(),
-                MenuPermissionRequest::ABILITIES
+                MenuPermissionRequest::ABILITIES,
             );
         } catch (Exception $e) {
             XeDB::rollback();
@@ -454,17 +454,17 @@ final class MenuController extends Controller
                 $this->getItemImageKeyName('menuImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'menuImage'
+                    'menuImage',
                 ),
                 $this->getItemImageKeyName('basicImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'basicImage'
+                    'basicImage',
                 ),
                 $this->getItemImageKeyName('hoverImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'hoverImage'
+                    'hoverImage',
                 ),
                 $this->getItemImageKeyName('selectedImage') => $this->registerItemImage(
                     $request,
@@ -474,12 +474,12 @@ final class MenuController extends Controller
                 $this->getItemImageKeyName('mBasicImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'mBasicImage'
+                    'mBasicImage',
                 ),
                 $this->getItemImageKeyName('mHoverImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'mHoverImage'
+                    'mHoverImage',
                 ),
                 $this->getItemImageKeyName('mSelectedImage') => $this->registerItemImage(
                     $request,
@@ -642,17 +642,17 @@ final class MenuController extends Controller
                 $this->getItemImageKeyName('menuImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'menuImage'
+                    'menuImage',
                 ),
                 $this->getItemImageKeyName('basicImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'basicImage'
+                    'basicImage',
                 ),
                 $this->getItemImageKeyName('hoverImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'hoverImage'
+                    'hoverImage',
                 ),
                 $this->getItemImageKeyName('selectedImage') => $this->registerItemImage(
                     $request,
@@ -662,12 +662,12 @@ final class MenuController extends Controller
                 $this->getItemImageKeyName('mBasicImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'mBasicImage'
+                    'mBasicImage',
                 ),
                 $this->getItemImageKeyName('mHoverImage') => $this->registerItemImage(
                     $request,
                     $item,
-                    'mHoverImage'
+                    'mHoverImage',
                 ),
                 $this->getItemImageKeyName('mSelectedImage') => $this->registerItemImage(
                     $request,
@@ -926,7 +926,7 @@ final class MenuController extends Controller
         $item = XeMenu::items()->query()->where('activated', true)->find($itemId);
 
         if ($item === null) {
-            throw (new ModelNotFoundException())->setModel(MenuItem::class);
+            throw (new ModelNotFoundException)->setModel(MenuItem::class);
         }
 
         XeSite::setHomeInstanceId($itemId);
@@ -1010,7 +1010,7 @@ final class MenuController extends Controller
         if (! is_string($fileId) || ! in_array(
             $fileId,
             SaveMenuItemRequest::pendingItemImageIds($request),
-            true
+            true,
         )) {
             return null;
         }

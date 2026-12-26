@@ -132,7 +132,7 @@ class ProxyManager
         $proxy = $this->container->get(self::REGISTER_KEY, $name);
 
         if ($proxy == null) {
-            throw new NotExistsProxyException();
+            throw new NotExistsProxyException;
         }
 
         return $proxy;

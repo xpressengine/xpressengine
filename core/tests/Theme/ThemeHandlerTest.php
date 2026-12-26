@@ -258,7 +258,7 @@ final class ThemeHandlerTest extends TestCase
     public function test_plain_laravel_request_defaults_to_desktop(): void
     {
         $previous = Container::getInstance();
-        $container = new Container();
+        $container = new Container;
         $container->instance('request', \Illuminate\Http\Request::create('/'));
         Container::setInstance($container);
 
@@ -439,7 +439,8 @@ final class ThemeHandlerTest extends TestCase
 
     public function test_isolated_config_saves_refresh_selection(): void
     {
-        $component = new class () extends AbstractTheme {
+        $component = new class extends AbstractTheme
+        {
             public function render()
             {
                 return $this->config->get('label');
@@ -528,17 +529,17 @@ final class ThemeHandlerTest extends TestCase
         $site = new SiteThemeConfigStore($config);
         $cache = new ThemeEntityCacheStore(sys_get_temp_dir());
         $selection = new ThemeSelectionStore($blankTheme);
-        $factory = new ThemeEntityFactory(new ThemeFactory(new Container()));
+        $factory = new ThemeEntityFactory(new ThemeFactory(new Container));
         $resolve = new ResolveThemeAction($components, $instances, $cache, $factory);
         $mobile = new MobileDetector(
-            new MobileDetect(),
+            new MobileDetect,
             new MobileModeCookieStore(Mockery::mock(QueueingFactory::class)),
         );
 
         $errors = new ThemeErrorResponseAction(
             Mockery::mock(ExceptionHandler::class),
             $view,
-            new ThemeErrorDisplayRatingStore(new RegisterContainer()),
+            new ThemeErrorDisplayRatingStore(new RegisterContainer),
         );
 
         return new ThemeHandler(

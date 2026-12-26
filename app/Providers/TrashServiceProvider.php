@@ -60,7 +60,7 @@ final class TrashServiceProvider extends ServiceProvider
             TrashManager::class,
             function ($app) {
                 return $this->createTrashManager($app);
-            }
+            },
         );
 
         $this->app->alias(

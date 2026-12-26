@@ -33,7 +33,7 @@ final class PermissionSupportTest extends TestCase
 {
     public function test_parses_ability_prefixed_grant_inputs(): void
     {
-        $support = new PermissionSupportTestStub();
+        $support = new PermissionSupportTestStub;
 
         $grantData = $support->makeGrantDataForTest(
             [
@@ -76,7 +76,7 @@ final class PermissionSupportTest extends TestCase
 
     public function test_inherited_ability_yields_null_grant_data(): void
     {
-        $support = new PermissionSupportTestStub();
+        $support = new PermissionSupportTestStub;
 
         self::assertNull($support->makeGrantDataForTest(
             [

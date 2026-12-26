@@ -98,7 +98,7 @@ final class HtmlWidgetTest extends TestCase
 
         $this->assertSanitizedWidget($code);
 
-        $admin = new User();
+        $admin = new User;
         $admin->rating = Rating::SUPER;
         $this->actingAs($admin);
 

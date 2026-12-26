@@ -92,7 +92,7 @@ final class MenuIdentifierTest extends ModelTestCase
     {
         parent::setUp();
 
-        (new MenuMigration())->install();
-        (new RoutingMigration())->install();
+        (new MenuMigration)->install();
+        (new RoutingMigration)->install();
     }
 }

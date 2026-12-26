@@ -58,14 +58,14 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $manager->shouldReceive('put')
             ->once()
             ->with('toggleMenu@target.0', [])
-            ->andReturn(new \Xpressengine\Config\ConfigEntity());
+            ->andReturn(new \Xpressengine\Config\ConfigEntity);
 
         $config->clearInstanceScopedActivation('target', '0');
 
         $manager->shouldReceive('getOrNew')
             ->once()
             ->with('toggleMenu@target.0')
-            ->andReturn(new \Xpressengine\Config\ConfigEntity());
+            ->andReturn(new \Xpressengine\Config\ConfigEntity);
 
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
@@ -80,7 +80,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         ] = $this->getMocks();
 
         $handler = new ToggleMenuHandler($config, $components, $factory);
-        $stored = new \Xpressengine\Config\ConfigEntity();
+        $stored = new \Xpressengine\Config\ConfigEntity;
 
         $manager->shouldReceive('put')
             ->once()
@@ -147,7 +147,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('make')
             ->times(2)
             ->with(ItemClass::class)
-            ->andReturn(new ItemClass());
+            ->andReturn(new ItemClass);
 
         $items = $instance->getItems('someType', 'someInstance');
 
@@ -190,7 +190,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('make')
             ->once()
             ->with(ItemClass::class)
-            ->andReturn(new ItemClass());
+            ->andReturn(new ItemClass);
 
         try {
             $instance->getItems('someType', 'someInstance');

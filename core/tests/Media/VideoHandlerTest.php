@@ -268,7 +268,7 @@ final class VideoHandlerTest extends TestCase
         return [
             m::mock('Xpressengine\Media\Repositories\VideoRepository'),
             m::mock('getID3'),
-            new TempFileFactory(new CreateTempFileAction(new Filesystem())),
+            new TempFileFactory(new CreateTempFileAction(new Filesystem)),
             m::mock('Xpressengine\Media\Extensions\ExtensionInterface'),
             10,
         ];

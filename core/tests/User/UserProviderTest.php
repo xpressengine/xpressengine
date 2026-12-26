@@ -160,7 +160,7 @@ final class UserProviderTest extends TestCase
             ->once()
             ->andReturn(true);
 
-        $container = new Container();
+        $container = new Container;
         $container->instance(UserHandler::class, $handler);
 
         $previous = Container::getInstance();

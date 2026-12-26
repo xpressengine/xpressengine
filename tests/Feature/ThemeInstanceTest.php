@@ -61,7 +61,7 @@ final class ThemeInstanceTest extends TestCase
             new Site(['site_key' => $siteKey]),
         );
 
-        (new ThemeMigration())->installed($siteKey);
+        (new ThemeMigration)->installed($siteKey);
 
         app(PluginRegister::class)->add(FirstThemeFixture::class);
 
@@ -167,7 +167,7 @@ final class ThemeInstanceTest extends TestCase
         $this->actingAs(User::firstOrFail());
 
         $instance = 'theme/test@files.0';
-        $config = new ConfigEntity();
+        $config = new ConfigEntity;
         $config->set('_configId', $instance);
 
         $payload = app(ThemeSettingFileAction::class)->resolveFileReferences(
@@ -191,7 +191,8 @@ final class ThemeInstanceTest extends TestCase
 
     public function test_schema_can_override_stored_settings(): void
     {
-        $theme = new class () extends GenericTheme {
+        $theme = new class extends GenericTheme
+        {
             protected static $id = 'theme/test@schema';
 
             protected static $info = [
@@ -223,7 +224,7 @@ final class ThemeInstanceTest extends TestCase
         $siteKey = 'theme-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
 
-        (new ThemeMigration())->installed($siteKey);
+        (new ThemeMigration)->installed($siteKey);
 
         $handler = app(ThemeHandler::class);
 
@@ -254,7 +255,8 @@ final class ThemeInstanceTest extends TestCase
     public function test_selector_lists_creation_and_unset_themes(): void
     {
         $configurable = new ThemeEntity(
-            new class () extends FirstThemeFixture {
+            new class extends FirstThemeFixture
+            {
                 protected static $id = 'theme/test@configurable';
 
                 public static function hasSetting()
@@ -265,13 +267,15 @@ final class ThemeInstanceTest extends TestCase
         );
 
         $plain = new ThemeEntity(
-            new class () extends PlainThemeFixture {
+            new class extends PlainThemeFixture
+            {
                 protected static $id = 'theme/test@plain';
             },
         );
 
         $blank = new ThemeEntity(
-            new class () extends PlainThemeFixture {
+            new class extends PlainThemeFixture
+            {
                 protected static $id = 'theme/test@blank';
             },
         );

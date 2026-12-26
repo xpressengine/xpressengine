@@ -42,39 +42,6 @@ trait HasTranslations
     /** @var list<string> */
     protected array $translatable = [];
 
-    #[Initialize]
-    protected function initializeTranslationAttributes(): void
-    {
-        if ($this->translatable === []) {
-            return;
-        }
-
-        $casts = [];
-        $appends = [];
-
-        foreach ($this->translatable as $field) {
-            $key = $field.self::LANG_KEY_SUFFIX;
-
-            if (isset($casts[$field]) || isset($casts[$key])) {
-                throw new LogicException("Conflicting translation attribute [{$field}].");
-            }
-
-            $casts[$field] = TranslationCast::class;
-            $casts[$key] = TranslationKeyCast::class.':'.$field;
-            $appends[] = $key;
-        }
-
-        // Laravel also initializes traits when restoring a serialized model.
-        foreach ($casts as $column => $cast) {
-            if (isset($this->casts[$column]) && $this->casts[$column] !== $cast) {
-                throw new LogicException("Conflicting cast for translatable attribute [{$column}].");
-            }
-        }
-
-        $this->mergeCasts($casts);
-        $this->mergeAppends($appends);
-    }
-
     public function isTranslatable(string $column): bool
     {
         if ($this->translatable === []) {
@@ -170,9 +137,42 @@ trait HasTranslations
 
             $this->setAttribute(
                 $field,
-                $translator->saveUserLines($key, $values, in_array($field, $multiline, true))
+                $translator->saveUserLines($key, $values, in_array($field, $multiline, true)),
             );
         }
+    }
+
+    #[Initialize]
+    protected function initializeTranslationAttributes(): void
+    {
+        if ($this->translatable === []) {
+            return;
+        }
+
+        $casts = [];
+        $appends = [];
+
+        foreach ($this->translatable as $field) {
+            $key = $field.self::LANG_KEY_SUFFIX;
+
+            if (isset($casts[$field]) || isset($casts[$key])) {
+                throw new LogicException("Conflicting translation attribute [{$field}].");
+            }
+
+            $casts[$field] = TranslationCast::class;
+            $casts[$key] = TranslationKeyCast::class.':'.$field;
+            $appends[] = $key;
+        }
+
+        // Laravel also initializes traits when restoring a serialized model.
+        foreach ($casts as $column => $cast) {
+            if (isset($this->casts[$column]) && $this->casts[$column] !== $cast) {
+                throw new LogicException("Conflicting cast for translatable attribute [{$column}].");
+            }
+        }
+
+        $this->mergeCasts($casts);
+        $this->mergeAppends($appends);
     }
 
     #[Override]

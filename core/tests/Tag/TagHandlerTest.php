@@ -40,7 +40,7 @@ final class TagHandlerTest extends TestCase
 {
     public function test_set_delegates_to_action(): void
     {
-        $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag()]);
+        $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
 
         [
             $action,
@@ -67,7 +67,7 @@ final class TagHandlerTest extends TestCase
 
     public function test_queries_store_with_decomposed_word(): void
     {
-        $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag()]);
+        $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
 
         [
             $action,
@@ -78,7 +78,8 @@ final class TagHandlerTest extends TestCase
             $normalizer,
         ] = $this->getDoubles(
             fetchTagsAction: new TagHandlerTestFetchTagsAction($expected),
-            decomposer: new class () implements Decomposer {
+            decomposer: new class implements Decomposer
+            {
                 public function execute(string $string): string
                 {
                     TestCase::assertSame('가', $string);
@@ -129,7 +130,7 @@ final class TagHandlerTest extends TestCase
 
     public function test_detach_uses_sync_taggables(): void
     {
-        $tags = [new \Xpressengine\Tag\Models\Tag()];
+        $tags = [new \Xpressengine\Tag\Models\Tag];
 
         [
             $action,
@@ -172,17 +173,18 @@ final class TagHandlerTest extends TestCase
         ?Decomposer $decomposer = null,
     ): array {
         return [
-            $manageTagAction ?? new TagHandlerTestManageTagAction(),
-            $fetchTagsAction ?? new TagHandlerTestFetchTagsAction(),
-            $fetchTaggablesAction ?? new TagHandlerTestFetchTaggablesAction(),
-            $syncTaggablesAction ?? new TagHandlerTestSyncTaggablesAction(),
-            $decomposer ?? new class () implements Decomposer {
+            $manageTagAction ?? new TagHandlerTestManageTagAction,
+            $fetchTagsAction ?? new TagHandlerTestFetchTagsAction,
+            $fetchTaggablesAction ?? new TagHandlerTestFetchTaggablesAction,
+            $syncTaggablesAction ?? new TagHandlerTestSyncTaggablesAction,
+            $decomposer ?? new class implements Decomposer
+            {
                 public function execute(string $string): string
                 {
                     return $string;
                 }
             },
-            new TagWordNormalizer(),
+            new TagWordNormalizer,
         ];
     }
 }
@@ -211,7 +213,7 @@ final readonly class TagHandlerTestManageTagAction extends ManageTagAction
         TestCase::assertSame(['laravel'], $normalizedWords);
         TestCase::assertNull($instanceId);
 
-        return $this->expected ?? new EloquentCollection();
+        return $this->expected ?? new EloquentCollection;
     }
 }
 
@@ -240,7 +242,7 @@ final readonly class TagHandlerTestFetchTagsAction extends FetchTagsAction
         TestCase::assertSame(10, $take);
         TestCase::assertSame('board', $instanceId);
 
-        return $this->expected ?? new EloquentCollection();
+        return $this->expected ?? new EloquentCollection;
     }
 }
 
@@ -264,7 +266,7 @@ final readonly class TagHandlerTestFetchTaggablesAction extends FetchTaggablesAc
     {
         TestCase::assertSame(7, $tagId);
 
-        return $this->expected ?? new BaseCollection();
+        return $this->expected ?? new BaseCollection;
     }
 }
 

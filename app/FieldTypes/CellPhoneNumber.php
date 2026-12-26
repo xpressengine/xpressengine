@@ -82,8 +82,8 @@ final class CellPhoneNumber extends AbstractType
      */
     public function getRules()
     {
-        if (static::$loaded === false) {
-            static::$loaded = true;
+        if (self::$loaded === false) {
+            self::$loaded = true;
             $this->registerValidator();
         }
 
@@ -111,7 +111,7 @@ final class CellPhoneNumber extends AbstractType
     {
         return View::make(
             'dynamicField/cellPhoneNumber/createType',
-            ['config' => $config]
+            ['config' => $config],
         )->render();
     }
 

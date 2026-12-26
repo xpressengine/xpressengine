@@ -49,52 +49,6 @@ final class CoreUpdateLockTest extends TestCase
     private $updateLock;
 
     /**
-     * 테스트마다 프로젝트와 저장 경로를 격리하고 복구 서비스를 연결한다.
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->originalStoragePath = $this->app->storagePath();
-        $this->projectPath = sys_get_temp_dir().'/xe-core-lock-'.bin2hex(random_bytes(8));
-        $storagePath = $this->projectPath.'/storage';
-        $this->operationDirectory = $storagePath.'/app';
-
-        mkdir(
-            $this->operationDirectory,
-            permissions: 0700,
-            recursive: true,
-        );
-
-        mkdir(
-            $storagePath.'/logs',
-            permissions: 0700,
-        );
-
-        $this->app->useStoragePath($storagePath);
-
-        $this->recovery = new CoreUpdateRecovery($this->projectPath, $this->operationDirectory);
-        $this->operator = new Operator(
-            $this->operationDirectory.'/operations.json',
-            $this->recovery,
-        );
-
-        $this->app->instance(Operator::class, $this->operator);
-    }
-
-    /**
-     * 파일 잠금을 해제하고 원래 저장 경로를 복원한다.
-     */
-    protected function tearDown(): void
-    {
-        $this->stopWorker();
-        $this->app->useStoragePath($this->originalStoragePath);
-        app('files')->deleteDirectory($this->projectPath);
-
-        parent::tearDown();
-    }
-
-    /**
      * 실행 중인 업데이트의 vendor 교체에 복구 절차가 개입하지 않는지 확인한다.
      */
     public function test_active_update_prevents_vendor_restoration(): void
@@ -203,6 +157,52 @@ final class CoreUpdateLockTest extends TestCase
     }
 
     /**
+     * 테스트마다 프로젝트와 저장 경로를 격리하고 복구 서비스를 연결한다.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->originalStoragePath = $this->app->storagePath();
+        $this->projectPath = sys_get_temp_dir().'/xe-core-lock-'.bin2hex(random_bytes(8));
+        $storagePath = $this->projectPath.'/storage';
+        $this->operationDirectory = $storagePath.'/app';
+
+        mkdir(
+            $this->operationDirectory,
+            permissions: 0700,
+            recursive: true,
+        );
+
+        mkdir(
+            $storagePath.'/logs',
+            permissions: 0700,
+        );
+
+        $this->app->useStoragePath($storagePath);
+
+        $this->recovery = new CoreUpdateRecovery($this->projectPath, $this->operationDirectory);
+        $this->operator = new Operator(
+            $this->operationDirectory.'/operations.json',
+            $this->recovery,
+        );
+
+        $this->app->instance(Operator::class, $this->operator);
+    }
+
+    /**
+     * 파일 잠금을 해제하고 원래 저장 경로를 복원한다.
+     */
+    protected function tearDown(): void
+    {
+        $this->stopWorker();
+        $this->app->useStoragePath($this->originalStoragePath);
+        app('files')->deleteDirectory($this->projectPath);
+
+        parent::tearDown();
+    }
+
+    /**
      * vendor 교체 도중 작업자가 종료된 상태를 만든다.
      */
     private function interruptVendorSwap(): void
@@ -288,7 +288,7 @@ final class CoreUpdateLockTest extends TestCase
     }
 
     /**
-     * @param  class-string<\Illuminate\Console\Command>  $class
+     * @param class-string<\Illuminate\Console\Command> $class
      */
     private function command(string $class): CommandTester
     {

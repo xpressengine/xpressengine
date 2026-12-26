@@ -525,7 +525,7 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
      */
     private function resolveFileModels(array $files): EloquentCollection
     {
-        $resolvedFileModels = new EloquentCollection();
+        $resolvedFileModels = new EloquentCollection;
 
         $fileModels = array_filter($files, static function ($file) {
             return $file instanceof File;

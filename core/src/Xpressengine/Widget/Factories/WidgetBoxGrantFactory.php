@@ -38,7 +38,7 @@ final class WidgetBoxGrantFactory
      */
     public function makeDefault(): Grant
     {
-        $grant = new Grant();
+        $grant = new Grant;
 
         $grant->set(
             WidgetBoxPolicy::EDIT,

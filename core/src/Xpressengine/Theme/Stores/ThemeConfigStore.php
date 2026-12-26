@@ -40,7 +40,7 @@ final readonly class ThemeConfigStore
     {
         $value = $this->configRepository->get(self::CONFIG_KEY) ?? $this->configRepository->get(
             'xe.theme',
-            []
+            [],
         );
 
         return is_array($value) ? $value : [];

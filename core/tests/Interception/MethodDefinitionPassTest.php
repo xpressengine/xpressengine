@@ -42,8 +42,8 @@ final class MethodDefinitionPassTest extends TestCase
     public function test_overrides_keep_types_and_visibility(): void
     {
         $generator = new ProxyGenerator(
-            new EvalLoader(),
-            [new ClassPipe(), new MethodDefinitionPipe()],
+            new EvalLoader,
+            [new ClassPipe, new MethodDefinitionPipe],
         );
 
         $class = $generator->generate(MethodPipeTarget::class);
@@ -77,13 +77,13 @@ final class MethodDefinitionPassTest extends TestCase
     public function test_advice_keeps_inherited_and_compound_types(): void
     {
         $previous = Container::getInstance();
-        $container = new Container();
+        $container = new Container;
 
         $handler = new InterceptionHandler(
-            new AdvisorRegistry(),
+            new AdvisorRegistry,
             new ProxyGenerator(
-                new EvalLoader(),
-                [new ClassPipe(), new MethodDefinitionPipe()],
+                new EvalLoader,
+                [new ClassPipe, new MethodDefinitionPipe],
             ),
         );
 
@@ -92,9 +92,9 @@ final class MethodDefinitionPassTest extends TestCase
 
         try {
             $class = $handler->proxy(MethodPipeDerivedTarget::class);
-            $proxy = new $class();
-            $peer = new MethodPipeDeclaringTarget();
-            $fallback = new MethodPipeBase();
+            $proxy = new $class;
+            $peer = new MethodPipeDeclaringTarget;
+            $fallback = new MethodPipeBase;
 
             self::assertSame($fallback, $proxy->choose($peer, $fallback));
             self::assertSame($peer, $proxy->choose($peer, $fallback, new ArrayObject([1])));
@@ -111,7 +111,7 @@ final class MethodDefinitionPassTest extends TestCase
             );
 
             self::assertSame($peer, $proxy->choose($peer, $fallback));
-            self::assertSame($fallback, $proxy->choose($peer, $fallback, new ArrayObject()));
+            self::assertSame($fallback, $proxy->choose($peer, $fallback, new ArrayObject));
         } finally {
             Container::setInstance($previous);
         }

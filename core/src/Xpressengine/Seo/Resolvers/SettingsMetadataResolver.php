@@ -185,7 +185,7 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
             return mb_convert_case(
                 $this->translate((string) $frontendTitle),
                 MB_CASE_TITLE,
-                'UTF-8'
+                'UTF-8',
             );
         }
 

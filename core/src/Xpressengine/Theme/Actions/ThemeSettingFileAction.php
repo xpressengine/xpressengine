@@ -79,7 +79,7 @@ final readonly class ThemeSettingFileAction
     private function storeUploadedThemeSettingFile(
         ConfigEntity $themeConfigEntity,
         string $themeSettingKey,
-        UploadedFile $uploadedFile
+        UploadedFile $uploadedFile,
     ): array {
         $id = $this->validateConfigId($themeConfigEntity->get(self::CONFIG_ID_KEY));
         $this->removeThemeSettingFileBinding($themeConfigEntity, $themeSettingKey);

@@ -223,7 +223,7 @@ class Guest implements UserInterface, AuthorizableContract
      */
     public function getAgreedTerms()
     {
-        return new Collection();
+        return new Collection;
     }
 
     /**
@@ -233,6 +233,6 @@ class Guest implements UserInterface, AuthorizableContract
      */
     private function throwNotSupportedException()
     {
-        throw new UnsupportedOperationForGuestOrUnknownException();
+        throw new UnsupportedOperationForGuestOrUnknownException;
     }
 }

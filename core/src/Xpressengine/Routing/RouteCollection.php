@@ -64,7 +64,7 @@ class RouteCollection extends LaravelRouteCollection
             return parent::compile();
         }
 
-        $routes = new LaravelRouteCollection();
+        $routes = new LaravelRouteCollection;
 
         foreach ($this->cacheableRoutes as $route) {
             $routes->add($route);

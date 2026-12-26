@@ -52,14 +52,14 @@ final class CacheDecoratorTest extends TestCase
             ->onlyMethods(['getData'])
             ->getMock();
 
-        $mockItem1 = new stdClass();
+        $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
 
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
 
-        $mockItem3 = new stdClass();
+        $mockItem3 = new stdClass;
         $mockItem3->name = 'baz';
 
         $calls = $this->exactly(2);
@@ -105,7 +105,7 @@ final class CacheDecoratorTest extends TestCase
             ->onlyMethods(['getData'])
             ->getMock();
 
-        $mockItem1 = new stdClass();
+        $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
 
         /** @var ConfigEntity&MockInterface $mockItem2 */

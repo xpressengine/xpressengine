@@ -67,7 +67,7 @@ final readonly class EditorFactory
         );
 
         if ($componentClass === null) {
-            throw new EditorNotFoundException();
+            throw new EditorNotFoundException;
         }
 
         return $this->makeEditorFromClass(

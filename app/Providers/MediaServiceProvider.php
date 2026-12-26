@@ -78,45 +78,45 @@ final class MediaServiceProvider extends ServiceProvider
                 $config = $app['config']['xe.media'];
                 $proxyClass = $app[InterceptionHandler::class]->proxy(
                     MediaManager::class,
-                    'XeMedia'
+                    'XeMedia',
                 );
                 $mediaManager = new $proxyClass(
                     $app[Storage::class],
-                    new CommandFactory(),
-                    $config['thumbnail']
+                    new CommandFactory,
+                    $config['thumbnail'],
                 );
-    
+
                 $mediaManager->extend(
                     Media::TYPE_IMAGE,
-                    new ImageHandler(new ImageRepository(), $app[Storage::class])
+                    new ImageHandler(new ImageRepository, $app[Storage::class]),
                 );
-    
+
                 $extensionName = isset($config['videoExtensionDefault']) ? $config['videoExtensionDefault'] : 'dummy';
                 $method = 'create'.ucfirst($extensionName).'Extension';
-    
+
                 if (method_exists($this, $method) !== true) {
                     throw new InvalidArgumentException(
                         sprintf('Unknown extension [%s]', $config['videoExtensionDefault']),
                     );
                 }
-    
+
                 $extension = $this->{$method}($config);
                 $mediaManager->extend(Media::TYPE_VIDEO, new VideoHandler(
-                    new VideoRepository(),
-                    new getID3(),
+                    new VideoRepository,
+                    new getID3,
                     $app[TempFileFactory::class],
                     $extension,
                     isset($config['videoSnapshotFromSec']) ?: null,
                 ));
-    
+
                 $mediaManager->extend(Media::TYPE_AUDIO, new AudioHandler(
-                    new AudioRepository(),
-                    new getID3(),
+                    new AudioRepository,
+                    new getID3,
                     $app[TempFileFactory::class],
                 ));
-    
+
                 return $mediaManager;
-            }
+            },
         );
         $this->app->alias(MediaManager::class, 'xe.media');
     }
@@ -129,7 +129,7 @@ final class MediaServiceProvider extends ServiceProvider
      */
     private function createDummyExtension($config)
     {
-        return new DummyExtension();
+        return new DummyExtension;
     }
 
     /**

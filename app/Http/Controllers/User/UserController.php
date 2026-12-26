@@ -163,7 +163,7 @@ final class UserController extends Controller
             'type' => 'success',
             'message' => xe_trans(
                 $error ?? 'xe::usableDisplayName',
-                ['displayName' => $displayNameCaption]
+                ['displayName' => $displayNameCaption],
             ),
             'displayName' => $request->displayName(),
             'valid' => $error === null,
@@ -266,7 +266,7 @@ final class UserController extends Controller
         $address = $request->address();
 
         if ($request->user()->email === $address) {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::SameAsMainEmail'));
 
             throw $e;
@@ -284,7 +284,7 @@ final class UserController extends Controller
 
         // 해당회원이 가진 이메일이 아닐 경우 예외처리한다.
         if ($selected === null) {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::emailNotFound'));
 
             throw $e;
@@ -338,7 +338,7 @@ final class UserController extends Controller
         $useEmailConfirm = $this->configManager->getVal('user.common.guard_forced') === true;
 
         if ($useEmailConfirm && $request->user()->getPendingEmail() !== null) {
-            throw new PendingEmailAlreadyExistsException();
+            throw new PendingEmailAlreadyExistsException;
         }
 
         // 이미 존재하는 이메일이 있는지 확인한다.
@@ -375,7 +375,7 @@ final class UserController extends Controller
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
-            throw new PendingEmailNotExistsException();
+            throw new PendingEmailNotExistsException;
         }
 
         XeDB::beginTransaction();
@@ -383,7 +383,7 @@ final class UserController extends Controller
         try {
             $this->emailBroker->confirmEmail($pendingMail, $code);
         } catch (InvalidConfirmationCodeException) {
-            $e = new InvalidArgumentHttpException();
+            $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::invalidConfirmationCodeCheckAndRetry'));
 
             throw $e;
@@ -409,7 +409,7 @@ final class UserController extends Controller
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
-            throw new PendingEmailNotExistsException();
+            throw new PendingEmailNotExistsException;
         }
 
         $this->emailBroker->sendEmailForAddingEmail($pendingMail);
@@ -446,7 +446,7 @@ final class UserController extends Controller
 
         // 해당회원이 가진 이메일이 아닐 경우 예외처리한다.
         if ($selected === null) {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::emailNotFound'));
 
             throw $e;

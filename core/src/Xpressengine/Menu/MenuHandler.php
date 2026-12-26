@@ -85,7 +85,7 @@ class MenuHandler
     public function deleteMenu(Menu $menu)
     {
         if ($menu->items->count() > 0) {
-            throw new CanNotDeleteMenuEntityHaveChildException();
+            throw new CanNotDeleteMenuEntityHaveChildException;
         }
 
         $this->deleteMenuTheme($menu);
@@ -98,7 +98,7 @@ class MenuHandler
         $model = $this->items->createModel();
         $item = $this->items->create(array_merge(
             $attributes,
-            [$model->getAggregatorKeyName() => $menu->getKey()]
+            [$model->getAggregatorKeyName() => $menu->getKey()],
         ));
         $this->setHierarchy($item);
         $this->setOrder($item);
@@ -125,7 +125,7 @@ class MenuHandler
     public function deleteItem(MenuItem $item)
     {
         if ($item->getDescendantCount() > 0) {
-            throw new CanNotDeleteMenuItemHaveChildException();
+            throw new CanNotDeleteMenuItemHaveChildException;
         }
 
         $this->deleteMenuType($item);
@@ -229,7 +229,7 @@ class MenuHandler
 
     public function getDefaultGrant()
     {
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->add(static::ACCESS, 'rating', Rating::GUEST);
         $grant->add(static::ACCESS, 'group', []);
         $grant->add(static::ACCESS, 'user', []);

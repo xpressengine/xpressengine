@@ -75,7 +75,7 @@ final class AdvisorRegistry
      */
     public function __construct(private array $aliases = [])
     {
-        $this->sorter = new Sorter();
+        $this->sorter = new Sorter;
     }
 
     /**
@@ -147,7 +147,7 @@ final class AdvisorRegistry
             }
         }
         $this->sorted = [];
-        $this->sorter = new Sorter();
+        $this->sorter = new Sorter;
 
         foreach ($this->advisorRelations as $name => $relation) {
             $this->registerPriority($name, $relation);

@@ -36,18 +36,19 @@ final class MenuItemRepositoryTest extends TestCase
 
     public function test_external_links_cannot_match_local_routes(): void
     {
-        $items = new class (
+        $items = new class(
             Mockery::mock(IdentifierGenerator::class),
-            new Dispatcher(),
-        ) extends MenuItemRepository {
+            new Dispatcher,
+        ) extends MenuItemRepository
+        {
             protected function fetchByUrlPath(string $urlPath, array $with = [])
             {
                 return collect([
-                    (new MenuItem())->forceFill([
+                    (new MenuItem)->forceFill([
                         'id' => 'external',
                         'url' => 'https://other.test/news',
                     ]),
-                    (new MenuItem())->forceFill([
+                    (new MenuItem)->forceFill([
                         'id' => 'local',
                         'url' => '/news',
                     ]),

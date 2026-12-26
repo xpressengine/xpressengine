@@ -135,7 +135,7 @@ class EmailVerifyPart extends RegisterFormPart
         if (! $token = $this->getToken($this->request->query('token'))) {
             throw new HttpException(
                 400,
-                $this->service(Translator::class)->trans('xe::msgTokenIsInvalid')
+                $this->service(Translator::class)->trans('xe::msgTokenIsInvalid'),
             );
         }
 
@@ -178,7 +178,8 @@ class EmailVerifyPart extends RegisterFormPart
      */
     protected function verify(
         $address,
-        #[SensitiveParameter] $code
+        #[SensitiveParameter]
+        $code,
     ) {
         return $this->getEmail($address)->getConfirmationCode() === $code;
     }
@@ -206,13 +207,13 @@ class EmailVerifyPart extends RegisterFormPart
             'delete_token',
             function ($method, #[SensitiveParameter] $data) {
                 $user = $method($data);
-    
+
                 if ($id = $this->request->input('register_token')) {
                     $this->getTokenRepo()->delete($id);
                 }
-    
+
                 return $user;
-            }
+            },
         );
     }
 

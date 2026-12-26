@@ -59,7 +59,8 @@ class EmailBroker
      */
     public function sendEmailForRegister(
         EmailInterface $mail,
-        #[SensitiveParameter] $token
+        #[SensitiveParameter]
+        $token,
     ) {
         (new class($mail)
         {
@@ -106,7 +107,8 @@ class EmailBroker
      */
     public function sendEmailForRegisterApprove(
         EmailInterface $mail,
-        #[SensitiveParameter] $token
+        #[SensitiveParameter]
+        $token,
     ) {
         (new class($mail)
         {
@@ -205,7 +207,8 @@ class EmailBroker
      */
     public function validateConfirmCode(
         EmailInterface $mail,
-        #[SensitiveParameter] $code
+        #[SensitiveParameter]
+        $code,
     ) {
         return $mail->getConfirmationCode() === $code;
     }
@@ -223,10 +226,11 @@ class EmailBroker
      */
     public function confirmEmail(
         EmailInterface $email,
-        #[SensitiveParameter] $code
+        #[SensitiveParameter]
+        $code,
     ) {
         if ($this->validateConfirmCode($email, $code) === false) {
-            throw new InvalidConfirmationCodeException();
+            throw new InvalidConfirmationCodeException;
         }
 
         $info = [
@@ -250,10 +254,11 @@ class EmailBroker
      */
     public function approvalEmail(
         EmailInterface $email,
-        #[SensitiveParameter] $code
+        #[SensitiveParameter]
+        $code,
     ) {
         if ($this->validateConfirmCode($email, $code) === false) {
-            throw new InvalidConfirmationCodeException();
+            throw new InvalidConfirmationCodeException;
         }
 
         $this->handler->deleteEmail($email);

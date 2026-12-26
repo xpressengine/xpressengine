@@ -208,7 +208,7 @@ class Purifier
         $htmlDef = $this->config->getHTMLDefinition(true);
 
         foreach ($this->modules as $module) {
-            $htmlDef->manager->addModule(new $module());
+            $htmlDef->manager->addModule(new $module);
         }
 
         $this->finalize();

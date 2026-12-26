@@ -722,7 +722,7 @@ final class EditorHandlerTest extends TestCase
             $imageRepository,
         );
 
-        $file = new File();
+        $file = new File;
         /** @var Media&MockInterface $media */
         $media = m::mock(Media::class);
         /** @var Media&MockInterface $thumbnail */
@@ -773,7 +773,7 @@ final class EditorHandlerTest extends TestCase
             $imageRepository,
         );
 
-        $file = new File();
+        $file = new File;
 
         $mock->shouldReceive('fetchByFileable')
             ->once()
@@ -803,7 +803,7 @@ final class EditorHandlerTest extends TestCase
 
     private function bindCurrentSite(): void
     {
-        $application = new Container();
+        $application = new Container;
         $site = m::mock();
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $application->instance(\Xpressengine\Site\SiteHandler::class, $site);
@@ -815,7 +815,7 @@ final class EditorHandlerTest extends TestCase
     private function bindRequest(): void
     {
         $application = Container::getInstance();
-        $request = new Request();
+        $request = new Request;
         $application->instance(Request::class, $request);
 
         Container::setInstance($application);
@@ -856,10 +856,10 @@ final class EditorHandlerTest extends TestCase
         $permissionHandler = new PermissionHandler($permissionRepository);
         $editorComponentStore = new EditorComponentStore($mock);
         $editorConfigStore = new EditorConfigStore($configManager);
-        $defaultEditorStore = new DefaultEditorStore();
+        $defaultEditorStore = new DefaultEditorStore;
         $editorPermissionStore = new EditorPermissionStore(
             $permissionHandler,
-            new \Xpressengine\Editor\Factories\EditorGrantFactory(),
+            new \Xpressengine\Editor\Factories\EditorGrantFactory,
             $editorConfigStore,
         );
 

@@ -769,7 +769,7 @@ final class Form extends LegacyAbstractUIObject
     private function buildFieldsetSectionWrapper(
         HtmlElement $section,
         ?string $sectionName,
-        string $classname
+        string $classname,
     ): HtmlElement {
         $children = [$section];
 
@@ -794,7 +794,7 @@ final class Form extends LegacyAbstractUIObject
     private function buildPanelSectionWrapper(
         HtmlElement $section,
         ?string $sectionName,
-        string $classname
+        string $classname,
     ): HtmlElement {
         $children = [
             $this->htmlElement(

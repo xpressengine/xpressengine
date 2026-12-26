@@ -44,7 +44,8 @@ final class RenderingAssetsTest extends RenderingTestCase
     public function test_plugin_assets_follow_ui_dependencies(): void
     {
         $frontend = $this->app[FrontendHandler::class];
-        $skin = new class () extends PluginSettingsSkin {
+        $skin = new class extends PluginSettingsSkin
+        {
             protected function renderBlade($view = null)
             {
                 return new HtmlString('<div>plugin screen</div>');

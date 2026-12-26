@@ -49,7 +49,7 @@ final readonly class ToggleMenuFactory
     public function make(
         string $componentClass,
         ?string $instanceId = null,
-        string|int|null $identifier = null
+        string|int|null $identifier = null,
     ): AbstractToggleMenu {
         $this->assertToggleMenuClass($componentClass);
 

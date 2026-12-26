@@ -44,7 +44,24 @@ final readonly class ValidateUploadAction
             return $uploadSizeFailure;
         }
 
-        return $this->validateDisallowedExtension($uploadFile);
+        $extensionFailure = $this->validateDisallowedExtension($uploadFile);
+
+        if ($extensionFailure !== null) {
+            return $extensionFailure;
+        }
+
+        $extension = strtolower($uploadFile->getClientOriginalExtension());
+        $allowed = $this->filesystemConfigStore->allowedMimeTypes($extension);
+
+        if ($allowed !== [] && in_array($uploadFile->getMimeType(), $allowed, true)) {
+            return null;
+        }
+
+        return [
+            'statusCode' => HttpFoundationResponse::HTTP_NOT_ACCEPTABLE,
+            'messageKey' => 'xe::msgInvalidUploadedFile',
+            'parameters' => [],
+        ];
     }
 
     private function validateUploadSize(UploadedFile $uploadFile): ?array
@@ -96,7 +113,7 @@ final readonly class ValidateUploadAction
     {
         $disallowExtensionList = array_map(
             'trim',
-            explode(',', strtolower((string) $blockedExtensions))
+            explode(',', strtolower((string) $blockedExtensions)),
         );
 
         if (in_array('*', $disallowExtensionList, true)) {
@@ -108,7 +125,7 @@ final readonly class ValidateUploadAction
         return $uploadedExtension !== '' && in_array(
             $uploadedExtension,
             $disallowExtensionList,
-            true
+            true,
         );
     }
 

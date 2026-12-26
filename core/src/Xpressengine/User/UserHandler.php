@@ -234,7 +234,7 @@ class UserHandler
 
         if (isset($data['user_agree_terms'])) {
             foreach ($data['user_agree_terms'] as $termId) {
-                $newTermAgree = new UserTermAgree();
+                $newTermAgree = new UserTermAgree;
                 $newTermAgree->fill([
                     'user_id' => $user->id,
                     'term_id' => $termId,
@@ -249,7 +249,8 @@ class UserHandler
 
     public function update(
         UserInterface $user,
-        #[SensitiveParameter] $userData
+        #[SensitiveParameter]
+        $userData,
     ) {
         $this->validateForUpdate($user, $userData);
         $this->purifyIntroduction($userData);
@@ -269,7 +270,7 @@ class UserHandler
             } else {
                 $userData['profile_image_id'] = $this->imageHandler->updateUserProfileImage(
                     $user,
-                    $profileFile
+                    $profileFile,
                 );
             }
         }
@@ -296,7 +297,7 @@ class UserHandler
         $ratings = array_pluck($users, 'rating');
 
         if (in_array(Rating::SUPER, $ratings)) {
-            throw new CannotDeleteUserHavingSuperRatingException();
+            throw new CannotDeleteUserHavingSuperRatingException;
         }
 
         $this->emails()->deleteByUserIds($userIds);
@@ -313,11 +314,11 @@ class UserHandler
     public function validateForCreate(#[SensitiveParameter] array $data)
     {
         if (! isset($data['status'], $data['rating'], $data['display_name'])) {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException;
         }
 
         if (! isset($data['email']) && ! isset($data['account'])) {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException;
         }
 
         $emailIsLoginId = isset($data['email']) && $this->isUseLoginId() === false;
@@ -340,14 +341,14 @@ class UserHandler
             $account = $data['account'];
 
             if (! isset($account['account_id'], $account['provider'], $account['token'])) {
-                throw new InvalidAccountInfoException();
+                throw new InvalidAccountInfoException;
             }
 
             if ($this->accounts()->where(array_only($account, [
                 'account_id',
                 'provider',
             ]))->first() !== null) {
-                throw new AccountAlreadyExistsException();
+                throw new AccountAlreadyExistsException;
             }
         }
 
@@ -402,7 +403,8 @@ class UserHandler
 
     public function validateForUpdate(
         UserInterface $user,
-        #[SensitiveParameter] array $data
+        #[SensitiveParameter]
+        array $data,
     ) {
         if (array_get($data, 'display_name') !== null) {
             if (strcmp($user->display_name, $data['display_name']) !== 0) {
@@ -482,7 +484,8 @@ class UserHandler
 
     public function createAccount(
         UserInterface $user,
-        #[SensitiveParameter] array $data
+        #[SensitiveParameter]
+        array $data,
     ) {
         return $this->accounts()->create($user, $data);
     }
@@ -493,7 +496,8 @@ class UserHandler
      */
     public function updateAccount(
         AccountInterface $account,
-        #[SensitiveParameter] array $data = []
+        #[SensitiveParameter]
+        array $data = [],
     ) {
         $this->accounts()->update($account, $data);
 
@@ -551,7 +555,7 @@ class UserHandler
 
         $this->validator->make(
             ['introduction' => $data['introduction']],
-            ['introduction' => 'string']
+            ['introduction' => 'string'],
         )->validate();
 
         if (str_contains($data['introduction'], '<')) {
@@ -567,10 +571,10 @@ class UserHandler
         $rules = [
             'email', 'required', Rule::unique(
                 'user',
-                'email'
+                'email',
             ), Rule::unique(
                 'user_account',
-                'email'
+                'email',
             ),
         ];
 

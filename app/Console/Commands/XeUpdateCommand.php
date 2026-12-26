@@ -71,6 +71,8 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
     private const int DIRECTORY_PERMISSION = 0755;
 
+    protected const string OPERATION_TYPE = Operator::TYPE_CORE;
+
     /**
      * 업데이트 실패 시 복원할 기존 composer.lock의 내용.
      */
@@ -80,8 +82,6 @@ final class XeUpdateCommand extends ShouldOperationCommand
      * 기존 vendor 디렉터리를 vendor-old로 옮겼는지 여부.
      */
     private bool $vendorBackedUp = false;
-
-    protected const string OPERATION_TYPE = Operator::TYPE_CORE;
 
     /**
      * @var Application
@@ -174,7 +174,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
     private function resolveTargetVersion(): string
     {
         $version = $this->argument('version');
-        $skipDownload = (bool)$this->option('skip-download');
+        $skipDownload = (bool) $this->option('skip-download');
 
         throw_if(
             $skipDownload && $version && $version !== __XE_VERSION__,
@@ -244,7 +244,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
                 $this->components->task(
                     'Clear application cache before migration',
-                    fn() => $this->clearApplicationCacheBeforeMigration(),
+                    fn () => $this->clearApplicationCacheBeforeMigration(),
                 );
 
                 $this->components->info(
@@ -257,8 +257,8 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
                 $this->components->task(
                     'Write installed version',
-                    fn() => $this->whileOperationIsOwned(
-                        fn() => $this->writeInstalledVersion($updateVersion),
+                    fn () => $this->whileOperationIsOwned(
+                        fn () => $this->writeInstalledVersion($updateVersion),
                     ),
                 );
             },
@@ -268,7 +268,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
                 if ($this->originalComposerLock !== null) {
                     $this->removeUpdateWorkspace($this->resolveTemporaryUpdatePath());
                 }
-            }
+            },
         );
 
         if ($this->vendorBackedUp) {
@@ -378,7 +378,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
             $this->output->section('Merging to project.');
             $this->whileOperationIsOwned(
-                fn() => $this->mergeReleaseFilesToProject($stagedProjectPath, $shouldDownloadRelease),
+                fn () => $this->mergeReleaseFilesToProject($stagedProjectPath, $shouldDownloadRelease),
             );
         } finally {
             if ($this->originalComposerLock === null) {
@@ -415,7 +415,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
     /**
      * 업데이트에 필요한 프로젝트 파일을 복제한다.
      *
-     * @param  string  $destination  대상 디렉터리
+     * @param string $destination 대상 디렉터리
      * @throws Exception
      */
     private function cloneProjectForUpdate(string $destination): void
@@ -424,7 +424,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
             self::PROJECT_CLONE_SOURCES,
             array_filter(
                 self::OPTIONAL_PROJECT_CLONE_SOURCES,
-                static fn($cloneSource) => file_exists(base_path($cloneSource)),
+                static fn ($cloneSource) => file_exists(base_path($cloneSource)),
             ),
         );
 
@@ -434,7 +434,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
             $this->components->task(
                 "Clone {$cloneSource}",
-                fn() => $this->copyProjectCloneSourceOrFail($source, $target),
+                fn () => $this->copyProjectCloneSourceOrFail($source, $target),
             );
         }
     }
@@ -470,9 +470,9 @@ final class XeUpdateCommand extends ShouldOperationCommand
     /**
      * 릴리스 파일을 다운로드한다.
      *
-     * @param  string  $targetVersion  업데이트할 버전
-     * @param  string  $destination  대상 디렉터리
-     * @param  string  $updatesPath  현재 작업 전용 다운로드 디렉터리
+     * @param string $targetVersion 업데이트할 버전
+     * @param string $destination 대상 디렉터리
+     * @param string $updatesPath 현재 작업 전용 다운로드 디렉터리
      * @throws Exception|GuzzleException
      */
     private function downloadReleaseFiles(string $targetVersion, string $destination, string $updatesPath): void
@@ -542,7 +542,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
         $this->components->task(
             'Run composer update',
-            fn() => $this->runComposerCommandOrFail(
+            fn () => $this->runComposerCommandOrFail(
                 inputs: $composerInputs,
                 skipPlugin: true,
                 failureMessage: 'Composer update failed.',
@@ -567,7 +567,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
         $this->components->task(
             'Run composer dump-autoload',
-            fn() => $this->runComposerCommandOrFail(
+            fn () => $this->runComposerCommandOrFail(
                 inputs: $composerInputs,
                 skipPlugin: $stagingDirectory !== null,
                 failureMessage: 'Composer dump-autoload failed.',
@@ -578,7 +578,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
     /**
      * Composer 실행 전후에 제한 시간을 확인하고 실패한 종료 코드를 예외로 전달한다.
      *
-     * @param  array<string, mixed>  $inputs
+     * @param array<string, mixed> $inputs
      */
     private function runComposerCommandOrFail(array $inputs, bool $skipPlugin, string $failureMessage): void
     {
@@ -605,7 +605,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
      */
     private function verifyStagedBoot(string $stagedProjectPath, bool $shouldDownloadRelease): void
     {
-        $php = (new PhpExecutableFinder())->find(includeArgs: false);
+        $php = (new PhpExecutableFinder)->find(includeArgs: false);
 
         throw_unless(
             $php,
@@ -639,7 +639,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
         $this->components->task(
             'Verify staged Artisan boot',
-            fn() => $process->mustRun(),
+            fn () => $process->mustRun(),
         );
 
         $this->checkTimeLimit();
@@ -745,7 +745,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
     }
 
     /**
-     * @param  list<string>  $preservedPaths  현재 디렉터리에서 덮어쓰지 않을 항목
+     * @param list<string> $preservedPaths 현재 디렉터리에서 덮어쓰지 않을 항목
      */
     private function copyReleaseDirectory(string $source, string $destination, array $preservedPaths = []): bool
     {

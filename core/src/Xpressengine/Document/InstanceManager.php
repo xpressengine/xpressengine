@@ -119,17 +119,17 @@ class InstanceManager
         $table = $this->getDivisionTableName($config);
 
         if ($table === Document::TABLE_NAME || $this->connection->getSchemaBuilder()->hasTable($table)) {
-            throw new DivisionTableAlreadyExistsException();
+            throw new DivisionTableAlreadyExistsException;
         }
 
         SchemaOperation::run(
             $this->connection,
             static function ($schema) use ($table) {
                 SchemaOperation::create($schema, $table, [
-                    new DocumentMigration(),
+                    new DocumentMigration,
                     'createDivision',
                 ]);
-            }
+            },
         );
     }
 

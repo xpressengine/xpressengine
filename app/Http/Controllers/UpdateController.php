@@ -56,8 +56,8 @@ final class UpdateController extends Controller
     /**
      * 코어 업데이트 상태를 표시한다.
      *
-     * @param  PluginHandler  $handler  PluginHandler
-     * @param  PluginProvider  $provider  PluginProvider
+     * @param PluginHandler $handler PluginHandler
+     * @param PluginProvider $provider PluginProvider
      */
     public function show(
         Operator $operator,
@@ -122,7 +122,7 @@ final class UpdateController extends Controller
     public function update(
         CoreUpdateRequest $request,
         Operator $operator,
-        ReleaseProvider $releaseProvider
+        ReleaseProvider $releaseProvider,
     ): RedirectResponse {
         $version = $request->version();
         $usesLocalRelease = $version === __XE_VERSION__;
@@ -167,7 +167,7 @@ final class UpdateController extends Controller
     /**
      * 현재 작업 상태를 표시한다.
      *
-     * @param  Operator  $operator  작업 관리자
+     * @param Operator $operator 작업 관리자
      * @return Presentable|RedirectResponse
      *
      * @noinspection PhpUnused
@@ -188,7 +188,7 @@ final class UpdateController extends Controller
 
         return XePresenter::make(
             'update.operation',
-            ['status' => $this->localizeOperationStatus($status)]
+            ['status' => $this->localizeOperationStatus($status)],
         );
     }
 
@@ -293,7 +293,7 @@ final class UpdateController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $status
+     * @param array<string, mixed> $status
      * @return array<string, mixed>
      */
     private function localizeOperationStatus(array $status): array
@@ -330,7 +330,7 @@ final class UpdateController extends Controller
     /**
      * 작업이 종료되고 잠금이 해제된 로컬 코어 업데이트에만 재시도 주소를 제공한다.
      *
-     * @param  array<string, mixed>  $status
+     * @param array<string, mixed> $status
      */
     private function operationRetry(Operator $operator, array $status): ?string
     {

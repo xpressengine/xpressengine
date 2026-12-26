@@ -46,7 +46,7 @@ final class WidgetProvidersTest extends TestCase
     public function test_component_provider_registers_ui_objects(): void
     {
         $application = new Application(dirname(__DIR__, 3));
-        $pluginRegister = new PluginRegister(new RegisterContainer());
+        $pluginRegister = new PluginRegister(new RegisterContainer);
 
         $application->instance(PluginRegister::class, $pluginRegister);
 
@@ -90,8 +90,8 @@ final class WidgetProvidersTest extends TestCase
     public function test_registers_aliases_via_ui_object_handler(): void
     {
         $application = new Application(dirname(__DIR__, 3));
-        $pluginRegister = new PluginRegister(new RegisterContainer());
-        $aliasStore = new UIObjectAliasStore();
+        $pluginRegister = new PluginRegister(new RegisterContainer);
+        $aliasStore = new UIObjectAliasStore;
         $componentStore = new UIObjectComponentStore($pluginRegister);
         $handler = new UIObjectHandler(
             $aliasStore,

@@ -220,7 +220,7 @@ final class PresenterTest extends TestCase
         $presenter = $this->createPresenter();
         $presenter->register(
             'html',
-            static fn (Presenter $unusedPresenter): object => new InvalidPresenterStub(),
+            static fn (Presenter $unusedPresenter): object => new InvalidPresenterStub,
         );
 
         $this->expectException(InvalidPresenterException::class);
@@ -243,7 +243,7 @@ final class PresenterTest extends TestCase
     {
         parent::setUp();
 
-        $this->request = new FakePresenterRequest();
+        $this->request = new FakePresenterRequest;
         $this->view = $this->createStub(ViewFactory::class);
         $this->theme = $this->createStub(ThemeHandler::class);
         $this->skin = $this->createStub(SkinHandler::class);

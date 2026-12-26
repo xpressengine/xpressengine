@@ -56,8 +56,8 @@ final class SkinSettingsActionTest extends TestCase
             test: true,
         );
 
-        $oldFile = new File();
-        $storedFile = new File();
+        $oldFile = new File;
+        $storedFile = new File;
 
         $oldFile->id = 'old-file-id';
 
@@ -135,7 +135,7 @@ final class SkinSettingsActionTest extends TestCase
         $fileRepository = $this->createMock(FileRepository::class);
         $storage = $this->createMock(Storage::class);
         $mediaManager = $this->createStub(MediaManager::class);
-        $oldFile = new File();
+        $oldFile = new File;
 
         $oldFile->id = 'old-file-id';
 

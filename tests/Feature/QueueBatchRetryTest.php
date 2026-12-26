@@ -18,24 +18,6 @@ final class QueueBatchRetryTest extends TestCase
 {
     private Connection $db;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        config([
-            'database.connections.batch_test' => [
-                'driver' => 'sqlite',
-                'database' => ':memory:',
-            ],
-            'queue.default' => 'database',
-            'queue.connections.database.connection' => 'batch_test',
-            'queue.batching.database' => 'batch_test',
-            'queue.failed.database' => 'batch_test',
-        ]);
-
-        $this->db = DB::connection('batch_test');
-    }
-
     public function test_failed_batch_job_is_requeued_and_completes(): void
     {
         $this->createFailures('uuid TEXT UNIQUE NOT NULL,');
@@ -66,7 +48,7 @@ final class QueueBatchRetryTest extends TestCase
         )',
         );
 
-        $batch = Bus::batch([new FailOnceBatchJob()])
+        $batch = Bus::batch([new FailOnceBatchJob])
             ->allowFailures()
             ->dispatch();
 
@@ -107,18 +89,18 @@ final class QueueBatchRetryTest extends TestCase
         $this->createFailures('uuid TEXT UNIQUE,');
         $provider = app('queue.failer');
 
-        $legacyUuid = (string)Str::uuid();
+        $legacyUuid = (string) Str::uuid();
         $this->db->table('failed_jobs')->insert([
             'queue' => 'old',
             'payload' => json_encode(['uuid' => $legacyUuid]),
         ]);
 
-        $newUuid = (string)Str::uuid();
+        $newUuid = (string) Str::uuid();
         $provider->log(
             'database',
             'new',
             json_encode(['uuid' => $newUuid]),
-            new RuntimeException(),
+            new RuntimeException,
         );
 
         $this->assertSame([$newUuid, 1], $provider->ids());
@@ -136,18 +118,36 @@ final class QueueBatchRetryTest extends TestCase
         $this->createFailures('');
 
         $provider = app('queue.failer');
-        $uuid = (string)Str::uuid();
+        $uuid = (string) Str::uuid();
 
         $id = $provider->log(
             'database',
             'old',
             json_encode(['uuid' => $uuid]),
-            new RuntimeException(),
+            new RuntimeException,
         );
 
         $this->assertSame($id, $provider->find($uuid)->id);
-        $this->assertTrue($provider->forget((string)$id));
+        $this->assertTrue($provider->forget((string) $id));
         $this->assertSame([], $provider->ids());
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'database.connections.batch_test' => [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+            ],
+            'queue.default' => 'database',
+            'queue.connections.database.connection' => 'batch_test',
+            'queue.batching.database' => 'batch_test',
+            'queue.failed.database' => 'batch_test',
+        ]);
+
+        $this->db = DB::connection('batch_test');
     }
 
     private function createFailures(string $uuidColumn): void

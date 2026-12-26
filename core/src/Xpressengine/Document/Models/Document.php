@@ -180,10 +180,10 @@ class Document extends DynamicModel
 
         if (array_key_exists(
             $key,
-            $this->dynamicAttributes
+            $this->dynamicAttributes,
         ) && array_key_exists(
             $key,
-            $this->attributes
+            $this->attributes,
         )) {
             $this->dynamicAttributes[$key] = $this->attributes[$key];
         }
@@ -194,7 +194,7 @@ class Document extends DynamicModel
     public static function division($instanceId, $site_key = null)
     {
         $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
-        $instance = new static();
+        $instance = new static;
         $instance->setDivision($instanceId, $site_key);
 
         return $instance;
@@ -281,7 +281,7 @@ class Document extends DynamicModel
 
     public function getPureContent($content)
     {
-        $purifier = new Purifier();
+        $purifier = new Purifier;
         $purifier->allowModule(EditorContentHtmlModule::class);
         $purifier->allowModule(Html5::class);
         $content = $purifier->purify($content);
@@ -310,7 +310,7 @@ class Document extends DynamicModel
             $parent = static::find($this->parent_id);
 
             if ($parent === null) {
-                throw new ParentDocumentNotFoundException();
+                throw new ParentDocumentNotFoundException;
             }
 
             $this->setAttribute('reply', $this->getReplyChar($parent));
@@ -518,7 +518,7 @@ class Document extends DynamicModel
         $lastReply = self::where('head', $parent->head)
             ->where('reply', 'like', $parent->reply.str_repeat(
                 '_',
-                self::$replyCharLen
+                self::$replyCharLen,
             ))->max('reply');
         $lastChar = null;
 
@@ -540,14 +540,14 @@ class Document extends DynamicModel
 
         if ($prevChars[strlen($prevChars) - 1] == end($std)) {
             if (strlen($prevChars) < 2) {
-                throw new ReplyLimitationException();
+                throw new ReplyLimitationException;
             }
 
             reset($std);
             $new = $this->makeReplyChar(substr(
                 $prevChars,
                 0,
-                strlen($prevChars) - 1
+                strlen($prevChars) - 1,
             )).current($std);
         } else {
             $key = array_search($prevChars[strlen($prevChars) - 1], $std);

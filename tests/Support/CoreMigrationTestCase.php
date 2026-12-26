@@ -120,7 +120,7 @@ abstract class CoreMigrationTestCase extends TestCase
     {
         parent::setUp();
 
-        $this->app = new Application();
+        $this->app = new Application;
 
         $this->app->instance('config', new Configuration([
             'app' => [
@@ -128,7 +128,7 @@ abstract class CoreMigrationTestCase extends TestCase
             ],
         ]));
 
-        $this->app->instance('db.transactions', new DatabaseTransactionsManager());
+        $this->app->instance('db.transactions', new DatabaseTransactionsManager);
 
         $this->capsule = new Capsule($this->app);
 
@@ -141,7 +141,7 @@ abstract class CoreMigrationTestCase extends TestCase
         $manager = $this->capsule->getDatabaseManager();
         $this->database = new DatabaseHandler(
             $manager,
-            ProxyManager::instance(new Registry()),
+            ProxyManager::instance(new Registry),
         );
 
         $this->connection = $this->database->connection();
@@ -181,7 +181,7 @@ abstract class CoreMigrationTestCase extends TestCase
             ->andReturnUsing(fn () => $this->siteKey);
         $this->app->instance(SiteHandler::class, $site);
 
-        DynamicModel::setKeyGen(new Keygen());
+        DynamicModel::setKeyGen(new Keygen);
     }
 
     protected function tearDown(): void
@@ -205,7 +205,7 @@ abstract class CoreMigrationTestCase extends TestCase
             $this->localServer?->stop();
 
             if ($this->localDirectory !== null) {
-                (new Filesystem())->deleteDirectory($this->localDirectory);
+                (new Filesystem)->deleteDirectory($this->localDirectory);
             }
 
             Facade::clearResolvedInstances();
@@ -275,7 +275,9 @@ abstract class CoreMigrationTestCase extends TestCase
         $this->externalDatabase = (bool) $manifest;
     }
 
-    /** @return array<string, string|int> */
+    /**
+     * @return array<string, string|int>
+     */
     private function manifestConnection(string $manifest): array
     {
         $settings = json_decode(
@@ -319,10 +321,12 @@ abstract class CoreMigrationTestCase extends TestCase
         ];
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     private function localMariaDbConnection(): array
     {
-        $finder = new ExecutableFinder();
+        $finder = new ExecutableFinder;
         $install = $finder->find('mariadb-install-db');
         $server = $finder->find('mariadbd');
 

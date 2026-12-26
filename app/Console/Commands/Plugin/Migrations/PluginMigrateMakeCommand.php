@@ -57,7 +57,7 @@ final class PluginMigrateMakeCommand extends Command
 
         $path = PluginMigrationPaths::withinPlugin(
             $plugin,
-            $plugin->getPath(PluginMigrationPaths::DATABASE)
+            $plugin->getPath(PluginMigrationPaths::DATABASE),
         );
         PluginMigrationPaths::ensureDirectory($this->filesystem, $path);
 

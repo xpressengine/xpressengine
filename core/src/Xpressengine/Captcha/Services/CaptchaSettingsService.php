@@ -69,7 +69,7 @@ final readonly class CaptchaSettingsService
 
         return $this->baseValidationRules($names) + $this->driverValidationRules(
             $names,
-            $config['apis']
+            $config['apis'],
         );
     }
 
@@ -177,7 +177,8 @@ final readonly class CaptchaSettingsService
      */
     private function driverValidationRules(
         array $driverNames,
-        #[SensitiveParameter] array $configs
+        #[SensitiveParameter]
+        array $configs,
     ): array {
         $rules = [];
         $builtinFields = [
@@ -326,7 +327,7 @@ final readonly class CaptchaSettingsService
     private function resolveDefaultDriverName(
         mixed $submittedDefaultDriver,
         string $currentDefaultDriver,
-        array $driverNames
+        array $driverNames,
     ): string {
         if (
             is_string($submittedDefaultDriver)

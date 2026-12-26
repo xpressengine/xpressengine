@@ -49,7 +49,7 @@ final class StorageController extends Controller
         $file = $this->storage->find($id);
 
         if ($file === null || $file->site_key !== XeSite::getCurrentSiteKey()) {
-            throw new NotFoundHttpException();
+            throw new NotFoundHttpException;
         }
 
         $disk = $file->disk;
@@ -62,14 +62,14 @@ final class StorageController extends Controller
             $user = $this->auth->guard()->user();
 
             if ($user === null) {
-                throw new NotFoundHttpException();
+                throw new NotFoundHttpException;
             }
 
             $isSuper = $user->getRating() === Rating::SUPER;
             $isOwner = $file->user_id && $file->user_id === $user->getId();
 
             if (! $isSuper && ! $isOwner) {
-                throw new NotFoundHttpException();
+                throw new NotFoundHttpException;
             }
         }
 

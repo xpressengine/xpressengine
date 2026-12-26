@@ -36,11 +36,12 @@ final class FetchTagsActionTest extends TestCase
 {
     public function test_tags_use_an_eloquent_collection(): void
     {
-        $tag = new Tag();
-        $otherModel = new class () extends Model {
+        $tag = new Tag;
+        $otherModel = new class extends Model
+        {
         };
 
-        $action = new FetchTagsAction();
+        $action = new FetchTagsAction;
 
         $tagCollectionMethod = new ReflectionMethod(FetchTagsAction::class, 'tagCollection');
 
@@ -57,7 +58,7 @@ final class FetchTagsActionTest extends TestCase
 
     public function test_escapes_like_wildcards_and_escape_char(): void
     {
-        $action = new FetchTagsAction();
+        $action = new FetchTagsAction;
 
         $escapeLikePrefixMethod = new ReflectionMethod(
             FetchTagsAction::class,

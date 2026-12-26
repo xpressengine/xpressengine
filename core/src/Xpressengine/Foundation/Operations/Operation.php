@@ -416,7 +416,7 @@ abstract class Operation
     {
         $configured = app()->bound('config') ? (int) config(
             'xe.plugin.operation.max_minutes',
-            30
+            30,
         ) : 30;
 
         return $configured > 0 ? $configured : 30;

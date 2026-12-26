@@ -106,7 +106,7 @@ final class CacheDecorator implements PermissionRepository
         $cachedPermissions = collect($permissionNames)->map(
             fn (string $permissionName): ?Permission => $this->findByName(
                 $siteKey,
-                $permissionName
+                $permissionName,
             ),
         )->filter(
             static fn (?Permission $permission): bool => $permission instanceof Permission,
@@ -173,7 +173,7 @@ final class CacheDecorator implements PermissionRepository
             $permissionSet,
             static fn (Permission $permission): bool => Str::startsWith(
                 $permissionName,
-                $permission->name.'.'
+                $permission->name.'.',
             ) && $permissionName !== $permission->name,
         );
     }
@@ -198,7 +198,7 @@ final class CacheDecorator implements PermissionRepository
             $permissionSet,
             static fn (Permission $permission): bool => Str::startsWith(
                 $permission->name,
-                $permissionName.'.'
+                $permissionName.'.',
             ) && $permissionName !== $permission->name,
         );
     }

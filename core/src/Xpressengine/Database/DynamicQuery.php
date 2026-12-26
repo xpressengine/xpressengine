@@ -371,7 +371,7 @@ class DynamicQuery extends Builder
     #[Override]
     public function find(
         $id,
-        $columns = ['*']
+        $columns = ['*'],
     ) {
         if ($this->dynamic === false) {
             return parent::find($id, $columns);
@@ -409,7 +409,7 @@ class DynamicQuery extends Builder
         $perPage = 15,
         $columns = ['*'],
         $pageName = 'page',
-        $page = null
+        $page = null,
     ) {
         $proxy = $this->preparePagination();
 

@@ -61,7 +61,7 @@ final class SettingsServiceProvider extends ServiceProvider
                     $app[ConfigManager::class],
                     $app['Illuminate\Contracts\Auth\Access\Gate'],
                 );
-            }
+            },
         );
         $this->app->alias('xe.settings', SettingsHandler::class);
     }

@@ -71,7 +71,7 @@ final class TranslationRules
                     : $primary && array_key_exists($field, $input);
                 $legacy = is_array($translations[$locale] ?? null) && array_key_exists(
                     $field,
-                    $translations[$locale]
+                    $translations[$locale],
                 );
 
                 if (! $primary && ! $direct && ! $legacy) {

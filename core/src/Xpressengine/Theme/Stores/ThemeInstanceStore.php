@@ -94,7 +94,7 @@ final readonly class ThemeInstanceStore
     public function persistThemeInstanceValue(
         string $themeInstanceId,
         string|array $themeInstanceKeyPath,
-        mixed $themeInstanceValue
+        mixed $themeInstanceValue,
     ): void {
         $themeInstanceValueKey = ThemeInstanceName::valueKey(
             $themeInstanceId,

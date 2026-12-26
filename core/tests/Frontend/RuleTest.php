@@ -57,12 +57,13 @@ final class RuleTest extends TestCase
     public function test_exports_string_rules_only(): void
     {
         $previous = Container::getInstance();
-        $container = new Container();
-        $factory = new Factory(new Translator(new ArrayLoader(), 'en'));
+        $container = new Container;
+        $factory = new Factory(new Translator(new ArrayLoader, 'en'));
         $container->instance(ValidationFactory::class, $factory);
         Container::setInstance($container);
 
-        $checksum = new class () implements ValidationRule {
+        $checksum = new class implements ValidationRule
+        {
             public function validate(string $attribute, mixed $value, Closure $fail): void
             {
                 if ($value !== 'valid') {

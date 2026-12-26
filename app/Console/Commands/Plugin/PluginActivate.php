@@ -80,7 +80,7 @@ final class PluginActivate extends PluginOperationCommand
 
         $this->components->task(
             "Activating {$pluginId}",
-            fn() => $this->pluginHandler->activatePlugin($plugin->getId()),
+            fn () => $this->pluginHandler->activatePlugin($plugin->getId()),
         );
     }
 }

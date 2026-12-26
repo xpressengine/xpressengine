@@ -51,7 +51,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
 
     public function test_set_data()
     {
-        $skin = new TestSkin();
+        $skin = new TestSkin;
         $data = 'data';
         $skin = $skin->setData($data);
 
@@ -74,7 +74,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
 
     public function test_constructor_accepts_render_resolver(): void
     {
-        $resolver = new SkinMethodResolver();
+        $resolver = new SkinMethodResolver;
         $skin = new TestSkin(null, $resolver);
 
         $this->assertSame($resolver, $skin->getRenderMethodResolver());
@@ -82,7 +82,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
 
     public function test_render()
     {
-        $skin = new TestSkin();
+        $skin = new TestSkin;
         $skin->setView('board.list');
 
         $this->assertEquals('boardList', $skin->render());
@@ -90,7 +90,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
 
     public function test_render_dispatches_before_and_after_events(): void
     {
-        $skin = new TestSkin();
+        $skin = new TestSkin;
         $skin->setView('board.list');
 
         $this->assertSame('boardList', $skin->render());
@@ -109,7 +109,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('Skin view is not defined.');
 
-        $skin = new TestSkin();
+        $skin = new TestSkin;
         $skin->render();
     }
 
@@ -118,7 +118,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('contains unsupported characters');
 
-        $skin = new TestSkin();
+        $skin = new TestSkin;
         $skin->setView('board<script>');
         $skin->render();
     }
@@ -128,7 +128,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('does not resolve to an invokable render method');
 
-        $skin = new TestSkin();
+        $skin = new TestSkin;
         $skin->setView('setting');
         $skin->render();
     }

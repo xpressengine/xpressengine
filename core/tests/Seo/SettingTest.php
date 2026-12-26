@@ -58,7 +58,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen(),
+            new Keygen,
         );
 
         $configManager->shouldReceive('get')
@@ -94,7 +94,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen(),
+            new Keygen,
         );
 
         $configManager->shouldReceive('get')
@@ -119,7 +119,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen(),
+            new Keygen,
         );
 
         /** @var ConfigEntity&MockInterface $configEntity */
@@ -166,7 +166,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen(),
+            new Keygen,
         );
 
         /** @var ConfigEntity&MockInterface $configEntity */
@@ -205,7 +205,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen(),
+            new Keygen,
         );
 
         /** @var File&MockInterface $file */
@@ -253,7 +253,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen(),
+            new Keygen,
         );
 
         /** @var Image&MockInterface $image */

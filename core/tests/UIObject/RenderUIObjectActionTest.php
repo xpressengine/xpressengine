@@ -109,7 +109,7 @@ final class RenderUIObjectActionTest extends TestCase
 
     public function test_uio_helper_delegates_to_render_action(): void
     {
-        $container = new Container();
+        $container = new Container;
         $container->instance(RenderUIObjectAction::class, $this->makeAction(debug: false));
         Container::setInstance($container);
 
@@ -137,18 +137,18 @@ final class RenderUIObjectActionTest extends TestCase
     ): RenderUIObjectAction {
         $this->setDebugConfig($debug);
 
-        $uiObjectAliasStore = new UIObjectAliasStore();
+        $uiObjectAliasStore = new UIObjectAliasStore;
         $uiObjectComponentStore = new UIObjectComponentStore($this->pluginRegister());
 
         return new RenderUIObjectAction(
             new UIObjectFactory(
                 $uiObjectAliasStore,
                 $uiObjectComponentStore,
-                new Container(),
+                new Container,
             ),
             new UIObjectErrorResponseAction(
                 new UIObjectErrorDisplayRatingStore(
-                    new RegisterContainer(),
+                    new RegisterContainer,
                     $configuredDisplayRatings,
                 ),
                 $this->guardForRating($rating),
@@ -185,7 +185,8 @@ final class RenderUIObjectActionTest extends TestCase
 
     private function pluginRegister(): PluginRegister
     {
-        $pluginRegister = new class () extends PluginRegister {
+        $pluginRegister = new class extends PluginRegister
+        {
             public function __construct()
             {
             }

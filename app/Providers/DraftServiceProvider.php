@@ -53,7 +53,7 @@ final class DraftServiceProvider extends ServiceProvider
                 );
 
                 return new $proxyClass($draftRepository, $app->make(AuthManager::class));
-            }
+            },
         );
 
         $this->app->alias(DraftHandler::class, 'xe.draft');

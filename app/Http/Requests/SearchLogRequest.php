@@ -59,20 +59,6 @@ final class SearchLogRequest extends XeFormRequest
         return trim((string) $this->query('keyword'));
     }
 
-    protected function prepareForValidation(): void
-    {
-        $dates = [
-            'startDate' => $this->query(
-                'startDate',
-                date('Y-m-d', strtotime('-7 day')),
-            ),
-            'endDate' => $this->query('endDate', date('Y-m-d')),
-        ];
-
-        $this->query->add($dates);
-        $this->originalRequest->query->add($dates);
-    }
-
     public function validationData(): array
     {
         return $this->query();
@@ -107,5 +93,19 @@ final class SearchLogRequest extends XeFormRequest
                 'string',
             ],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $dates = [
+            'startDate' => $this->query(
+                'startDate',
+                date('Y-m-d', strtotime('-7 day')),
+            ),
+            'endDate' => $this->query('endDate', date('Y-m-d')),
+        ];
+
+        $this->query->add($dates);
+        $this->originalRequest->query->add($dates);
     }
 }

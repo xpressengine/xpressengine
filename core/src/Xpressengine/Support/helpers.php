@@ -627,7 +627,7 @@ if (! function_exists('menu_list')) {
 
         /** @var Menu $menu */
         if ($menu === null) {
-            return new Collection();
+            return new Collection;
         }
 
         if (! function_exists('removeInvisible')) {
@@ -652,7 +652,7 @@ if (! function_exists('menu_list')) {
                 }
 
                 // resolve child menuitems of item
-                $children = new Collection();
+                $children = new Collection;
 
                 foreach ($item->getChildren() as $child) {
                     $visibleChild = removeInvisible($child, $menu);
@@ -907,7 +907,7 @@ if (! function_exists('purify')) {
      */
     function purify($content = null)
     {
-        $purifier = new Purifier();
+        $purifier = new Purifier;
 
         if (! $content) {
             return $purifier;
@@ -959,7 +959,7 @@ if (! function_exists('config_file_generate')) {
         $file = $dir."/{$key}.php";
         file_put_contents(
             $file,
-            '<?php'.str_repeat(PHP_EOL, 2).'return ['.PHP_EOL.$data.'];'.PHP_EOL
+            '<?php'.str_repeat(PHP_EOL, 2).'return ['.PHP_EOL.$data.'];'.PHP_EOL,
         );
     }
 }
@@ -980,7 +980,7 @@ if (! function_exists('encode_arr2str')) {
             if (is_array($value)) {
                 $output .= str_indent($depth)."'{$key}' => ".'['.PHP_EOL.encode_arr2str(
                     $value,
-                    $depth + 1
+                    $depth + 1,
                 ).str_indent(
                     $depth,
                 ).'],'.PHP_EOL;
@@ -1266,7 +1266,7 @@ if (! function_exists('put_translator_lang_data')) {
 
         $newId = $keyGen->generate();
 
-        $langData = new LangData();
+        $langData = new LangData;
         $locales = collect(XeLang::getLocales());
 
         foreach ($locales as $locale) {

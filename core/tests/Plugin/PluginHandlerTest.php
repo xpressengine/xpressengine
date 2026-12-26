@@ -56,11 +56,11 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $previous = Container::getInstance();
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);
-        $files = new Filesystem();
+        $files = new Filesystem;
 
         try {
             $app = $this->makeApp();
-            $app->instance('config', new Repository());
+            $app->instance('config', new Repository);
             $app->instance('files', $files);
             $app->instance('path.privates', $directory.'/privates');
             $app->instance('path.plugins', $directory.'/plugins');
@@ -84,7 +84,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 'linked root' => $package,
                 'linked target' => $package,
             ] as $case => $entries) {
-                $zip = new ZipArchive();
+                $zip = new ZipArchive;
 
                 self::assertTrue($zip->open($archive, ZipArchive::CREATE | ZipArchive::OVERWRITE));
 
@@ -132,18 +132,18 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);
 
-        $files = new Filesystem();
+        $files = new Filesystem;
 
         try {
             $app = $this->makeApp();
-            $app->instance('config', new Repository());
+            $app->instance('config', new Repository);
             $app->instance('files', $files);
             $app->instance('path.privates', $directory.'/privates');
             $app->instance('path.plugins', $directory.'/plugins');
 
             $handler = $this->getHandler(app: $app);
             $archive = $directory.'/upload.zip';
-            $zip = new ZipArchive();
+            $zip = new ZipArchive;
 
             self::assertTrue($zip->open($archive, ZipArchive::CREATE));
 
@@ -410,7 +410,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $pluginId = 'plugin_sample';
         $entity = $this->makeEntity(
             PluginHandler::STATUS_DEACTIVATED,
-            new PluginHandlerTestPlugin(),
+            new PluginHandlerTestPlugin,
             [
                 'version' => '1.0',
                 'require' => [
@@ -577,7 +577,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $target = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,
-            new PluginHandlerTestPlugin(),
+            new PluginHandlerTestPlugin,
             ['name' => 'xpressengine-plugin/plugin_sample'],
             '1.0',
         );
@@ -642,7 +642,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $entity = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,
-            new PluginHandlerTestPlugin(),
+            new PluginHandlerTestPlugin,
             ['version' => '1.0'],
             '0.9',
         );

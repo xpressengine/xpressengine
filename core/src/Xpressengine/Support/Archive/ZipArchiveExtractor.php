@@ -58,7 +58,7 @@ final class ZipArchiveExtractor
             throw new RuntimeException('ZIP archive size limit exceeded.');
         }
 
-        $archive = new ZipArchive();
+        $archive = new ZipArchive;
 
         if ($archive->open($archivePath, ZipArchive::RDONLY) !== true) {
             throw new RuntimeException('Failed to open zip file.');

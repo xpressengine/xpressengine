@@ -57,14 +57,6 @@ final class CoreUpdateRequest extends FormRequest
         return config('xe.settings.use_core_web_update') || $this->input('use_core_web_update') === 'Y';
     }
 
-    protected function failedAuthorization(): never
-    {
-        throw new HttpResponseException(back()->with('alert', [
-            'type' => 'danger',
-            'message' => xe_trans('xe::adminSiteDisableCoreWebUpdate'),
-        ]));
-    }
-
     public function validationData(): array
     {
         return [
@@ -88,6 +80,14 @@ final class CoreUpdateRequest extends FormRequest
                 'boolean',
             ],
         ];
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new HttpResponseException(back()->with('alert', [
+            'type' => 'danger',
+            'message' => xe_trans('xe::adminSiteDisableCoreWebUpdate'),
+        ]));
     }
 
     protected function failedValidation(Validator $validator): never

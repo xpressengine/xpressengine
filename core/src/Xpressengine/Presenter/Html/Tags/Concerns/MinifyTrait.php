@@ -56,7 +56,7 @@ trait MinifyTrait
     public function min(string $minified, bool $useMinified = false): static
     {
         if (count($this->files) > 1) {
-            throw new MinifyNotAllowedException();
+            throw new MinifyNotAllowedException;
         }
 
         $this->minified = $minified;

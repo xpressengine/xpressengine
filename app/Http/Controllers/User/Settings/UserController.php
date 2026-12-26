@@ -252,7 +252,7 @@ final class UserController extends Controller
         $user = $userBuilder->find($id);
 
         if ($user === null) {
-            $e = new InvalidArgumentHttpException();
+            $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::userNotFound'));
 
             throw $e;
@@ -278,7 +278,7 @@ final class UserController extends Controller
 
         $groupList = $this->handler->groups()->query()->where(
             'site_key',
-            XeSite::getCurrentSiteKey()
+            XeSite::getCurrentSiteKey(),
         )->get();
         $groups = $this->getGroupInfo($groupList);
 
@@ -422,7 +422,7 @@ final class UserController extends Controller
         $pendingEmail = $this->handler->pendingEmails()->find($request->pendingEmailId());
 
         if ($pendingEmail === null) {
-            $e = new InvalidArgumentHttpException();
+            $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::EmailNotExistOrAlreadyConfirmed'));
 
             throw $e;
@@ -462,7 +462,7 @@ final class UserController extends Controller
         $mail = $this->handler->emails()->findByAddress($address);
 
         if ($mail === null) {
-            throw new EmailNotFoundException();
+            throw new EmailNotFoundException;
         }
 
         XeDB::beginTransaction();
@@ -495,11 +495,11 @@ final class UserController extends Controller
 
         $users = $this->handler->users()->whereIn(
             'id',
-            $userIds
+            $userIds,
         )->where(
             'rating',
             '<>',
-            Rating::SUPER
+            Rating::SUPER,
         )->get();
 
         return api_render('user.settings.user.delete', ['users' => $users]);

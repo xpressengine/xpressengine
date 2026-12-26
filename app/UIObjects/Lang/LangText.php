@@ -134,7 +134,7 @@ final class LangText extends AbstractUIObject
         parent::__construct($args);
         $this->lines = isset($args['lines']) ? json_encode(
             $args['lines'],
-            JSON_THROW_ON_ERROR
+            JSON_THROW_ON_ERROR,
         ) : null;
         $this->directInputs = isset($args['directInputs'])
             ? json_encode($args['directInputs'], JSON_THROW_ON_ERROR)

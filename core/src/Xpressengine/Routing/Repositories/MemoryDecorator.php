@@ -94,7 +94,7 @@ class MemoryDecorator implements RouteRepository
     {
         if (! isset($this->mapBySiteKey[$siteKey]) || ! array_key_exists(
             $url,
-            $this->mapBySiteKey[$siteKey]
+            $this->mapBySiteKey[$siteKey],
         )) {
             if (! $route = $this->repo->findByUrlAndSiteKey($url, $siteKey)) {
                 return null;

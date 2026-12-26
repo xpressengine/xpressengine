@@ -32,12 +32,12 @@ final class ClassPassTest extends TestCase
 {
     public function test_global_proxy_ignores_leading_backslash(): void
     {
-        $generator = new ProxyGenerator(new EvalLoader(), [new ClassPipe()]);
+        $generator = new ProxyGenerator(new EvalLoader, [new ClassPipe]);
         $proxy = $generator->generate('\\'.ClassPipeTarget::class);
 
         $this->assertSame('Proxy_Xpressengine_Tests_Interception_ClassPipeTarget', $proxy);
         $this->assertSame($proxy, $generator->generate(ClassPipeTarget::class));
-        $this->assertInstanceOf(ClassPipeTarget::class, new $proxy());
+        $this->assertInstanceOf(ClassPipeTarget::class, new $proxy);
     }
 }
 

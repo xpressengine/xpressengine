@@ -192,7 +192,7 @@ class CategoryHandler
         // 통해 처리되야 함
         return $this->items->update(
             $item,
-            array_merge($data, [$parentIdName => $item->getOriginal($parentIdName)])
+            array_merge($data, [$parentIdName => $item->getOriginal($parentIdName)]),
         );
     }
 
@@ -238,7 +238,7 @@ class CategoryHandler
 
         if ($parent !== null) {
             if ($item->getKey() === $parent->getKey()) {
-                throw new UnableMoveToSelfException();
+                throw new UnableMoveToSelfException;
             }
 
             if ($oldParent !== null && $oldParent->getKey() == $parent->getKey()) {

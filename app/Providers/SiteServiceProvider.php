@@ -92,9 +92,9 @@ final class SiteServiceProvider extends ServiceProvider
             SiteHandler::class,
             function ($app) {
                 $proxyClass = $app[InterceptionHandler::class]->proxy(SiteHandler::class, 'XeSite');
-    
-                return new $proxyClass(new SiteRepository(), $app[ConfigManager::class]);
-            }
+
+                return new $proxyClass(new SiteRepository, $app[ConfigManager::class]);
+            },
         );
         $this->app->alias(SiteHandler::class, 'xe.site');
     }

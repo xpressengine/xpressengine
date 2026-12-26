@@ -107,7 +107,7 @@ trait LoadsStoreListing
             );
             $counts = (object) array_replace(
                 (array) $counts,
-                (array) ($listingResponse->counts ?? [])
+                (array) ($listingResponse->counts ?? []),
             );
         } catch (GuzzleException|HttpException|UnexpectedValueException) {
             // Never expose transport credentials or remote bodies.
@@ -137,7 +137,7 @@ trait LoadsStoreListing
             'category',
             'sale_type',
             'order_key',
-            'target'
+            'target',
         ));
 
         return [

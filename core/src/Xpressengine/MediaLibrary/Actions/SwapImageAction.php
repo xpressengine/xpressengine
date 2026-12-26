@@ -233,18 +233,18 @@ final readonly class SwapImageAction
             || $newContent === null
             || $newContent === false
         ) {
-            throw new FileDoesNotExistException();
+            throw new FileDoesNotExistException;
         }
 
         try {
             if (! $originDisk->put(
                 $originPath,
-                $newContent
+                $newContent,
             ) || ! $newDisk->put(
                 $newPath,
-                $originContent
+                $originContent,
             )) {
-                throw new WritingFailException();
+                throw new WritingFailException;
             }
         } catch (Throwable $error) {
             try {
@@ -252,7 +252,7 @@ final readonly class SwapImageAction
                 $newRestored = $newDisk->put($newPath, $newContent);
 
                 if (! $originRestored || ! $newRestored) {
-                    throw new WritingFailException();
+                    throw new WritingFailException;
                 }
             } catch (Throwable $cleanupError) {
                 report($cleanupError);
@@ -265,7 +265,7 @@ final readonly class SwapImageAction
     private function moveStoredFile($disk, string $from, string $to): void
     {
         if (! $disk->move($from, $to)) {
-            throw new WritingFailException();
+            throw new WritingFailException;
         }
     }
 

@@ -67,7 +67,7 @@ final readonly class MimeFilter
             StorageMimeFilterType::ALLOWLIST => $this->passesAllowlistFilter($extension, $mime),
             StorageMimeFilterType::LISTED_CHECK => $this->passesListedCheckFilter(
                 $extension,
-                $mime
+                $mime,
             ),
             default => throw new InvalidArgumentException("Filter [{$filterType}] not supported."),
         };
@@ -76,6 +76,27 @@ final readonly class MimeFilter
     public function getDefaultFilter(): string
     {
         return $this->filesystemConfigStore->defaultMimeFilter();
+    }
+
+    public function blocksFilename(string $filename, string $mime = ''): bool
+    {
+        if (StorageFilenamePolicy::hasUnsafeUploadName($filename)) {
+            return true;
+        }
+
+        // Check each extension without treating ordinary dotted names as invalid.
+        $parts = explode('.', strtolower($filename));
+        $mime = strtolower($mime);
+
+        for ($index = count($parts) - 1; $index > 0; --$index) {
+            if ($this->isBlocked(rtrim($parts[$index]), $mime)) {
+                return true;
+            }
+
+            $mime = '';
+        }
+
+        return $mime !== '' && $this->isBlocked('', $mime);
     }
 
     protected function passesAllowlistFilter(string $extension, string $mimeType): bool
@@ -107,27 +128,6 @@ final readonly class MimeFilter
     private function resolveFilterType(string $filterType): string
     {
         return strtolower((string) $filterType);
-    }
-
-    public function blocksFilename(string $filename, string $mime = ''): bool
-    {
-        if (StorageFilenamePolicy::hasUnsafeUploadName($filename)) {
-            return true;
-        }
-
-        // Check each extension without treating ordinary dotted names as invalid.
-        $parts = explode('.', strtolower($filename));
-        $mime = strtolower($mime);
-
-        for ($index = count($parts) - 1; $index > 0; --$index) {
-            if ($this->isBlocked(rtrim($parts[$index]), $mime)) {
-                return true;
-            }
-
-            $mime = '';
-        }
-
-        return $mime !== '' && $this->isBlocked('', $mime);
     }
 
     private function isBlocked(string $extension, string $mime): bool

@@ -109,7 +109,7 @@ final class TranslationServiceProvider extends ServiceProvider
                 $defaultMessage = str_replace(
                     ':attribute',
                     $displayableAttribute,
-                    self::LANG_REQUIRED_DEFAULT_MESSAGE
+                    self::LANG_REQUIRED_DEFAULT_MESSAGE,
                 );
 
                 if ($message !== $defaultMessage && $message !== self::LANG_REQUIRED_DEFAULT_MESSAGE) {
@@ -136,8 +136,8 @@ final class TranslationServiceProvider extends ServiceProvider
                 $translationDatabase = new TransCachedDatabase($app[DatabaseHandler::class]->connection());
                 $cache = new TransCache($app['cache']->driver(), $translationDatabase);
                 $fileLoader = new LangFileLoader($app['files']);
-                $urlLoader = new LangURLLoader();
-    
+                $urlLoader = new LangURLLoader;
+
                 return new Translator(
                     $app['config']['xe.lang'],
                     $app[Keygen::class],
@@ -146,7 +146,7 @@ final class TranslationServiceProvider extends ServiceProvider
                     $urlLoader,
                     $app['translator'],
                 );
-            }
+            },
         );
         $this->app->alias(Translator::class, 'xe.translator');
 
@@ -157,7 +157,7 @@ final class TranslationServiceProvider extends ServiceProvider
                     $data,
                     $rules,
                     $messages,
-                    $customAttributes
+                    $customAttributes,
                 );
             });
         });

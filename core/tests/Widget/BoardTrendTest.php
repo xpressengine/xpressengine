@@ -34,7 +34,7 @@ final class BoardTrendTest extends TestCase
 {
     public function test_build_dates_returns_seven_day_window(): void
     {
-        $widget = new BoardTrend();
+        $widget = new BoardTrend;
         $method = new ReflectionMethod($widget, 'buildDates');
 
         /** @var array<int, string> $dates */
@@ -47,7 +47,7 @@ final class BoardTrendTest extends TestCase
 
     public function test_no_posts_yield_empty_trends(): void
     {
-        $widget = new BoardTrend();
+        $widget = new BoardTrend;
 
         $datesMethod = new ReflectionMethod($widget, 'buildDates');
 
@@ -57,7 +57,7 @@ final class BoardTrendTest extends TestCase
         $trendsMethod = new ReflectionMethod($widget, 'buildTrends');
 
         /** @var array<int, array<int, int|float>> $trends */
-        $trends = $trendsMethod->invoke($widget, new Collection(), $dates);
+        $trends = $trendsMethod->invoke($widget, new Collection, $dates);
 
         self::assertSame([], $trends);
     }

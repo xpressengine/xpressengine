@@ -57,7 +57,7 @@ final readonly class ThemeErrorResponseAction
 
         $errorView = $this->viewFactory->make(
             self::ERROR_VIEW,
-            ['message' => $throwable->getMessage()]
+            ['message' => $throwable->getMessage()],
         );
 
         return $errorView->render();

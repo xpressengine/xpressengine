@@ -131,7 +131,7 @@ final readonly class EditorToolPayload
     private static function buildAttributeSource(
         string $attributes,
         string $selectorValue,
-        string $selectorAttribute
+        string $selectorAttribute,
     ): string {
         return ' '.$attributes.' '.$selectorAttribute.'='.$selectorValue;
     }

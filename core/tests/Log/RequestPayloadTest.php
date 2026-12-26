@@ -60,11 +60,11 @@ final class RequestPayloadTest extends TestCase
             ],
         );
 
-        $container = new ApplicationContainer();
+        $container = new ApplicationContainer;
         $container->instance('request', $request);
         ApplicationContainer::setInstance($container);
 
-        $action = new WriteLogAction(new LogStore());
+        $action = new WriteLogAction(new LogStore);
 
         try {
             $payload = $this->capture($request);
@@ -210,18 +210,18 @@ final class RequestPayloadTest extends TestCase
         foreach ([
             [
                 'large' => str_repeat(
-                '한',
-                30_000,
-            ),
+                    '한',
+                    30_000,
+                ),
             ],
             [
                 'invalid' => "\xff",
             ],
             [
                 str_repeat(
-                'key',
-                30_000,
-            ) => 'value',
+                    'key',
+                    30_000,
+                ) => 'value',
             ],
         ] as $parameters) {
             $payload = $this->capture(Request::create('/', 'POST', $parameters));
@@ -239,7 +239,7 @@ final class RequestPayloadTest extends TestCase
      */
     private function capture(Request $request): array
     {
-        $logger = new UserLogger(new WriteLogAction(new LogStore()));
+        $logger = new UserLogger(new WriteLogAction(new LogStore));
 
         return (new ReflectionMethod(AbstractRequestLogger::class, 'preparePayload'))->invoke(
             $logger,

@@ -121,7 +121,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $instance = new PermissionHandler($repo);
 
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set('access', 'guest');
         $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
 
@@ -164,7 +164,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $instance = new PermissionHandler($repo);
 
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set('access', 'guest');
         $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
 

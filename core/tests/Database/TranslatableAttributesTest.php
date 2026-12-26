@@ -35,55 +35,6 @@ final class TranslatableAttributesTest extends TestCase
 {
     private SQLiteConnection $db;
 
-    protected function setUp(): void
-    {
-        $this->db = new SQLiteConnection(new PDO('sqlite::memory:'), '', 'xe_');
-        $this->db->statement('create table xe_products (id integer, title text)');
-        $this->db->statement('create table xe_translation (namespace text, item text, locale text, value text)');
-
-        $this->db->table('products')->insert([
-            [
-                'id' => 1,
-                'title' => 'user::a',
-            ],
-            [
-                'id' => 2,
-                'title' => 'user::b',
-            ],
-            [
-                'id' => 3,
-                'title' => 'Camera',
-            ],
-        ]);
-
-        $this->db->table('translation')->insert([
-            [
-                'namespace' => 'user',
-                'item' => 'a',
-                'locale' => 'ko',
-                'value' => '카메라',
-            ],
-            [
-                'namespace' => 'user',
-                'item' => 'a',
-                'locale' => 'en',
-                'value' => 'Zoom Camera',
-            ],
-            [
-                'namespace' => 'user',
-                'item' => 'b',
-                'locale' => 'ko',
-                'value' => 'Alpha',
-            ],
-            [
-                'namespace' => 'xe',
-                'item' => 'b',
-                'locale' => 'en',
-                'value' => 'Camera',
-            ],
-        ]);
-    }
-
     public function test_search_matches_display_or_plain_title(): void
     {
         $locales = ['en', 'ko'];
@@ -158,9 +109,59 @@ final class TranslatableAttributesTest extends TestCase
         );
     }
 
+    protected function setUp(): void
+    {
+        $this->db = new SQLiteConnection(new PDO('sqlite::memory:'), '', 'xe_');
+        $this->db->statement('create table xe_products (id integer, title text)');
+        $this->db->statement('create table xe_translation (namespace text, item text, locale text, value text)');
+
+        $this->db->table('products')->insert([
+            [
+                'id' => 1,
+                'title' => 'user::a',
+            ],
+            [
+                'id' => 2,
+                'title' => 'user::b',
+            ],
+            [
+                'id' => 3,
+                'title' => 'Camera',
+            ],
+        ]);
+
+        $this->db->table('translation')->insert([
+            [
+                'namespace' => 'user',
+                'item' => 'a',
+                'locale' => 'ko',
+                'value' => '카메라',
+            ],
+            [
+                'namespace' => 'user',
+                'item' => 'a',
+                'locale' => 'en',
+                'value' => 'Zoom Camera',
+            ],
+            [
+                'namespace' => 'user',
+                'item' => 'b',
+                'locale' => 'ko',
+                'value' => 'Alpha',
+            ],
+            [
+                'namespace' => 'xe',
+                'item' => 'b',
+                'locale' => 'en',
+                'value' => 'Camera',
+            ],
+        ]);
+    }
+
     private function products(): Builder
     {
-        $model = new class () extends DynamicModel {
+        $model = new class extends DynamicModel
+        {
             protected $table = 'products';
 
             protected array $translatable = ['title'];

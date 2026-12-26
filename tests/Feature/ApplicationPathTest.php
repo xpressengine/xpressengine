@@ -53,7 +53,7 @@ final class ApplicationPathTest extends TestCase
         } finally {
             $app->useStoragePath($original);
 
-            (new Filesystem())->deleteDirectory($directory);
+            (new Filesystem)->deleteDirectory($directory);
         }
     }
 }

@@ -56,7 +56,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        $migration = new ConfigMigration();
+        $migration = new ConfigMigration;
         $migration->install();
 
         $manager = new ConfigManager(
@@ -77,13 +77,13 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        $migration = new ConfigMigration();
+        $migration = new ConfigMigration;
         $migration->install();
 
         $manager = new ConfigManager(
             new CacheDecorator(
                 new ConfigRepository($this->connection),
-                new CacheRepository(new ArrayStore()),
+                new CacheRepository(new ArrayStore),
             ),
         );
 
@@ -205,13 +205,13 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        $migration = new ConfigMigration();
+        $migration = new ConfigMigration;
         $migration->install();
 
         $manager = new ConfigManager(
             new CacheDecorator(
                 new ConfigRepository($this->connection),
-                new CacheRepository(new ArrayStore()),
+                new CacheRepository(new ArrayStore),
             ),
         );
 
@@ -258,20 +258,20 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        (new ConfigMigration())->install();
-        (new PermissionMigration())->install();
+        (new ConfigMigration)->install();
+        (new PermissionMigration)->install();
 
         $migrations = [
-            new CounterMigration(),
-            new DocumentMigration(),
-            new DynamicFieldMigration(),
-            new PluginMigration(),
-            new SettingsMigration(),
-            new SkinMigration(),
-            new MenuMigration(),
-            new ThemeMigration(),
-            new UserMigration(),
-            new MediaLibraryMigration(),
+            new CounterMigration,
+            new DocumentMigration,
+            new DynamicFieldMigration,
+            new PluginMigration,
+            new SettingsMigration,
+            new SkinMigration,
+            new MenuMigration,
+            new ThemeMigration,
+            new UserMigration,
+            new MediaLibraryMigration,
         ];
 
         foreach (['default', 'tenant'] as $site) {

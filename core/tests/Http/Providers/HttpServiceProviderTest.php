@@ -44,8 +44,8 @@ final class HttpServiceProviderTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $app = new Application();
-            $cookies = new CookieJar();
+            $app = new Application;
+            $cookies = new CookieJar;
             $app->instance('cookie', $cookies);
             $app->instance('config', new Repository([
                 'xe' => [
@@ -58,7 +58,7 @@ final class HttpServiceProviderTest extends TestCase
                 ],
             ]));
 
-            $app->instance('translator', new Translator(new ArrayLoader(), 'en'));
+            $app->instance('translator', new Translator(new ArrayLoader, 'en'));
             $app->instance('request', Request::create('/'));
             $app->register(HttpServiceProvider::class);
 

@@ -59,7 +59,7 @@ class MediaManager
     public function getHandler($type)
     {
         if (isset($this->handlers[$type]) !== true) {
-            throw new UnknownTypeException();
+            throw new UnknownTypeException;
         }
 
         return $this->handlers[$type];
@@ -68,7 +68,7 @@ class MediaManager
     public function getHandlerByFile(File $file)
     {
         if (! $type = $this->getFileType($file)) {
-            throw new UnknownTypeException();
+            throw new UnknownTypeException;
         }
 
         return $this->getHandler($type);

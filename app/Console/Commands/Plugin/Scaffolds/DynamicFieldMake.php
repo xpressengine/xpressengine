@@ -155,7 +155,7 @@ class DynamicFieldMake extends ComponentScaffoldCommand
         $className = $this->resolveDynamicFieldClassName();
         $dynamicFieldClassFile = $this->resolveComponentClassFile(
             $dynamicFieldScaffoldPath,
-            $className
+            $className,
         );
         $dynamicFieldComponentId = $this->resolveDynamicFieldId();
         $title = $this->resolveComponentTitleInput();

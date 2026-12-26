@@ -36,7 +36,7 @@ final class SkinFacadeTest extends TestCase
 {
     public function test_legacy_and_core_facades_share_handler(): void
     {
-        $container = new Container();
+        $container = new Container;
         $handler = $this->createStub(SkinHandler::class);
 
         $container->instance(SkinHandler::class, $handler);

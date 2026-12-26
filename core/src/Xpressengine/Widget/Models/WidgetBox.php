@@ -74,7 +74,7 @@ final class WidgetBox extends DynamicModel
 
         return $this->resolveSupportContainerFromOptions(
             $this->getOptions(),
-            $supportsContainerByPresenter
+            $supportsContainerByPresenter,
         );
     }
 
@@ -143,7 +143,7 @@ final class WidgetBox extends DynamicModel
     {
         return parent::setKeysForSelectQuery($query)->where(
             WidgetBoxField::SITE_KEY,
-            $this->originalSiteKey()
+            $this->originalSiteKey(),
         );
     }
 
@@ -151,14 +151,14 @@ final class WidgetBox extends DynamicModel
     {
         return parent::setKeysForSaveQuery($query)->where(
             WidgetBoxField::SITE_KEY,
-            $this->siteKeyForWrite()
+            $this->siteKeyForWrite(),
         );
     }
 
     protected function performDeleteOnModel()
     {
         if ($this->setKeysForSaveQuery($this->newModelQuery())->delete() !== 1) {
-            throw (new ModelNotFoundException())->setModel(self::class, [$this->getKey()]);
+            throw (new ModelNotFoundException)->setModel(self::class, [$this->getKey()]);
         }
 
         $this->exists = false;
@@ -177,7 +177,7 @@ final class WidgetBox extends DynamicModel
 
         if (filled($dirty)) {
             if ($this->setKeysForSaveQuery($query)->update($dirty) !== 1) {
-                throw (new ModelNotFoundException())->setModel(self::class, [$this->getKey()]);
+                throw (new ModelNotFoundException)->setModel(self::class, [$this->getKey()]);
             }
 
             $this->syncChanges();
@@ -240,7 +240,7 @@ final class WidgetBox extends DynamicModel
         foreach ($fields as $field) {
             if (array_key_exists(
                 $field,
-                $this->original
+                $this->original,
             ) && $this->original[$field] !== ($stored[$field] ?? null)) {
                 throw new LogicException('WidgetBox was changed by another writer.');
             }

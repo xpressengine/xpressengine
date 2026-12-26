@@ -52,9 +52,9 @@ final class DraftController extends Controller
                         if ($a->created_at == $b->created_at) {
                             return 0;
                         }
-    
+
                         return ($a->created_at < $b->created_at) ? 1 : -1;
-                    }
+                    },
                 );
             }
 
@@ -76,7 +76,7 @@ final class DraftController extends Controller
             $draft = XeDraft::set(
                 $request->draftKey(),
                 $request->representative(),
-                $request->body()
+                $request->body(),
             );
 
             return XePresenter::makeApi(['draftId' => $draft?->value('id')]);

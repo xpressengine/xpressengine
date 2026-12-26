@@ -42,8 +42,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(
             OperationErrorClassifier::class,
             function () {
-                return new OperationErrorClassifier();
-            }
+                return new OperationErrorClassifier;
+            },
         );
     }
 

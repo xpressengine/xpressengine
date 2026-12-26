@@ -44,7 +44,7 @@ final class ConfigServiceProvider extends ServiceProvider
             ConfigManager::class,
             function (Application $app): ConfigManager {
                 return $this->createConfigManager($app);
-            }
+            },
         );
 
         $this->app->alias(ConfigManager::class, 'xe.config');

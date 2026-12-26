@@ -33,7 +33,7 @@ final class SpotlightServiceTest extends TestCase
 {
     public function test_container_supplies_search_and_details(): void
     {
-        $container = new SpotlightContainer();
+        $container = new SpotlightContainer;
         $container->add(new SpotlightEntity('first', 'First item', null, '/first'));
         $container->add(new SpotlightEntity(
             'custom',
@@ -51,7 +51,7 @@ final class SpotlightServiceTest extends TestCase
 
     public function test_missing_items_stay_scoped_to_container(): void
     {
-        $service = new SpotlightService(new SpotlightContainer());
+        $service = new SpotlightService(new SpotlightContainer);
 
         $this->expectException(SpotlightNotFoundException::class);
 

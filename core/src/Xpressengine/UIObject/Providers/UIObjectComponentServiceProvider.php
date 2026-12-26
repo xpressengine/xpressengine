@@ -126,7 +126,7 @@ final class UIObjectComponentServiceProvider extends ServiceProvider
             if (! $this->shouldRegisterComponent(
                 $pluginRegister,
                 $registeredComponents,
-                $normalizedComponentClass
+                $normalizedComponentClass,
             )) {
                 continue;
             }
@@ -168,7 +168,7 @@ final class UIObjectComponentServiceProvider extends ServiceProvider
         // PluginRegister가 이미 같은 component를 알고 있으면 중복 등록하지 않는다.
         if ($this->pluginRegisterHasComponent(
             $pluginRegister,
-            $normalizedComponentClass
+            $normalizedComponentClass,
         ) === true) {
             return false;
         }

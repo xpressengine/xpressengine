@@ -210,7 +210,7 @@ final class AudioHandlerTest extends TestCase
         return [
             m::mock('Xpressengine\Media\Repositories\AudioRepository'),
             m::mock('getID3'),
-            new TempFileFactory(new CreateTempFileAction(new Filesystem())),
+            new TempFileFactory(new CreateTempFileAction(new Filesystem)),
         ];
     }
 }

@@ -48,14 +48,9 @@ use Xpressengine\Plugin\PluginProvider;
 #[PreserveGlobalState(false)]
 final class ExternalSecretTraceTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        ini_set('zend.exception_ignore_args', '0');
-    }
-
     public function test_recaptcha_trace_keeps_public_inputs(): void
     {
-        $request = new Request();
+        $request = new Request;
         $secret = 'trace-recaptcha-'.bin2hex(random_bytes(8));
 
         $arguments = [
@@ -98,18 +93,6 @@ final class ExternalSecretTraceTest extends TestCase
             self::assertSame($token, $argument->getValue());
             $this->assertSecretAbsent($error, $secret);
         }
-    }
-
-    private function unavailableStore(): PluginProvider
-    {
-        return new PluginProvider(
-            new class () {
-                public function __toString(): string
-                {
-                    throw new RuntimeException('Stop before HTTP transport.');
-                }
-            },
-        );
     }
 
     public function test_search_trace_keeps_filters_but_hides_token(): void
@@ -173,9 +156,9 @@ final class ExternalSecretTraceTest extends TestCase
         $input = new ArrayInput([]);
         $input->setInteractive(false);
 
-        $command = new XeInstallCommand(new Filesystem());
+        $command = new XeInstallCommand(new Filesystem);
         $command->setInput($input);
-        $command->setOutput(new OutputStyle($input, new BufferedOutput()));
+        $command->setOutput(new OutputStyle($input, new BufferedOutput));
 
         $ask = (new ReflectionMethod($command, 'askDatabasePassword'))->getClosure($command);
         $password = 'trace-database-'.bin2hex(random_bytes(8));
@@ -197,6 +180,24 @@ final class ExternalSecretTraceTest extends TestCase
 
             $this->assertSecretAbsent($error, $password);
         }
+    }
+
+    protected function setUp(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+    }
+
+    private function unavailableStore(): PluginProvider
+    {
+        return new PluginProvider(
+            new class
+            {
+                public function __toString(): string
+                {
+                    throw new RuntimeException('Stop before HTTP transport.');
+                }
+            },
+        );
     }
 
     private function assertSecretAbsent(Throwable $error, string $secret): void

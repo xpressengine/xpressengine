@@ -39,7 +39,7 @@ final class PermissionFacadeTest extends TestCase
         $facade = 'XePermission';
         $facade::register(
             $name,
-            (new Grant())->setAction('read', [Grant::RATING_TYPE => 'guest']),
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'guest']),
             'default',
         );
 
@@ -57,7 +57,7 @@ final class PermissionFacadeTest extends TestCase
 
         $facade::register(
             $name,
-            (new Grant())->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
             'default',
         );
 

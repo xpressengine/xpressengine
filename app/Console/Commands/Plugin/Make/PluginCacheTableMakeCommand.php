@@ -39,7 +39,8 @@ final class PluginCacheTableMakeCommand extends PluginMigrationTableCommand
     public function __construct(
         Filesystem $files,
         PluginMakeContext $pluginMakeContext,
-        #[Give('migration.creator')] MigrationCreator $migrationCreator,
+        #[Give('migration.creator')]
+        MigrationCreator $migrationCreator,
         private readonly Config $config,
     ) {
         parent::__construct($files, $pluginMakeContext, $migrationCreator);

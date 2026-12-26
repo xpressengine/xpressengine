@@ -48,7 +48,7 @@ final class MailAddressRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): never
     {
-        $exception = new InvalidArgumentException();
+        $exception = new InvalidArgumentException;
         $exception->setMessage(xe_trans('xe::emailNotFound'));
 
         throw $exception;

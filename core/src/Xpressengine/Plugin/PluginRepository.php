@@ -123,7 +123,7 @@ class PluginRepository
                 $id,
                 $item['path'],
                 $item['class'],
-                $item['metaData'] ?? []
+                $item['metaData'] ?? [],
             );
         }
 

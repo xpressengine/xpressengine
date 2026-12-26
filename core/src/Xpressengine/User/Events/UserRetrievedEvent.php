@@ -39,7 +39,8 @@ class UserRetrievedEvent
      */
     public function __construct(
         &$user,
-        #[SensitiveParameter] $credentials
+        #[SensitiveParameter]
+        $credentials,
     ) {
         $this->user = &$user;
         $this->credentials = $credentials;

@@ -209,7 +209,7 @@ class UnknownUser implements UserInterface
      */
     public function getAgreedTerms()
     {
-        return new Collection();
+        return new Collection;
     }
 
     /**
@@ -219,6 +219,6 @@ class UnknownUser implements UserInterface
      */
     private function throwNotSupportedException()
     {
-        throw new UnsupportedOperationForGuestOrUnknownException();
+        throw new UnsupportedOperationForGuestOrUnknownException;
     }
 }

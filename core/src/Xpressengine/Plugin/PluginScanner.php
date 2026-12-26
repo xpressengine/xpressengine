@@ -137,7 +137,7 @@ final class PluginScanner
             $metadataJson = $this->metaFileReader->readContents($directory);
             $fingerprint = hash(
                 'sha256',
-                serialize([$relativeEntryPath, $entrySource, $metadataJson])
+                serialize([$relativeEntryPath, $entrySource, $metadataJson]),
             );
 
             if (($cachedEntry['fingerprint'] ?? null) === $fingerprint

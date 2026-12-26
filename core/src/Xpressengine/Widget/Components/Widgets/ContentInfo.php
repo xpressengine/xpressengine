@@ -71,7 +71,7 @@ final class ContentInfo extends AbstractWidget
 
     private function countDocuments(): int
     {
-        $document = new Document();
+        $document = new Document;
 
         return $document->newQuery()->where(
             $document->qualifyColumn('site_key'),
@@ -84,7 +84,7 @@ final class ContentInfo extends AbstractWidget
         return User::query()->whereHas('allSiteGroups', static function ($query): void {
             $query->where(
                 $query->getModel()->qualifyColumn('site_key'),
-                XeSite::getCurrentSiteKey()
+                XeSite::getCurrentSiteKey(),
             );
         })->count();
     }

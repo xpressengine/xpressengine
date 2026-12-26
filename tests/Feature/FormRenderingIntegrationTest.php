@@ -78,7 +78,7 @@ final class FormRenderingIntegrationTest extends TestCase
 
         $html .= $readonlyRating->toHtml();
 
-        $document = new DOMDocument();
+        $document = new DOMDocument;
         $document->loadHTML(
             '<html><body><form>'.$html.'</form></body></html>',
             LIBXML_NOERROR | LIBXML_NOWARNING,
@@ -125,7 +125,7 @@ final class FormRenderingIntegrationTest extends TestCase
                 'type' => 'text',
             ]);
 
-            $document = new DOMDocument();
+            $document = new DOMDocument;
             $document->loadHTML((string) $component);
             $input = $document->getElementsByTagName('input')->item(0);
 
@@ -138,7 +138,7 @@ final class FormRenderingIntegrationTest extends TestCase
 
     public function test_editor_blocks_css_and_closing_tag_injection(): void
     {
-        $config = new ConfigEntity();
+        $config = new ConfigEntity;
         $config->set('fontSize', '12px;} </style><script>badEditorStyle()</script>');
         $config->set('fontFamily', ['Noto Sans', 'bad; color: red']);
 

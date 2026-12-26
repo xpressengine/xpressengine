@@ -154,7 +154,7 @@ readonly class TagHandler
         mixed $since,
         mixed $until = null,
         ?string $instanceId = null,
-        int $take = 15
+        int $take = 15,
     ): EloquentCollection {
         return $this->fetchTagsAction->fetchPopularPeriod(
             since: $since,

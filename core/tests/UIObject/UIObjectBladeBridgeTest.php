@@ -55,14 +55,14 @@ final class UIObjectBladeBridgeTest extends TestCase
 
         $app->instance('config', $config);
         $app->instance(ConfigRepository::class, $config);
-        $app->instance('files', new Filesystem());
+        $app->instance('files', new Filesystem);
 
         $app->register(\Illuminate\View\ViewServiceProvider::class);
 
         Container::setInstance($app);
         Facade::setFacadeApplication($app);
 
-        $bridge = new UIObjectBladeBridge();
+        $bridge = new UIObjectBladeBridge;
         $bridge->registerAlias('formText');
 
         self::assertSame(

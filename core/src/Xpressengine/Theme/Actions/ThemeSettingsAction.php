@@ -60,7 +60,7 @@ final readonly class ThemeSettingsAction
             $this->themeInstanceStore->persistThemeInstanceValue(
                 $id,
                 self::CONFIG_TITLE_KEY,
-                $title
+                $title,
             );
         } finally {
             $this->invalidate();

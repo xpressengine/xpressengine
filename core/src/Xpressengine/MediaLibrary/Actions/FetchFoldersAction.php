@@ -105,7 +105,7 @@ final class FetchFoldersAction
         ?string $keyword = '',
     ): EloquentCollection {
         if (! $user->isAdmin() || ! MediaLibraryIndexMode::isAdmin($indexMode)) {
-            return new EloquentCollection();
+            return new EloquentCollection;
         }
 
         $this->assertSite($folderItem);
@@ -120,7 +120,7 @@ final class FetchFoldersAction
             $this->assertSite($childFolderItem);
             $childFolderItem->setAttribute(
                 'file_count',
-                $this->getChildHasFileCount($childFolderItem)
+                $this->getChildHasFileCount($childFolderItem),
             );
         }
 
@@ -133,7 +133,7 @@ final class FetchFoldersAction
         $user = Auth::authenticate();
 
         if (! $user->isAdmin()) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         $this->assertSite($parentFolderItem);
@@ -175,12 +175,12 @@ final class FetchFoldersAction
 
     private function findOrCreateInstanceFolderItem(
         MediaLibraryFolder $rootFolderItem,
-        string $folderTitle
+        string $folderTitle,
     ): MediaLibraryFolder {
         $this->assertSite($rootFolderItem);
         $childFolderItem = $this->folderRepository->findChildByName(
             (string) $rootFolderItem->getKey(),
-            $folderTitle
+            $folderTitle,
         );
 
         if ($childFolderItem instanceof MediaLibraryFolder) {
@@ -192,7 +192,7 @@ final class FetchFoldersAction
 
     private function storeInstanceFolderItem(
         MediaLibraryFolder $parentFolderItem,
-        string $folderTitle
+        string $folderTitle,
     ): MediaLibraryFolder {
         $folderItem = $this->folderRepository->storeItem([
             'parent_id' => $parentFolderItem->getKey(),

@@ -152,7 +152,7 @@ final class WidgetBoxUIObject extends AbstractUIObject
             return $user;
         }
 
-        return new Guest();
+        return new Guest;
     }
 
     /**

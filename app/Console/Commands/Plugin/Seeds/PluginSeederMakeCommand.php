@@ -132,7 +132,7 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
         return $seedPath.DIRECTORY_SEPARATOR.str_replace(
             '\\',
             DIRECTORY_SEPARATOR,
-            $relativeName
+            $relativeName,
         ).'.php';
     }
 

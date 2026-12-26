@@ -54,11 +54,12 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_worker_keeps_lease_and_masks_failure(): void
     {
-        $command = new class (
+        $command = new class(
             $this->operator,
             $this->handler,
             app(PluginProvider::class),
-        ) extends PluginOperationCommand {
+        ) extends PluginOperationCommand
+        {
             protected $signature = 'test:plugin-recovery';
 
             public array $running;
@@ -182,7 +183,8 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_slow_or_failed_launch_blocks_replacement(): void
     {
-        $launcher = new class () {
+        $launcher = new class
+        {
             use ArtisanBackgroundHelper {
                 runArtisanOperation as public queue;
             }
@@ -243,9 +245,10 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_make_cleanup_respects_success_and_ownership(): void
     {
-        $command = new class (app('files'), $this->operator, $this->handler, app(
+        $command = new class(app('files'), $this->operator, $this->handler, app(
             PluginProvider::class,
-        )) extends PluginMake {
+        )) extends PluginMake
+        {
             public string $stage = 'prepare';
 
             public string $nextState;
@@ -375,7 +378,8 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_production_updates_exclude_dev_packages(): void
     {
-        $command = new class ($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand {
+        $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand
+        {
             protected $signature = 'test:plugin-composer {action} {version}';
 
             public function handle(): void
@@ -519,9 +523,10 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->createPluginFixture('retained');
         $this->createPluginFixture('removed');
 
-        $command = new class ($this->operator, $this->handler, app(
+        $command = new class($this->operator, $this->handler, app(
             PluginProvider::class,
-        ), app(Filesystem::class)) extends PluginUninstall {
+        ), app(Filesystem::class)) extends PluginUninstall
+        {
             public array $removed = [];
 
             protected function clearCache(bool $exceptProxy = false): int
@@ -668,11 +673,12 @@ final class PluginOperationTest extends PluginSandboxTestCase
     {
         parent::setUp();
 
-        $command = new class (
+        $command = new class(
             $this->operator,
             $this->handler,
             app(PluginProvider::class),
-        ) extends PluginOperationCommand {
+        ) extends PluginOperationCommand
+        {
             protected $signature = 'test:plugin-operation {action}';
 
             public function handle(): void

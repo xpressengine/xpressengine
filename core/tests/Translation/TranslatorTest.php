@@ -198,13 +198,14 @@ final class TranslatorTest extends TranslationTestCase
     public function test_model_json_pairs_visible_keys_and_fields(): void
     {
         $previous = Container::getInstance();
-        $container = new Container();
+        $container = new Container;
         $container->instance(Translator::class, $this->t);
         Container::setInstance($container);
 
         try {
             $this->t->save('user::name', 'en', 'Camera');
-            $model = new #[Appends('display_code')] class () extends DynamicModel {
+            $model = new #[Appends('display_code')] class() extends DynamicModel
+            {
                 protected array $translatable = [
                     'title',
                     'bundle_unit_name',
@@ -345,7 +346,7 @@ final class TranslatorTest extends TranslationTestCase
 
     public function test_fallback_keeps_locale_and_database_overrides(): void
     {
-        $loader = new ArrayLoader();
+        $loader = new ArrayLoader;
         $loader->addMessages('ko', 'operation', ['recover' => ':id 복구']);
 
         $loader->addMessages(
@@ -424,7 +425,7 @@ final class TranslatorTest extends TranslationTestCase
             ],
             $this->getKeyGen(),
             $this->getRepo(),
-            new LangFileLoader(new Filesystem()),
+            new LangFileLoader(new Filesystem),
             $this->getLoader(),
         );
 
@@ -441,7 +442,7 @@ final class TranslatorTest extends TranslationTestCase
             $this->assertTrue($translator->all('laravel::linked.welcome')->isEmpty());
             $this->assertSame('Laravel JSON', $translator->get('laravel::JSON label'));
         } finally {
-            (new Filesystem())->deleteDirectory($root);
+            (new Filesystem)->deleteDirectory($root);
         }
     }
 

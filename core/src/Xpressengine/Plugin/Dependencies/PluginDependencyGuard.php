@@ -57,23 +57,9 @@ final class PluginDependencyGuard
         }
     }
 
-    /** A shared dependency may have different constraints along different paths. */
-    private function constraintsByDependency(string $pluginId): array
-    {
-        $constraints = [];
-        $reachablePlugins = $this->graph->paths($pluginId);
-        $reachablePlugins[$pluginId] = [];
-
-        foreach ($reachablePlugins as $parentId => $_) {
-            foreach ($this->graph->requirements($parentId) as $dependencyId => $constraint) {
-                $constraints[$dependencyId][$constraint] = $constraint;
-            }
-        }
-
-        return $constraints;
-    }
-
-    /** @param list<string> $selectedIds */
+    /**
+     * @param list<string> $selectedIds
+     */
     public function assertCanDeactivate(string $id, array $selectedIds = []): void
     {
         $blockers = $this->activeDependents($id, $selectedIds);
@@ -90,6 +76,24 @@ final class PluginDependencyGuard
         if ($blockers !== []) {
             throw PluginDependencyException::uninstallBlocked($id, $blockers);
         }
+    }
+
+    /**
+     * A shared dependency may have different constraints along different paths.
+     */
+    private function constraintsByDependency(string $pluginId): array
+    {
+        $constraints = [];
+        $reachablePlugins = $this->graph->paths($pluginId);
+        $reachablePlugins[$pluginId] = [];
+
+        foreach ($reachablePlugins as $parentId => $_) {
+            foreach ($this->graph->requirements($parentId) as $dependencyId => $constraint) {
+                $constraints[$dependencyId][$constraint] = $constraint;
+            }
+        }
+
+        return $constraints;
     }
 
     private function satisfies(?string $version, string $constraint): bool

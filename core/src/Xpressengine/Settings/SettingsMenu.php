@@ -112,7 +112,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
             }
         }
 
-        throw new LinkNotFoundException();
+        throw new LinkNotFoundException;
     }
 
     /**

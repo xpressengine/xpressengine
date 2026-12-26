@@ -30,6 +30,12 @@ use Xpressengine\User\UserHandler;
  */
 trait HasUserFields
 {
+    public function userData(): array
+    {
+        // The user handler also consumes configured dynamic fields and file operations.
+        return $this->validated() + $this->except('_token');
+    }
+
     private function userFieldRules(UserHandler $handler): array
     {
         $rules = [];
@@ -48,11 +54,5 @@ trait HasUserFields
         }
 
         return $rules;
-    }
-
-    public function userData(): array
-    {
-        // The user handler also consumes configured dynamic fields and file operations.
-        return $this->validated() + $this->except('_token');
     }
 }

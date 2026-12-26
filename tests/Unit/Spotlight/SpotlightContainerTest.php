@@ -114,7 +114,7 @@ final class SpotlightContainerTest extends TestCase
     {
         parent::setUp();
 
-        $this->container = new SpotlightContainer();
-        $this->container->addImporter('array', new ArrayImporter());
+        $this->container = new SpotlightContainer;
+        $this->container->addImporter('array', new ArrayImporter);
     }
 }

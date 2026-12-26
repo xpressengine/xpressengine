@@ -84,7 +84,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         ));
 
         if ($this->locales === []) {
-            throw new EmptyLocaleException();
+            throw new EmptyLocaleException;
         }
 
         $this->defaultLocale = $this->locales[0];
@@ -169,7 +169,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
         return $this->makeReplacements(
             $this->getSelector()->choose($line, $number, $locale),
-            $replace
+            $replace,
         );
     }
 
@@ -220,7 +220,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     public function getSelector(): MessageSelector
     {
-        return $this->selector ??= new MessageSelector();
+        return $this->selector ??= new MessageSelector;
     }
 
     public function genUserKey(): string
@@ -241,7 +241,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             (string) $locale,
             (string) $value,
             (bool) $multiLine,
-            true
+            true,
         );
     }
 
@@ -262,7 +262,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             if (! in_array(
                 $locale,
                 $this->locales,
-                true
+                true,
             ) || ($value !== null && ! is_string($value))) {
                 throw new InvalidArgumentException("Invalid translation for [{$locale}].");
             }
@@ -366,7 +366,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             return;
         }
 
-        $langData = new LangData();
+        $langData = new LangData;
 
         foreach (scandir($path) ?: [] as $entry) {
             if (in_array($entry, [
@@ -403,7 +403,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             return;
         }
 
-        $langData = new LaravelLangData();
+        $langData = new LaravelLangData;
 
         foreach (scandir($path) ?: [] as $entry) {
             if (in_array($entry, [
@@ -438,7 +438,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
                 if (is_link($pathname) || ! is_file($pathname) || preg_match(
                     '#\.php$#i',
-                    $groupFile
+                    $groupFile,
                 ) !== 1) {
                     continue;
                 }

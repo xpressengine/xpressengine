@@ -103,7 +103,8 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
 
-        $prototype = new class () extends AbstractSkin {
+        $prototype = new class extends AbstractSkin
+        {
             protected function broken()
             {
                 throw new Error('secret <unsafe>');
@@ -192,7 +193,8 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
 
-        $object = new class () extends AbstractUIObject {
+        $object = new class extends AbstractUIObject
+        {
             public function render()
             {
                 throw new Error('private database path');

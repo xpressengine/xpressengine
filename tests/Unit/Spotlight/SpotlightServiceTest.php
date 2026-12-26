@@ -63,8 +63,8 @@ final class SpotlightServiceTest extends TestCase
     {
         parent::setUp();
 
-        $container = new SpotlightContainer();
-        $container->addImporter('array', new ArrayImporter());
+        $container = new SpotlightContainer;
+        $container->addImporter('array', new ArrayImporter);
 
         $container->add(
             [

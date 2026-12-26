@@ -136,6 +136,6 @@ final class SiteHostUpdateCommand extends Command
             return $host;
         }
 
-        throw new InvalidArgumentException();
+        throw new InvalidArgumentException;
     }
 }

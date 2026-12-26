@@ -62,7 +62,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             ->with(['collection' => 'extension'], 1, 6)
             ->andReturn($this->pluginStoreListing(1));
 
-        $admin = new User();
+        $admin = new User;
         $admin->id = 'plugin-installer-admin';
         $admin->rating = Rating::SUPER;
         $admin->display_name = 'Installer admin';

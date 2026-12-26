@@ -133,7 +133,7 @@ final class TranslationCatalog
                         $state,
                         $item,
                         $locale,
-                        $stored
+                        $stored,
                     )) {
                         $db->table('translation')->where('namespace', $this->namespace)
                             ->where('item', $item)->where('locale', $locale)->update(['value' => $value]);
@@ -163,7 +163,7 @@ final class TranslationCatalog
     {
         return app(ConfigManager::class)->get(
             $this->namespace.'-translation',
-            siteKey: self::SITE
+            siteKey: self::SITE,
         )?->all() ?? [];
     }
 
@@ -211,7 +211,7 @@ final class TranslationCatalog
         if ($root === false || ! in_array(
             $directory,
             [$root.'/langs', $root.'/resources/lang'],
-            true
+            true,
         )
             || realpath($directory) !== $directory || ! is_dir($directory)) {
             throw new LogicException('Expected a complete plugin translation directory.');
@@ -250,7 +250,7 @@ final class TranslationCatalog
                     if (! is_string($locale) || ! preg_match('/\A[a-z][a-z0-9_-]{0,5}\z/i', $locale)
                         || ! is_string($value) || trim($value) === '' || ! mb_check_encoding(
                             $value,
-                            'UTF-8'
+                            'UTF-8',
                         )) {
                         throw new LogicException("Invalid translation: {$item}");
                     }

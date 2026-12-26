@@ -91,7 +91,7 @@ trait NodePositionTrait
 
         $insertQuery = sprintf(
             "insert into %s (`{$ancestor}`, `{$descendant}`, `{$depth}`) ",
-            $prefix.$table
+            $prefix.$table,
         )
             .$select->toSql();
 

@@ -53,7 +53,7 @@ final class SeoRendererExecutorTest extends TestCase
             ->once()
             ->with($seoMetadata);
 
-        $executor = new SeoRendererExecutor();
+        $executor = new SeoRendererExecutor;
         $executor->add($firstRenderer);
         $executor->add($secondRenderer);
 

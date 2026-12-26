@@ -88,7 +88,7 @@ final class StorageControllerTest extends TestCase
         string $mime = 'text/plain',
         bool $download = false,
     ): void {
-        $app = new Application();
+        $app = new Application;
         Facade::setFacadeApplication($app);
 
         $app->instance(

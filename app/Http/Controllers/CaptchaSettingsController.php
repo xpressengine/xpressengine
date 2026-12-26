@@ -55,7 +55,7 @@ final class CaptchaSettingsController extends Controller
      */
     public function update(
         UpdateCaptchaSettingsRequest $request,
-        CaptchaSettingsService $captchaSettingsService
+        CaptchaSettingsService $captchaSettingsService,
     ): RedirectResponse {
         $captchaSettingsService->save($request->validated());
 

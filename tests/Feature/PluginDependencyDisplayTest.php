@@ -16,57 +16,6 @@ final class PluginDependencyDisplayTest extends TestCase
 {
     use DatabaseTransactions;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $admin = new User();
-        $admin->id = 'dependency-display-admin';
-        $admin->rating = Rating::SUPER;
-        $admin->display_name = 'Plugin admin';
-
-        $this->actingAs($admin);
-
-        xe_trans()->setLocales(['ko']);
-
-        $messages = require resource_path(
-            'lang/common.php',
-        );
-
-        foreach (
-            [
-                'pluginRequires',
-                'pluginRequiredBy',
-                'pluginDirectDependency',
-                'pluginIndirectDependency',
-                'pluginVersionConstraint',
-                'storePluginRequirementsUnknown',
-            ] as $key
-        ) {
-            xe_trans()->save('xe::'.$key, 'ko', $messages[$key]['ko']);
-        }
-
-        $plugins = new PluginCollection([
-            'together' => $this->plugin(
-                'together',
-                [
-                    'xpressengine-plugin/board' => '^2.0',
-                    'xpressengine-plugin/banner' => '>=1.2',
-                ],
-            ),
-            'board' => $this->plugin('board', ['xpressengine-plugin/comment' => '^3.0']),
-            'comment' => $this->plugin('comment'),
-        ]);
-
-        $plugins->get('together')->setStatus(PluginHandler::STATUS_DEACTIVATED);
-        $plugins->get('board')->setStatus(PluginHandler::STATUS_DEACTIVATED);
-        $plugins->get('comment')->setStatus(PluginHandler::STATUS_ACTIVATED);
-
-        $handler = $this->partialMock(PluginHandler::class);
-        $handler->shouldReceive('getPlugins', 'getAllPlugins')->andReturn($plugins);
-        $handler->shouldReceive('getUnresolvedComponents')->andReturn([]);
-    }
-
     public function test_theme_marks_missing_direct_dependencies(): void
     {
         $this->get(route('settings.theme.installed', [], false))
@@ -159,7 +108,7 @@ final class PluginDependencyDisplayTest extends TestCase
     #[DataProvider('storeListings')]
     public function test_cards_use_only_known_store_requirements(string $type): void
     {
-        $item = (object)[
+        $item = (object) [
             'plugin_id' => 'store-theme',
             'title' => 'New theme',
             'icon' => '',
@@ -167,7 +116,7 @@ final class PluginDependencyDisplayTest extends TestCase
             'price' => 0,
             'downloadeds' => 0,
             'is_free' => true,
-            'require' => (object)[
+            'require' => (object) [
                 'xpressengine-plugin/board' => '<4',
                 'xpressengine-plugin/malformed' => [
                     'not a constraint',
@@ -184,8 +133,8 @@ final class PluginDependencyDisplayTest extends TestCase
         $provider->shouldReceive('search')
             ->once()
             ->andReturn(
-                (object)[
-                    'items' => (object)[
+                (object) [
+                    'items' => (object) [
                         'data' => [
                             $item,
                             $unknown,
@@ -221,12 +170,12 @@ final class PluginDependencyDisplayTest extends TestCase
             ->shouldReceive('find')
             ->once()
             ->andReturn(
-                (object)[
+                (object) [
                     'plugin_id' => 'new-theme',
                     'title' => 'New theme',
-                    'latest_release' => (object)[
-                        'composer' => (object)[
-                            'require' => (object)['xpressengine-plugin/board' => '<script>'],
+                    'latest_release' => (object) [
+                        'composer' => (object) [
+                            'require' => (object) ['xpressengine-plugin/board' => '<script>'],
                         ],
                     ],
                 ],
@@ -246,7 +195,7 @@ final class PluginDependencyDisplayTest extends TestCase
             ->shouldReceive('find')
             ->once()
             ->andReturn(
-                (object)[
+                (object) [
                     'plugin_id' => 'unreleased',
                     'title' => 'Unreleased theme',
                     'latest_release' => null,
@@ -275,6 +224,57 @@ final class PluginDependencyDisplayTest extends TestCase
             ->assertJsonMissingPath('dependencyGraph');
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = new User;
+        $admin->id = 'dependency-display-admin';
+        $admin->rating = Rating::SUPER;
+        $admin->display_name = 'Plugin admin';
+
+        $this->actingAs($admin);
+
+        xe_trans()->setLocales(['ko']);
+
+        $messages = require resource_path(
+            'lang/common.php',
+        );
+
+        foreach (
+            [
+                'pluginRequires',
+                'pluginRequiredBy',
+                'pluginDirectDependency',
+                'pluginIndirectDependency',
+                'pluginVersionConstraint',
+                'storePluginRequirementsUnknown',
+            ] as $key
+        ) {
+            xe_trans()->save('xe::'.$key, 'ko', $messages[$key]['ko']);
+        }
+
+        $plugins = new PluginCollection([
+            'together' => $this->plugin(
+                'together',
+                [
+                    'xpressengine-plugin/board' => '^2.0',
+                    'xpressengine-plugin/banner' => '>=1.2',
+                ],
+            ),
+            'board' => $this->plugin('board', ['xpressengine-plugin/comment' => '^3.0']),
+            'comment' => $this->plugin('comment'),
+        ]);
+
+        $plugins->get('together')->setStatus(PluginHandler::STATUS_DEACTIVATED);
+        $plugins->get('board')->setStatus(PluginHandler::STATUS_DEACTIVATED);
+        $plugins->get('comment')->setStatus(PluginHandler::STATUS_ACTIVATED);
+
+        $handler = $this->partialMock(PluginHandler::class);
+        $handler->shouldReceive('getPlugins', 'getAllPlugins')->andReturn($plugins);
+        $handler->shouldReceive('getUnresolvedComponents')->andReturn([]);
+    }
+
     private function plugin(string $id, array $require = []): PluginEntity
     {
         $components = $id === 'together' ? [
@@ -300,7 +300,7 @@ final class PluginDependencyDisplayTest extends TestCase
             ],
         );
 
-        $plugin->setRemoteData((object)[]);
+        $plugin->setRemoteData((object) []);
 
         return $plugin;
     }

@@ -50,7 +50,7 @@ class FilesystemHandler
         }
 
         if ($content === null || $content === false) {
-            throw new FileDoesNotExistException();
+            throw new FileDoesNotExistException;
         }
 
         return $content;
@@ -65,7 +65,7 @@ class FilesystemHandler
         }
 
         if (! is_resource($stream)) {
-            throw new FileDoesNotExistException();
+            throw new FileDoesNotExistException;
         }
 
         return $stream;
@@ -119,7 +119,7 @@ class FilesystemHandler
 
     private function isPublicUpload(string $pathname): bool
     {
-        $path = (new WhitespacePathNormalizer())->normalizePath($pathname);
+        $path = (new WhitespacePathNormalizer)->normalizePath($pathname);
 
         if (! str_starts_with($path, 'public/')) {
             return false;

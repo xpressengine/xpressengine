@@ -42,7 +42,7 @@ final class Captcha extends AbstractUIObject
         if (! $uiObject instanceof self) {
             throw new UnexpectedUIObjectException(
                 expectedClass: self::class,
-                uiObjectId: self::$id
+                uiObjectId: self::$id,
             );
         }
 

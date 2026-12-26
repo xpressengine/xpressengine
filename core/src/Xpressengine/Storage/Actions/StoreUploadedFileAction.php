@@ -52,7 +52,7 @@ final readonly class StoreUploadedFileAction
         $uploadedContent = file_get_contents($uploadedFile->getPathname());
 
         if ($uploadedContent === false) {
-            throw new WritingFailException();
+            throw new WritingFailException;
         }
 
         $pendingFile = PendingStorageFile::make(
@@ -67,7 +67,7 @@ final readonly class StoreUploadedFileAction
             $pendingFile,
             $storagePlacement,
             $uploadedFile,
-            $user
+            $user,
         );
     }
 

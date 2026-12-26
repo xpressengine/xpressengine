@@ -56,7 +56,7 @@ final class BoardTrend extends AbstractWidget
         $user = app('auth')->user();
 
         if (! $user instanceof UserInterface || ! $user->isAdmin()) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         return $this->renderSkin(['viewData' => $this->buildViewData()]);
@@ -102,7 +102,7 @@ final class BoardTrend extends AbstractWidget
         $instances = (clone $base)->distinct()->pluck('instance_id')->filter(
             static fn ($id): bool => is_string($id) && $id !== '' && Gate::allows(
                 'access',
-                new Instance($id, $site)
+                new Instance($id, $site),
             ),
         )->all();
 

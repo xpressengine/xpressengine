@@ -61,7 +61,7 @@ final readonly class RenderSettingThemeAction
     {
         $user = $this->guard->user();
 
-        return $user instanceof UserInterface ? $user : new Guest();
+        return $user instanceof UserInterface ? $user : new Guest;
     }
 
     private function resolveThemeInstanceId(string $themeInstanceName): string

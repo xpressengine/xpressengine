@@ -36,7 +36,7 @@ class LaravelLangData extends LangData
     public function setData($data)
     {
         if (! $this->locale) {
-            throw new InvalidLocaleException();
+            throw new InvalidLocaleException;
         }
 
         foreach (array_dot($data) as $key => $value) {

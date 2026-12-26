@@ -98,7 +98,7 @@ final class WidgetBoxPermissionStoreTest extends TestCase
 
     public function test_lookup_uses_normalized_permission_name(): void
     {
-        $permission = new Permission();
+        $permission = new Permission;
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
             getCallback: static function (string $name, ?string $siteKey) use (
@@ -133,7 +133,7 @@ final class WidgetBoxPermissionStoreTest extends TestCase
     {
         return new WidgetBoxPermissionStore(
             $permissionHandler,
-            new WidgetBoxGrantFactory(),
+            new WidgetBoxGrantFactory,
         );
     }
 }
@@ -170,7 +170,7 @@ final readonly class WidgetBoxPermissionHandlerDouble extends PermissionHandler
         ($this->registerCallback ?? static function (string $name, Grant $grant, ?string $siteKey = null): void {
         })($name, $grant, $siteKey);
 
-        return new Permission();
+        return new Permission;
     }
 
     public function destroy(string $name, ?string $siteKey = null): void

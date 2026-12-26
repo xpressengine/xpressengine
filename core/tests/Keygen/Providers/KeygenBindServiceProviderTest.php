@@ -40,7 +40,7 @@ final class KeygenBindServiceProviderTest extends TestCase
 
         try {
             $app = new Application(sys_get_temp_dir());
-            $config = new Repository();
+            $config = new Repository;
 
             $config->set(
                 'xe.uid',

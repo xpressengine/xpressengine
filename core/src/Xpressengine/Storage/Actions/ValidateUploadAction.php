@@ -43,7 +43,7 @@ final readonly class ValidateUploadAction
     public function validate(
         UploadedFile $uploadedFile,
         bool $forceUpload = false,
-        ?string $mimeFilterType = null
+        ?string $mimeFilterType = null,
     ): ?array {
         return ($forceUpload ? null : $this->validateUploadedFileState($uploadedFile))
             ?? $this->validateOriginalFilename($uploadedFile)
@@ -70,7 +70,7 @@ final readonly class ValidateUploadAction
 
         return $this->validationFailure(
             uploadedFile: $uploadedFile,
-            detail: self::INVALID_MIME_TYPE_MESSAGE
+            detail: self::INVALID_MIME_TYPE_MESSAGE,
         );
     }
 
@@ -84,7 +84,7 @@ final readonly class ValidateUploadAction
 
         return $this->validationFailure(
             uploadedFile: $uploadedFile,
-            detail: self::INVALID_ORIGINAL_NAME_MESSAGE
+            detail: self::INVALID_ORIGINAL_NAME_MESSAGE,
         );
     }
 

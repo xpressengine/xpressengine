@@ -131,7 +131,7 @@ readonly class PermissionHandler
      */
     public function newItem(): Permission
     {
-        return new Permission();
+        return new Permission;
     }
 
     /**
@@ -156,7 +156,7 @@ readonly class PermissionHandler
 
                     if (! $this->permissionRepository->findByName(
                         $siteKey,
-                        $parentName
+                        $parentName,
                     ) instanceof Permission) {
                         $this->register($parentName, $grant, $siteKey);
                     }

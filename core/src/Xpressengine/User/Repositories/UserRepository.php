@@ -63,7 +63,8 @@ class UserRepository implements UserRepositoryInterface
      */
     public function update(
         UserInterface $user,
-        #[SensitiveParameter] array $data = []
+        #[SensitiveParameter]
+        array $data = [],
     ) {
 
         if (
@@ -81,18 +82,6 @@ class UserRepository implements UserRepositoryInterface
         $user->update($data);
 
         return $user;
-    }
-
-    private function assignAccountFields(
-        Model $user,
-        #[SensitiveParameter] array &$data
-    ): void {
-        foreach (['rating', 'status'] as $field) {
-            if (isset($data[$field])) {
-                $user->setAttribute($field, $data[$field]);
-                unset($data[$field]);
-            }
-        }
     }
 
     /**
@@ -131,5 +120,18 @@ class UserRepository implements UserRepositoryInterface
         )->get();
 
         return $users;
+    }
+
+    private function assignAccountFields(
+        Model $user,
+        #[SensitiveParameter]
+        array &$data,
+    ): void {
+        foreach (['rating', 'status'] as $field) {
+            if (isset($data[$field])) {
+                $user->setAttribute($field, $data[$field]);
+                unset($data[$field]);
+            }
+        }
     }
 }

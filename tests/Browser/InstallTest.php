@@ -39,7 +39,7 @@ final class InstallTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) {
             $browser
-                ->visit(new Install())
+                ->visit(new Install)
                 ->click('.start_content .__xe_btn_next')
                 ->waitFor('.__xe_step[data-step="1"] .__xe_btn_next', 15)
                 ->click('.__xe_step[data-step="1"] .__xe_btn_next')
@@ -82,7 +82,7 @@ final class InstallTest extends DuskTestCase
     {
         $this->browse(function (Browser $browser) {
             $browser
-                ->visit(new Login())
+                ->visit(new Login)
                 ->waitFor('input[name="email"]')
                 ->assertPresent('input[name="password"]')
                 ->assertPresent('button[type="submit"]');

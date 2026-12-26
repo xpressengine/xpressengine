@@ -47,7 +47,8 @@ final class SkinRenderingTest extends RenderingTestCase
 {
     public function test_render_receives_normalized_config(): void
     {
-        $skin = new class (['hero' => 'file-one']) extends GenericSkin {
+        $skin = new class(['hero' => 'file-one']) extends GenericSkin
+        {
             protected static $info = [
                 'setting' => [
                     'hero' => [
@@ -75,10 +76,10 @@ final class SkinRenderingTest extends RenderingTestCase
             ],
         );
 
-        $old = new File();
+        $old = new File;
         $old->setRawAttributes(['id' => 'old']);
 
-        $new = new File();
+        $new = new File;
 
         $new->setRawAttributes([
             'id' => 'new',
@@ -152,7 +153,8 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
 
         $skin = new SkinEntity(
-            new class () extends GenericSkin {
+            new class extends GenericSkin
+            {
                 protected static $id = 'test';
             },
         );
@@ -194,7 +196,8 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->app->instance(MediaManager::class, Mockery::mock(MediaManager::class));
 
         $skin = new SkinEntity(
-            new class () extends GenericSkin {
+            new class extends GenericSkin
+            {
                 protected static $id = 'test';
             },
         );

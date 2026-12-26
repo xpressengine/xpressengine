@@ -52,7 +52,7 @@ final readonly class WidgetBoxAction
         $siteKey = $this->resolveSiteKey($siteKey);
         $id = $this->resolveWidgetBoxIdForCreate($data, $siteKey);
         $payload = $this->buildCreatePayload($data, $siteKey, $id);
-        $model = new WidgetBox();
+        $model = new WidgetBox;
 
         return $model->getConnection()->transaction(function () use ($model, $payload, $id, $siteKey): WidgetBox {
             $model->fill($payload);
@@ -155,10 +155,10 @@ final readonly class WidgetBoxAction
             ]);
         }
 
-        $id = $this->normalizeWidgetBoxId($rawWidgetBoxId) ?? throw new InvalidIDException();
+        $id = $this->normalizeWidgetBoxId($rawWidgetBoxId) ?? throw new InvalidIDException;
 
         if (str_contains($id, '.')) {
-            throw new InvalidIDException();
+            throw new InvalidIDException;
         }
 
         $this->assertWidgetBoxIdIsAvailable($id, $siteKey);
@@ -170,9 +170,9 @@ final readonly class WidgetBoxAction
     {
         if ($this->newWidgetBoxQuery()->where(
             WidgetBoxField::SITE_KEY,
-            $siteKey
+            $siteKey,
         )->whereKey($id)->exists()) {
-            throw new IDAlreadyExistsException();
+            throw new IDAlreadyExistsException;
         }
     }
 
@@ -283,7 +283,7 @@ final readonly class WidgetBoxAction
         return filter_var(
             $normalized,
             filter: FILTER_VALIDATE_BOOLEAN,
-            options: FILTER_NULL_ON_FAILURE
+            options: FILTER_NULL_ON_FAILURE,
         );
     }
 

@@ -236,7 +236,7 @@ final class MediaLibraryAccessTest extends TestCase
 
         app(PermissionHandler::class)->register(
             'media_library.'.$file->id,
-            (new Grant())->set(
+            (new Grant)->set(
                 'view',
                 Grant::USER_TYPE,
                 [$reader->id],
@@ -370,13 +370,34 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame([], Storage::disk('media')->allFiles());
     }
 
+    public function test_upload_enforces_allowlist_without_storage_filter(): void
+    {
+        config(['filesystems.filter' => 'none']);
+        $this->actingAs($this->owner);
+
+        $text = UploadedFile::fake()->createWithContent('note.txt', 'plain text attachment');
+
+        foreach (['note.unknown', 'note', 'note.SHTML.txt', 'note.png', 'note.shtml'] as $name) {
+            $file = new UploadedFile($text->getPathname(), $name, 'image/png', test: true);
+            $this->postJson(route('media_library.upload'), ['file' => $file])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('file');
+        }
+
+        $this->assertSame([], Storage::disk('media')->allFiles());
+
+        $this->postJson(route('media_library.upload'), [
+            'file' => new UploadedFile($text->getPathname(), 'note.TXT', 'image/png', test: true),
+        ])->assertOk();
+    }
+
     public function test_comment_upload_keeps_owner_and_download(): void
     {
         $instanceId = (string) Str::uuid();
         app(ConfigManager::class)->set('comment.'.$instanceId, ['instanceId' => $instanceId]);
         app(PermissionHandler::class)->register(
             app(EditorHandler::class)->getPermKey($instanceId),
-            (new Grant())->set('upload', Grant::USER_TYPE, [$this->owner->id]),
+            (new Grant)->set('upload', Grant::USER_TYPE, [$this->owner->id]),
         );
 
         $this->actingAs($this->owner)
@@ -639,7 +660,7 @@ final class MediaLibraryAccessTest extends TestCase
 
     private function user(string $rating = Rating::USER): User
     {
-        $user = new User();
+        $user = new User;
         $user->id = (string) Str::uuid();
         $user->rating = $rating;
 

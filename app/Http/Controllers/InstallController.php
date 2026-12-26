@@ -201,7 +201,7 @@ final class InstallController extends Controller
         if ($exitCode !== XeInstallCommand::SUCCESS || ! $request->isInstalled()) {
             return $request->failureResponse(
                 'Installation failed.',
-                Response::HTTP_INTERNAL_SERVER_ERROR
+                Response::HTTP_INTERNAL_SERVER_ERROR,
             );
         }
 
@@ -250,7 +250,7 @@ final class InstallController extends Controller
         try {
             if (fwrite(
                 $configStream,
-                $installationYaml
+                $installationYaml,
             ) !== strlen($installationYaml) || ! fflush($configStream)) {
                 throw new RuntimeException('Unable to write the installation configuration.');
             }

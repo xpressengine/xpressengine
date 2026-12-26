@@ -79,7 +79,7 @@ class ImageRepository extends MediaRepository
                 'meta',
                 function ($query) use ($type) {
                     $query->where('type', $type);
-                }
+                },
             );
         }
 

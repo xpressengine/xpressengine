@@ -43,7 +43,7 @@ final class ModuleValidatorTest extends TestCase
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -68,7 +68,7 @@ final class ModuleValidatorTest extends TestCase
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -96,7 +96,7 @@ final class ModuleValidatorTest extends TestCase
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -125,7 +125,7 @@ final class ModuleValidatorTest extends TestCase
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -153,7 +153,7 @@ final class ModuleValidatorTest extends TestCase
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -178,7 +178,7 @@ final class ModuleValidatorTest extends TestCase
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -210,7 +210,7 @@ final class ModuleValidatorTest extends TestCase
         $siteHandler->shouldReceive('getHomeInstanceId')
             ->andReturn('home');
 
-        $homeRoute = new InstanceRoute();
+        $homeRoute = new InstanceRoute;
 
         $homeRoute->setRawAttributes([
             'site_key' => 'default',

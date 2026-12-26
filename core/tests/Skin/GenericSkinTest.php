@@ -77,7 +77,8 @@ final class GenericSkinTest extends TestCase
     #[DataProvider('unsafeFiles')]
     public function test_rejects_unsafe_template_paths(string $path): void
     {
-        $skin = new class () extends GenericSkin {
+        $skin = new class extends GenericSkin
+        {
         };
 
         $this->expectException(InvalidArgumentException::class);
@@ -90,7 +91,7 @@ final class GenericSkinTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $container = new Container();
+            $container = new Container;
             Container::setInstance($container);
 
             /** @var Factory&MockInterface $factory */
@@ -106,7 +107,8 @@ final class GenericSkinTest extends TestCase
             $container->instance('view', $factory);
             $container->instance(Factory::class, $factory);
 
-            $skin = new class () extends GenericSkin {
+            $skin = new class extends GenericSkin
+            {
             };
 
             $this->assertSame(
@@ -126,7 +128,7 @@ final class GenericSkinTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $container = new Container();
+            $container = new Container;
             $events = new Dispatcher($container);
             $container->instance('events', $events);
             Container::setInstance($container);
@@ -140,7 +142,8 @@ final class GenericSkinTest extends TestCase
                 $seen[] = $event::class;
             });
 
-            $skin = new class () extends GenericSkin {
+            $skin = new class extends GenericSkin
+            {
                 protected function customView($legacyName, stdClass $service)
                 {
                     return $legacyName.':'.$service->title;
@@ -170,7 +173,8 @@ final class GenericSkinTest extends TestCase
 
     public function test_binds_named_view_and_rejects_bad_arguments(): void
     {
-        $skin = new class () extends GenericSkin {
+        $skin = new class extends GenericSkin
+        {
             protected function details(
                 stdClass $service,
                 string $view,
@@ -186,12 +190,13 @@ final class GenericSkinTest extends TestCase
         };
 
         $this->assertSame('details!', $skin->setView('details')->render());
-        $this->assertNull((new SkinMethodResolver())->resolve($skin, 'page', [], true));
+        $this->assertNull((new SkinMethodResolver)->resolve($skin, 'page', [], true));
     }
 
     public function test_blocks_mutators_as_views(): void
     {
-        $skin = new class (['secret']) extends AbstractSkin {
+        $skin = new class(['secret']) extends AbstractSkin
+        {
         };
 
         $this->expectException(BadMethodCallException::class);

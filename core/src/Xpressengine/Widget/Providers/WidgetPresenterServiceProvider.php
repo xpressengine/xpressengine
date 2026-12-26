@@ -74,7 +74,7 @@ final class WidgetPresenterServiceProvider extends ServiceProvider
         AbstractWidgetLayoutPresenter::setWidgetCodeGenerator(
             fn (string $widgetId, array $inputs): string => $widgetHandler->generateCode(
                 $widgetId,
-                $inputs
+                $inputs,
             ),
         );
     }

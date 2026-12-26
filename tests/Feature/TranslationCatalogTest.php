@@ -508,7 +508,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
                 $application->instance($key, $this->app->make($key));
             }
 
-            $command = new ImportTranslationsCommand($this->translator, new Filesystem());
+            $command = new ImportTranslationsCommand($this->translator, new Filesystem);
             $command->setLaravel($application);
             $tester = new CommandTester($command);
 
@@ -596,10 +596,10 @@ final class TranslationCatalogTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        (new ConfigMigration())->install();
-        (new TranslationMigration())->install();
+        (new ConfigMigration)->install();
+        (new TranslationMigration)->install();
         $connection = $this->app->make(DatabaseHandler::class)->connection();
-        $this->cache = new Repository(new ArrayStore());
+        $this->cache = new Repository(new ArrayStore);
         $this->app->instance(ConfigManager::class, new ConfigManager(
             new CacheDecorator(new DatabaseRepository($connection), $this->cache),
         ));
@@ -612,23 +612,23 @@ final class TranslationCatalogTest extends DatabaseTestCase
                 ],
                 'localeTexts' => [],
             ],
-            new Keygen(),
+            new Keygen,
             new TransCache($this->cache, new TransCachedDatabase($connection)),
-            new LangFileLoader(new Filesystem()),
-            new LangURLLoader(),
+            new LangFileLoader(new Filesystem),
+            new LangURLLoader,
         );
 
         $this->app->instance(Translator::class, $this->translator);
         $root = realpath(sys_get_temp_dir()).'/translation-catalog-'.bin2hex(random_bytes(8));
         $this->app->instance('path.plugins', $root.'/plugins');
         $this->directory = $root.'/plugins/'.self::CATALOG_NAMESPACE.'/langs';
-        (new Filesystem())->makeDirectory($this->directory, 0700, true);
+        (new Filesystem)->makeDirectory($this->directory, 0700, true);
     }
 
     protected function tearDown(): void
     {
         try {
-            (new Filesystem())->deleteDirectory(dirname($this->directory, 3));
+            (new Filesystem)->deleteDirectory(dirname($this->directory, 3));
         } finally {
             parent::tearDown();
         }

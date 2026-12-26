@@ -53,13 +53,13 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
 
         $migrations = [
-            new ConfigMigration(),
-            new CategoryMigration(),
-            new StorageMigration(),
-            new MediaMigration(),
-            new WidgetboxMigration(),
-            new SiteMigration(),
-            new SettingsMigration(),
+            new ConfigMigration,
+            new CategoryMigration,
+            new StorageMigration,
+            new MediaMigration,
+            new WidgetboxMigration,
+            new SiteMigration,
+            new SettingsMigration,
         ];
 
         foreach ($migrations as $migration) {
@@ -155,7 +155,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
                 + ($name === 'category' ? ['site_key' => 'tenant'] : []));
         }
 
-        foreach ([new CategoryMigration(), new StorageMigration()] as $migration) {
+        foreach ([new CategoryMigration, new StorageMigration] as $migration) {
             $migration->update();
             $migration->update();
 
@@ -181,8 +181,8 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        (new ConfigMigration())->install();
-        (new StorageMigration())->install();
+        (new ConfigMigration)->install();
+        (new StorageMigration)->install();
 
         $this->storeFile('stored', 1);
 
@@ -218,11 +218,11 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             'title' => 'Owned caption',
         ]);
 
-        $migration = new MediaLibraryMigration();
+        $migration = new MediaLibraryMigration;
 
         $migration->update();
 
-        $root = (new MediaLibraryFolderRepository())->getRootFolderItem();
+        $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
 
         $this->assertNull($root->parent_id);
         $this->assertSame([$root->id], $root->ancestors(false)->get()->modelKeys());
@@ -391,15 +391,15 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
 
     private function mediaLibraryWithStorage(): array
     {
-        (new ConfigMigration())->install();
-        (new StorageMigration())->install();
+        (new ConfigMigration)->install();
+        (new StorageMigration)->install();
 
-        $migration = new MediaLibraryMigration();
+        $migration = new MediaLibraryMigration;
         $migration->install();
         $migration->installed();
         $migration->init();
 
-        $root = (new MediaLibraryFolderRepository())->getRootFolderItem();
+        $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
         $storage = $this->app->make(FileAttachmentAction::class);
 
         return [$migration, $storage, $root];

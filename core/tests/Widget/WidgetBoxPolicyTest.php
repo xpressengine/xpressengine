@@ -94,7 +94,7 @@ final class WidgetBoxPolicyTest extends TestCase
 
     public function test_update_requires_permission(): void
     {
-        $permissionHandler = new WidgetBoxPolicyPermissionHandlerDouble();
+        $permissionHandler = new WidgetBoxPolicyPermissionHandlerDouble;
         $policy = new WidgetBoxPolicy(
             $this->makeStore($permissionHandler),
         );
@@ -116,7 +116,7 @@ final class WidgetBoxPolicyTest extends TestCase
             ->once()
             ->with(WidgetBox::class, WidgetBoxPolicy::class);
 
-        (new WidgetServiceProvider(new Container()))->boot($gate);
+        (new WidgetServiceProvider(new Container))->boot($gate);
 
         self::addToAssertionCount(1);
     }
@@ -125,7 +125,7 @@ final class WidgetBoxPolicyTest extends TestCase
     {
         parent::setUp();
 
-        $container = new Container();
+        $container = new Container;
         /** @var GateContract&MockInterface $gate */
         $gate = Mockery::mock(GateContract::class);
         $gate->shouldReceive('forUser')->andReturnSelf();
@@ -151,7 +151,7 @@ final class WidgetBoxPolicyTest extends TestCase
 
     private function makeWidgetBox(string $id, string $siteKey): WidgetBox
     {
-        $widgetBox = new WidgetBox();
+        $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::ID, $id);
         $widgetBox->setAttribute(WidgetBoxField::SITE_KEY, $siteKey);
 
@@ -162,7 +162,7 @@ final class WidgetBoxPolicyTest extends TestCase
     {
         return new WidgetBoxPermissionStore(
             $permissionHandler,
-            new WidgetBoxGrantFactory(),
+            new WidgetBoxGrantFactory,
         );
     }
 

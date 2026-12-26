@@ -124,7 +124,7 @@ final class OperationalCommandTest extends TestCase
                 // Invalid metadata must not be processed before the database preflight passes.
                 $this->bindComposerWriter($composerPath, '{"name":"fixture/current"}');
 
-                $command = new PluginComposerSync();
+                $command = new PluginComposerSync;
 
                 break;
             default:
@@ -313,7 +313,7 @@ final class OperationalCommandTest extends TestCase
 
         $this->assertSame(
             Command::SUCCESS,
-            $this->tester(new PluginComposerSync())
+            $this->tester(new PluginComposerSync)
                 ->execute([]),
         );
         $this->assertSame(
@@ -450,7 +450,8 @@ final class OperationalCommandTest extends TestCase
             'xe.plugin.operation.max_minutes' => $minutes,
         ]);
 
-        $command = new class (new Operator($this->root.'/operations.json')) extends ShouldOperationCommand {
+        $command = new class(new Operator($this->root.'/operations.json')) extends ShouldOperationCommand
+        {
             protected $signature = 'test:operation-timeout';
 
             public function timeoutSeconds(): int
@@ -492,7 +493,7 @@ final class OperationalCommandTest extends TestCase
     {
         parent::setUp();
 
-        $this->files = new Filesystem();
+        $this->files = new Filesystem;
         $this->root = sys_get_temp_dir().'/xe-command-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($this->root, 0700, true);
     }

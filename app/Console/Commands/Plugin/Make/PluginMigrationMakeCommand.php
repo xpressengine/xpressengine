@@ -81,7 +81,7 @@ final class PluginMigrationMakeCommand extends Command
 
         return PluginMigrationPaths::withinPlugin(
             $plugin,
-            $this->option('realpath') ? $path : base_path($path)
+            $this->option('realpath') ? $path : base_path($path),
         );
     }
 }

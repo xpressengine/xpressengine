@@ -84,7 +84,7 @@ final class ProfileController extends Controller
             if ($profileFile = $validatedProfile['profile_img_file'] ?? null) {
                 $user->profile_image_id = app(UserImageHandler::class)->updateUserProfileImage(
                     $user,
-                    $profileFile
+                    $profileFile,
                 );
             }
             unset($validatedProfile['profile_img_file']);

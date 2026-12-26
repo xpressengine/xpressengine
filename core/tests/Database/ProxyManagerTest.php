@@ -68,7 +68,7 @@ final class ProxyManagerTest extends TestCase
      */
     public function test_register(): void
     {
-        $register = new Container();
+        $register = new Container;
         $proxyManager = ProxyManager::instance($register);
 
         $proxyInstance = $this->getProxyInstance();

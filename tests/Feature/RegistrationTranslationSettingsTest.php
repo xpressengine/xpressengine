@@ -123,7 +123,7 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
 
                     $this->assertSame($caption, $values['display_name_caption']);
 
-                    (new UserRegisterHandler())->updateConfig($request->all());
+                    (new UserRegisterHandler)->updateConfig($request->all());
 
                     return response()->noContent();
                 },

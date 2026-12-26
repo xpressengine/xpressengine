@@ -74,7 +74,7 @@ final class WidgetParserTest extends TestCase
     public function test_parse_xml_hides_reported_errors_from_guests(): void
     {
         $parser = $this->parser;
-        $exception = new Exception();
+        $exception = new Exception;
         $this->widget->shouldReceive('render')
             ->twice()
             ->andThrow($exception);
@@ -85,7 +85,7 @@ final class WidgetParserTest extends TestCase
 
         $this->view->shouldNotReceive('make');
 
-        $guest = new Guest();
+        $guest = new Guest;
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString, $guest);
@@ -200,7 +200,7 @@ final class WidgetParserTest extends TestCase
     public function test_xml_round_trips_html_unicode_unsafe_names(): void
     {
         $payload = '<p title="한글">Café & tea</p>';
-        $code = (new WidgetXmlSerializer())->serialize(
+        $code = (new WidgetXmlSerializer)->serialize(
             'xe-widget',
             [
                 '@id' => 'demo',
@@ -279,7 +279,7 @@ final class WidgetParserTest extends TestCase
 
         $this->reporter = m::mock(ExceptionHandler::class);
         $this->view = m::mock(Factory::class);
-        $app = new Application();
+        $app = new Application;
         $app->bind($this->widget::class, function ($app, array $parameters) {
             $this->widget->setting($parameters['config']);
 
@@ -292,7 +292,7 @@ final class WidgetParserTest extends TestCase
                 $app,
             )),
             new WidgetErrorResponseAction($this->reporter, $this
-                ->view, new WidgetErrorDisplayRatingStore(new Container())),
+                ->view, new WidgetErrorDisplayRatingStore(new Container)),
         );
     }
 }

@@ -40,7 +40,7 @@ final class FileBuilder extends Builder
      */
     public function whereFileableAttached(
         string $fileableId,
-        array $columns = ['*']
+        array $columns = ['*'],
     ): self {
         $file = $this->fileModel();
 

@@ -87,7 +87,7 @@ final class DynamicFieldServiceProvider extends ServiceProvider
                 $connection = $app[DatabaseHandler::class]->connection();
                 $proxyClass = $app[InterceptionHandler::class]->proxy(
                     DynamicFieldHandler::class,
-                    'DynamicField'
+                    'DynamicField',
                 );
 
                 return new $proxyClass(
@@ -97,7 +97,7 @@ final class DynamicFieldServiceProvider extends ServiceProvider
                     $app['view'],
                     $app[PluginRegister::class],
                 );
-            }
+            },
         );
         $this->app->alias('xe.dynamicField', DynamicFieldHandler::class);
     }

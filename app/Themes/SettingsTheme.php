@@ -90,7 +90,7 @@ class SettingsTheme extends AbstractTheme
     /**
      * Get the view for the component setting.
      *
-     * @param  ConfigEntity|null  $config  config
+     * @param ConfigEntity|null $config config
      * @return string
      */
     public function getSettingView(?ConfigEntity $config = null)

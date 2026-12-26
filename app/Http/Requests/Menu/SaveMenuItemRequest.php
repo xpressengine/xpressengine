@@ -35,6 +35,24 @@ use Xpressengine\Storage\Rules\StorageFileUploadRule;
  */
 final class SaveMenuItemRequest extends XeFormRequest
 {
+    public const array ITEM_IMAGE_NAMES = [
+        'menuImage',
+        'basicImage',
+        'hoverImage',
+        'selectedImage',
+        'mBasicImage',
+        'mHoverImage',
+        'mSelectedImage',
+    ];
+
+    private const string PENDING_ITEM_IMAGES_SESSION_KEY = 'settings.menu.pendingItemImages';
+
+    // 오래된 미사용 파일은 storage:optimize가 정리한다.
+    private const int PENDING_ITEM_IMAGES_LIMIT = 50;
+
+    // formImage UIObject의 기본 maxSize(5,000,000 byte)와 맞춘다.
+    private const int ITEM_IMAGE_MAX_KILOBYTES = 4_882;
+
     public function inheritsParentTheme(): bool
     {
         return $this->input('parentTheme', false) !== false;
@@ -64,24 +82,6 @@ final class SaveMenuItemRequest extends XeFormRequest
     {
         return $this->input($name);
     }
-
-    public const array ITEM_IMAGE_NAMES = [
-        'menuImage',
-        'basicImage',
-        'hoverImage',
-        'selectedImage',
-        'mBasicImage',
-        'mHoverImage',
-        'mSelectedImage',
-    ];
-
-    private const string PENDING_ITEM_IMAGES_SESSION_KEY = 'settings.menu.pendingItemImages';
-
-    // 오래된 미사용 파일은 storage:optimize가 정리한다.
-    private const int PENDING_ITEM_IMAGES_LIMIT = 50;
-
-    // formImage UIObject의 기본 maxSize(5,000,000 byte)와 맞춘다.
-    private const int ITEM_IMAGE_MAX_KILOBYTES = 4_882;
 
     public function rules(): array
     {
@@ -115,7 +115,7 @@ final class SaveMenuItemRequest extends XeFormRequest
 
         return is_array($ids) ? array_values(array_map(
             'strval',
-            array_filter($ids, 'is_scalar')
+            array_filter($ids, 'is_scalar'),
         )) : [];
     }
 

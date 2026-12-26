@@ -76,7 +76,7 @@ final class CaptchaManagerTest extends TestCase
     public function test_updates_only_the_active_namespace(): void
     {
         foreach (['captcha', 'captcha.xe'] as $key) {
-            $config = new Repository();
+            $config = new Repository;
             $config->set('captcha.driver', 'gd');
             $config->set($key.'.apis', []);
 
@@ -191,7 +191,7 @@ final class CaptchaManagerTest extends TestCase
             ->andReturn($entity);
 
         $app->instance(ConfigManager::class, $configs);
-        $app->instance('request', new Request());
+        $app->instance('request', new Request);
 
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
@@ -213,7 +213,7 @@ final class CaptchaManagerTest extends TestCase
 
     private function getContainer()
     {
-        $app = new Container();
+        $app = new Container;
         $app->instance('config', new Repository([
             'captcha' => [
                 'driver' => 'google',

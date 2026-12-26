@@ -76,7 +76,7 @@ final class VerifyCsrfTokenTest extends TestCase
         $request->setLaravelSession($session);
 
         $previous = Container::getInstance();
-        $container = new Container();
+        $container = new Container;
         $container->instance('config', new Repository([
             'session' => [
                 'lifetime' => 60,

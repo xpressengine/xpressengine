@@ -303,7 +303,7 @@ abstract class AbstractWidgetLayoutPresenter implements PresenterInterface
     abstract protected function createColumnElement(
         string $content,
         array $grid = [],
-        array $options = []
+        array $options = [],
     ): HtmlElement;
 
     /**

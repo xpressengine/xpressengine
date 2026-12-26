@@ -55,7 +55,7 @@ class Builder extends OriginBuilder
         $this->query->whereNested(static function (QueryBuilder $query) use ($qualified, $pattern) {
             $query->whereRaw(
                 "substr({$qualified}, 1, 6) <> 'user::' and {$qualified} like ?",
-                [$pattern]
+                [$pattern],
             )
                 ->orWhereExists(static function (QueryBuilder $lines) use ($qualified, $pattern) {
                     $lines->selectRaw('1')->from('translation')
@@ -69,15 +69,6 @@ class Builder extends OriginBuilder
         return $this;
     }
 
-    private function translationColumn(string $column): string
-    {
-        if (! $this->model instanceof DynamicModel || ! $this->model->isTranslatable($column)) {
-            throw new InvalidArgumentException("Attribute [{$column}] is not translatable.");
-        }
-
-        return $this->query->getGrammar()->wrap($this->model->qualifyColumn($column));
-    }
-
     /**
      * @param list<string> $locales In display priority order.
      */
@@ -86,7 +77,7 @@ class Builder extends OriginBuilder
         string $operator,
         string $value,
         array $locales,
-        string $boolean = 'and'
+        string $boolean = 'and',
     ): static {
         $this->query->where(
             $this->translatedValue($column, $locales),
@@ -109,6 +100,15 @@ class Builder extends OriginBuilder
         );
 
         return $this;
+    }
+
+    private function translationColumn(string $column): string
+    {
+        if (! $this->model instanceof DynamicModel || ! $this->model->isTranslatable($column)) {
+            throw new InvalidArgumentException("Attribute [{$column}] is not translatable.");
+        }
+
+        return $this->query->getGrammar()->wrap($this->model->qualifyColumn($column));
     }
 
     /**

@@ -136,7 +136,7 @@ final class AuthController extends Controller
 
         if ($email === null) {
             // todo: change exception to http exception
-            throw new PendingEmailNotExistsException();
+            throw new PendingEmailNotExistsException;
         }
 
         XeDB::beginTransaction();

@@ -191,7 +191,7 @@ final class UserServiceProvider extends ServiceProvider
 
         return $length >= $minimum && preg_match(
             '/^[\pL\pM\pN][. \pL\pM\pN_-]*[\pL\pM\pN]$/u',
-            $value
+            $value,
         );
     }
 
@@ -244,7 +244,7 @@ final class UserServiceProvider extends ServiceProvider
                 $expire = $app['config']->get('auth.register.expire', 10_080);
 
                 return new RegisterTokenRepository($connection, $keygen, $table, $expire);
-            }
+            },
         );
 
         $this->app->alias(RegisterTokenRepository::class, 'xe.user.register.tokens');
@@ -287,8 +287,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             UserRepositoryInterface::class,
             function ($app) {
-                return new UserRepository();
-            }
+                return new UserRepository;
+            },
         );
 
         $this->app->alias(UserRepositoryInterface::class, 'xe.users');
@@ -304,8 +304,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             UserGroupRepositoryInterface::class,
             function ($app) {
-                return new UserGroupRepository();
-            }
+                return new UserGroupRepository;
+            },
         );
 
         $this->app->alias(UserGroupRepositoryInterface::class, 'xe.user.groups');
@@ -329,7 +329,7 @@ final class UserServiceProvider extends ServiceProvider
                     $vGroups === null ? [] : $vGroups(),
                     $getter === null ? static fn () => [] : Closure::fromCallable($getter),
                 );
-            }
+            },
         );
 
         $this->app->alias(VirtualGroupRepositoryInterface::class, 'xe.user.virtualGroups');
@@ -407,8 +407,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             UserRegisterHandler::class,
             function () {
-                return new UserRegisterHandler();
-            }
+                return new UserRegisterHandler;
+            },
         );
 
         $this->app->alias(UserRegisterHandler::class, 'xe.user_register');
@@ -466,7 +466,7 @@ final class UserServiceProvider extends ServiceProvider
                 );
 
                 return $userHandler;
-            }
+            },
         );
 
         $this->app->alias(UserHandler::class, 'xe.user');
@@ -483,7 +483,7 @@ final class UserServiceProvider extends ServiceProvider
             TermsHandler::class,
             function ($app) {
                 return new TermsHandler($app[TermsRepository::class]);
-            }
+            },
         );
 
         $this->app->alias(TermsHandler::class, 'xe.terms');
@@ -500,7 +500,7 @@ final class UserServiceProvider extends ServiceProvider
             'xe.password.validator',
             function ($app) {
                 return new PasswordValidator($app);
-            }
+            },
         );
         $this->app->alias('xe.password.validator', PasswordValidator::class);
     }
@@ -515,8 +515,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             UserAccountRepositoryInterface::class,
             function ($app) {
-                return new UserAccountRepository();
-            }
+                return new UserAccountRepository;
+            },
         );
 
         $this->app->alias(UserAccountRepositoryInterface::class, 'xe.user.accounts');
@@ -532,8 +532,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             UserEmailRepositoryInterface::class,
             function ($app) {
-                return new UserEmailRepository();
-            }
+                return new UserEmailRepository;
+            },
         );
 
         $this->app->alias(UserEmailRepositoryInterface::class, 'xe.user.emails');
@@ -541,8 +541,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             PendingEmailRepositoryInterface::class,
             function ($app) {
-                return new PendingEmailRepository();
-            }
+                return new PendingEmailRepository;
+            },
         );
 
         $this->app->alias(PendingEmailRepositoryInterface::class, 'xe.user.pendingEmails');
@@ -558,8 +558,8 @@ final class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             TermsRepository::class,
             function ($app) {
-                return new TermsRepository();
-            }
+                return new TermsRepository;
+            },
         );
     }
 

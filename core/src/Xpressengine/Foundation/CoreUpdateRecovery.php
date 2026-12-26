@@ -34,8 +34,8 @@ use Xpressengine\Foundation\Operations\OperationId;
 final class CoreUpdateRecovery
 {
     /**
-     * @param  string  $root  프로젝트 루트 경로
-     * @param  string  $storage  작업 상태와 잠금 파일을 보관하는 storage/app 경로
+     * @param string $root 프로젝트 루트 경로
+     * @param string $storage 작업 상태와 잠금 파일을 보관하는 storage/app 경로
      */
     public function __construct(
         private readonly string $root,
@@ -129,7 +129,7 @@ final class CoreUpdateRecovery
             );
         }
 
-        $files = new Filesystem();
+        $files = new Filesystem;
 
         $lockBackup = $workspace.'/previous.lock';
 
@@ -144,7 +144,9 @@ final class CoreUpdateRecovery
         }
     }
 
-    /** @param  resource  $stateFile */
+    /**
+     * @param resource $stateFile
+     */
     private function isCurrentStateFile($stateFile, string $path): bool
     {
         $snapshot = fstat($stateFile);

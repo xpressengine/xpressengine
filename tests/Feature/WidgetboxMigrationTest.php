@@ -74,7 +74,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
         ]);
 
         $beforeConflict = $this->rows(['widgetbox']);
-        $migration = new WidgetboxMigration();
+        $migration = new WidgetboxMigration;
 
         try {
             $migration->update();
@@ -119,9 +119,9 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        (new PermissionMigration())->install();
+        (new PermissionMigration)->install();
 
-        $migration = new WidgetboxMigration();
+        $migration = new WidgetboxMigration;
         $migration->install();
 
         $permission = new PermissionHandler(
@@ -132,10 +132,10 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
             new WidgetBoxAction(
                 new WidgetBoxPermissionStore(
                     $permission,
-                    new WidgetBoxGrantFactory(),
+                    new WidgetBoxGrantFactory,
                 ),
             ),
-            new WidgetBoxPresenterStore(new Registry()),
+            new WidgetBoxPresenterStore(new Registry),
         );
 
         $this->app->instance(PermissionHandler::class, $permission);
@@ -200,7 +200,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
 
         $permission->register(
             'widgetbox.dashboard',
-            (new Grant())->set(
+            (new Grant)->set(
                 'edit',
                 Grant::USER_TYPE,
                 ['owner'],

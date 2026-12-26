@@ -262,7 +262,7 @@ readonly class SyncTaggablesAction
         if ($tag->count <= 0 && ! $this->pivotQuery($tag)->where(
             'tag_id',
             '=',
-            $tag->getKey()
+            $tag->getKey(),
         )->exists()) {
             $tag->delete();
         }

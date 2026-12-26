@@ -34,7 +34,7 @@ final class TempFile extends BaseFile
     {
         parent::__construct($path, $checkPath);
 
-        $this->filesystem = $filesystem ?: new Filesystem();
+        $this->filesystem = $filesystem ?: new Filesystem;
     }
 
     public function __destruct()

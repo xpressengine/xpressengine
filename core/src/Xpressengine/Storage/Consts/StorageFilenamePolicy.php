@@ -46,7 +46,7 @@ final class StorageFilenamePolicy
             || in_array(
                 strtolower($filename),
                 ['.htaccess', '.htpasswd', '.user.ini', 'web.config'],
-                true
+                true,
             );
     }
 

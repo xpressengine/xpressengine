@@ -853,18 +853,18 @@ final class ConfigManagerTest extends TestCase
     {
         [$repo] = $this->getMocks();
 
-        $root = new ConfigEntity();
+        $root = new ConfigEntity;
         $root->name = 'board';
         $root->set('pageSize', 10);
         $root->set('theme', 'default');
 
-        $parent = new ConfigEntity();
+        $parent = new ConfigEntity;
         $parent->name = 'board.notice';
         $parent->set('pageSize', 20);
 
         $repo->shouldReceive('find')
             ->with('default', 'board.notice.list')
-            ->andReturn(new ConfigEntity());
+            ->andReturn(new ConfigEntity);
         $repo->shouldReceive('fetchAncestor')
             ->with('default', 'board.notice.list')
             ->andReturn([$root, $parent]);

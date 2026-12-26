@@ -56,7 +56,7 @@ class FileRepository
 
     public function fetchIn(
         array $ids,
-        array $columns = ['*']
+        array $columns = ['*'],
     ): Collection {
         return $this->fileCollection(
             $this->fileQuery()->whereKey($ids)->get($columns),
@@ -65,7 +65,7 @@ class FileRepository
 
     public function fetchByFileable(
         string $fileableId,
-        array $columns = ['*']
+        array $columns = ['*'],
     ): Collection {
         return $this->fileCollection(
             $this->fileQuery()->whereFileableAttached($fileableId, $columns)->get(),
@@ -118,7 +118,7 @@ class FileRepository
 
     public function find(
         $id,
-        $columns = ['*']
+        $columns = ['*'],
     ): ?File {
         $file = $this->query()->find($id, $columns);
 
@@ -173,7 +173,7 @@ class FileRepository
     {
         $class = $this->getModel();
 
-        return new $class();
+        return new $class;
     }
 
     public function query(): Builder

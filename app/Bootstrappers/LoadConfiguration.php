@@ -114,7 +114,7 @@ class LoadConfiguration extends BaseLoadConfiguration
                 $repository,
                 $key,
                 $path,
-                $frameworkDefaults
+                $frameworkDefaults,
             );
         }
     }

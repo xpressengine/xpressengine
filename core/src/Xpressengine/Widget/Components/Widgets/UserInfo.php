@@ -58,7 +58,7 @@ final class UserInfo extends AbstractWidget
         $user = auth()->guard()->user();
 
         if (! $user instanceof UserInterface || ! $user->isAdmin()) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         return $this->renderSkin(['viewData' => $this->buildViewData()]);

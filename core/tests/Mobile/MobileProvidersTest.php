@@ -52,17 +52,17 @@ final class MobileProvidersTest extends TestCase
     {
         $previous = Container::getInstance();
         $facadeApp = Facade::getFacadeApplication();
-        $files = new Filesystem();
+        $files = new Filesystem;
         $template = tempnam(sys_get_temp_dir(), 'xe-device-');
 
         self::assertNotFalse($template);
 
         try {
-            $app = new Application();
+            $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance('blade.compiler');
 
-            $cookies = new CookieJar();
+            $cookies = new CookieJar;
             $app->instance('cookie', $cookies);
             $app->instance('request', Request::create('/?_m=1'));
 
@@ -103,7 +103,7 @@ final class MobileProvidersTest extends TestCase
 
     public function test_only_valid_cookies_override_device(): void
     {
-        $cookies = new CookieJar();
+        $cookies = new CookieJar;
         $store = new MobileModeCookieStore($cookies);
 
         foreach ([

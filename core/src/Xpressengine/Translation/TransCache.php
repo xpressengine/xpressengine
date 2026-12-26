@@ -143,18 +143,6 @@ class TransCache implements Repository
         $this->publishAfterCommit($item, $values);
     }
 
-    private function publishAfterCommit(string $item, array $values): void
-    {
-        $this->pendingUsers[$item] = true;
-        $this->repo->afterCommit(function () use ($item, $values) {
-            unset($this->pendingUsers[$item]);
-
-            foreach ($values as $locale => $value) {
-                $this->add('user', $item, $locale, $value);
-            }
-        });
-    }
-
     /**
      * 다국어 데이터를 일괄 등록
      *
@@ -277,6 +265,18 @@ class TransCache implements Repository
         }
 
         return $data;
+    }
+
+    private function publishAfterCommit(string $item, array $values): void
+    {
+        $this->pendingUsers[$item] = true;
+        $this->repo->afterCommit(function () use ($item, $values) {
+            unset($this->pendingUsers[$item]);
+
+            foreach ($values as $locale => $value) {
+                $this->add('user', $item, $locale, $value);
+            }
+        });
     }
 
     /**

@@ -51,7 +51,7 @@ final class LangFileLoaderTest extends TestCase
             ]);
 
         $loader = new LangFileLoader($fileSystem);
-        $expected = new LangData();
+        $expected = new LangData;
         $expected->setLine('xe', 'en', 'cms');
 
         $this->assertEquals($expected, $loader->load('groupKey.php'));

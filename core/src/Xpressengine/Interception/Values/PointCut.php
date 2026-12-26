@@ -79,7 +79,7 @@ final readonly class PointCut implements Stringable
             throw new InvalidPointCutFormatException(
                 $pointCutString,
                 (int) $throwable->getCode(),
-                previous: $throwable
+                previous: $throwable,
             );
         }
     }

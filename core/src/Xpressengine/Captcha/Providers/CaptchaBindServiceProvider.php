@@ -73,7 +73,7 @@ final class CaptchaBindServiceProvider extends ServiceProvider implements Deferr
                     $proxyClass = $interceptionHandler->proxy($targetClass, $proxyKey);
 
                     return $application->make($proxyClass);
-                }
+                },
             );
         }
     }

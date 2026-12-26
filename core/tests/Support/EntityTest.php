@@ -31,10 +31,11 @@ final class EntityTest extends TestCase
 {
     public function test_only_fill_applies_the_allowlist(): void
     {
-        $entity = new class ([
+        $entity = new class([
             'id' => 7,
             'title' => 'Old',
-        ]) extends Entity {
+        ]) extends Entity
+        {
             protected $fillable = ['title'];
 
             protected $hidden = ['id'];

@@ -49,7 +49,8 @@ final class StructuredDataBuilderTest extends TestCase
         );
 
         Container::setInstance(
-            new class () extends Container {
+            new class extends Container
+            {
                 public function getLocale(): string
                 {
                     return 'en';
@@ -60,7 +61,7 @@ final class StructuredDataBuilderTest extends TestCase
         try {
             $content = (new StructuredDataBuilder(
                 $urls,
-                new Repository(),
+                new Repository,
             ))->buildContent($metadata);
 
             self::assertStringNotContainsString('</script><img', $content);

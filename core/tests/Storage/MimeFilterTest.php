@@ -93,7 +93,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_blocks_apply_without_mime_checks(): void
     {
-        $config = new Repository();
+        $config = new Repository;
         $policy = new MimeFilter(new FilesystemConfigStore($config));
         /** @var UploadedFile&MockInterface $file */
         $file = m::mock(UploadedFile::class);
@@ -131,7 +131,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_custom_blocks_extend_defaults_in_every_mode(): void
     {
-        $config = new Repository();
+        $config = new Repository;
 
         $config->set(
             'filesystems.mimes',
@@ -176,7 +176,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_invalid_blocks_deny_uploads_and_log_safely(): void
     {
-        $config = new Repository();
+        $config = new Repository;
         $config->set('filesystems.mimes.white', ['txt' => 'text/plain']);
 
         /** @var LoggerInterface&MockInterface $logger */
@@ -226,7 +226,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_checks_all_extensions_and_reserved_names(): void
     {
-        $config = new Repository();
+        $config = new Repository;
         $config->set('filesystems.mimes.blocked', ['custom' => 'application/custom']);
         $filter = new MimeFilter(new FilesystemConfigStore($config));
 
@@ -239,6 +239,8 @@ final class MimeFilterTest extends TestCase
             'image.png ',
             'image.png:stream',
             'image.PHP8.png',
+            'page.shtml',
+            'page.SHTML.png',
             'image.pht .png',
             'image.custom.jpg',
         ] as $name) {

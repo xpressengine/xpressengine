@@ -72,11 +72,11 @@ final class ManageFileAction
     {
         $file = $this->fetchFilesAction->getFileForUpdate(
             (string) $mediaLibraryFileId,
-            $currentUser
+            $currentUser,
         );
         $this->fileRepository->update(
             $file,
-            Arr::only($attributes, self::UPDATABLE_FILE_ATTRIBUTES)
+            Arr::only($attributes, self::UPDATABLE_FILE_ATTRIBUTES),
         );
     }
 
@@ -84,7 +84,7 @@ final class ManageFileAction
     {
         $item = $this->fetchFilesAction->getFileForUpdate(
             (string) $mediaLibraryFile->getKey(),
-            Auth::authenticate()
+            Auth::authenticate(),
         );
         $this->assertValidUploadFile($uploadFile);
         $file = XeStorage::upload(
@@ -155,7 +155,7 @@ final class ManageFileAction
             fn (): MediaLibraryFile => $this->storeMediaLibraryFile(
                 $uploadFile,
                 $attributes,
-                $user
+                $user,
             ),
         );
     }
@@ -191,14 +191,14 @@ final class ManageFileAction
                 ! is_string($instanceId)
                 || Gate::denies(
                     'upload',
-                    new Instance(app(EditorHandler::class)->getPermKey($instanceId))
+                    new Instance(app(EditorHandler::class)->getPermKey($instanceId)),
                 )
                 || ! app(EditorHandler::class)->get($instanceId)->getConfig()->get(
                     'uploadActive',
-                    true
+                    true,
                 )
             ) {
-                throw new AccessDeniedHttpException();
+                throw new AccessDeniedHttpException;
             }
 
             return $this->fetchFoldersAction->getInstanceFolderItem($instanceId);

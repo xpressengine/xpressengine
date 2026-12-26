@@ -104,7 +104,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         $sites->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $sites->shouldReceive('getHomeInstanceId')->andReturnNull();
         $sites->shouldReceive('getSiteConfig')
-            ->andReturn(new ConfigEntity());
+            ->andReturn(new ConfigEntity);
 
         $items = Mockery::mock();
         $items->shouldReceive('fetchByUrl')->andReturn(collect());
@@ -227,7 +227,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         VerifyCsrfToken::setExcept('@*');
 
         // Admin login writes the audit log before the profile request is dispatched.
-        (new SettingsMigration())->install();
+        (new SettingsMigration)->install();
         $admin = $this->app[UserRepositoryInterface::class]->find(self::ADMIN_USER_ID);
         $this->app['auth']->login($admin);
 

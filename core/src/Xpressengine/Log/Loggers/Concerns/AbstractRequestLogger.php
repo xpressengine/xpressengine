@@ -169,11 +169,11 @@ abstract class AbstractRequestLogger implements LoggerInterface
     private function preparePayload(
         Request $request,
         string $summary,
-        ?UserInterface $actor = null
+        ?UserInterface $actor = null,
     ): array {
         $keys = array_fill_keys(
             [...self::DEFAULT_MASK_KEYS, ...array_map(strtolower(...), $this->maskKeys)],
-            true
+            true,
         );
         $requestPayload = RequestLogPayload::fromRequest($request, $actor);
         $maskedPayload = $requestPayload->withParameters(
@@ -185,7 +185,7 @@ abstract class AbstractRequestLogger implements LoggerInterface
 
         if ($query !== [] && (isset($query['_token']) || $this->maskParameters(
             $query,
-            $keys
+            $keys,
         ) !== $query)) {
             $payload['url'] = $request->url();
         }

@@ -164,9 +164,9 @@ final class UserProfileTest extends TestCase
         $target = $this->user();
         $manager = $this->user(Rating::MANAGER);
         $permissions = app(PermissionHandler::class);
-        $grant = (new Grant())->set('access', 'user', [$manager->id]);
+        $grant = (new Grant)->set('access', 'user', [$manager->id]);
         $permissions->register('settings.user.edit', $grant, 'other-site');
-        $permissions->register('settings.user.edit', (new Grant())->set(
+        $permissions->register('settings.user.edit', (new Grant)->set(
             'access',
             'rating',
             Rating::SUPER,

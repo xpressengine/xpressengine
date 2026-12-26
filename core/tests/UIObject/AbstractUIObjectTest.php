@@ -60,7 +60,7 @@ final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
 
     public function test_string_cast_throws_render_errors_in_debug(): void
     {
-        $container = new Container();
+        $container = new Container;
         $container->instance(
             ConfigRepository::class,
             new Repository([

@@ -47,7 +47,7 @@ final readonly class WidgetBoxPermissionStore
 
         return $name === null || $siteKey === null ? null : $this->permissionHandler->get(
             $name,
-            $siteKey
+            $siteKey,
         );
     }
 

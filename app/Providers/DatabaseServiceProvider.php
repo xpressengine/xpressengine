@@ -58,7 +58,7 @@ final class DatabaseServiceProvider extends ServiceProvider
             VirtualConnectionInterface::class,
             function ($app): VirtualConnectionInterface {
                 return $app[DatabaseHandler::class]->connection();
-            }
+            },
         );
     }
 
@@ -75,7 +75,7 @@ final class DatabaseServiceProvider extends ServiceProvider
             ProxyManager::class,
             function (Application $app): ProxyManager {
                 return ProxyManager::instance($app->make(Container::class));
-            }
+            },
         );
 
         $this->app->alias(ProxyManager::class, 'xe.db.proxy');
@@ -87,7 +87,7 @@ final class DatabaseServiceProvider extends ServiceProvider
             DatabaseHandler::class,
             function (Application $app): DatabaseHandler {
                 return $this->createDatabaseHandler($app);
-            }
+            },
         );
 
         $this->app->alias(DatabaseHandler::class, 'xe.db');

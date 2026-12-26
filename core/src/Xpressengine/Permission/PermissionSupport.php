@@ -103,7 +103,7 @@ trait PermissionSupport
         Request $request,
         string $key,
         array|string $abilities,
-        ?string $siteKey = null
+        ?string $siteKey = null,
     ): Permission {
         $siteKey ??= XeSite::getCurrentSiteKey();
 
@@ -127,7 +127,7 @@ trait PermissionSupport
         array $inputs,
         string $key,
         array|string $abilities,
-        ?string $siteKey = null
+        ?string $siteKey = null,
     ): Permission {
         $siteKey ??= XeSite::getCurrentSiteKey();
 
@@ -151,7 +151,7 @@ trait PermissionSupport
     public function permissionRegisterGrant(string $key, ?Grant $grant = null, ?string $siteKey = null): Permission
     {
         $siteKey ??= XeSite::getCurrentSiteKey();
-        $grant = $grant instanceof Grant ? $grant : new Grant();
+        $grant = $grant instanceof Grant ? $grant : new Grant;
 
         return XePermission::register($key, $grant, $siteKey);
     }
@@ -190,7 +190,7 @@ trait PermissionSupport
      */
     protected function makeGrant(array $inputs, array|string $abilities): Grant
     {
-        $grant = new Grant();
+        $grant = new Grant;
 
         foreach (Arr::wrap($abilities) as $ability) {
             $grantData = $this->makeGrantData($inputs, $ability);
@@ -237,7 +237,7 @@ trait PermissionSupport
             if ($key !== Grant::RATING_TYPE) {
                 $options = is_string($value) ? array_map(
                     trim(...),
-                    explode(',', $value)
+                    explode(',', $value),
                 ) : Arr::wrap($value);
                 $value = array_values(array_filter($options, static fn (mixed $item): bool => filled($item)));
             }

@@ -122,12 +122,12 @@ readonly class ToggleMenuHandler
     public function saveActivatedItems(
         string $targetType,
         ?string $instanceId = null,
-        array $itemKeys = []
+        array $itemKeys = [],
     ): ConfigEntity {
         return $this->toggleMenuConfigStore->persistActivatedItemKeys(
             $targetType,
             $instanceId,
-            $itemKeys
+            $itemKeys,
         );
     }
 

@@ -57,7 +57,7 @@ final class RouteCollectionTest extends TestCase
             'settings_menu' => 'setting_1',
         ]);
 
-        $collection = new RouteCollection();
+        $collection = new RouteCollection;
 
         $collection->add($route);
 
@@ -88,7 +88,7 @@ final class RouteCollectionTest extends TestCase
             'controller' => 'UserController@index',
         ]);
 
-        $collection = new RouteCollection();
+        $collection = new RouteCollection;
 
         $collection->add($route);
 
@@ -101,7 +101,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_refresh_keeps_first_name_and_action_match(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
 
         $first = $routes->add(new Route(
             'GET',
@@ -135,7 +135,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_fluent_names_keep_module_scope_on_refresh(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
 
         $board = $routes->add(new Route(
@@ -182,13 +182,14 @@ final class RouteCollectionTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $app = new Application();
+            $app = new Application;
             $events = $app->make('events');
-            $router = new class ($events, $app) extends Router {
+            $router = new class($events, $app) extends Router
+            {
                 protected static $macros = [];
             };
 
-            $router->setRoutes($routes = new RouteCollection());
+            $router->setRoutes($routes = new RouteCollection);
             (new RoutingServiceProvider($app))->registerMacro($router);
 
             foreach (['board', 'page'] as $module) {
@@ -220,7 +221,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_domain_routes_survive_refresh_and_cache(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
         $fallback = $routes->add(new Route(
             'GET',
             'settings',
@@ -263,7 +264,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_shared_cache_omits_site_plugin_routes(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
         $routes->add(new Route(
             'GET',
             'settings',

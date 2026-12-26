@@ -286,7 +286,7 @@ final class WidgetBoxTest extends TestCase
 
     public function test_news_requires_registered_widget_and_skin(): void
     {
-        $registry = new RegisterContainer();
+        $registry = new RegisterContainer;
         $this->app->instance(PluginRegister::class, new PluginRegister($registry));
 
         $registry->set('widget/news_client@news', 'NewsWidget');
@@ -311,7 +311,7 @@ final class WidgetBoxTest extends TestCase
 
     public function test_missing_template_prevents_cross_site_copy(): void
     {
-        $user = new User();
+        $user = new User;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
 
@@ -343,7 +343,7 @@ final class WidgetBoxTest extends TestCase
 
     public function test_missing_defaults_keep_grants_and_skip_recopy(): void
     {
-        $user = new User();
+        $user = new User;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
 
@@ -351,14 +351,14 @@ final class WidgetBoxTest extends TestCase
         app(SiteHandler::class)->setCurrentSite($site);
 
         $permission = app(PermissionHandler::class);
-        $permission->register('widgetbox', new Grant());
-        $permission->register('widgetbox.dashboard', (new Grant())->set(
+        $permission->register('widgetbox', new Grant);
+        $permission->register('widgetbox.dashboard', (new Grant)->set(
             'edit',
             Grant::USER_TYPE,
             ['custom'],
         ));
 
-        $migration = new WidgetboxMigration();
+        $migration = new WidgetboxMigration;
         $migration->init($site->site_key);
 
         $handler = app(WidgetBoxHandler::class);

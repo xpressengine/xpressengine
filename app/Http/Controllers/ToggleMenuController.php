@@ -81,7 +81,7 @@ final class ToggleMenuController extends Controller
 
         return api_render(
             'toggleMenu.get',
-            ['items' => $this->serializeToggleMenuItems($toggleMenuItems)]
+            ['items' => $this->serializeToggleMenuItems($toggleMenuItems)],
         );
     }
 
@@ -92,7 +92,7 @@ final class ToggleMenuController extends Controller
      */
     public function postSetting(
         ToggleMenuSettingRequest $request,
-        ToggleMenuConfigStore $toggleMenuConfigStore
+        ToggleMenuConfigStore $toggleMenuConfigStore,
     ): RedirectResponse {
         $targetType = $request->targetType();
         $instanceId = $request->instanceId();

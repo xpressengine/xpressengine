@@ -36,11 +36,6 @@ final class StoreWidgetBoxRequest extends FormRequest
         return $this->user()->isAdmin();
     }
 
-    protected function failedAuthorization(): never
-    {
-        throw new AccessDeniedHttpException();
-    }
-
     public function rules(): array
     {
         return [
@@ -51,5 +46,10 @@ final class StoreWidgetBoxRequest extends FormRequest
                 'required',
             ],
         ];
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new AccessDeniedHttpException;
     }
 }

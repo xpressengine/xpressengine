@@ -62,7 +62,7 @@ abstract class Singleton
         $class = get_called_class();
 
         if (isset(self::$instances[$class]) === false || self::$instances[$class] === null) {
-            self::$instances[$class] = new $class();
+            self::$instances[$class] = new $class;
         }
 
         return self::$instances[$class];

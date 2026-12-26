@@ -9,15 +9,6 @@ use Xpressengine\Plugin\PluginHandler;
 
 final class PluginDependencyTest extends PluginSandboxTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->app->instance(PluginHandler::class, $this->handler);
-        $this->app->instance(Operator::class, $this->operator);
-        $this->withoutMiddleware();
-    }
-
     public function test_missing_dependency_blocks_activation(): void
     {
         $this->createPluginFixture('forum', ['xpressengine-plugin/missing_comments' => '^2']);
@@ -74,6 +65,15 @@ final class PluginDependencyTest extends PluginSandboxTestCase
         $this->assertFileDoesNotExist(
             storage_path('operations.json'),
         );
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(PluginHandler::class, $this->handler);
+        $this->app->instance(Operator::class, $this->operator);
+        $this->withoutMiddleware();
     }
 
     private function assertBlockedDialog(string $operation, string $id, array $names): void

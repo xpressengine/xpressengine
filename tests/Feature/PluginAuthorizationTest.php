@@ -56,12 +56,12 @@ final class PluginAuthorizationTest extends TestCase
     ): void {
         $permissions = app(PermissionHandler::class);
         $grant = match ($state) {
-            'empty' => new Grant(),
-            'undefined' => (new Grant())->set('visible', Grant::RATING_TYPE, Rating::GUEST),
+            'empty' => new Grant,
+            'undefined' => (new Grant)->set('visible', Grant::RATING_TYPE, Rating::GUEST),
             'explicit-empty' => new Grant([
                 'access' => [],
             ]),
-            'except' => (new Grant())->set(
+            'except' => (new Grant)->set(
                 'access',
                 [
                     'rating' => Rating::GUEST,
@@ -78,7 +78,7 @@ final class PluginAuthorizationTest extends TestCase
         } elseif ($state === 'other-site') {
             $permissions->register(
                 'settings.plugin',
-                (new Grant())->set(
+                (new Grant)->set(
                     'access',
                     Grant::RATING_TYPE,
                     Rating::USER,
@@ -297,21 +297,21 @@ final class PluginAuthorizationTest extends TestCase
         $permissions = app(PermissionHandler::class);
 
         if ($state === 'empty') {
-            $permissions->register('settings.plugin', new Grant());
+            $permissions->register('settings.plugin', new Grant);
         } elseif ($state === 'allow') {
-            $permissions->register('settings.plugin', (new Grant())->set(
+            $permissions->register('settings.plugin', (new Grant)->set(
                 'access',
                 Grant::USER_TYPE,
                 ['member'],
             ));
         } elseif ($state === 'inherit') {
-            $permissions->register('settings', (new Grant())->set(
+            $permissions->register('settings', (new Grant)->set(
                 'access',
                 Grant::USER_TYPE,
                 ['member'],
             ));
 
-            $permissions->register('settings.plugin', new Grant());
+            $permissions->register('settings.plugin', new Grant);
         }
 
         $this->loginAs($actor);
@@ -494,7 +494,7 @@ final class PluginAuthorizationTest extends TestCase
             new Operator($this->directory.'/operations.json'),
         );
 
-        app(PermissionHandler::class)->register('settings', new Grant());
+        app(PermissionHandler::class)->register('settings', new Grant);
         app(PermissionHandler::class)->destroy('settings.plugin');
 
         file_put_contents(
@@ -507,14 +507,14 @@ final class PluginAuthorizationTest extends TestCase
     {
         $this->app->useStoragePath($this->storage);
 
-        (new Filesystem())->deleteDirectory($this->directory);
+        (new Filesystem)->deleteDirectory($this->directory);
 
         parent::tearDown();
     }
 
     private function loginAs(string $actor): void
     {
-        $user = new User();
+        $user = new User;
         $user->id = $actor;
         $user->rating = $actor === 'admin' ? Rating::SUPER : Rating::USER;
         $this->actingAs($user);

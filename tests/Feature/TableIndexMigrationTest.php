@@ -135,7 +135,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         array $columns,
     ): void {
         DB::connection()->setTablePrefix($prefix);
-        $migration = new $migrationClass();
+        $migration = new $migrationClass;
 
         $migration->install();
 
@@ -159,7 +159,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
 
     public function test_longer_widgetbox_index_keeps_primary_key(): void
     {
-        $migration = new WidgetboxMigration();
+        $migration = new WidgetboxMigration;
         $migration->install();
 
         Schema::table('widgetbox_history', static function (Blueprint $table): void {
@@ -178,7 +178,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
 
     public function test_menu_preserves_equivalent_custom_index(): void
     {
-        $menu = new MenuMigration();
+        $menu = new MenuMigration;
         $menu->install();
 
         Schema::table('menu_closure', static function (Blueprint $table): void {
@@ -204,7 +204,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
             'session.table' => 'custom_sessions',
         ]);
 
-        $sessions = new SessionMigration();
+        $sessions = new SessionMigration;
 
         $sessions->install();
 

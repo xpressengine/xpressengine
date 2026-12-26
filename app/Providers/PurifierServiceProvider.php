@@ -45,7 +45,7 @@ final class PurifierServiceProvider extends ServiceProvider
             HTMLPurifier::class,
             function ($app) {
                 return new HTMLPurifier($this->createPurifierConfig($app[Repository::class]));
-            }
+            },
         );
 
         $this->app->alias(HTMLPurifier::class, 'purifier');

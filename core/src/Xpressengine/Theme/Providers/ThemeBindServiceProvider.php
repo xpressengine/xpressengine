@@ -106,7 +106,7 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
         }
         $this->app->singleton(ThemeEntityCacheStore::class, static fn ($app) => new ThemeEntityCacheStore(
             $app->storagePath('app/theme/views'),
-            $app['files']
+            $app['files'],
         ));
         $this->app->singleton(
             ThemeErrorDisplayRatingStore::class,
@@ -115,9 +115,9 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
 
                 return new ThemeErrorDisplayRatingStore(
                     $app[Container::class],
-                    is_array($ratings) ? $ratings : []
+                    is_array($ratings) ? $ratings : [],
                 );
-            }
+            },
         );
         $this->app->singleton(
             ThemeSelectionStore::class,
@@ -125,22 +125,22 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
                 $class = self::resolveBlankThemeComponentClass($app);
 
                 return new ThemeSelectionStore($class::getId());
-            }
+            },
         );
         $this->app->singleton(ThemeErrorResponseAction::class, static fn ($app) => new ThemeErrorResponseAction(
             $app->make(ExceptionHandler::class),
             $app['view'],
-            $app->make(ThemeErrorDisplayRatingStore::class)
+            $app->make(ThemeErrorDisplayRatingStore::class),
         ));
         $this->app->singleton(RenderSettingThemeAction::class, static fn ($app) => new RenderSettingThemeAction(
             $app->make(ResolveThemeAction::class),
             $app->make(ThemeErrorResponseAction::class),
-            $app->make(AuthFactory::class)->guard()
+            $app->make(AuthFactory::class)->guard(),
         ));
         $this->app->singleton(RenderThemeAction::class, static fn ($app) => new RenderThemeAction(
             $app->make(ThemeHandler::class),
             $app->make(ThemeErrorResponseAction::class),
-            $app->make(AuthFactory::class)->guard()
+            $app->make(AuthFactory::class)->guard(),
         ));
     }
 
@@ -155,7 +155,7 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
                 );
 
                 return $app->build($proxy);
-            }
+            },
         );
     }
 

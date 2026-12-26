@@ -95,7 +95,7 @@ final class PluginController extends Controller
         foreach ($pluginIds as $pluginId) {
             if (! is_string($pluginId) || ! preg_match(
                 InstallPluginRequest::PLUGIN_ID_PATTERN,
-                $pluginId
+                $pluginId,
             )) {
                 throw new HttpException(
                     statusCode: 422,

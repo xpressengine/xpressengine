@@ -59,20 +59,21 @@ final class PresenterRenderingTest extends RenderingTestCase
     public function test_keeps_generated_controller_title(): void
     {
         $generator = new ProxyGenerator(
-            new EvalLoader(),
+            new EvalLoader,
             [
-                new ClassPipe(),
-                new MethodDefinitionPipe(),
+                new ClassPipe,
+                new MethodDefinitionPipe,
             ],
         );
 
         $interception = new InterceptionHandler(
-            new AdvisorRegistry(),
+            new AdvisorRegistry,
             $generator,
         );
 
         $this->app->instance(InterceptionHandler::class, $interception);
-        $this->app->instance(SiteHandler::class, new class () {
+        $this->app->instance(SiteHandler::class, new class
+        {
             public function getSiteConfig()
             {
                 return collect(['site_title' => 'Site Identity']);
@@ -158,7 +159,7 @@ final class PresenterRenderingTest extends RenderingTestCase
         require $this->directory.'/Controller.php';
 
         $controller = $namespace.'\\Controller';
-        $html = (new $controller())->index()->render();
+        $html = (new $controller)->index()->render();
         $document = $this->document($html);
 
         $this->assertSame(
@@ -178,7 +179,8 @@ final class PresenterRenderingTest extends RenderingTestCase
         $this->app['view']->getFinder()->prependLocation($this->directory);
 
         $theme = new ThemeEntity(
-            new class () extends AbstractTheme {
+            new class extends AbstractTheme
+            {
                 public function render()
                 {
                     return '<aside>policy-safe error</aside>';

@@ -81,7 +81,7 @@ class ConfigHandler
             $this->configManager->add(
                 $this->getConfigName($config),
                 $config->getPureAll(),
-                $siteKey
+                $siteKey,
             );
         });
     }
@@ -94,7 +94,7 @@ class ConfigHandler
             $config->getPureAll(),
             false,
             null,
-            $siteKey
+            $siteKey,
         );
     }
 
@@ -110,7 +110,7 @@ class ConfigHandler
         return $this->configManager->get(
             sprintf('%s.%s.%s', self::CONFIG_NAME, $group, $id),
             false,
-            $siteKey
+            $siteKey,
         );
     }
 
@@ -133,7 +133,7 @@ class ConfigHandler
         return $this->configManager->get(
             sprintf('%s.%s', self::CONFIG_NAME, $group),
             false,
-            $siteKey
+            $siteKey,
         );
     }
 
@@ -157,7 +157,7 @@ class ConfigHandler
                 '%s.%s.%s',
                 self::CONFIG_NAME,
                 $config->get('group'),
-                $config->get('id')
+                $config->get('id'),
             );
         }
     }
@@ -173,7 +173,7 @@ class ConfigHandler
             '%s_revision_%s_%s',
             $this->tablePrefix,
             $config->get('group'),
-            $config->get('id')
+            $config->get('id'),
         );
     }
 

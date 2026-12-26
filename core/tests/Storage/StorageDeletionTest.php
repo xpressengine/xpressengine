@@ -199,7 +199,7 @@ final class StorageDeletionTest extends ModelTestCase
         });
 
         try {
-            (new MediaLibraryFileRepository())->delete(MediaLibraryFile::find('document'));
+            (new MediaLibraryFileRepository)->delete(MediaLibraryFile::find('document'));
 
             $this->fail('Expected library deletion failure.');
         } catch (Error $error) {
@@ -218,21 +218,21 @@ final class StorageDeletionTest extends ModelTestCase
     {
         parent::setUp();
 
-        (new StorageMigration())->install();
-        (new MediaMigration())->install();
-        (new MediaLibraryMigration())->install();
+        (new StorageMigration)->install();
+        (new MediaMigration)->install();
+        (new MediaLibraryMigration)->install();
 
         $this->previousContainer = Container::getInstance();
         $app = Facade::getFacadeApplication();
         Container::setInstance($app);
 
         $interception = new InterceptionHandler(
-            new AdvisorRegistry(),
+            new AdvisorRegistry,
             new ProxyGenerator(
-                new EvalLoader(),
+                new EvalLoader,
                 [
-                    new ClassPipe(),
-                    new MethodDefinitionPipe(),
+                    new ClassPipe,
+                    new MethodDefinitionPipe,
                 ],
             ),
         );
@@ -241,10 +241,10 @@ final class StorageDeletionTest extends ModelTestCase
 
         $storageClass = $interception->proxy(Storage::class, 'XeStorage');
 
-        DB::connection()->setTransactionManager(new DatabaseTransactionsManager());
+        DB::connection()->setTransactionManager(new DatabaseTransactionsManager);
 
         $this->root = sys_get_temp_dir().'/xe-delete-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container());
+        $manager = new FilesystemManager(new Container);
 
         $this->disk = $manager->createLocalDriver([
             'root' => $this->root,
@@ -258,14 +258,14 @@ final class StorageDeletionTest extends ModelTestCase
         $app->instance(ResponseFactory::class, m::mock(ResponseFactory::class));
         $app->instance(
             FilesystemConfigStore::class,
-            new FilesystemConfigStore(new \Illuminate\Config\Repository()),
+            new FilesystemConfigStore(new \Illuminate\Config\Repository),
         );
 
         $this->storage = $app->make($storageClass);
-        $this->media = new MediaManager($this->storage, new CommandFactory(), []);
+        $this->media = new MediaManager($this->storage, new CommandFactory, []);
         $this->media->extend(
             Media::TYPE_IMAGE,
-            new ImageHandler(new ImageRepository(), $this->storage),
+            new ImageHandler(new ImageRepository, $this->storage),
         );
 
         $app->instance(MediaManager::class, $this->media);
@@ -315,7 +315,7 @@ final class StorageDeletionTest extends ModelTestCase
             DB::connection()->rollBack();
         }
 
-        (new Filesystem())->deleteDirectory($this->root);
+        (new Filesystem)->deleteDirectory($this->root);
 
         Container::setInstance($this->previousContainer);
 

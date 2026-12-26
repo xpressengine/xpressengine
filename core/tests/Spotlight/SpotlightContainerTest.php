@@ -43,7 +43,7 @@ final class SpotlightContainerTest extends TestCase
 
     public function test_matches_zero_unicode_and_symbols_literally(): void
     {
-        $items = new SpotlightContainer();
+        $items = new SpotlightContainer;
         $items->add(new SpotlightEntity('zero', 'Order 0', null, '/0'));
         $items->add(new SpotlightEntity('other', 'CAFÉ', 'literal * marker', '/other'));
 
@@ -62,7 +62,8 @@ final class SpotlightContainerTest extends TestCase
             ->withArgs(static fn ($message, $context) => $context['exception'] instanceof Throwable);
 
         $items = new SpotlightContainer($logger);
-        $items->addImporter('broken', new class () extends AbstractImporter {
+        $items->addImporter('broken', new class extends AbstractImporter
+        {
             protected function importItems(mixed $value): mixed
             {
                 throw new RuntimeException('broken plugin');
@@ -78,7 +79,7 @@ final class SpotlightContainerTest extends TestCase
 
         $items->add([
             new SpotlightEntity('kept', 'Kept', null, '/kept'),
-            new stdClass(),
+            new stdClass,
         ]);
 
         $this->assertSame(['kept'], array_keys($items->all()->all()));
@@ -88,7 +89,8 @@ final class SpotlightContainerTest extends TestCase
     {
         $item = SpotlightEntity::make([
             'id' => 0,
-            'title' => new class () implements Stringable {
+            'title' => new class implements Stringable
+            {
                 public function __toString(): string
                 {
                     return 'title';

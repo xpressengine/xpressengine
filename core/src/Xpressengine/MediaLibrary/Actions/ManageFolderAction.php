@@ -84,7 +84,7 @@ final class ManageFolderAction
                 XeSite::getCurrentSiteKey(),
             )->orWhereNull('site_key');
         })->exists()) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         XeDB::transaction(function () use ($folder, $parent, $destination): void {
@@ -139,7 +139,7 @@ final class ManageFolderAction
         $guard = app('auth')->guard();
 
         if (! $guard->authenticate()->isAdmin()) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
     }
 
@@ -160,7 +160,7 @@ final class ManageFolderAction
     {
         return (MediaLibraryFolder::query()->whereCurrentSite()->where(
             'parent_id',
-            $parent->getKey()
+            $parent->getKey(),
         )->max('ordering') ?? -1) + 1;
     }
 
@@ -193,7 +193,7 @@ final class ManageFolderAction
         foreach ($folder->files()->get() as $item) {
             $file = $this->fetchFilesAction->getFileForUpdate(
                 (string) $item->getKey(),
-                Auth::authenticate()
+                Auth::authenticate(),
             );
             $files[$file->getKey()] = $file;
         }

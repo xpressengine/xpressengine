@@ -66,7 +66,7 @@ final class AccessMiddleware
         $menuItem = $this->getMenuItem();
 
         if (! $menuItem instanceof MenuItem) {
-            throw new NotFoundHttpException();
+            throw new NotFoundHttpException;
         }
 
         $user = Auth::user();
@@ -76,11 +76,11 @@ final class AccessMiddleware
             : Rating::GUEST;
 
         if (! $menuItem->activated) {
-            throw new NotFoundHttpException();
+            throw new NotFoundHttpException;
         }
 
         if ($this->shouldDenyAccess($rating, $menuItem)) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
     }
 

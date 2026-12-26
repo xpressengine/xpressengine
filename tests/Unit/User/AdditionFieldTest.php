@@ -59,48 +59,6 @@ final class AdditionFieldTest extends TestCase
 
     private User $user;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $app = new Application(dirname(__DIR__, 3));
-        Facade::setFacadeApplication($app);
-
-        $app->instance(
-            Factory::class,
-            new \Illuminate\Validation\Factory(new Translator(new ArrayLoader(), 'en')),
-        );
-
-        /** @var DynamicFieldHandler&MockInterface $fields */
-        $fields = Mockery::mock(DynamicFieldHandler::class);
-
-        foreach (['home' => true, 'disabled' => false] as $id => $use) {
-            $type = new Address($fields);
-            $type->setConfig(new ConfigEntity(['vars' => json_encode([
-                'id' => $id,
-                'use' => $use,
-            ])]));
-
-            $fields->shouldReceive('get')
-                ->with('user', $id)
-                ->andReturn($type);
-        }
-
-        $fields->shouldReceive('get')
-            ->with('user', 'unknown')
-            ->andReturnNull();
-        $app->instance(DynamicFieldHandler::class, $fields);
-
-        $this->user = Mockery::mock(User::class);
-        $this->user->shouldReceive('filter')->andReturn([]);
-
-        $this->handler = Mockery::mock(UserHandler::class);
-        $class = new ReflectionClass(UserController::class);
-        $this->controller = $class->newInstanceWithoutConstructor();
-        $class->getProperty('handler')
-            ->setValue($this->controller, $this->handler);
-    }
-
     public function test_saves_only_selected_user_address_fields(): void
     {
         $address = [
@@ -202,6 +160,48 @@ final class AdditionFieldTest extends TestCase
         } catch (HttpException $error) {
             self::assertSame($status, $error->getStatusCode());
         }
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $app = new Application(dirname(__DIR__, 3));
+        Facade::setFacadeApplication($app);
+
+        $app->instance(
+            Factory::class,
+            new \Illuminate\Validation\Factory(new Translator(new ArrayLoader, 'en')),
+        );
+
+        /** @var DynamicFieldHandler&MockInterface $fields */
+        $fields = Mockery::mock(DynamicFieldHandler::class);
+
+        foreach (['home' => true, 'disabled' => false] as $id => $use) {
+            $type = new Address($fields);
+            $type->setConfig(new ConfigEntity(['vars' => json_encode([
+                'id' => $id,
+                'use' => $use,
+            ])]));
+
+            $fields->shouldReceive('get')
+                ->with('user', $id)
+                ->andReturn($type);
+        }
+
+        $fields->shouldReceive('get')
+            ->with('user', 'unknown')
+            ->andReturnNull();
+        $app->instance(DynamicFieldHandler::class, $fields);
+
+        $this->user = Mockery::mock(User::class);
+        $this->user->shouldReceive('filter')->andReturn([]);
+
+        $this->handler = Mockery::mock(UserHandler::class);
+        $class = new ReflectionClass(UserController::class);
+        $this->controller = $class->newInstanceWithoutConstructor();
+        $class->getProperty('handler')
+            ->setValue($this->controller, $this->handler);
     }
 
     private function resolveRequest(UpdateAdditionFieldRequest $request): void

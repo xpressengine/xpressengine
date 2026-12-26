@@ -41,11 +41,6 @@ final class CreateWidgetBoxRequest extends FormRequest
         return $this->user()->isAdmin();
     }
 
-    protected function failedAuthorization(): never
-    {
-        throw new AccessDeniedHttpException();
-    }
-
     public function validationData(): array
     {
         return $this->query();
@@ -59,5 +54,10 @@ final class CreateWidgetBoxRequest extends FormRequest
                 'string',
             ],
         ];
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new AccessDeniedHttpException;
     }
 }

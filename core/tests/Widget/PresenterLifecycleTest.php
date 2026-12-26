@@ -186,7 +186,7 @@ final class PresenterLifecycleTest extends TestCase
     {
         parent::setUp();
 
-        $container = new Container();
+        $container = new Container;
         $events = new Dispatcher($container);
 
         $container->instance('app', $container);

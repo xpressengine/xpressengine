@@ -92,16 +92,16 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
                 if (class_exists(BoardModule::class)) {
                     $container->addImporter(
                         BoardModuleImporter::KEY,
-                        $application->make(BoardModuleImporter::class)
+                        $application->make(BoardModuleImporter::class),
                     );
                     $container->addImporter(
                         BoardCommentImporter::KEY,
-                        $application->make(BoardCommentImporter::class)
+                        $application->make(BoardCommentImporter::class),
                     );
                 }
 
                 return $container;
-            }
+            },
         );
     }
 
@@ -140,7 +140,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
             $siteKey = $application->make(SiteHandler::class)->getCurrentSiteKey();
             $menus = $application->make(MenuHandler::class)->menus()->fetchBySiteKey(
                 $siteKey,
-                'items'
+                'items',
             );
 
             if (! is_iterable($menus)) {
@@ -193,7 +193,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
                     $boardConfig = $configManager->get(sprintf(
                         '%s.%s',
                         BoardModule::getId(),
-                        (string) $key
+                        (string) $key,
                     ));
 
                     if ($boardConfig?->get('comment', false)) {

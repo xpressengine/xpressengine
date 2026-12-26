@@ -68,7 +68,7 @@ final readonly class SiteThemeConfigStore
         if (! is_array($selection)) {
             $selection = is_string($selection) ? array_fill_keys(
                 ['desktop', 'mobile'],
-                $selection
+                $selection,
             ) : [];
         }
         $selection[$mode->value] = $siteThemeSelection;

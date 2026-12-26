@@ -71,7 +71,7 @@ final readonly class PersistFileAction
         }
 
         if ($fileStored === false) {
-            throw new WritingFailException();
+            throw new WritingFailException;
         }
 
         $attributes = [

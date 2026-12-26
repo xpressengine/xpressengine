@@ -121,7 +121,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
             $table->string('site_key');
         });
 
-        (new StorageMigration())->install();
+        (new StorageMigration)->install();
 
         if (! class_exists('DB', false)) {
             class_alias(DB::class, 'DB');
@@ -135,7 +135,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
             'ordering' => 0,
         ]);
 
-        $migration = new MediaLibraryMigration();
+        $migration = new MediaLibraryMigration;
 
         $this->assertFalse($migration->checkUpdated());
 
@@ -169,6 +169,6 @@ final class MediaLibraryFolderTest extends ModelTestCase
     {
         parent::setUp();
 
-        (new MediaLibraryMigration())->install();
+        (new MediaLibraryMigration)->install();
     }
 }

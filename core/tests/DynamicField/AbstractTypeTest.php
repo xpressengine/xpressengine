@@ -784,7 +784,7 @@ final class AbstractTypeTest extends TestCase
         $type = new Text($this->handler);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
-        $config = new ConfigEntity();
+        $config = new ConfigEntity;
 
         foreach ([
             'id' => 'nickname',

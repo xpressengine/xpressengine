@@ -62,7 +62,7 @@ trait ValidatesRequestsTrait
             $request,
             $rules,
             $messages,
-            array_merge($transAttributes, $customAttributes)
+            array_merge($transAttributes, $customAttributes),
         );
     }
 

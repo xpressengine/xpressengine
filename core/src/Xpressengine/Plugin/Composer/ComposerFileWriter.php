@@ -353,7 +353,7 @@ final class ComposerFileWriter
             throw new JsonException(
                 "Invalid Composer configuration in {$this->composerFilePath}: ".$e->getMessage(),
                 0,
-                $e
+                $e,
             );
         }
 
@@ -367,7 +367,7 @@ final class ComposerFileWriter
         ] as $key) {
             if (array_key_exists(
                 $key,
-                $composerMetadata
+                $composerMetadata,
             ) && ! $this->isConfigurationMap($composerMetadata[$key])) {
                 throw new UnexpectedValueException("Invalid {$key} in {$this->composerFilePath}.");
             }
@@ -394,7 +394,7 @@ final class ComposerFileWriter
         } else {
             $file = is_file($this->composerFilePath) ? @fopen(
                 $this->composerFilePath,
-                'r+b'
+                'r+b',
             ) : false;
 
             if (! $file || ! @flock($file, LOCK_EX)) {
@@ -467,10 +467,10 @@ final class ComposerFileWriter
                 || ! @chmod($temporary, $mode)
                 || ! ($this->persisted === null ? @link(
                     $temporary,
-                    $path
+                    $path,
                 ) : @rename(
                     $temporary,
-                    $path
+                    $path,
                 ))
             ) {
                 throw new RuntimeException("Cannot write {$this->composerFilePath}.");
@@ -511,7 +511,7 @@ final class ComposerFileWriter
         return $fixedPackageNames === [] || in_array(
             $packageName,
             $fixedPackageNames,
-            strict: true
+            strict: true,
         );
     }
 

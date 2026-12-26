@@ -127,7 +127,7 @@ final class UriValidatorTest extends TestCase
         $route = m::mock('Illuminate\Routing\Route');
         $request = m::mock('Illuminate\Http\Request');
 
-        $uriValidator = new UriValidator();
+        $uriValidator = new UriValidator;
         $this->uriValidator = $uriValidator;
 
         $this->route = $route;

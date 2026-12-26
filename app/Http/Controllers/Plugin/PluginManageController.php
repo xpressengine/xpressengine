@@ -87,7 +87,7 @@ final class PluginManageController extends Controller
                     'makeTheme',
                     'makeSkin',
                 ],
-            ]
+            ],
         );
 
         $this->middleware(
@@ -105,7 +105,7 @@ final class PluginManageController extends Controller
                     'getUpload',
                     'postUpload',
                 ],
-            ]
+            ],
         );
 
         $this->middleware(
@@ -123,14 +123,14 @@ final class PluginManageController extends Controller
                     'makePlugin',
                     'download',
                 ],
-            ]
+            ],
         );
     }
 
     /**
-     * @param  string  $pluginId  plugin id
-     * @param  PluginHandler  $pluginHandler  plugin handler
-     * @param  PluginProvider  $pluginProvider  plugin provider
+     * @param string $pluginId plugin id
+     * @param PluginHandler $pluginHandler plugin handler
+     * @param PluginProvider $pluginProvider plugin provider
      *
      * @return mixed
      *
@@ -175,9 +175,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  string  $pluginId  plugin id
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  PluginProvider  $provider  plugin provider
+     * @param string $pluginId plugin id
+     * @param PluginHandler $handler plugin handler
+     * @param PluginProvider $provider plugin provider
      *
      * @return Presentable
      * @throws GuzzleException
@@ -193,7 +193,7 @@ final class PluginManageController extends Controller
         if ($plugin === null) {
             throw new HttpException(
                 Response::HTTP_NOT_FOUND,
-                xe_trans('xe::pluginNotFound', ['plugin' => $pluginId])
+                xe_trans('xe::pluginNotFound', ['plugin' => $pluginId]),
             );
         }
 
@@ -216,7 +216,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
+     * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
@@ -226,8 +226,8 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  InterceptionHandler  $interceptionHandler  intercept handler
+     * @param PluginHandler $handler plugin handler
+     * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -235,7 +235,7 @@ final class PluginManageController extends Controller
     public function activate(
         PluginSelectionRequest $request,
         PluginHandler $handler,
-        InterceptionHandler $interceptionHandler
+        InterceptionHandler $interceptionHandler,
     ) {
         $plugins = $this->selectedPlugins($request, $handler);
 
@@ -268,7 +268,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
+     * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
@@ -293,8 +293,8 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  InterceptionHandler  $interceptionHandler  intercept handler
+     * @param PluginHandler $handler plugin handler
+     * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -302,7 +302,7 @@ final class PluginManageController extends Controller
     public function deactivate(
         PluginSelectionRequest $request,
         PluginHandler $handler,
-        InterceptionHandler $interceptionHandler
+        InterceptionHandler $interceptionHandler,
     ) {
         // The selection and dependency state can both change after the dialog opens.
         $plugins = $this->selectedPlugins($request, $handler);
@@ -331,7 +331,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
+     * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
@@ -341,7 +341,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
+     * @param PluginHandler $handler plugin handler
      *
      * @return RedirectResponse
      * @throws HttpException
@@ -382,7 +382,7 @@ final class PluginManageController extends Controller
     /**
      * Update plugins.
      *
-     * @param  PluginHandler  $handler  PluginHandler instance
+     * @param PluginHandler $handler PluginHandler instance
      * @return RedirectResponse
      */
     public function download(DownloadPluginsRequest $request, PluginHandler $handler)
@@ -425,9 +425,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  string  $pluginId  plugin id
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  InterceptionHandler  $interceptionHandler  intercept handler
+     * @param string $pluginId plugin id
+     * @param PluginHandler $handler plugin handler
+     * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -448,9 +448,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  string  $pluginId  plugin id
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  InterceptionHandler  $interceptionHandler  intercept handler
+     * @param string $pluginId plugin id
+     * @param PluginHandler $handler plugin handler
+     * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -474,9 +474,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  string  $pluginId  plugin id
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  InterceptionHandler  $interceptionHandler  intercept handler
+     * @param string $pluginId plugin id
+     * @param PluginHandler $handler plugin handler
+     * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -500,8 +500,8 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param  PluginHandler  $handler  plugin handler
-     * @param  string  $pluginId  plugin id
+     * @param PluginHandler $handler plugin handler
+     * @param string $pluginId plugin id
      *
      * @return RedirectResponse
      * @throws HttpException
@@ -529,7 +529,7 @@ final class PluginManageController extends Controller
         $this->runArtisanOperation(
             $this->operator->setPrivateMode(false),
             'private:update',
-            ['name' => $pluginId]
+            ['name' => $pluginId],
         );
 
         return redirect()->route('settings.operation.index')
@@ -546,12 +546,12 @@ final class PluginManageController extends Controller
     {
         return api_render(
             'common.upload_popup',
-            ['typeName' => xe_trans('xe::'.$request->query('type'))]
+            ['typeName' => xe_trans('xe::'.$request->query('type'))],
         );
     }
 
     /**
-     * @param  PluginHandler  $pluginHandler  plugin handler
+     * @param PluginHandler $pluginHandler plugin handler
      *
      * @return RedirectResponse
      */
@@ -618,7 +618,7 @@ final class PluginManageController extends Controller
         $this->runArtisanOperation(
             $this->operator->setPrivateMode(false),
             'plugin:make:plugin',
-            $parameters
+            $parameters,
         );
 
         return redirect()->route('settings.operation.index')
@@ -631,7 +631,7 @@ final class PluginManageController extends Controller
     /**
      * Show the create form for the new theme.
      *
-     * @param  PluginHandler  $handler  PluginHandler instance
+     * @param PluginHandler $handler PluginHandler instance
      * @return Presentable
      */
     public function getMakeTheme(PluginHandler $handler)
@@ -684,7 +684,7 @@ final class PluginManageController extends Controller
     /**
      * Show the create form for the new skin.
      *
-     * @param  PluginHandler  $handler  PluginHandler instance
+     * @param PluginHandler $handler PluginHandler instance
      * @return Presentable
      */
     public function getMakeSkin(PluginHandler $handler)

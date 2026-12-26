@@ -94,7 +94,7 @@ final class DocumentServiceProvider extends ServiceProvider
             'xe.document.config',
             function ($app) {
                 return new ConfigHandler($app[ConfigManager::class]);
-            }
+            },
         );
         $app->alias('xe.document.config', ConfigHandler::class);
         $app->singleton(
@@ -102,14 +102,14 @@ final class DocumentServiceProvider extends ServiceProvider
             function ($app) {
                 $instanceManagerClass = $app[InterceptionHandler::class]->proxy(
                     InstanceManager::class,
-                    'DocumentInstanceManager'
+                    'DocumentInstanceManager',
                 );
 
                 return new $instanceManagerClass(
                     $app[DatabaseHandler::class]->connection(),
                     $app[ConfigHandler::class],
                 );
-            }
+            },
         );
         $app->alias('xe.document.instance', InstanceManager::class);
         $app->singleton(
@@ -117,7 +117,7 @@ final class DocumentServiceProvider extends ServiceProvider
             function ($app) {
                 $documentHandlerClass = $app[InterceptionHandler::class]->proxy(
                     DocumentHandler::class,
-                    'Document'
+                    'Document',
                 );
                 $document = new $documentHandlerClass(
                     $app[DatabaseHandler::class]->connection(),
@@ -127,7 +127,7 @@ final class DocumentServiceProvider extends ServiceProvider
                 );
 
                 return $document;
-            }
+            },
         );
         $app->alias(DocumentHandler::class, 'xe.document');
     }

@@ -48,7 +48,7 @@ final class SiteServiceProviderTest extends TestCase
         string $scriptName,
         array $lookups,
     ): void {
-        $site = new Site();
+        $site = new Site;
         $repository = $this->createMock(SiteRepository::class);
         $actualLookups = [];
 

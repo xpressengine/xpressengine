@@ -60,19 +60,21 @@ final class GenericThemeTest extends TestCase
         try {
             Html::init();
 
-            $container = new Container();
+            $container = new Container;
             Container::setInstance($container);
             Facade::setFacadeApplication($container);
             Facade::clearResolvedInstance(FrontendHandler::class);
 
-            $container->instance(Translator::class, new class () {
+            $container->instance(Translator::class, new class
+            {
                 public function get($id, $parameters = [], $locale = null)
                 {
                     return $id;
                 }
             });
 
-            $container->instance(FrontendHandler::class, new class () {
+            $container->instance(FrontendHandler::class, new class
+            {
                 public function html($name)
                 {
                     return new Html($name);
@@ -89,7 +91,8 @@ final class GenericThemeTest extends TestCase
             $handler->shouldReceive('getViewFactory')->andReturn($factory);
             $container->instance(ThemeHandler::class, $handler);
 
-            $theme = new class () extends GenericTheme {
+            $theme = new class extends GenericTheme
+            {
                 public static function view(string $view): string
                 {
                     return $view;

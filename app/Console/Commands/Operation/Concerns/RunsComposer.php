@@ -89,7 +89,7 @@ trait RunsComposer
         bool $skipPlugin = false,
         OutputInterface|string|null $output = null,
     ): int {
-        $php = (new PhpExecutableFinder())->find(includeArgs: false);
+        $php = (new PhpExecutableFinder)->find(includeArgs: false);
 
         if (! $php || ! function_exists('proc_open')) {
             throw new RuntimeException('Composer requires PHP CLI and proc_open.');
@@ -223,10 +223,10 @@ trait RunsComposer
         foreach ($this->composerWritablePaths() as $writablePath) {
             $label = str_starts_with(
                 $writablePath,
-                $root
+                $root,
             ) ? substr(
                 $writablePath,
-                strlen($root)
+                strlen($root),
             ) : $writablePath;
             $this->components->task(
                 "Check writable {$label}",
