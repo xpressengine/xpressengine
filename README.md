@@ -17,7 +17,7 @@ Laravel is one of the most modern PHP frameworks and the most popular among them
 
 ## Getting Started
 
-This branch runs XE 3.1.3 on Laravel 13 and supports PHP 8.3–8.5 (`>=8.3 <8.6`). The reference stack uses MariaDB 10.11, Composer 2 and Git.
+This branch runs XE 3.1.3 on Laravel 13 and supports PHP 8.3–8.6 (`>=8.3 <8.7`). The reference stack uses MariaDB 10.11, Composer 2 and Git.
 
 - [Installation, upgrades and recovery](docs/operations.en.md) · [한국어](docs/operations.ko.md)
 - **New installation:** Start with an empty database and a clean release directory.

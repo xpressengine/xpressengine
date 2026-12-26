@@ -19,7 +19,7 @@
   "license": "LGPL-3.0-or-later",
   "type": "project",
   "require": {
-    "php": ">=8.3 <8.6",
+    "php": ">=8.3 <8.7",
     "ext-bcmath": "*",
     "ext-curl": "*",
     "ext-fileinfo": "*",
@@ -31,7 +31,7 @@
     "ext-simplexml": "*",
     "ext-zip": "*",
     "erusev/parsedown": "^1.7",
-    "ezyang/htmlpurifier": "^4.19.1",
+    "ezyang/htmlpurifier": "4.19.1-p1",
     "google/recaptcha": "^1.2",
     "guzzlehttp/guzzle": "^7.2",
     "intervention/image": "^3.11.10",
@@ -78,6 +78,14 @@
     "symfony/routing": "<7.4.27"
   },
   "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/xharpenParksuhyeon/htmlpurifier",
+      "canonical": true,
+      "only": [
+        "ezyang/htmlpurifier"
+      ]
+    },
     {
       "type": "path",
       "url": "./privates/*"
