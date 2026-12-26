@@ -1,0 +1,13 @@
+parameters:
+    level: 0
+    phpVersion: 80300
+    bootstrapFiles:
+        - bootstrap/phpstan.php
+    paths:
+        - app
+        - core/src/Xpressengine
+    excludePaths:
+        - app/Console/Commands/Plugin/Scaffolds/stubs
+    tmpDir: storage/framework/cache/phpstan
+    parallel:
+        maximumNumberOfProcesses: 4

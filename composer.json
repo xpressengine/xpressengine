@@ -64,7 +64,9 @@
     "laravel/dusk": "^8.9",
     "nunomaduro/collision": "^8.1",
     "php-ffmpeg/php-ffmpeg": "^1.5",
+    "phpstan/phpstan": "^2.4",
     "phpunit/phpunit": "^12.0",
+    "rector/rector": "^2.9.7",
     "spatie/laravel-ignition": "^2.0"
   },
   "suggest": {
@@ -168,7 +170,10 @@
       "@test:app tests/Feature --filter Composer.*Test::"
     ],
     "format": "@php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php",
-    "format:check": "@format --dry-run --diff"
+    "format:check": "@format --dry-run --diff",
+    "analyse": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=1G",
+    "rector": "@php vendor/bin/rector process --config=rector.php",
+    "rector:dry-run": "@rector --dry-run --no-progress-bar"
   },
   "scripts-descriptions": {
     "test:core": "Run the XE core tests",
@@ -176,7 +181,10 @@
     "test": "Run the core and application tests",
     "test:composer": "Run the Composer integration tests",
     "format": "Format PHP code in the application, core and tests",
-    "format:check": "Check PHP formatting without writing files"
+    "format:check": "Check PHP formatting without writing files",
+    "analyse": "Run PHPStan on the application and core",
+    "rector": "Apply PHP 8.3 refactorings to the application and core",
+    "rector:dry-run": "Preview PHP 8.3 refactorings without writing files"
   },
   "config": {
     "platform": {
