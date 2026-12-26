@@ -3,6 +3,8 @@ parameters:
     additionalConstructors:
         - Illuminate\Foundation\Http\FormRequest::prepareForValidation
         - App\Http\Requests\MediaLibrary\MediaUserRequest::authorize
+    scanFiles:
+        - bootstrap/app.php
     bootstrapFiles:
         - bootstrap/phpstan.php
     tmpDir: storage/framework/cache/phpstan

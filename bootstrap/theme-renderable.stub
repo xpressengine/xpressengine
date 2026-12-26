@@ -1,0 +1,16 @@
+<?php
+
+namespace Illuminate\Contracts\Support;
+
+// RenderThemeAction binds content to a returned view before rendering it.
+interface Renderable
+{
+    /** @return ($this is \Xpressengine\Theme\Constructs\AbstractTheme ? string|\Illuminate\Contracts\View\View : string) */
+    public function render();
+}
+
+namespace Xpressengine\Theme\Constructs;
+abstract class AbstractTheme {}
+
+namespace Illuminate\Contracts\View;
+interface View {}

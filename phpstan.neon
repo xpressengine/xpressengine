@@ -2,9 +2,12 @@ includes:
     - phpstan-common.neon
 
 parameters:
-    level: 0
+    level: 5
+    stubFiles:
+        - bootstrap/theme-renderable.stub
     paths:
         - app
         - core/src/Xpressengine
+        - bootstrap/phpstan
     excludePaths:
         - app/Console/Commands/Plugin/Scaffolds/stubs

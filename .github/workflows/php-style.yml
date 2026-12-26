@@ -47,7 +47,7 @@ jobs:
       - name: Check runtime configuration and route contracts
         if: matrix.php == '8.3'
         run: composer --no-plugins analyse:runtime -- --no-progress
-      - name: Check existing application and core contracts
+      - name: Check application and core contracts at PHPStan level 5
         if: matrix.php == '8.3'
         run: composer --no-plugins analyse -- --no-progress
       - name: Check formatting
