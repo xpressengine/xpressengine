@@ -312,6 +312,7 @@ final class WidgetBoxTest extends TestCase
     public function test_missing_template_prevents_cross_site_copy(): void
     {
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
 
@@ -344,6 +345,7 @@ final class WidgetBoxTest extends TestCase
     public function test_missing_defaults_keep_grants_and_skip_recopy(): void
     {
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
 

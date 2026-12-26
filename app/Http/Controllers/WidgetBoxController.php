@@ -122,7 +122,7 @@ final class WidgetBoxController extends Controller
 
         XeTheme::selectBlankTheme();
 
-        return XePresenter::make('widgetbox.edit', [
+        return XePresenter::makeAll('widgetbox.edit', [
             'widgetbox' => $widgetbox,
             'permission' => Gate::allows(WidgetBoxPolicy::MANAGE_PERMISSIONS, $widgetbox) ?
                 array_merge(
