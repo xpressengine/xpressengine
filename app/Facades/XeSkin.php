@@ -17,6 +17,7 @@ namespace App\Facades;
 
 use Xpressengine\Skin\Facades\Skin;
 use Xpressengine\Skin\SkinEntity;
+use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Skin\Stores\SkinInstanceStore;
 
 /**
@@ -41,7 +42,7 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
  * @method static void setDefaultSkin(string $target, string $skinId) 기본 스킨 설정
  * @method static void setDefaultSettingsSkin(string $target, string $skinId) 기본 settings 스킨 설정
  *
- * @see Skin
+ * @see SkinHandler
  *
  * @category    Skin
  * @package     Xpressengine\Skin

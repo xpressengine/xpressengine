@@ -30,6 +30,8 @@ use Xpressengine\Editor\EditorHandler;
  * @method static string getEditorId($instanceId) 인스턴스 ID로 에디터 ID 조회
  * @method static AbstractEditor get($instanceId) 인스턴스 ID로 에디터 조회
  *
+ * @see EditorHandler
+ *
  * @category    Editor
  * @package     Xpressengine\Editor
  * @author      XE Developers <developers@xpressengine.com>

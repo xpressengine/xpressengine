@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace App\Facades;
 
+use Xpressengine\Captcha\CaptchaManager;
 use Xpressengine\Captcha\Contracts\CaptchaDriver;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
 use Xpressengine\Captcha\Facades\Captcha;
@@ -34,6 +35,8 @@ use Xpressengine\Captcha\Facades\Captcha;
  * @method static void setDefaultDriver(string $driverName) 기본 CAPTCHA 드라이버 이름 설정
  * @method static bool supportsDriver(string $driverName) CAPTCHA 드라이버 지원 여부 확인
  * @method static array<int, string> supportedDriverNames() 지원 가능한 CAPTCHA 드라이버 이름 목록 조회
+ *
+ * @see CaptchaManager
  *
  * @category    Captcha
  * @package     Xpressengine\Captcha
