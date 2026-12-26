@@ -209,6 +209,35 @@ final class ServiceIntegrationTest extends TestCase
         self::assertStringContainsString(base64_encode($attachment), $raw);
     }
 
+    public function test_account_mail_links_reach_local_smtp_with_the_registered_origin(): void
+    {
+        $api = new Client(['base_uri' => self::$settings['mailpit_url'], 'timeout' => 5]);
+        $mailer = self::$app['mailer'];
+        $stream = $mailer->getSymfonyTransport()->getStream();
+        self::assertSame('127.0.0.1', $stream->getHost());
+        self::assertSame(self::$settings['smtp_port'], $stream->getPort());
+        $user = new User;
+        $user->email = 'recipient@example.test';
+
+        foreach ([
+            'register_email_approve' => ['mail' => (object) ['confirmation_code' => 'approval-code'], 'token' => (object) ['id' => 'approval-token']],
+            'password' => ['user' => $user, 'token' => 'reset-token'],
+        ] as $view => $data) {
+            $api->delete('/api/v1/messages');
+            $mailer->send('emails.'.$view, $data, static function ($message) use ($user, $view) {
+                $message->to($user->email)->subject($view);
+            });
+            $list = json_decode((string) $api->get('/api/v1/messages')->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame(1, $list['total']);
+            $message = json_decode((string) $api->get('/api/v1/message/'.$list['messages'][0]['ID'])->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            $html = new \Symfony\Component\DomCrawler\Crawler($message['HTML']);
+            $token = $view === 'password' ? 'reset-token' : 'approval-token';
+            $link = $html->filter('a[href*="'.$token.'"]')->attr('href');
+            self::assertSame(parse_url(config('app.url'), PHP_URL_HOST), parse_url($link, PHP_URL_HOST));
+            self::assertSame(parse_url(config('app.url'), PHP_URL_SCHEME), parse_url($link, PHP_URL_SCHEME));
+        }
+    }
+
     public function test_bad_smtp_credentials_block_fallback(): void
     {
         $config = self::$app['config']->get('mail.mailers.smtp');
