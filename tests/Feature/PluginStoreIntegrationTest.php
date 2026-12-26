@@ -264,16 +264,15 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $server = stream_socket_server('tcp://127.0.0.1:0');
 
         try {
-            $this->app->instance(PluginProvider::class, new PluginProvider(
-                'http://'.stream_socket_get_name($server, false),
-            ));
+            $storeAddress = stream_socket_get_name($server, false);
+            $this->app->instance(PluginProvider::class, new PluginProvider('http://'.$storeAddress));
 
             $this->withoutMiddleware()
                 ->getJson(route('settings.extension.install', [], false))
                 ->assertOk()
                 ->assertJsonPath('storeError', xe_trans('xe::failToLoadStorePlugins'))
                 ->assertJsonPath('extensions.data', [])
-                ->assertDontSee('127.0.0.1');
+                ->assertDontSee($storeAddress);
         } finally {
             fclose($server);
         }

@@ -38,6 +38,8 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
 {
     public function test_shows_password_minimum_in_any_rule_order(): void
     {
+        // 디버그 모드에서는 CAPTCHA 키가 없으면 설정 화면 렌더링이 중단된다.
+        config(['app.debug' => false]);
         $this->actingAs($this->user(Rating::MANAGER));
 
         $configs = app(ConfigManager::class);
