@@ -61,7 +61,7 @@ final class OperationalCommandTest extends TestCase
     private Filesystem $files;
 
     #[DataProvider('operationalCommands')]
-    public function test_database_preflight_failure_aborts_before_mutation(
+    public function test_failed_db_preflight_prevents_changes(
         string $name,
         string $operation,
     ): void {
@@ -158,7 +158,7 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('quotedIdentifiers')]
-    public function test_charset_conversion_quotes_identifiers_and_binds_database(
+    public function test_charset_sql_quotes_names_and_binds_database(
         string $database,
         string $table,
     ): void {
@@ -204,7 +204,7 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('invalidEncodings')]
-    public function test_invalid_encodings_are_rejected_before_database_access(
+    public function test_rejects_bad_encodings_before_db_access(
         string $charset,
         string $collation,
     ): void {
@@ -253,7 +253,7 @@ final class OperationalCommandTest extends TestCase
         ];
     }
 
-    public function test_healthy_preflight_preserves_cache_clear_behavior(): void
+    public function test_cache_clears_after_preflight(): void
     {
         $this->setDatabaseHealth(true);
         $cache = $this->app['cache']->store('array');
@@ -272,7 +272,7 @@ final class OperationalCommandTest extends TestCase
         $this->assertNull($cache->get('operational-sentinel'));
     }
 
-    public function test_healthy_preflight_preserves_composer_file_writing(): void
+    public function test_writes_composer_file_after_preflight(): void
     {
         $this->setDatabaseHealth(true);
         $path = $this->root.'/composer.json';
@@ -310,7 +310,7 @@ final class OperationalCommandTest extends TestCase
         $this->assertTrue($cache->lock('operational-lock', 60)->get());
     }
 
-    public function test_failed_cache_flush_preserves_proxies_and_reports_failure(): void
+    public function test_failed_cache_flush_keeps_proxies(): void
     {
         $this->setDatabaseHealth(true);
 
@@ -350,7 +350,7 @@ final class OperationalCommandTest extends TestCase
         );
     }
 
-    public function test_loaded_connections_trim_and_deduplicate_schema_names(): void
+    public function test_trims_and_deduplicates_schema_names(): void
     {
         $this->setDatabaseHealth(true);
 

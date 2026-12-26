@@ -48,7 +48,7 @@ final class SpotlightServiceTest extends TestCase
         self::assertSame('first', $service->search(null, '/first')->first()->getId());
     }
 
-    public function test_missing_item_is_not_read_from_another_container(): void
+    public function test_missing_items_stay_scoped_to_container(): void
     {
         $service = new SpotlightService(new SpotlightContainer());
 

@@ -31,7 +31,7 @@ use Tests\TestCase;
  */
 final class CommonHttpMiddlewareTest extends TestCase
 {
-    public function test_configured_cors_preflight_allows_only_the_selected_origin(): void
+    public function test_cors_preflight_allows_only_configured_origin(): void
     {
         config([
             'cors.paths' => ['api/*'],
@@ -79,7 +79,7 @@ final class CommonHttpMiddlewareTest extends TestCase
     }
 
     #[DataProvider('deferredResponses')]
-    public function test_deferred_callbacks_follow_the_actual_http_response(
+    public function test_callbacks_follow_the_http_response(
         int $status,
         bool $always,
         array $expected,

@@ -38,7 +38,7 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
 {
     #[TestWith([false], 'default form')]
     #[TestWith([true], 'extension with reserved field names')]
-    public function test_registration_uses_server_approval_and_group_settings(bool $extended): void
+    public function test_server_controls_approval_and_group(bool $extended): void
     {
         $configs = app(ConfigManager::class);
         $config = $configs->get('user.register');
@@ -84,7 +84,7 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
         self::assertFalse($user->accounts()->exists());
     }
 
-    public function test_mass_assignment_cannot_change_access_but_account_management_can(): void
+    public function test_mass_assignment_cannot_change_access(): void
     {
         $user = $this->user();
         $changes = ['rating' => Rating::MANAGER, 'status' => User::STATUS_DENIED];
@@ -102,7 +102,7 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
         self::assertSame(User::STATUS_DENIED, $user->status);
     }
 
-    public function test_web_translation_import_requires_a_known_target_and_scalar_path(): void
+    public function test_import_needs_known_target_and_scalar_path(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
         $url = route('settings.lang.import.store');

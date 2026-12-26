@@ -98,7 +98,7 @@ final class DynamicQueryTest extends TestCase
         $this->assertSame('XE', $connection->select($query, ['XE'])[0]->title);
     }
 
-    public function test_dynamic_and_aliased_queries_share_transaction(): void
+    public function test_aliased_queries_share_transaction(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key)');
@@ -286,7 +286,7 @@ final class DynamicQueryTest extends TestCase
         }
     }
 
-    public function test_scalar_honors_bindings_connection_and_empty_values(): void
+    public function test_scalar_handles_bindings_read_modes_and_nulls(): void
     {
         $write = new PDO('sqlite::memory:');
         $read = new PDO('sqlite::memory:');

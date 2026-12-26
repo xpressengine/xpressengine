@@ -29,7 +29,7 @@ use Xpressengine\Http\Request;
  */
 final class RequestTest extends TestCase
 {
-    public function test_laravel_request_preserves_input_and_mobile_preference()
+    public function test_laravel_input_and_mobile_preference_survive()
     {
         $this->app->make('router')->post('/request-test', function () {
             $request = request();
@@ -63,7 +63,7 @@ final class RequestTest extends TestCase
         ]);
     }
 
-    public function test_existing_xe_request_keeps_its_identity_and_mobile_override()
+    public function test_xe_request_keeps_identity_and_mobile_mode()
     {
         $this->app->make('router')->get('/request-test', function () {
             return ['mobile' => request()->isMobile()];

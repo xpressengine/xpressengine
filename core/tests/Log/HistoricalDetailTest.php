@@ -37,7 +37,7 @@ use Xpressengine\Register\Container as Register;
  */
 final class HistoricalDetailTest extends TestCase
 {
-    public function test_details_support_removed_and_registered_loggers(): void
+    public function test_details_include_removed_loggers(): void
     {
         $previous = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();

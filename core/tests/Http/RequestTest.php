@@ -36,7 +36,7 @@ use Xpressengine\Translation\Translator as TranslationTranslator;
  */
 final class RequestTest extends TestCase
 {
-    public function test_locale_prefix_must_be_a_complete_segment(): void
+    public function test_locale_requires_a_full_segment(): void
     {
         $request = new class() extends Request
         {
@@ -61,7 +61,7 @@ final class RequestTest extends TestCase
         }
     }
 
-    public function test_validation_preserves_original_input_and_named_error_bag(): void
+    public function test_validation_keeps_input_and_named_error_bag(): void
     {
         $original = Container::getInstance();
         $container = new Container();

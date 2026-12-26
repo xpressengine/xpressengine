@@ -46,7 +46,7 @@ final class ProxyGeneratorTest extends TestCase
         $this->assertInstanceOf(EvalTarget::class, new $class());
     }
 
-    public function test_file_cache_skips_old_signatures_and_clears_generated_files(): void
+    public function test_cache_skips_stale_and_clears_proxy_files(): void
     {
         $directory = sys_get_temp_dir().'/xe-generation-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);

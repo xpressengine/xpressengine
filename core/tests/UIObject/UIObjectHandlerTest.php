@@ -84,7 +84,7 @@ final class UIObjectHandlerTest extends TestCase
         $this->assertSame(UIObjectStub::class, $handler->get('xpressengine@select'));
     }
 
-    public function test_get_all_returns_registered_ui_object_map(): void
+    public function test_lists_registered_objects(): void
     {
         $handler = $this->handler();
 

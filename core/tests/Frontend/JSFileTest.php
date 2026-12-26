@@ -136,7 +136,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_orders_assets_after_the_specified_dependency()
+    public function test_places_assets_after_dependency()
     {
         $this->jsFile->load();
 

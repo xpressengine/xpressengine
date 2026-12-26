@@ -100,7 +100,7 @@ final class GoogleRecaptchaTest extends TestCase
         $this->assertSame([], $instance->errors());
     }
 
-    public function test_transport_failure_does_not_expose_exception_details_or_stale_errors(): void
+    public function test_transport_failure_hides_stale_errors(): void
     {
         /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);

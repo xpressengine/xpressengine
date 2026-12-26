@@ -30,7 +30,7 @@ use Xpressengine\Interception\Proxy\ProxyGenerator;
  */
 final class ClassPassTest extends TestCase
 {
-    public function test_leading_backslash_resolves_to_the_same_global_proxy(): void
+    public function test_global_proxy_ignores_leading_backslash(): void
     {
         $generator = new ProxyGenerator(new EvalLoader(), [new ClassPipe()]);
         $proxy = $generator->generate('\\'.ClassPipeTarget::class);

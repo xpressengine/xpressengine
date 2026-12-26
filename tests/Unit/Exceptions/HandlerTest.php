@@ -50,7 +50,7 @@ final class HandlerTest extends TestCase
         ], $this->resolveErrorBackNavigation($request));
     }
 
-    public function test_back_navigation_uses_previous_url_for_different_paths(): void
+    public function test_different_paths_use_previous_url(): void
     {
         $request = Request::create(
             uri: 'https://example.com/errors/500',
@@ -66,7 +66,7 @@ final class HandlerTest extends TestCase
         ], $this->resolveErrorBackNavigation($request));
     }
 
-    public function test_back_navigation_uses_home_without_previous_url(): void
+    public function test_missing_previous_url_falls_back_to_home(): void
     {
         $request = Request::create('https://example.com/errors/403', 'GET');
 

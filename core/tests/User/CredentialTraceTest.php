@@ -47,7 +47,7 @@ final class CredentialTraceTest extends TestCase
         ini_set('zend.exception_ignore_args', '0');
     }
 
-    public function test_password_is_hidden_in_both_validator_frames_but_rule_and_level_are_visible(): void
+    public function test_both_frames_hide_only_the_password(): void
     {
         $validator = new class($this->createStub(Application::class)) extends PasswordValidator
         {
@@ -74,7 +74,7 @@ final class CredentialTraceTest extends TestCase
         }
     }
 
-    public function test_admin_credentials_are_hidden_when_the_session_fails(): void
+    public function test_session_failure_hides_admin_credentials(): void
     {
         $session = $this->createStub(Session::class);
         $session->method('get')->willReturnCallback(static function () {

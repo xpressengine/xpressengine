@@ -36,7 +36,7 @@ final class UploadPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_wildcard_at_first_position_blocks_uploads(): void
+    public function test_leading_wildcard_blocks_uploads(): void
     {
         $this->withConfig([
             'max_size' => null,

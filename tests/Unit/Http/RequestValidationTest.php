@@ -57,7 +57,7 @@ final class RequestValidationTest extends TestCase
     }
 
     #[DataProvider('invalidOriginInputs')]
-    public function test_validation_rejects_invalid_origin_even_after_input_replacement(array $input): void
+    public function test_validates_original_input_after_replacement(array $input): void
     {
         $request = $this->newRequest($input);
         $request->merge(['title' => 'replacement']);
@@ -86,7 +86,7 @@ final class RequestValidationTest extends TestCase
         ];
     }
 
-    public function test_validate_with_bag_sets_error_bag_on_validation_exception(): void
+    public function test_validation_exception_uses_named_error_bag(): void
     {
         $request = $this->newRequest(['title' => '']);
 

@@ -117,7 +117,7 @@ final class GuardTest extends TestCase
         $this->assertEquals(null, $mock->id());
     }
 
-    public function test_logout_removes_session_token_and_remember_me_cookie(): void
+    public function test_logout_clears_session_token_and_cookie(): void
     {
         list($session, $provider, $adminAuth, $request) = $this->getMocks();
 

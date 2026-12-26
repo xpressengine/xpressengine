@@ -149,7 +149,7 @@ final class FilesystemHandlerTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin|BSD')]
-    public function test_only_new_public_upload_directories_permit_traversal(): void
+    public function test_only_new_public_folders_allow_traversal(): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container());

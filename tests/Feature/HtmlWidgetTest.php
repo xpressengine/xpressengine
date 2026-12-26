@@ -34,7 +34,7 @@ use Xpressengine\Widget\WidgetParser;
  */
 final class HtmlWidgetTest extends TestCase
 {
-    public function test_generated_html_round_trips_through_widget_and_ui_object(): void
+    public function test_html_round_trips_via_widget_and_ui_object(): void
     {
         $id = HtmlWidget::getId();
         $skin = HtmlWidgetSkin::getId();
@@ -60,7 +60,7 @@ final class HtmlWidgetTest extends TestCase
         }
     }
 
-    public function test_guest_and_admin_see_sanitized_html_in_widget_boxes(): void
+    public function test_guest_and_admin_see_sanitized_widget_html(): void
     {
         $widget = [
             '@attributes' => [

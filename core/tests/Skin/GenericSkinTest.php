@@ -102,7 +102,7 @@ final class GenericSkinTest extends TestCase
         }
     }
 
-    public function test_custom_methods_receive_view_and_injected_dependencies(): void
+    public function test_injects_view_and_custom_method_dependencies(): void
     {
         $previous = Container::getInstance();
 
@@ -140,7 +140,7 @@ final class GenericSkinTest extends TestCase
         }
     }
 
-    public function test_resolver_binds_named_view_and_rejects_invalid_parameters(): void
+    public function test_binds_named_view_and_rejects_bad_arguments(): void
     {
         $skin = new class() extends GenericSkin
         {
@@ -162,7 +162,7 @@ final class GenericSkinTest extends TestCase
         $this->assertNull((new SkinMethodResolver())->resolve($skin, 'page', [], true));
     }
 
-    public function test_framework_mutators_cannot_be_dispatched_as_skin_views(): void
+    public function test_blocks_mutators_as_views(): void
     {
         $skin = new class(['secret']) extends AbstractSkin
         {

@@ -36,7 +36,7 @@ use Xpressengine\Log\Stores\LogStore;
 final class RequestPayloadTest extends TestCase
 {
     #[DataProvider('proxyContexts')]
-    public function test_persistence_separates_trusted_ip_and_raw_network_context(
+    public function test_separates_trusted_ip_from_raw_context(
         array $proxies,
         string $expectedIp,
     ): void {
@@ -129,7 +129,7 @@ final class RequestPayloadTest extends TestCase
         $this->assertNull($payload['data']['route']);
     }
 
-    public function test_masked_query_parameters_are_not_retained_in_the_url(): void
+    public function test_url_omits_masked_query_parameters(): void
     {
         $request = Request::create(
             'https://example.test/settings?form[access_token]=private&tab=account',
@@ -142,7 +142,7 @@ final class RequestPayloadTest extends TestCase
         self::assertStringNotContainsString('private', json_encode($payload, JSON_THROW_ON_ERROR));
     }
 
-    public function test_query_csrf_token_is_excluded_without_losing_public_parameters(): void
+    public function test_query_drops_only_the_csrf_token(): void
     {
         $request = Request::create(
             'https://example.test/settings?_token=csrf-log-fixture&tab=account',
@@ -155,7 +155,7 @@ final class RequestPayloadTest extends TestCase
         self::assertStringNotContainsString('csrf-log-fixture', json_encode($payload, JSON_THROW_ON_ERROR));
     }
 
-    public function test_oversized_secret_is_masked_before_it_can_displace_public_parameters(): void
+    public function test_masks_large_secrets_before_truncation(): void
     {
         $secret = 'large-secret-fixture-';
         $request = Request::create('/settings', 'POST', [
@@ -172,7 +172,7 @@ final class RequestPayloadTest extends TestCase
         self::assertStringNotContainsString($secret, json_encode($payload, JSON_THROW_ON_ERROR));
     }
 
-    public function test_oversized_or_unencodable_parameters_are_truncated(): void
+    public function test_truncates_oversized_or_unencodable_input(): void
     {
         foreach ([
             ['large' => str_repeat(

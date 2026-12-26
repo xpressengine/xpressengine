@@ -50,7 +50,7 @@ final class LoginRehashTest extends TestCase
 
     private array $credentials;
 
-    public function test_successful_login_rehash_preserves_password_age(): void
+    public function test_login_rehash_keeps_password_age(): void
     {
         $guard = Auth::guard('web');
 
@@ -78,7 +78,7 @@ final class LoginRehashTest extends TestCase
         $this->assertSame(2, $this->loginCount());
     }
 
-    public function test_disabling_rehash_preserves_an_older_hash(): void
+    public function test_disabled_rehash_keeps_old_hash(): void
     {
         config(['hashing.rehash_on_login' => false]);
 
@@ -87,7 +87,7 @@ final class LoginRehashTest extends TestCase
         $this->assertSame(1, $this->loginCount());
     }
 
-    public function test_reissued_reset_token_rejects_the_old_token_without_consuming_the_replacement(): void
+    public function test_old_reset_token_leaves_new_token_valid(): void
     {
         /** @var ResetPasswordBroker $broker */
         $broker = Password::broker();

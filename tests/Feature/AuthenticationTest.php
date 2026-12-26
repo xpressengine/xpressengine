@@ -34,7 +34,7 @@ final class AuthenticationTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_registered_delivers_the_created_user_after_email_registration(): void
+    public function test_email_registration_emits_created_user(): void
     {
         $registered = [];
         Event::listen(Registered::class, function (Registered $event) use (&$registered): void {
@@ -65,7 +65,7 @@ final class AuthenticationTest extends TestCase
             ->assertSee('name="password"', false);
     }
 
-    public function test_retired_pre_registration_email_confirmation_is_unavailable(): void
+    public function test_pre_registration_confirmation_is_disabled(): void
     {
         $this->post('/auth/register/confirm', ['email' => 'retired@example.test'])
             ->assertNotFound();

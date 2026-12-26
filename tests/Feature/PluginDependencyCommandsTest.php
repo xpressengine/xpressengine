@@ -14,7 +14,7 @@ use Xpressengine\Translation\Translator;
 
 final class PluginDependencyCommandsTest extends PluginSandboxTestCase
 {
-    public function test_activation_reports_the_missing_dependency_in_the_current_locale(): void
+    public function test_localizes_missing_activation_dependency(): void
     {
         $this->createRequiringPlugin('guardboard', 'xpressengine-plugin/guardcomment');
 
@@ -42,7 +42,7 @@ final class PluginDependencyCommandsTest extends PluginSandboxTestCase
         self::assertFalse($this->handler->isActivated('guardboard'));
     }
 
-    public function test_force_does_not_deactivate_an_earlier_plugin_when_a_later_uninstall_is_blocked(): void
+    public function test_blocked_force_uninstall_keeps_plugins_active(): void
     {
         $this->createRequiringPlugin('guardtheme', 'vendor/guardbase');
         foreach (['guardfirst', 'guardbase'] as $id) {

@@ -93,7 +93,7 @@ final class QueueBatchRetryTest extends TestCase
         $this->assertSame([], $completedBatch->failedJobIds);
     }
 
-    public function test_numeric_and_uuid_failures_remain_individually_retryable(): void
+    public function test_retries_numeric_and_uuid_failures_separately(): void
     {
         $this->createFailures('uuid TEXT UNIQUE,');
         $provider = app('queue.failer');
@@ -122,7 +122,7 @@ final class QueueBatchRetryTest extends TestCase
         $this->assertSame([$newUuid], $provider->ids());
     }
 
-    public function test_numeric_only_table_supports_batch_lookup_and_numeric_removal(): void
+    public function test_numeric_table_supports_lookup_and_removal(): void
     {
         $this->createFailures('');
 

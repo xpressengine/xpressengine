@@ -75,7 +75,7 @@ final class ProxyTraceFilterTest extends TestCase
         ], $exception->getTrace());
     }
 
-    public function test_filter_keeps_the_cause_but_removes_its_internal_frames(): void
+    public function test_keeps_cause_without_internal_frames(): void
     {
         $cause = new Error('Upload failed');
         $exception = new RuntimeException('Could not save the file', previous: $cause);

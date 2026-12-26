@@ -177,7 +177,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['config'], $skinObj->setting());
     }
 
-    public function test_get_assigned_keeps_external_plugin_compatibility()
+    public function test_get_assigned_supports_external_plugins()
     {
         $key = 'module/pluginA@real';
 

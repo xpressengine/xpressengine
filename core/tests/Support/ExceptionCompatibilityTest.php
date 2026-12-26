@@ -31,7 +31,7 @@ use Xpressengine\Support\Exceptions\XpressengineException;
  */
 final class ExceptionCompatibilityTest extends TestCase
 {
-    public function test_http_exception_interpolates_declared_message_and_retains_cause(): void
+    public function test_interpolates_http_message_and_keeps_cause(): void
     {
         $cause = new RuntimeException('offline');
         $error = new class([

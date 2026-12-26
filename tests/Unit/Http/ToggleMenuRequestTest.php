@@ -32,7 +32,7 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
  */
 final class ToggleMenuRequestTest extends TestCase
 {
-    public function test_index_request_normalizes_toggle_menu_context(): void
+    public function test_normalizes_toggle_menu_context(): void
     {
         $request = ToggleMenuIndexRequest::createFromBase(
             SymfonyRequest::create('/toggleMenu', 'GET', [
@@ -47,7 +47,7 @@ final class ToggleMenuRequestTest extends TestCase
         self::assertSame('member-1', $request->identifier());
     }
 
-    public function test_setting_request_normalizes_toggle_menu_settings_input(): void
+    public function test_normalizes_toggle_menu_settings(): void
     {
         $request = ToggleMenuSettingRequest::createFromBase(
             SymfonyRequest::create('/settings/toggleMenu/setting', 'POST', [

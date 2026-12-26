@@ -102,7 +102,7 @@ final class SwapImageTest extends ModelTestCase
     }
 
     #[DataProvider('placements')]
-    public function test_replacement_preserves_original_tracking_across_adapters(string $replacementDisk): void
+    public function test_cross_adapter_swap_keeps_original_tracking(string $replacementDisk): void
     {
         [$entry, $replacement] = $this->files($replacementDisk);
 
@@ -171,7 +171,7 @@ final class SwapImageTest extends ModelTestCase
         $this->assertUnchanged('media', $entry);
     }
 
-    public function test_repeated_replacements_keep_original_until_commit(): void
+    public function test_repeated_swaps_keep_original_until_commit(): void
     {
         [$entry, $replacement] = $this->files('other');
 

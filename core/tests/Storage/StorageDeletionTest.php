@@ -81,7 +81,7 @@ final class StorageDeletionTest extends ModelTestCase
 
     private MediaManager $media;
 
-    public function test_sync_deduplicates_selections_and_deletes_orphan_media(): void
+    public function test_sync_deduplicates_and_removes_orphan_media(): void
     {
         $this->storage->sync('document', ['original', 'original']);
 
@@ -93,7 +93,7 @@ final class StorageDeletionTest extends ModelTestCase
         $this->assertSame('original', $this->disk->get('files/original'));
     }
 
-    public function test_derived_files_are_deleted_in_outer_transaction(): void
+    public function test_outer_transaction_deletes_derived_files(): void
     {
         DB::beginTransaction();
 
@@ -167,7 +167,7 @@ final class StorageDeletionTest extends ModelTestCase
         $this->assertOriginalState();
     }
 
-    public function test_media_manager_failure_restores_metadata_and_bytes(): void
+    public function test_media_failure_restores_metadata_and_bytes(): void
     {
         Image::deleting(function () {
             throw new RuntimeException('Media deletion failed.');
@@ -184,7 +184,7 @@ final class StorageDeletionTest extends ModelTestCase
         $this->assertOriginalState();
     }
 
-    public function test_library_deletion_failure_restores_entry_and_file_state(): void
+    public function test_library_failure_restores_entry_and_file(): void
     {
         DB::table('media_library_files')->insert([
             'id' => 'document',

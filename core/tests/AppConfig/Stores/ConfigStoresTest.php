@@ -30,7 +30,7 @@ use Xpressengine\AppConfig\Stores\SmtpConfigStore;
  */
 final class ConfigStoresTest extends TestCase
 {
-    public function test_smtp_readiness_supports_modern_and_legacy_config(): void
+    public function test_smtp_accepts_current_and_legacy_config(): void
     {
         $repository = new Repository([
             'mail' => [

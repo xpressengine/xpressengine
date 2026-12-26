@@ -55,7 +55,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('<div>template</div>', $html->toHtml());
     }
 
-    public function test_missing_ui_object_renders_empty_outside_debug(): void
+    public function test_missing_object_renders_empty_outside_debug(): void
     {
         $action = $this->makeAction(debug: false);
 
@@ -85,7 +85,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('', $html->toHtml());
     }
 
-    public function test_render_uses_configured_error_display_rating(): void
+    public function test_respects_configured_error_rating(): void
     {
         $action = $this->makeAction(
             debug: true,

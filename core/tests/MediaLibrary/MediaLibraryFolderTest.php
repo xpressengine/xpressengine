@@ -38,7 +38,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
 #[PreserveGlobalState(false)]
 final class MediaLibraryFolderTest extends ModelTestCase
 {
-    public function test_eager_loading_preserves_file_and_hierarchy_ids(): void
+    public function test_eager_loading_keeps_file_and_hierarchy_ids(): void
     {
         $parentId = '00519625-cc74-4e40-847b-68bd675e748d';
         $childId = '5e97ab97-2ea4-4288-8e23-c17007548662';
@@ -86,7 +86,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
         $this->assertSame([$childId], $folders[$parentId]->descendants->modelKeys());
     }
 
-    public function test_fresh_install_can_persist_original_file_tracking(): void
+    public function test_fresh_install_tracks_original_files(): void
     {
         DB::table('media_library_files')->insert([
             'id' => 'edited',
@@ -104,7 +104,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
         );
     }
 
-    public function test_update_repairs_config_and_original_tracking_column(): void
+    public function test_update_repairs_config_and_tracking_column(): void
     {
         Schema::table('media_library_files', function ($table) {
             $table->dropColumn('origin_file_id');

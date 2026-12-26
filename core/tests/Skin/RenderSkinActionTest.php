@@ -56,7 +56,7 @@ final class RenderSkinActionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_render_target_skin_uses_assigned_skin_from_store(): void
+    public function test_renders_assigned_skin_from_store(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -84,7 +84,7 @@ final class RenderSkinActionTest extends TestCase
         $this->assertSame('boardList', $rendered);
     }
 
-    public function test_skin_errors_are_reported_and_shown_to_managers(): void
+    public function test_reports_and_shows_errors_to_managers(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -132,7 +132,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function test_render_target_skin_hides_error_from_guest_ratings(): void
+    public function test_hides_render_errors_from_guests(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -171,7 +171,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function test_failed_error_view_returns_empty_string_outside_debug(): void
+    public function test_failed_error_view_is_empty_outside_debug(): void
     {
         $container = new \Illuminate\Foundation\Application(dirname(__DIR__, 3));
         $container->instance(

@@ -98,7 +98,7 @@ final class InstanceManagerTest extends TestCase
         $manager->add($config);
     }
 
-    public function test_config_failure_drops_new_division_and_allows_retry(): void
+    public function test_config_error_drops_division_for_retry(): void
     {
         $config = new ConfigEntity();
         $config->set('instanceId', 'retry');
@@ -179,7 +179,7 @@ final class InstanceManagerTest extends TestCase
         (new InstanceManager($this->conn, $this->configHandler))->add($config);
     }
 
-    public function test_remove_without_instance_preserves_global_documents(): void
+    public function test_missing_instance_keeps_global_documents(): void
     {
         $config = new ConfigEntity();
         $config->set('division', true);

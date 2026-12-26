@@ -49,7 +49,7 @@ final class WidgetBoxTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_partial_mutations_keep_original_site_history_and_grants(): void
+    public function test_partial_edits_keep_site_history_and_grants(): void
     {
         $handler = app(WidgetBoxHandler::class);
         $permission = app(PermissionHandler::class);
@@ -133,7 +133,7 @@ final class WidgetBoxTest extends TestCase
         $this->assertTrue(WidgetBoxHistory::whereWidgetbox($boxes[0])->exists());
     }
 
-    public function test_history_restores_configuration_without_widget_metadata(): void
+    public function test_history_restores_config_not_widget_metadata(): void
     {
         $siteKey = 'history-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
@@ -203,7 +203,7 @@ final class WidgetBoxTest extends TestCase
         $this->assertSame($history->getOptions(), $payload['options']);
     }
 
-    public function test_zero_row_delete_does_not_discard_permission_or_history(): void
+    public function test_zero_row_delete_keeps_grants_and_history(): void
     {
         $id = (string) Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $id]));
@@ -235,7 +235,7 @@ final class WidgetBoxTest extends TestCase
         $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($stale)->count());
     }
 
-    public function test_optional_news_requires_both_widget_and_skin_in_the_registry(): void
+    public function test_news_requires_registered_widget_and_skin(): void
     {
         $registry = new RegisterContainer();
         $this->app->instance(PluginRegister::class, new PluginRegister($registry));
@@ -260,7 +260,7 @@ final class WidgetBoxTest extends TestCase
         );
     }
 
-    public function test_missing_template_does_not_copy_another_sites_dashboard(): void
+    public function test_missing_template_prevents_cross_site_copy(): void
     {
         $user = new User();
         $user->id = (string) Str::uuid();
@@ -286,7 +286,7 @@ final class WidgetBoxTest extends TestCase
         $this->assertSame('b-'.$user->id, $personal->site_key);
     }
 
-    public function test_missing_defaults_preserve_grants_and_avoid_dashboard_recopy(): void
+    public function test_missing_defaults_keep_grants_and_skip_recopy(): void
     {
         $user = new User();
         $user->id = (string) Str::uuid();

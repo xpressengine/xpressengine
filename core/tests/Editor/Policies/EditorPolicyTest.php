@@ -117,7 +117,7 @@ final class EditorPolicyTest extends TestCase
         self::assertTrue($editorPolicy->upload($user, $editor));
     }
 
-    public function test_download_allowed_without_permission_rule(): void
+    public function test_download_allowed_by_default(): void
     {
         $user = $this->makeUser();
         $editor = $this->makeEditor(instanceId: 'editor.main');

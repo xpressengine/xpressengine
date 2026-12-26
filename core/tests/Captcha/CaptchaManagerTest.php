@@ -73,7 +73,7 @@ final class CaptchaManagerTest extends TestCase
         $this->assertEquals('another', $instance->getDefaultDriver());
     }
 
-    public function test_runtime_config_updates_target_only_the_active_namespace(): void
+    public function test_updates_only_the_active_namespace(): void
     {
         foreach (['captcha', 'captcha.xe'] as $key) {
             $config = new Repository();
@@ -144,7 +144,7 @@ final class CaptchaManagerTest extends TestCase
         $instance->available('google');
     }
 
-    public function test_unknown_driver_cannot_replace_valid_default(): void
+    public function test_unknown_driver_keeps_default(): void
     {
         $manager = new CaptchaManager($this->getContainer());
 

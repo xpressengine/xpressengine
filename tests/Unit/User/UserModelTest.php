@@ -32,7 +32,7 @@ use Xpressengine\User\Models\User;
  */
 final class UserModelTest extends TestCase
 {
-    public function test_date_attributes_are_cast_to_carbon_instances(): void
+    public function test_casts_date_attributes_to_carbon(): void
     {
         $user = $this->newUserWithoutDynamicFill();
         $user->setRawAttributes([
@@ -49,7 +49,7 @@ final class UserModelTest extends TestCase
         self::assertSame('2026-05-17 13:45:01', $user->login_at->format('Y-m-d H:i:s'));
     }
 
-    public function test_zero_login_at_date_remains_nullable_for_legacy_rows(): void
+    public function test_legacy_zero_login_date_becomes_null(): void
     {
         $user = $this->newUserWithoutDynamicFill();
         $user->setRawAttributes([

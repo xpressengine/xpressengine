@@ -70,7 +70,7 @@ final class UriValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_root_uri_does_not_match_nested_instance_routes()
+    public function test_root_skips_nested_instance_routes()
     {
         $this->request->shouldReceive('is')->with('/')->andReturn(true);
 

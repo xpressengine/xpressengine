@@ -213,7 +213,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertCount(2, $this->getHandler(null, $config)->getSiteThemeId());
     }
 
-    public function test_missing_site_theme_does_not_reuse_previous_selection(): void
+    public function test_missing_site_theme_resets_selection(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('getVal')
@@ -245,7 +245,7 @@ final class ThemeHandlerTest extends TestCase
         }
     }
 
-    public function test_explicit_device_takes_priority_over_the_mobile_resolver(): void
+    public function test_explicit_device_overrides_mobile_resolver(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('getVal')
@@ -266,7 +266,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertSame('theme/pluginA@blue', $handler->getSelectedTheme()->getId());
     }
 
-    public function test_instance_cache_uses_full_id_and_clears_on_write(): void
+    public function test_full_id_cache_clears_on_write(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -348,7 +348,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertSame(['theme.settings.theme/pluginA@blue.mainmenu' => 'config'], $stored);
     }
 
-    public function test_explicit_null_theme_value_and_legacy_array_payload(): void
+    public function test_saves_explicit_null_and_legacy_arrays(): void
     {
         $config = $this->getConfig();
         $stored = [];
@@ -379,7 +379,7 @@ final class ThemeHandlerTest extends TestCase
         ], $stored);
     }
 
-    public function test_checking_missing_instance_does_not_create_defaults(): void
+    public function test_missing_instance_check_creates_no_defaults(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -392,7 +392,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertFalse($handler->hasThemeInstance('theme/pluginA@blue'));
     }
 
-    public function test_isolated_configuration_saves_refresh_selection(): void
+    public function test_isolated_config_saves_refresh_selection(): void
     {
         $component = new class() extends AbstractTheme
         {

@@ -29,7 +29,7 @@ use Xpressengine\Editor\Values\FontSize;
  */
 final class FontValueTest extends TestCase
 {
-    public function test_family_preserves_unicode_and_rejects_css_html_injection(): void
+    public function test_family_allows_unicode_but_blocks_injection(): void
     {
         $this->assertSame(
             '"Noto Sans KR", "맑은 고딕", serif',
@@ -44,7 +44,7 @@ final class FontValueTest extends TestCase
         $this->assertNull(FontFamily::fromMixed('url(javascript:alert(1))'));
     }
 
-    public function test_size_accepts_lengths_and_keywords_rejects_injection(): void
+    public function test_size_allows_only_lengths_and_keywords(): void
     {
         foreach ([
             '0',

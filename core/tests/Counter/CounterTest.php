@@ -129,7 +129,7 @@ final class CounterTest extends TestCase
     /**
      * counter 가 지원하지 않는 option 을 사하여 등록할 때
      */
-    public function test_add_rejects_option_without_configured_options(): void
+    public function test_add_rejects_unconfigured_option(): void
     {
         $this->expectException(InvalidOptionException::class);
 

@@ -106,7 +106,7 @@ final class SiteServiceProviderTest extends TestCase
         ];
     }
 
-    public function test_http_boot_returns_404_for_an_unregistered_hostname(): void
+    public function test_unknown_host_returns_404_on_boot(): void
     {
         $repository = $this->createStub(SiteRepository::class);
         $repository->method('findBy')->willReturn(null);

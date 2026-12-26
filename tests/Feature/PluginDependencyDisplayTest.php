@@ -64,7 +64,7 @@ final class PluginDependencyDisplayTest extends TestCase
         $handler->shouldReceive('getUnresolvedComponents')->andReturn([]);
     }
 
-    public function test_theme_listing_links_to_direct_dependencies_only_and_marks_missing_ones(): void
+    public function test_theme_marks_missing_direct_dependencies(): void
     {
         $this->get(route('settings.theme.installed', [], false))
             ->assertOk()
@@ -80,7 +80,7 @@ final class PluginDependencyDisplayTest extends TestCase
             ->assertDontSee(route('settings.plugins.show', ['pluginId' => 'banner']));
     }
 
-    public function test_filtered_extension_listing_shows_both_directions_across_categories(): void
+    public function test_filters_keep_two_way_cross_category_links(): void
     {
         $this->get(route('settings.extension.installed', ['query' => 'board'], false))
             ->assertOk()
@@ -96,7 +96,7 @@ final class PluginDependencyDisplayTest extends TestCase
             ], false);
     }
 
-    public function test_detail_displays_paths_with_each_required_version_and_installation_state(): void
+    public function test_detail_shows_path_versions_and_statuses(): void
     {
         $this->mock(PluginProvider::class)->shouldReceive('sync')->once();
 
@@ -118,7 +118,7 @@ final class PluginDependencyDisplayTest extends TestCase
         $this->assertStringContainsString('>=1.2 banner '.xe_trans('xe::notInstalledYet'), $text);
     }
 
-    public function test_installed_popup_shows_reverse_paths_even_when_missing_from_store(): void
+    public function test_installed_popup_shows_local_reverse_paths(): void
     {
         $this->mock(PluginProvider::class)
             ->shouldReceive('find')
@@ -139,7 +139,7 @@ final class PluginDependencyDisplayTest extends TestCase
     }
 
     #[DataProvider('storeListings')]
-    public function test_marketplace_cards_use_only_available_store_requirements(string $type): void
+    public function test_cards_use_only_known_store_requirements(string $type): void
     {
         $item = (object)[
             'plugin_id' => 'store-theme',
@@ -187,7 +187,7 @@ final class PluginDependencyDisplayTest extends TestCase
         yield ['theme'];
     }
 
-    public function test_uninstalled_popup_escapes_release_constraints_and_does_not_infer_local_paths(): void
+    public function test_store_popup_escapes_version_constraints(): void
     {
         $this->mock(PluginProvider::class)->shouldReceive('find')->once()->andReturn(
             (object)[
@@ -208,7 +208,7 @@ final class PluginDependencyDisplayTest extends TestCase
         $this->assertStringNotContainsString($this->link('comment'), $html);
     }
 
-    public function test_unreleased_popup_marks_absent_requirements_as_unknown(): void
+    public function test_unreleased_popup_marks_unknown_requirements(): void
     {
         $this->mock(PluginProvider::class)->shouldReceive('find')->once()->andReturn(
             (object)[
@@ -228,7 +228,7 @@ final class PluginDependencyDisplayTest extends TestCase
     }
 
     #[DataProvider('storeListings')]
-    public function test_local_graph_is_not_exposed_in_listing_data(string $type): void
+    public function test_listing_data_hides_local_graph(string $type): void
     {
         $this->getJson(route('settings.'.$type.'.installed', [], false))
             ->assertOk()

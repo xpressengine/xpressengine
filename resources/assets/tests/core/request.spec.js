@@ -104,7 +104,7 @@ describe('Request', function () {
   })
 
   describe('error response messages', function () {
-    it('keeps network failures as rejected RequestError instances without a response', function () {
+    it('rejects network failures with RequestError', function () {
       const rejected = requestInstance.axiosInstance.interceptors.response.handlers[0].rejected
       return rejected({ message: 'Network Error', config: {} }).then(
         () => {
@@ -118,7 +118,7 @@ describe('Request', function () {
       )
     })
 
-    it('handles parsed JSON and non-JSON error pages without throwing', function () {
+    it('handles JSON and HTML errors without throwing', function () {
       expect(parseResponseData({ responseJSON: { message: 'Failed' } })).to.deep.equal({
         message: 'Failed'
       })
@@ -129,7 +129,7 @@ describe('Request', function () {
       expect(extractErrorMessage(null, 0, '', 'Network Error')).to.equal('Network Error')
     })
 
-    it('escapes server validation messages and fallback messages before toast HTML insertion', function () {
+    it('escapes validation and fallback text in toasts', function () {
       expect(
         extractErrorMessage({ errors: { file: ['<img src=x onerror=alert(1)>', 'A&B'] } }, 422)
       ).to.equal('<ul><li>&lt;img src=x onerror=alert(1)&gt;</li><li>A&amp;B</li></ul>')

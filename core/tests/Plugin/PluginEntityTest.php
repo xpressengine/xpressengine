@@ -79,7 +79,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         return $plugin;
     }
 
-    public function test_composer_autoload_files_run_once_across_plugin_copies(): void
+    public function test_composer_files_run_once_across_copies(): void
     {
         $files = new Filesystem();
         $suffix = bin2hex(random_bytes(8));

@@ -41,7 +41,7 @@ final class WidgetBoxPermissionStoreTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_default_edit_permission_grants_super_edit(): void
+    public function test_default_edit_grants_super_edit(): void
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
@@ -77,7 +77,7 @@ final class WidgetBoxPermissionStoreTest extends TestCase
         self::assertSame(['widgetbox.main'], $calls);
     }
 
-    public function test_permission_name_normalizes_widget_box_identifier(): void
+    public function test_registration_normalizes_box_id(): void
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
@@ -96,7 +96,7 @@ final class WidgetBoxPermissionStoreTest extends TestCase
         self::assertSame(['widgetbox.main.section'], $calls);
     }
 
-    public function test_permission_uses_normalized_widget_box_permission_name(): void
+    public function test_lookup_uses_normalized_permission_name(): void
     {
         $permission = new Permission();
         $calls = [];

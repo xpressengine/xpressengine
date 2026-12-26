@@ -32,7 +32,7 @@ use Xpressengine\Http\Request;
  */
 final class RequestTest extends TestCase
 {
-    public function test_origin_input_keeps_initial_snapshot_after_request_mutation(): void
+    public function test_origin_input_survives_request_mutation(): void
     {
         $request = Request::createFromBase(
             SymfonyRequest::create('/ko/example', 'POST', ['title' => 'initial']),
@@ -51,7 +51,7 @@ final class RequestTest extends TestCase
         self::assertFalse($request->isManageRequest());
     }
 
-    public function test_is_manage_request_uses_configured_settings_prefix(): void
+    public function test_manage_request_uses_settings_prefix(): void
     {
         $request = Request::createFromBase(SymfonyRequest::create('/settings/users', 'GET'));
         $request->setConfig(new ConfigRepository([

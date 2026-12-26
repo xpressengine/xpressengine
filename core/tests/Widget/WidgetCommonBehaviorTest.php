@@ -191,7 +191,7 @@ final class WidgetCommonBehaviorTest extends TestCase
     }
 
     #[DataProvider('invalidWidgetRenderArguments')]
-    public function test_widget_renderer_rejects_invalid_public_metadata(array $arguments): void
+    public function test_renderer_rejects_invalid_public_metadata(array $arguments): void
     {
         app()->instance(PluginRegister::class, Mockery::mock(PluginRegister::class));
         app()->instance(AuthFactory::class, Mockery::mock(AuthFactory::class));
@@ -203,7 +203,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $widget->render();
     }
 
-    public function test_configured_and_runtime_widget_error_ratings_are_honored(): void
+    public function test_honors_configured_and_runtime_error_ratings(): void
     {
         app()->instance('config', new Repository([
             'xe' => [
@@ -280,7 +280,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('permitted error', $handler->render('missing'));
     }
 
-    public function test_constructors_receive_configuration_and_injected_dependencies(): void
+    public function test_injects_config_and_dependencies(): void
     {
         $dependency = new stdClass();
         app()->instance(stdClass::class, $dependency);
@@ -302,7 +302,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('configuration', $widget->render());
     }
 
-    public function test_string_settings_views_receive_arguments_and_widget_class(): void
+    public function test_string_settings_views_get_args_and_class(): void
     {
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
@@ -349,7 +349,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame($settingsView, $widget->renderSetting($widget->setting()));
     }
 
-    public function test_missing_widget_schema_keeps_settings_without_reporting_an_error(): void
+    public function test_missing_schema_silently_keeps_settings(): void
     {
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
@@ -370,7 +370,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('', $widget->renderSetting());
     }
 
-    public function test_widget_schema_errors_are_reported_and_keep_settings(): void
+    public function test_reports_schema_errors_and_keeps_settings(): void
     {
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
@@ -404,7 +404,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('Dashboard', $widget->render());
     }
 
-    public function test_widget_and_theme_renderers_receive_normalized_file_settings(): void
+    public function test_widgets_and_themes_get_normalized_files(): void
     {
         /** @var File&MockInterface $file */
         $file = Mockery::mock(File::class);
@@ -569,7 +569,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertStringContainsString(' disabled', $empty);
     }
 
-    public function test_history_editor_retains_unavailable_widget_and_skin_settings(): void
+    public function test_history_keeps_missing_widget_and_skin_data(): void
     {
         app()->instance(WidgetHandler::class, new class()
         {

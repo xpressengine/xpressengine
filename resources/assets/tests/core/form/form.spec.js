@@ -32,7 +32,7 @@ describe('Form', function () {
       expect(appForm.get($())).to.equal(null)
     })
 
-    it('does not silently register a parent form when given a field', function () {
+    it('rejects fields without registering their form', function () {
       const element = document.createElement('form')
       const input = element.appendChild(document.createElement('input'))
       expect(() => appForm.get(input)).to.throw(TypeError)

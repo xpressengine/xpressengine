@@ -188,7 +188,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertEquals('<div>content body</div><script></script>', $content);
     }
 
-    public function test_resolve_image_defaults_to_empty_array_without_resolver(): void
+    public function test_missing_resolver_yields_empty_image_list(): void
     {
         $this->assertSame([], AbstractEditor::resolveImage(['image-1']));
     }
@@ -209,7 +209,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(AbstractTool::class, get_parent_class($legacyClass));
     }
 
-    public function test_is_privileged_defaults_to_false_without_determiner(): void
+    public function test_no_privileges_without_determiner(): void
     {
         [
             $editors,
@@ -257,7 +257,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertFalse($dummy->isOverUploadedFileMaxSize(1));
     }
 
-    public function test_privileged_options_use_inherited_file_size_limit(): void
+    public function test_privileged_options_inherit_size_limit(): void
     {
         [
             $editors,
@@ -361,7 +361,7 @@ final class AbstractEditorTest extends TestCase
         );
     }
 
-    public function test_compile_preserves_hashtag_markup_and_entity_depth(): void
+    public function test_preserves_hashtag_markup_and_entity_depth(): void
     {
         $content = '<p><strong>A &amp; B</strong> <span class="__xe_hashtag">#XE</span> '
             .'<span class="__xe_hashtag">#한글&amp;C++ &amp;lt;</span></p>';
@@ -373,7 +373,7 @@ final class AbstractEditorTest extends TestCase
         );
     }
 
-    public function test_compile_leaves_plain_text_hashtag_markup_escaped(): void
+    public function test_keeps_plain_text_hashtags_escaped(): void
     {
         $content = '<span class="__xe_hashtag">#XE</span>';
 
@@ -407,7 +407,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertStringContainsString('\\u003C', $script);
     }
 
-    public function test_upload_inherits_limits_and_normalizes_extensions(): void
+    public function test_upload_limits_and_extension_cleanup(): void
     {
         $parent = new ConfigEntity([
             'name' => 'editor',

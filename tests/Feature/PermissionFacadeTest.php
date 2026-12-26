@@ -32,7 +32,7 @@ final class PermissionFacadeTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_public_facade_persists_grants_and_keeps_bulk_lookup_site_scoped(): void
+    public function test_saves_grants_and_scopes_bulk_reads_by_site(): void
     {
         $name = 'test.common.permission-facade';
         /** @var class-string<XePermission> $facade */

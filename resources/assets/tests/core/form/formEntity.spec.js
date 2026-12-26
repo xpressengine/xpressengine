@@ -14,7 +14,7 @@ describe('FormEntity', function () {
       expect(form).to.have.property('$$on').that.is.a('function')
     })
 
-    it('requires a native form, not a field or a jQuery wrapper', function () {
+    it('accepts only native forms', function () {
       const element = document.createElement('form')
       const input = element.appendChild(document.createElement('input'))
       expect(form.element).to.equal(formEl)
@@ -24,7 +24,7 @@ describe('FormEntity', function () {
   })
 
   describe('asynchronous submission', function () {
-    it('waits for listeners and suppresses duplicate submissions while validation is pending', function (done) {
+    it('blocks repeat submits during async validation', function (done) {
       const element = document.createElement('form')
       const instance = new FormEntity(element)
       let finish
@@ -60,7 +60,7 @@ describe('FormEntity', function () {
         .catch(done)
     })
 
-    it('resets cancellation for the next submission after asynchronous validation fails', function (done) {
+    it('clears cancellation after failed validation', function (done) {
       const element = document.createElement('form')
       const instance = new FormEntity(element)
       let attempts = 0

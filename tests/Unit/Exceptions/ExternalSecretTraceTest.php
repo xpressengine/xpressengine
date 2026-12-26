@@ -53,7 +53,7 @@ final class ExternalSecretTraceTest extends TestCase
         ini_set('zend.exception_ignore_args', '0');
     }
 
-    public function test_recaptcha_constructor_keeps_the_public_key_and_request_visible(): void
+    public function test_recaptcha_trace_keeps_public_inputs(): void
     {
         $request = new Request();
         $secret = 'trace-recaptcha-'.bin2hex(random_bytes(8));
@@ -74,7 +74,7 @@ final class ExternalSecretTraceTest extends TestCase
         }
     }
 
-    public function test_invalid_composer_token_is_not_exposed_by_the_type_error(): void
+    public function test_composer_type_error_hides_token(): void
     {
         $secret = 'trace-composer-'.bin2hex(random_bytes(8));
         $token = [$secret];
@@ -103,7 +103,7 @@ final class ExternalSecretTraceTest extends TestCase
         });
     }
 
-    public function test_search_keeps_filters_visible_without_exposing_the_site_token(): void
+    public function test_search_trace_keeps_filters_but_hides_token(): void
     {
         $token = 'trace-search-'.bin2hex(random_bytes(8));
 
@@ -126,7 +126,7 @@ final class ExternalSecretTraceTest extends TestCase
         }
     }
 
-    public function test_purchase_token_is_protected_in_both_provider_frames(): void
+    public function test_both_purchase_frames_hide_site_token(): void
     {
         $token = 'trace-purchase-'.bin2hex(random_bytes(8));
 
@@ -147,7 +147,7 @@ final class ExternalSecretTraceTest extends TestCase
         }
     }
 
-    public function test_cancelled_database_prompt_protects_the_password_but_not_the_question(): void
+    public function test_cancelled_db_prompt_hides_only_password(): void
     {
         $input = new ArrayInput([]);
         $input->setInteractive(false);

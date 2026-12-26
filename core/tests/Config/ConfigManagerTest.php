@@ -608,7 +608,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function test_convey_clears_descendants_without_selected_keys()
+    public function test_convey_without_keys_clears_descendants()
     {
         [$repo] = $this->getMocks();
 
@@ -647,7 +647,7 @@ final class ConfigManagerTest extends TestCase
         ]);
     }
 
-    public function test_convey_updates_only_explicitly_selected_descendants(): void
+    public function test_convey_changes_only_selected_descendants(): void
     {
         [$repo] = $this->getMocks();
 

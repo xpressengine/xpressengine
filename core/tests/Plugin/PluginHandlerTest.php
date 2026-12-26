@@ -51,7 +51,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_upload_rejects_invalid_packages_and_linked_install_directories(): void
+    public function test_upload_rejects_bad_packages_and_linked_paths(): void
     {
         $previous = Container::getInstance();
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
@@ -290,7 +290,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $handler->activatePlugin($pluginId);
     }
 
-    public function test_activation_reports_every_action_before_loading_the_plugin(): void
+    public function test_activation_reports_all_prerequisites(): void
     {
         $target = $this->makeEntity(metaData: [
             'require' => [
@@ -338,7 +338,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         self::assertFalse($target->isActivated());
     }
 
-    public function test_get_dependencies_returns_only_installed_direct_plugins_for_a_detached_entity(): void
+    public function test_detached_plugin_lists_direct_dependencies(): void
     {
         $target = $this->makeEntity(metaData: [
             'require' => [
@@ -439,7 +439,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $handler->deactivatePlugin($pluginId);
     }
 
-    public function test_deactivation_and_uninstall_include_all_active_dependents_even_through_an_inactive_plugin(): void
+    public function test_active_dependents_block_indirect_removal(): void
     {
         $target = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,

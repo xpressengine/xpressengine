@@ -29,7 +29,7 @@ use Xpressengine\Register\Container;
  */
 final class ContainerTest extends TestCase
 {
-    public function test_bulk_keys_and_nested_updates_share_the_same_items(): void
+    public function test_bulk_and_nested_updates_share_items(): void
     {
         $container = new Container();
         $container->set([
@@ -44,7 +44,7 @@ final class ContainerTest extends TestCase
         ], $container['plugins']);
     }
 
-    public function test_push_groups_named_entries_under_the_same_key()
+    public function test_push_groups_entries_by_key()
     {
         $container = new Container();
 
@@ -66,7 +66,7 @@ final class ContainerTest extends TestCase
         return $container;
     }
 
-    #[Depends('test_push_groups_named_entries_under_the_same_key')]
+    #[Depends('test_push_groups_entries_by_key')]
     public function test_has_registered_key($container): void
     {
         $this->assertTrue($container->has('module/board/skin'));

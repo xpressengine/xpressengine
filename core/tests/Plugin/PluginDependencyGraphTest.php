@@ -8,7 +8,7 @@ use Xpressengine\Plugin\PluginEntity;
 
 final class PluginDependencyGraphTest extends TestCase
 {
-    public function test_direct_and_indirect_links_work_in_both_directions_even_in_a_cycle(): void
+    public function test_cycles_allow_two_way_lookup(): void
     {
         $theme = $this->plugin('theme', [
             'xpressengine-plugin/board' => '^1.0',
@@ -29,7 +29,7 @@ final class PluginDependencyGraphTest extends TestCase
         self::assertSame(['comment', 'board', 'theme'], $graph->paths('comment', reverse: true)['theme']);
     }
 
-    public function test_missing_plugins_remain_visible_without_treating_libraries_as_plugins(): void
+    public function test_lists_missing_plugins_but_not_libraries(): void
     {
         $require = [
             'php' => '^8.3',
@@ -50,7 +50,7 @@ final class PluginDependencyGraphTest extends TestCase
         self::assertSame(['board' => $board], $graph->dependents('comment'));
     }
 
-    public function test_a_different_vendor_cannot_satisfy_a_missing_requirement_with_the_same_id(): void
+    public function test_same_id_from_wrong_vendor_cannot_match(): void
     {
         $graph = new PluginDependencyGraph([
             $this->plugin('board', ['xpressengine-plugin/comment' => '*']),

@@ -37,7 +37,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
 #[PreserveGlobalState(false)]
 final class MenuIdentifierTest extends ModelTestCase
 {
-    public function test_eager_loading_preserves_menu_and_item_identifiers(): void
+    public function test_eager_loading_keeps_menu_and_item_ids(): void
     {
         $ids = [
             '6e97ab97' => '8e123456',

@@ -48,7 +48,7 @@ final class DoctorCommandTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_skipping_the_database_still_checks_php_extensions(): void
+    public function test_checks_extensions_even_when_db_is_skipped(): void
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
 
@@ -73,7 +73,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('ok', $statuses['PHP extension: simplexml']);
     }
 
-    public function test_missing_math_extension_fails_without_a_connection_attempt(): void
+    public function test_missing_math_extension_skips_db_connection(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;
@@ -108,7 +108,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('skipped', $checks['Database connection']['status']);
     }
 
-    public function test_release_and_project_space_errors_are_distinct(): void
+    public function test_distinguishes_disk_space_errors(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;
@@ -155,7 +155,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('error', $statuses[realpath(sys_get_temp_dir())]);
     }
 
-    public function test_doctor_only_recommends_recovery_after_the_expired_worker_exits(): void
+    public function test_recovery_waits_for_expired_worker_exit(): void
     {
         $path = $this->storage.'/app/operations.json';
         $operator = new Operator($path);
@@ -193,7 +193,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertNull($check['recommendation']);
     }
 
-    public function test_doctor_distinguishes_live_failed_and_unverifiable_operations(): void
+    public function test_reports_live_failed_and_unknown_operations(): void
     {
         $operator = new Operator($this->storage.'/app/operations.json');
         $operator->setPluginMode()->expiresAt(date(DATE_ATOM, time() + 3_600));
@@ -222,7 +222,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
     }
 
-    public function test_doctor_reports_corrupt_state_without_changing_it(): void
+    public function test_reports_corrupt_state_without_mutation(): void
     {
         $path = $this->storage.'/app/operations.json';
         file_put_contents($path, '{"lock":');

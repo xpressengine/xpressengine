@@ -28,7 +28,7 @@ use Xpressengine\Support\Caster;
  */
 final class CasterTest extends TestCase
 {
-    public function test_cast_preserves_strings_and_converts_scalar_values(): void
+    public function test_keeps_strings_and_casts_other_scalars(): void
     {
         $this->assertSame(123, Caster::cast('123'));
         $this->assertSame(123, Caster::cast(123));

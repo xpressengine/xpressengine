@@ -99,7 +99,7 @@ final class RouteCollectionTest extends TestCase
         $this->assertEquals(['get'], $sourceRoute->methods());
     }
 
-    public function test_first_name_and_controller_survive_lookup_refresh(): void
+    public function test_refresh_keeps_first_name_and_action_match(): void
     {
         $routes = new RouteCollection();
 
@@ -125,7 +125,7 @@ final class RouteCollectionTest extends TestCase
         $this->assertSame($first, $routes->getByAction('UserController@index'));
     }
 
-    public function test_module_names_stay_scoped_across_refresh_and_fluent_naming(): void
+    public function test_fluent_names_keep_module_scope_on_refresh(): void
     {
         $routes = new RouteCollection();
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
@@ -156,7 +156,7 @@ final class RouteCollectionTest extends TestCase
         $this->assertSame('/about/pages', $urls->route('page.index', ['about'], false));
     }
 
-    public function test_instance_route_names_match_their_module_scoped_lookups(): void
+    public function test_instance_names_match_module_lookups(): void
     {
         $previous = Container::getInstance();
 
@@ -193,7 +193,7 @@ final class RouteCollectionTest extends TestCase
         }
     }
 
-    public function test_domain_routes_survive_lookup_refresh_and_shared_cache(): void
+    public function test_domain_routes_survive_refresh_and_cache(): void
     {
         $routes = new RouteCollection();
         $fallback = $routes->add(new Route('GET', 'settings', [
@@ -228,7 +228,7 @@ final class RouteCollectionTest extends TestCase
         );
     }
 
-    public function test_shared_cache_excludes_site_specific_plugin_routes(): void
+    public function test_shared_cache_omits_site_plugin_routes(): void
     {
         $routes = new RouteCollection();
         $routes->add(new Route('GET', 'settings', [

@@ -712,7 +712,7 @@ final class AbstractTypeTest extends TestCase
         $this->assertSame($query, $typeInstance->first($query));
     }
 
-    public function test_required_user_field_loads_without_sort_or_search(): void
+    public function test_required_user_loads_without_sort_or_search(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));

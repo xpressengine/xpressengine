@@ -215,7 +215,7 @@ final class WidgetBoxObserverTest extends TestCase
         ], $widgetBox->getContent());
     }
 
-    public function test_non_container_presenter_flattens_containers_to_rows(): void
+    public function test_non_container_flattens_containers_to_rows(): void
     {
         $widgetBox = new WidgetBox();
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, [

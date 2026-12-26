@@ -43,7 +43,7 @@ use Xpressengine\Tag\Models\Tag;
  */
 final class DynamicModelBuilderTest extends DatabaseTestCase
 {
-    public function test_attribute_precedes_model_default_without_changing_other_models(): void
+    public function test_attribute_overrides_only_its_model_default(): void
     {
         self::assertSame(Builder::class, BuilderProduct::query()::class);
         self::assertSame(ProductBuilder::class, CustomBuilderProduct::query()::class);
@@ -66,7 +66,7 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
     #[TestWith([CustomBuilderProduct::class, true])]
     #[TestWith([FeaturedProduct::class, false])]
     #[TestWith([FeaturedProduct::class, true])]
-    public function test_dynamic_fields_and_translation_queries_keep_existing_filters(
+    public function test_field_and_translation_queries_keep_filters(
         string $class,
         bool $dynamic
     ): void {
@@ -98,7 +98,7 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
         self::assertSame([2, 1], $ids);
     }
 
-    public function test_plugin_factory_can_still_add_its_own_conditions(): void
+    public function test_plugin_factory_can_add_conditions(): void
     {
         $this->db->statement('create table products (id integer, seller integer)');
         $this->db->statement('insert into products values (1, 7), (2, 8)');

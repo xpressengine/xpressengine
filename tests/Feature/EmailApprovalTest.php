@@ -14,7 +14,7 @@ use Xpressengine\User\UserHandler;
 
 class EmailApprovalTest extends ApplicationUserTestCase
 {
-    public function test_signed_in_member_can_approve_once_before_visiting_the_pending_page(): void
+    public function test_member_approves_once_before_pending_page(): void
     {
         [$user, $link] = $this->pendingRegistration();
 
@@ -25,7 +25,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         $this->get(route('auth.approve_email', $link))->assertBadRequest();
     }
 
-    public function test_wrong_code_does_not_consume_the_signed_in_members_token(): void
+    public function test_wrong_code_keeps_member_token_valid(): void
     {
         [$user, $link] = $this->pendingRegistration();
 
@@ -35,7 +35,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         self::assertTrue(app(RegisterTokenRepository::class)->exists($link['token']));
     }
 
-    public function test_unknown_token_cannot_activate_the_signed_in_member(): void
+    public function test_unknown_token_cannot_activate_member(): void
     {
         [$user, $link] = $this->pendingRegistration();
 
@@ -45,7 +45,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         self::assertTrue(app(RegisterTokenRepository::class)->exists($link['token']));
     }
 
-    public function test_expired_link_cannot_activate_the_signed_in_member(): void
+    public function test_expired_link_cannot_activate_member(): void
     {
         $issuedAt = now()->subMinutes(config('auth.register.expire') + 1);
         [$user, $link] = $this->travelTo($issuedAt, fn () => $this->pendingRegistration());

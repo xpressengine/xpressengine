@@ -34,7 +34,7 @@ use Xpressengine\Theme\Stores\ThemeEntityCacheStore;
  */
 final class ThemeEntityCacheStoreTest extends TestCase
 {
-    public function test_provider_uses_the_application_storage_for_theme_view_cache(): void
+    public function test_provider_caches_views_in_app_storage(): void
     {
         $original = Container::getInstance();
 

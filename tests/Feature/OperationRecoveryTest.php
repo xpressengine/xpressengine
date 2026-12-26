@@ -102,7 +102,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 실행 중에는 진행 상황만 표시하고 복구 명령은 안내하지 않는다.
      */
-    public function test_running_update_shows_progress_without_offering_recovery(): void
+    public function test_running_update_shows_progress_not_recovery(): void
     {
         $this->admin();
         $this->startCoreUpdate('Updating dependencies');
@@ -121,7 +121,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 중단된 작업의 상태를 변경하지 않고 현재 소유자의 복구 명령을 안내한다.
      */
-    public function test_interrupted_update_offers_recovery_for_the_locked_owner(): void
+    public function test_interrupted_update_offers_owner_recovery(): void
     {
         if (PHP_OS_FAMILY === 'Windows') {
             self::markTestSkipped('Windows에서는 자식 프로세스의 종료를 확인할 수 없습니다.');
@@ -177,7 +177,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 만료 후에도 실행 중이면 상태를 보존하고 로그의 인증 정보를 가린다.
      */
-    public function test_expired_worker_polling_preserves_state_and_masks_output(): void
+    public function test_expired_poll_keeps_state_and_masks_output(): void
     {
         $this->admin();
         $this->startExpiredPluginOperation();
@@ -206,7 +206,7 @@ final class OperationRecoveryTest extends TestCase
      * 언어별로 대기, 성공, 실패 상태의 후속 조치와 안내 문구를 검증한다.
      */
     #[DataProvider('operationLocales')]
-    public function test_operation_states_keep_distinct_follow_up_actions(
+    public function test_operation_states_offer_distinct_actions(
         string $locale,
         string $heading,
         string $refresh,
@@ -313,7 +313,7 @@ final class OperationRecoveryTest extends TestCase
         ];
     }
 
-    public function test_invalid_recovery_id_is_rejected_without_changing_the_lock(): void
+    public function test_invalid_recovery_id_leaves_lock_intact(): void
     {
         $this->admin();
         $this->endExpiredPluginOperation();
@@ -329,7 +329,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 복구만으로 재시작하지 않으며 이전 소유자는 새 작업을 복구할 수 없다.
      */
-    public function test_recovery_separates_retry_and_rejects_replacement_owners(): void
+    public function test_recovery_skips_retry_and_spares_new_owner(): void
     {
         $this->admin();
         $id = $this->endExpiredPluginOperation();
@@ -362,7 +362,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 비회원과 일반 회원, 관리 등급 회원의 접근을 거부하고 작업 상태를 보존한다.
      */
-    public function test_non_administrators_cannot_read_or_recover_operations(): void
+    public function test_only_admins_can_read_or_recover_operations(): void
     {
         $id = $this->endExpiredPluginOperation();
         $original = $this->readOperationState();
@@ -396,7 +396,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 테스트 환경의 CSRF 예외를 끄고 요청 토큰을 검증한다.
      */
-    public function test_recovery_requires_valid_csrf_without_bypass(): void
+    public function test_recovery_requires_valid_csrf(): void
     {
         $this->admin();
         $id = $this->endExpiredPluginOperation();
@@ -435,7 +435,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 강제 옵션은 확인 질문만 생략하며 로그 명령은 인증 정보만 가리고 HTML을 그대로 출력한다.
      */
-    public function test_force_skips_only_confirmation_and_log_command_keeps_html_literal(): void
+    public function test_force_skips_only_prompt_logs_keep_raw_html(): void
     {
         $this->startExpiredPluginOperation();
         $original = $this->readOperationState();
@@ -471,7 +471,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 손상된 상태 파일을 덮어쓰지 않고 일반 명령과 진단을 실행할 수 있어야 한다.
      */
-    public function test_corrupt_state_allows_ordinary_artisan_and_read_only_diagnostics(): void
+    public function test_corrupt_state_allows_artisan_and_diagnostics(): void
     {
         $corruptState = '{"lock":';
         file_put_contents($this->operationFile, $corruptState);
@@ -505,7 +505,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 업데이트 이력에는 로그 원문 대신 작업 상태 링크를 표시한다.
      */
-    public function test_core_update_history_links_without_rendering_log_html(): void
+    public function test_update_history_links_without_rendering_html(): void
     {
         $this->endExpiredPluginOperation();
         $this->operator->failed();
@@ -600,7 +600,7 @@ final class OperationRecoveryTest extends TestCase
      * }|null  $expectedUpdate
      */
     #[DataProvider('coreUpdateTargets')]
-    public function test_web_update_only_queues_a_local_or_listed_target(
+    public function test_web_queues_only_local_or_listed_updates(
         array $input,
         array $indexResponses,
         ?array $expectedUpdate = null,
@@ -668,7 +668,7 @@ final class OperationRecoveryTest extends TestCase
     /**
      * 릴리스 목록이 오래되었거나 조회되지 않아도 로컬 업데이트가 가능해야 한다.
      */
-    public function test_release_index_problems_leave_the_local_update_form_available(): void
+    public function test_index_failure_keeps_local_update_form(): void
     {
         foreach (['stale', 'unavailable'] as $status) {
             $latestVersion = null;

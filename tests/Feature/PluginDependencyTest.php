@@ -17,7 +17,7 @@ final class PluginDependencyTest extends PluginSandboxTestCase
         $this->withoutMiddleware();
     }
 
-    public function test_missing_requirement_blocks_the_activation_dialog_and_direct_submission(): void
+    public function test_missing_dependency_blocks_activation(): void
     {
         $this->createPluginFixture('forum', ['xpressengine-plugin/missing_comments' => '^2']);
         $this->assertBlockedDialog('activate', 'forum', ['missing_comments']);
@@ -29,7 +29,7 @@ final class PluginDependencyTest extends PluginSandboxTestCase
         $this->assertFalse($this->handler->isActivated('forum'));
     }
 
-    public function test_deactivation_and_forced_removal_report_direct_and_indirect_dependents(): void
+    public function test_removal_lists_all_active_dependents(): void
     {
         $this->createPluginFixture('comments');
         $this->createPluginFixture('posts', ['vendor/comments' => '*']);

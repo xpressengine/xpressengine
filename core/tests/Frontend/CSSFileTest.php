@@ -33,7 +33,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
      */
     protected $cssFile;
 
-    public function test_rendering_preserves_order_and_security_attributes(): void
+    public function test_keeps_order_and_security_attributes(): void
     {
         (new CSSFile('first.css'))->prependTo('head')
             ->nonce('a" unsafe="b')
@@ -132,7 +132,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_orders_assets_after_the_specified_dependency()
+    public function test_places_assets_after_dependency()
     {
         $this->cssFile->load();
 

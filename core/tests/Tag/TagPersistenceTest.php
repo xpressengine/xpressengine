@@ -62,7 +62,7 @@ final class TagPersistenceTest extends TestCase
 
     private $previousFacadeApplication;
 
-    public function test_clearing_instance_preserves_other_attachments_and_counts(): void
+    public function test_clear_preserves_other_links_and_counts(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -99,7 +99,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([], $this->handler->fetchByTaggable('shared', 'B')->modelKeys());
     }
 
-    public function test_attached_getter_scopes_instances_and_skips_orphans(): void
+    public function test_scopes_attachments_and_skips_orphans(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -135,7 +135,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([2], $this->handler->fetchAttachedTags('shared', 'B')->modelKeys());
     }
 
-    public function test_sync_preserves_foreign_tags_on_invalid_pivots(): void
+    public function test_sync_keeps_foreign_tags_on_bad_pivots(): void
     {
         $this->database->table('tags')->insert([
             'id' => 1,
@@ -156,7 +156,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame(1, $this->database->table('tags')->value('count'));
     }
 
-    public function test_word_getter_preserves_exact_case_and_instance_boundaries(): void
+    public function test_word_lookup_respects_case_and_instance(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -223,7 +223,7 @@ final class TagPersistenceTest extends TestCase
         ], $this->handler->fetchPopular(take: 2)->modelKeys());
     }
 
-    public function test_reattaching_tags_preserves_counts_and_orders_mixed_attachments(): void
+    public function test_reattach_keeps_counts_and_mixed_order(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -304,7 +304,7 @@ final class TagPersistenceTest extends TestCase
             ->all());
     }
 
-    public function test_final_consonant_tag_matches_a_jamo_autocomplete_prefix(): void
+    public function test_jamo_prefix_matches_final_consonant_tag(): void
     {
         $decomposer = new SimpleDecomposer();
 

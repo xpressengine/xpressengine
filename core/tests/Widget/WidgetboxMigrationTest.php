@@ -30,7 +30,7 @@ use Xpressengine\Migrations\WidgetboxMigration;
  */
 final class WidgetboxMigrationTest extends TestCase
 {
-    public function test_build_dashboard_content_returns_expected_payload(): void
+    public function test_builds_dashboard_payload(): void
     {
         $rows = WidgetboxMigration::getDefaultDashboard();
 

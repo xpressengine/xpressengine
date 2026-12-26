@@ -33,7 +33,7 @@ use Xpressengine\Presenter\Html\Tags\JSVariable;
  */
 final class JSVariableTest extends TestCase
 {
-    public function test_variables_prevent_script_escape_and_isolate_locations(): void
+    public function test_script_variables_are_escaped_per_location(): void
     {
         $property = new ReflectionProperty(JSVariable::class, 'variables');
         $previous = $property->getValue();
@@ -70,7 +70,7 @@ final class JSVariableTest extends TestCase
         }
     }
 
-    public function test_outputs_variable_to_body_append_by_default(): void
+    public function test_defaults_to_body_append(): void
     {
         (new JSVariable('foo', 'bar'))->load();
 

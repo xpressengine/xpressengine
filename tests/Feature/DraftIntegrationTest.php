@@ -38,7 +38,7 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
         $this->postJson(route('draft.setAuto', [], false))->assertOk();
     }
 
-    public function test_auto_save_validates_before_looking_up_the_draft(): void
+    public function test_autosave_validates_before_draft_lookup(): void
     {
         $this->actingAs($this->user());
         XeDraft::shouldReceive('getAuto', 'set', 'put')->never();
@@ -48,7 +48,7 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
             ->assertJsonValidationErrors(['key', 'rep']);
     }
 
-    public function test_auto_save_updates_the_existing_draft_without_control_fields(): void
+    public function test_autosave_omits_control_fields_on_update(): void
     {
         $this->actingAs($this->user());
         XeDraft::shouldReceive('getAuto')->once()->with('article')->andReturn(new DraftEntity(['id' => 'draft']));

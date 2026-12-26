@@ -67,7 +67,7 @@ final class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('debugHtmlCases')]
-    public function test_debug_details_require_strict_mode_outside_maintenance(
+    public function test_strict_debug_is_hidden_during_maintenance(
         bool|string $debug,
         int $status,
         bool $hasTrace,
@@ -109,7 +109,7 @@ final class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('jsonDebugModes')]
-    public function test_http_exceptions_keep_json_negotiation_and_headers(bool $debug): void
+    public function test_errors_keep_json_negotiation_and_headers(bool $debug): void
     {
         config(['app.debug' => $debug]);
 

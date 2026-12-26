@@ -300,7 +300,7 @@ final class DocumentHandlerTest extends TestCase
         $this->assertSame('edited', $doc->getDynamicAttributes()['more_text']);
     }
 
-    public function test_division_copies_stored_dates_and_hidden_columns_only(): void
+    public function test_division_copies_dates_and_hidden_columns(): void
     {
         $stored = [
             'id' => 'doc',

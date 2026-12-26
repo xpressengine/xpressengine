@@ -61,7 +61,7 @@ final class PermissionBulkTest extends TestCase
 
     private DatabaseRepository $repository;
 
-    public function test_bulk_lookup_respects_site_and_ancestor_grants(): void
+    public function test_lookup_respects_site_and_ancestor_grants(): void
     {
         $handler = new PermissionHandler($this->repository);
         $permissions = $handler->getManyWithNames([
@@ -105,7 +105,7 @@ final class PermissionBulkTest extends TestCase
         self::assertFalse($policy->undefined($guest, $item));
     }
 
-    public function test_bulk_cache_isolates_sites_across_reads_and_writes(): void
+    public function test_cache_isolates_site_reads_and_writes(): void
     {
         $cache = new CacheRepository(new ArrayStore());
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
@@ -165,7 +165,7 @@ final class PermissionBulkTest extends TestCase
         );
     }
 
-    public function test_bulk_cache_separates_keys_and_clears_misses_on_insert(): void
+    public function test_cache_separates_keys_and_expires_misses(): void
     {
         $handler = new PermissionHandler(new MemoryDecorator($this->repository));
 
@@ -194,7 +194,7 @@ final class PermissionBulkTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_array_registration_persists_grants_and_inheritance(): void
+    public function test_array_input_saves_grants_and_inheritance(): void
     {
         $previous = Container::getInstance();
         $app = new Container();

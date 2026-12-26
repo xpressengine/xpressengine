@@ -36,7 +36,7 @@ use Xpressengine\User\UserRegisterHandler;
  */
 final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
 {
-    public function test_password_minimum_is_displayed_regardless_of_rule_position(): void
+    public function test_shows_password_minimum_in_any_rule_order(): void
     {
         $this->actingAs($this->user(Rating::MANAGER));
 
@@ -70,7 +70,7 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
         }
     }
 
-    public function test_registration_change_keeps_translation_not_editor_fields(): void
+    public function test_changes_keep_translations_not_editor_fields(): void
     {
         $this->actingAs($this->user(Rating::MANAGER));
 

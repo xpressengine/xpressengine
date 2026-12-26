@@ -141,7 +141,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         self::assertTrue($migration->checkUpdated());
     }
 
-    public function test_widgetbox_accepts_a_longer_history_index_without_changing_the_primary_key(): void
+    public function test_longer_widgetbox_index_keeps_primary_key(): void
     {
         $migration = new WidgetboxMigration();
         $migration->install();
@@ -178,7 +178,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         self::assertTrue(Schema::hasIndex('menu_closure', ['descendant', 'depth']));
     }
 
-    public function test_sessions_only_index_an_existing_database_session_table(): void
+    public function test_sessions_index_requires_existing_db_table(): void
     {
         DB::connection()->setTablePrefix('xe_');
 

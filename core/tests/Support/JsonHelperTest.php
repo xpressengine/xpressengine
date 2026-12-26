@@ -65,7 +65,7 @@ final class JsonHelperTest extends TestCase
         json_dec("{'foo':'bar','baz':1}");
     }
 
-    public function test_format_preserves_object_shape_and_escaping_options(): void
+    public function test_format_keeps_object_shape_and_escaping(): void
     {
         $json = '{"0":"\uac00\/b"}';
 

@@ -104,7 +104,7 @@ final class DatabaseProxyTest extends TestCase
     /**
      * test get
      */
-    public function test_returns_the_query_from_the_database_proxy(): void
+    public function test_returns_proxy_query(): void
     {
         $handler = $this->handler;
 

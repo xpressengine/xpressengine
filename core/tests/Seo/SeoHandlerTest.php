@@ -45,7 +45,7 @@ final class SeoHandlerTest extends TestCase
 
     private SeoSetting $seoSetting;
 
-    public function test_import_delegates_resolved_metadata_to_executor(): void
+    public function test_import_passes_metadata_to_executor(): void
     {
         /** @var SeoUsable&MockInterface $seoUsable */
         $seoUsable = m::mock(SeoUsable::class);
@@ -73,7 +73,7 @@ final class SeoHandlerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_import_outputs_only_no_index_when_execution_is_frozen(): void
+    public function test_frozen_import_only_emits_noindex(): void
     {
         /** @var MetadataResolver&MockInterface $metadataResolver */
         $metadataResolver = m::mock(MetadataResolver::class);
@@ -120,7 +120,7 @@ final class SeoHandlerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_extract_seo_usable_returns_first_compatible_item(): void
+    public function test_extracts_first_seo_usable_item(): void
     {
         /** @var MetadataResolver&MockInterface $metadataResolver */
         $metadataResolver = m::mock(MetadataResolver::class);

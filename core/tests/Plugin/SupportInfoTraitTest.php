@@ -28,7 +28,7 @@ use Xpressengine\Plugin\SupportInfoTrait;
  */
 final class SupportInfoTraitTest extends TestCase
 {
-    public function test_declared_metadata_needs_no_file_and_remains_isolated(): void
+    public function test_inline_metadata_stays_isolated(): void
     {
         $this->assertSame('First', FirstDeclaredInfo::info('name'));
         $this->assertSame('Second', SecondDeclaredInfo::info('name'));

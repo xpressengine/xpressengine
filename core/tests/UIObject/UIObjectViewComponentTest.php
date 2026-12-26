@@ -36,7 +36,7 @@ use Xpressengine\UIObject\Constructs\AbstractUIObject;
  */
 final class UIObjectViewComponentTest extends TestCase
 {
-    public function test_ui_object_alias_strips_uio_prefix_from_component_name(): void
+    public function test_strips_uio_prefix_from_component_alias(): void
     {
         $component = (new UIObjectViewComponent())->withName('uio::formText');
 
@@ -60,7 +60,7 @@ final class UIObjectViewComponentTest extends TestCase
         self::assertSame('hello', $arguments['content']);
     }
 
-    public function test_render_creates_ui_object_html_from_blade_data(): void
+    public function test_renders_html_from_blade_data(): void
     {
         $app = new Application(sys_get_temp_dir());
 

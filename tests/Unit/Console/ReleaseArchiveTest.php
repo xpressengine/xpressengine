@@ -52,7 +52,7 @@ final class ReleaseArchiveTest extends TestCase
     }
 
     #[DataProvider('extractionLimits')]
-    public function test_configured_limits_reject_before_extraction(string $key, int $limit): void
+    public function test_checks_limits_before_extraction(string $key, int $limit): void
     {
         config(['xe.zip.'.$key => $limit]);
 
@@ -90,7 +90,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertSame('next', file_get_contents($this->directory.'/destination/second.txt'));
     }
 
-    public function test_archive_size_limit_applies_before_opening_the_release(): void
+    public function test_checks_size_before_opening_archive(): void
     {
         $file = $this->archive(['normal.txt' => 'data']);
         config(['xe.zip.max_archive_bytes' => filesize($file) - 1]);
@@ -119,7 +119,7 @@ final class ReleaseArchiveTest extends TestCase
         $this->extract($this->archive(['normal.txt' => 'data']));
     }
 
-    public function test_core_server_config_allowed_at_archive_size_limit(): void
+    public function test_allows_server_config_at_archive_size_limit(): void
     {
         $file = $this->archive([
             '.htaccess' => 'apache',
@@ -141,7 +141,7 @@ final class ReleaseArchiveTest extends TestCase
         );
     }
 
-    public function test_implicit_directories_count_toward_the_entry_limit(): void
+    public function test_counts_implicit_directories_as_entries(): void
     {
         config(['xe.zip.max_entries' => 2]);
 
@@ -173,7 +173,7 @@ final class ReleaseArchiveTest extends TestCase
         );
     }
 
-    public function test_release_extracts_files_and_removes_archive(): void
+    public function test_removes_archive_after_extraction(): void
     {
         $file = $this->archive([
             'nested/normal.txt' => 'release contents',
@@ -272,7 +272,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertSame([], (new Filesystem())->allFiles($this->directory.'/destination'));
     }
 
-    public function test_existing_directory_link_is_rejected_before_any_writes(): void
+    public function test_rejects_directory_symlinks_before_writing(): void
     {
         $outside = $this->directory.'/other';
         mkdir($outside);
@@ -321,7 +321,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertSame('original', file_get_contents($outside));
     }
 
-    public function test_regular_replacement_does_not_modify_other_hard_links(): void
+    public function test_replacement_preserves_other_hard_links(): void
     {
         $outside = $this->directory.'/other.txt';
         $target = $this->directory.'/destination/existing.txt';
@@ -340,7 +340,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertSame('', file_get_contents($this->directory.'/destination/empty.txt'));
     }
 
-    public function test_corrupt_entry_keeps_original_and_leaves_no_partial_file(): void
+    public function test_corrupt_entry_leaves_only_original(): void
     {
         $destination = $this->directory.'/destination';
         file_put_contents($destination.'/existing.txt', 'original');
@@ -392,7 +392,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertFileDoesNotExist($file);
     }
 
-    public function test_compression_limit_rejects_archive_before_extraction(): void
+    public function test_checks_compression_before_extraction(): void
     {
         $file = $this->archive([
             'first.txt' => 'normal',
@@ -423,7 +423,7 @@ final class ReleaseArchiveTest extends TestCase
     }
 
     #[DataProvider('unsafeModes')]
-    public function test_unsafe_mode_rejects_whole_archive_before_writing_files(int $mode): void
+    public function test_unsafe_mode_blocks_all_writes(int $mode): void
     {
         $file = $this->archive([
             'first.txt' => 'normal',

@@ -105,7 +105,7 @@ final class UserProfileTest extends TestCase
         $this->assertSame(config('xe.user.profileImage.size.height'), $encoded[1]);
     }
 
-    public function test_invalid_upload_or_introduction_preserves_profile(): void
+    public function test_invalid_upload_or_intro_keeps_profile(): void
     {
         $owner = $this->user();
         $url = '/@'.$owner->id;
@@ -132,7 +132,7 @@ final class UserProfileTest extends TestCase
         ]);
     }
 
-    public function test_user_edit_permission_does_not_grant_profile_ownership(): void
+    public function test_user_edit_rights_do_not_imply_ownership(): void
     {
         $target = $this->user();
         $manager = $this->user(Rating::MANAGER);
@@ -165,7 +165,7 @@ final class UserProfileTest extends TestCase
         $this->assertSame('Original', $target->fresh()->introduction);
     }
 
-    public function test_introductions_are_purified_without_web_middleware(): void
+    public function test_sanitizes_intros_without_web_middleware(): void
     {
         $user = $this->user();
 
@@ -180,7 +180,7 @@ final class UserProfileTest extends TestCase
         ]);
     }
 
-    public function test_profile_sanitizes_stored_markup_and_keeps_formatting(): void
+    public function test_stored_markup_keeps_safe_formatting(): void
     {
         $user = $this->user();
         DB::table('user')->where('id', $user->id)->update([
@@ -192,7 +192,7 @@ final class UserProfileTest extends TestCase
             ->assertDontSee('legacyProfile()', false);
     }
 
-    public function test_purifying_keeps_query_and_body_separate_and_sanitizes_both(): void
+    public function test_sanitizes_query_and_body_separately(): void
     {
         $this->app->make('router')->post('/profile-input', function () {
             return [
@@ -225,7 +225,7 @@ final class UserProfileTest extends TestCase
             ]);
     }
 
-    public function test_password_change_rejects_missing_or_wrong_current_password(): void
+    public function test_password_change_requires_current_password(): void
     {
         $owner = $this->user();
         $hash = app('hash')->make('Original123!');

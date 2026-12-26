@@ -33,7 +33,7 @@ use Xpressengine\Device\Enums\DeviceMode;
  */
 final class DeviceModeTest extends TestCase
 {
-    public function test_backed_values_and_enums_resolve_the_same_device(): void
+    public function test_enum_and_value_resolve_same_device(): void
     {
         self::assertSame(['desktop', 'mobile'], DeviceMode::getAll());
 
@@ -55,7 +55,7 @@ final class DeviceModeTest extends TestCase
         self::assertFalse(DeviceMode::isValid('tablet'));
     }
 
-    public function test_unknown_mode_is_distinct_from_unsupported_mode(): void
+    public function test_distinguishes_unknown_and_unsupported_modes(): void
     {
         $component = new class()
         {

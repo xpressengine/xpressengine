@@ -89,7 +89,7 @@ final class PresenterTest extends TestCase
         self::assertFalse($presenter->getIsSettings());
     }
 
-    public function test_reset_skin_target_preserves_settings_mode(): void
+    public function test_skin_reset_keeps_settings_mode(): void
     {
         $presenter = $this->createPresenter();
         $presenter->setSettingsSkinTargetId('settings.board');
@@ -100,7 +100,7 @@ final class PresenterTest extends TestCase
         self::assertTrue($presenter->getIsSettings());
     }
 
-    public function test_set_settings_skin_target_id_enables_settings_mode(): void
+    public function test_settings_skin_target_enables_settings_mode(): void
     {
         $presenter = $this->createPresenter();
         $presenter->setSettingsSkinTargetId('settings.board');
@@ -149,7 +149,7 @@ final class PresenterTest extends TestCase
         ], $presenter->getShared());
     }
 
-    public function test_make_variants_select_presenter_and_store_view_state(): void
+    public function test_make_selects_presenter_and_sets_view_state(): void
     {
         $presenter = $this->createPresenter();
         $presenter->register(

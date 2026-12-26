@@ -87,7 +87,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
     private $previousAliasLoader;
 
-    public function test_unknown_driver_error_includes_runtime_extensions(): void
+    public function test_driver_error_lists_runtime_extensions(): void
     {
         $manager = $this->app->make(CaptchaManager::class);
         $manager->extend('site_challenge', static fn () => m::mock(CaptchaDriver::class));
@@ -129,7 +129,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertStringNotContainsString('private', $html);
     }
 
-    public function test_removed_driver_is_ignored_at_boot_without_losing_credentials(): void
+    public function test_removed_driver_keeps_credentials(): void
     {
         $store = $this->app->make(CaptchaPersistedConfigStore::class);
         $store->persistCaptchaConfig([
@@ -230,7 +230,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertStringNotContainsString('saved-google-secret', $html);
     }
 
-    public function test_canonical_settings_preserve_and_rotate_credentials(): void
+    public function test_settings_retain_and_rotate_credentials(): void
     {
         $this->app->make('config')->set('captcha', [
             'driver' => 'google',
@@ -285,7 +285,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertTrue((new CaptchaManager($this->app))->available('google'));
     }
 
-    public function test_custom_fields_update_without_exposing_secrets(): void
+    public function test_updates_fields_without_revealing_secrets(): void
     {
         $captcha = $this->app->make(CaptchaManager::class);
         $captcha->extend('custom', static fn () => m::mock(CaptchaDriver::class));
@@ -378,7 +378,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         );
     }
 
-    public function test_rejects_unregistered_drivers_and_unconfigured_fields(): void
+    public function test_rejects_unknown_drivers_and_fields(): void
     {
         $captcha = $this->app->make(CaptchaManager::class);
         $captcha->extend('custom', static fn () => m::mock(CaptchaDriver::class));

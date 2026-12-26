@@ -353,7 +353,7 @@ namespace Xpressengine\Tests\User {
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
-        public function test_validate_for_create_rejects_missing_status(): void
+        public function test_creation_requires_status(): void
         {
             $this->expectException(InvalidArgumentException::class);
 
@@ -366,7 +366,7 @@ namespace Xpressengine\Tests\User {
             $handler->validateForCreate($data);
         }
 
-        public function test_validate_for_create_requires_email_or_account(): void
+        public function test_creation_requires_email_or_account(): void
         {
             $this->expectException(InvalidArgumentException::class);
 
@@ -380,7 +380,7 @@ namespace Xpressengine\Tests\User {
             $handler->validateForCreate($data);
         }
 
-        public function test_email_login_rejects_existing_login_id_address(): void
+        public function test_rejects_email_used_as_login_id(): void
         {
             $translator = new Translator(new ArrayLoader(), 'en');
             $validator = new ValidationFactory($translator);

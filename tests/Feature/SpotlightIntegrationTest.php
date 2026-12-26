@@ -29,7 +29,7 @@ use Xpressengine\User\Rating;
  */
 final class SpotlightIntegrationTest extends ApplicationUserTestCase
 {
-    public function test_spotlight_returns_the_same_entity_in_filtered_lists_and_details(): void
+    public function test_filtered_lists_and_details_match_entities(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
 

@@ -78,7 +78,7 @@ final class MediaManagerTest extends TestCase
         $this->assertSame($this->handler, $handler);
     }
 
-    public function test_get_handler_by_file_rejects_unknown_type(): void
+    public function test_rejects_unknown_file_types(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -243,7 +243,7 @@ final class MediaManagerTest extends TestCase
         $this->assertFalse($instance->is($mockFile2));
     }
 
-    public function test_create_thumbnails_returns_empty_without_picture(): void
+    public function test_no_picture_yields_no_thumbnails(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 

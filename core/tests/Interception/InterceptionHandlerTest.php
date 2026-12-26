@@ -47,7 +47,7 @@ final class InterceptionHandlerTest extends TestCase
         $this->handler->addAdvisor('Document@delete', 'audit', $advice);
     }
 
-    public function test_priority_and_forwarding_are_scoped_to_each_pointcut(): void
+    public function test_pointcuts_scope_priority_and_forwarding(): void
     {
         $registry = $this->handler->getAdvisorCollection();
         $first = $this->handler->addAdvisor(
@@ -98,7 +98,7 @@ final class InterceptionHandlerTest extends TestCase
         $this->assertSame('read:7', $empty->callProxy([7], $origin));
     }
 
-    public function test_proxy_resolves_advisors_registered_before_alias(): void
+    public function test_proxy_finds_advisors_added_before_alias(): void
     {
         $advisor = $this->handler->addAdvisor(
             'Document@insert',

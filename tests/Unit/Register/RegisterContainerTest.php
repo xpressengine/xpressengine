@@ -62,7 +62,7 @@ final class RegisterContainerTest extends TestCase
         ], $this->container->get('menus.main'));
     }
 
-    public function test_push_with_identifier_stores_associative_item(): void
+    public function test_push_with_id_stores_keyed_item(): void
     {
         $this->container->set('plugins', []);
         $this->container->push('plugins', 'board', ['enabled' => true]);
@@ -70,7 +70,7 @@ final class RegisterContainerTest extends TestCase
         $this->assertSame(['enabled' => true], $this->container->get('plugins.board'));
     }
 
-    public function test_prepend_throws_when_target_value_is_not_array(): void
+    public function test_prepend_rejects_non_array_targets(): void
     {
         $this->container->set('menus.main', 'not-array');
 
@@ -88,7 +88,7 @@ final class RegisterContainerTest extends TestCase
         $this->assertSame('value', $this->container->get('100'));
     }
 
-    public function test_array_access_ignores_unsupported_offset_type(): void
+    public function test_ignores_unsupported_offset_types(): void
     {
         $this->container[[]] = 'ignored';
 

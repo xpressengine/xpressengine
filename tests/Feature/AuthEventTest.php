@@ -62,7 +62,7 @@ final class AuthEventTest extends TestCase
     #[TestWith([Rating::USER, false], 'member')]
     #[TestWith([Rating::MANAGER, true], 'manager')]
     #[TestWith([Rating::SUPER, true], 'super administrator')]
-    public function test_login_authenticates_once_and_audits_only_managers(string $rating, bool $audited): void
+    public function test_single_login_and_manager_only_audit(string $rating, bool $audited): void
     {
         $name = 'member'.Str::lower(Str::random(10));
         $credentials = ['email' => $name.'@example.org', 'password' => 'Login!47Secure'];
@@ -104,7 +104,7 @@ final class AuthEventTest extends TestCase
         }
     }
 
-    public function test_registration_through_emailed_reset_and_relogin(): void
+    public function test_registration_password_reset_and_relogin(): void
     {
         $configs = app(ConfigManager::class);
         $registration = $configs->get('user.register');

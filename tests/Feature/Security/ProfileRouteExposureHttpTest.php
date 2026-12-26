@@ -158,7 +158,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         self::assertSame('updated-by-owner', $row['introduction']);
     }
 
-    public function test_owner_can_update_own_profile_via_display_name_alias_route(): void
+    public function test_owner_updates_profile_via_display_name_alias(): void
     {
         VerifyCsrfToken::setExcept('@*');
 

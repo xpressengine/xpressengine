@@ -44,7 +44,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
 #[PreserveGlobalState(false)]
 final class WidgetBoxTest extends ModelTestCase
 {
-    public function test_same_id_has_independent_content_and_history_per_site(): void
+    public function test_same_id_isolates_content_and_history_by_site(): void
     {
         $attributes = [
             'id' => 'shared',
@@ -143,7 +143,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertSame(0, WidgetBoxHistory::count());
     }
 
-    public function test_legacy_site_collision_blocks_backfill_until_resolved(): void
+    public function test_legacy_site_collision_blocks_backfill(): void
     {
         Schema::drop('widgetbox');
 
@@ -231,7 +231,7 @@ final class WidgetBoxTest extends ModelTestCase
         }
     }
 
-    public function test_default_dashboard_normalizes_rows_without_losing_widgets(): void
+    public function test_dashboard_normalization_keeps_widgets(): void
     {
         $expectedRows = WidgetboxMigration::getDefaultDashboard();
         $legacyRows = array_column($expectedRows, 'cols');
@@ -245,7 +245,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertSame($expectedRows, $box->fresh()->content);
     }
 
-    public function test_output_only_presenter_cannot_replace_the_layout_renderer(): void
+    public function test_output_presenter_cannot_replace_renderer(): void
     {
         $box = new WidgetBox([
             'content' => [
@@ -270,7 +270,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertStringContainsString('xe-col-md-12', $presenter->render());
     }
 
-    public function test_creation_repairs_legacy_presenter_and_root_columns(): void
+    public function test_creation_repairs_old_presenter_and_columns(): void
     {
         $column = [
             'grid' => [

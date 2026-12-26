@@ -59,7 +59,7 @@ final class FileLoaderTest extends TestCase
         }
     }
 
-    public function test_symlinked_proxy_directory_is_not_loaded_or_written(): void
+    public function test_rejects_symlinked_proxy_directories(): void
     {
         if (PHP_OS_FAMILY === 'Windows') {
             $this->markTestSkipped('Creating symbolic links requires host privileges on Windows.');

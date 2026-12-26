@@ -6,7 +6,7 @@ import { module as lang } from 'xe/lang/store'
 /* global describe, it */
 
 describe('Common frontend edge cases', function () {
-  it('propagates plugin boot failures through the public Form app promise', function () {
+  it('rejects the Form promise on plugin boot failure', function () {
     class FailingForm extends Form {
       static appName() {
         return 'FailingForm'
@@ -33,7 +33,7 @@ describe('Common frontend edge cases', function () {
     )
   })
 
-  it('does not consume configured fallback locales when multiple localized fields render', function () {
+  it('preserves fallback locales across fields', function () {
     const locales = [{ code: 'ko' }, { code: 'en' }, { code: 'ja' }]
     const state = { locales }
     expect(lang.getters.fallback(state)).to.deep.equal([{ code: 'en' }, { code: 'ja' }])
@@ -42,13 +42,13 @@ describe('Common frontend edge cases', function () {
     expect(state.locales).to.deep.equal([{ code: 'ko' }, { code: 'en' }, { code: 'ja' }])
   })
 
-  it('can clear locales through the existing public locale setter contract', function () {
+  it('clears locales through the public setter', function () {
     const state = { locales: [{ code: 'ko' }], default: 'ko', current: 'ko' }
     lang.mutations.STORE_LOCALE(state, { locales: [] })
     expect(state).to.deep.equal({ locales: [], default: null, current: null })
   })
 
-  it('keeps uploaded media flat for both individual and batch additions', function () {
+  it('keeps single and batch uploads flat', function () {
     const state = { media: [{ id: 'existing' }] }
     media.mutations.ADD_MEDIA(state, { id: 'single' })
     media.mutations.ADD_MEDIA(state, [{ id: 'batch-a' }, { id: 'batch-b' }])
@@ -60,7 +60,7 @@ describe('Common frontend edge cases', function () {
     ])
   })
 
-  it('does not delete a different file or folder when a stale id is removed', function () {
+  it('ignores stale file and folder IDs', function () {
     const state = { media: [{ id: 'keep' }], folder: [{ id: 'folder' }] }
     media.mutations.DELETE_FILE(state, 'missing')
     media.mutations.DELETE_FOLDER(state, 'missing')
@@ -70,7 +70,7 @@ describe('Common frontend edge cases', function () {
     expect(state.folder).to.deep.equal([])
   })
 
-  it('normalizes keyed server lists and ignores stale updates without corrupting the list', function () {
+  it('normalizes keyed lists and skips stale updates', function () {
     const state = { media: [] }
     media.mutations.SET_MEDIA_LIST(state, { a: { id: 'a', title: 'Old' } })
     media.mutations.SET_MEDIA(state, { id: 'missing', data: { title: 'Wrong' } })
@@ -78,7 +78,7 @@ describe('Common frontend edge cases', function () {
     expect(state.media).to.deep.equal([{ id: 'a', title: 'New' }])
   })
 
-  it('rejects failed media requests instead of leaving navigation pending', function () {
+  it('rejects failed media navigation', function () {
     const original = window.XE.get
     const failure = new Error('Network failed')
     window.XE.get = () => Promise.reject(failure)

@@ -80,7 +80,7 @@ final class SettingTest extends TestCase
         self::assertTrue($instance->exists());
     }
 
-    public function test_get_returns_default_when_setting_does_not_exist(): void
+    public function test_missing_setting_returns_default(): void
     {
         [
             $configManager,
@@ -180,7 +180,7 @@ final class SettingTest extends TestCase
         ], $instance->getAll());
     }
 
-    public function test_get_site_image_builds_image_from_first_stored_file(): void
+    public function test_site_image_uses_first_stored_file(): void
     {
         [
             $configManager,

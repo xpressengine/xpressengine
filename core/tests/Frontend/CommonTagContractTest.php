@@ -47,7 +47,7 @@ final class CommonTagContractTest extends TestCase
 
     private array $previousState = [];
 
-    public function test_rendering_escapes_attributes_and_preserves_browser_values(): void
+    public function test_attribute_escaping_preserves_browser_values(): void
     {
         $css = new CSSFile('/style.css?next="unsafe"&a=1');
         $js = new JSFile('/script.js?next="unsafe"&a=1');
@@ -100,7 +100,7 @@ final class CommonTagContractTest extends TestCase
         );
     }
 
-    public function test_meta_alias_can_be_registered_after_it_was_unloaded(): void
+    public function test_reregisters_unloaded_meta_alias(): void
     {
         Meta::init();
 
@@ -143,7 +143,7 @@ final class CommonTagContractTest extends TestCase
         $this->assertSame([], Route::getRoutes());
     }
 
-    public function test_route_json_preserves_name_and_prevents_script_escape(): void
+    public function test_route_json_keeps_name_and_blocks_breakout(): void
     {
         Route::init();
 
@@ -170,7 +170,7 @@ final class CommonTagContractTest extends TestCase
         $this->assertSame([], Route::getRoutes());
     }
 
-    public function test_translation_resets_keys_and_escapes_script_data(): void
+    public function test_translation_resets_keys_and_escapes_data(): void
     {
         $previous = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();

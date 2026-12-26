@@ -57,7 +57,7 @@ final class WidgetRenderUIObjectTest extends TestCase
 
     private UserInterface&MockInterface $user;
 
-    public function test_render_rebuilds_widget_attributes_from_top_level_input(): void
+    public function test_builds_attributes_from_top_level_input(): void
     {
         $arguments = [
             'id' => 'widget/xpressengine@welcomeMessage',
@@ -219,7 +219,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         }
     }
 
-    public function test_render_throws_for_legacy_only_input_contract(): void
+    public function test_rejects_legacy_only_input(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
 

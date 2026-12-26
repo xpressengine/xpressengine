@@ -38,7 +38,7 @@ final class TreeNodeTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     #[DataProvider('parentBreadcrumbKinds')]
-    public function test_parent_breadcrumbs_preserve_keys_order_and_collection_identity(string $kind): void
+    public function test_breadcrumbs_keep_keys_order_and_collection(string $kind): void
     {
         $ancestor = Mockery::mock(Node::class)->makePartial();
         $ancestor->setRawAttributes(['id' => 1], true);

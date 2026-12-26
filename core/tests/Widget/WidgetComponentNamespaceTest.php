@@ -49,7 +49,7 @@ use Xpressengine\Widget\Constructs\AbstractWidget;
  */
 final class WidgetComponentNamespaceTest extends TestCase
 {
-    public function test_core_widget_components_keep_existing_component_ids(): void
+    public function test_core_widgets_keep_component_ids(): void
     {
         self::assertSame('widget/xpressengine@contentInfo', ContentInfo::getId());
         self::assertSame('widget/xpressengine@downloadRank', DownloadRank::getId());

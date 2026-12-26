@@ -102,7 +102,7 @@ final class FormRenderingTest extends RenderingTestCase
         }
     }
 
-    public function test_local_form_handler_uses_its_own_nested_field_aliases(): void
+    public function test_local_handler_uses_own_nested_aliases(): void
     {
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
@@ -194,7 +194,7 @@ final class FormRenderingTest extends RenderingTestCase
         self::assertSame('Original', $title->getAttribute('value'));
     }
 
-    public function test_form_normalizes_files_and_legacy_uio_returns_html_string(): void
+    public function test_file_normalization_and_legacy_uio_html(): void
     {
         $form = $this->app[UIObjectHandler::class]->create('form', [
             'inputs' => [
@@ -257,7 +257,7 @@ final class FormRenderingTest extends RenderingTestCase
         ]));
     }
 
-    public function test_file_and_image_objects_render_escaped_previews(): void
+    public function test_file_and_image_previews_are_escaped(): void
     {
         $file = $this->document((string) (new FormFile([
             'name' => 'attachment',
@@ -285,7 +285,7 @@ final class FormRenderingTest extends RenderingTestCase
         $this->assertSame('file-one', $hidden->getAttribute('value'));
     }
 
-    public function test_static_factories_preserve_values_and_reject_wrong_components(): void
+    public function test_factories_keep_values_and_check_components(): void
     {
         $field = FormFeedback::make([
             'name' => 'review.score',
@@ -348,7 +348,7 @@ final class FormRenderingTest extends RenderingTestCase
         ]);
     }
 
-    public function test_hidden_and_visible_names_submit_identical_nested_values(): void
+    public function test_hidden_and_visible_nested_values_match(): void
     {
         $values = [];
 
@@ -384,7 +384,7 @@ final class FormRenderingTest extends RenderingTestCase
         $this->assertSame($values[0], $values[1]);
     }
 
-    public function test_editor_escapes_attributes_and_preserves_browser_values(): void
+    public function test_editor_escapes_attributes_and_keeps_values(): void
     {
         $editor = new Textarea(
             Mockery::mock(EditorHandler::class),
@@ -423,7 +423,7 @@ final class FormRenderingTest extends RenderingTestCase
         $this->assertSame(0, $document->getElementsByTagName('script')->length);
     }
 
-    public function test_ajax_multiple_files_preserve_ids_and_options(): void
+    public function test_ajax_files_keep_ids_and_options(): void
     {
         $html = (string) (new FormFile([
             'ajax' => true,
@@ -510,7 +510,7 @@ final class FormRenderingTest extends RenderingTestCase
     }
 
     #[DataProvider('attachmentDevices')]
-    public function test_attachment_thumbnail_urls_do_not_dirty_models(
+    public function test_thumbnail_urls_leave_attachments_clean(
         bool $mobile,
         string $expected,
     ): void {

@@ -31,7 +31,7 @@ use Xpressengine\UIObject\Blade\UIObjectAttributeBag;
  */
 final class UIObjectAttributeBagTest extends TestCase
 {
-    public function test_stringifies_boolean_attributes_and_merges_slot(): void
+    public function test_formats_boolean_attributes_and_merges_slot(): void
     {
         $bag = new UIObjectAttributeBag([
             'required' => true,

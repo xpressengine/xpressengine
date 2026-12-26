@@ -39,7 +39,7 @@ final class StorageFilenamePolicyTest extends TestCase
     }
 
     #[DataProvider('controlCharacterNames')]
-    public function test_control_characters_cannot_cross_either_filename_boundary(string $filename): void
+    public function test_rejects_control_characters_in_filenames(string $filename): void
     {
         self::assertTrue(StorageFilenamePolicy::hasUnsafeUploadName($filename));
         $this->expectException(InvalidArgumentException::class);

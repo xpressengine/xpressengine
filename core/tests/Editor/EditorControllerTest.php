@@ -41,7 +41,7 @@ final class EditorControllerTest extends TestCase
     }
 
     #[DataProvider('uploadLimits')]
-    public function test_file_and_attachment_limits_are_enforced_together(
+    public function test_enforces_file_and_attachment_limits(
         ?int $file,
         ?int $total,
         array $invalid,

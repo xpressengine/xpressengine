@@ -75,7 +75,7 @@ final class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function test_hierarchies_reuse_parents_and_distinguish_same_named_children(): void
+    public function test_reuses_parents_but_scopes_children_by_parent(): void
     {
         /** @var CategoryHandler&MockInterface $handler */
         $handler = m::mock(CategoryHandler::class, $this->getMocks());

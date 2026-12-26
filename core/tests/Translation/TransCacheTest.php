@@ -54,7 +54,7 @@ final class TransCacheTest extends TestCase
 
     private TransCachedDatabase $repository;
 
-    public function test_rebuild_does_not_republish_stale_writes_at_destruction(): void
+    public function test_rebuild_prevents_stale_destructor_writes(): void
     {
         $store = new Repository(new ArrayStore());
         $cache = new TransCache($store, $this->repository);
@@ -78,7 +78,7 @@ final class TransCacheTest extends TestCase
         self::assertSame('New title', $nextRequest->getLine('catalog', 'title', 'en'));
     }
 
-    public function test_writes_after_a_rebuild_remain_visible_in_the_next_request(): void
+    public function test_post_rebuild_writes_survive_requests(): void
     {
         $store = new Repository(new ArrayStore());
         $cache = new TransCache($store, $this->repository);
@@ -99,7 +99,7 @@ final class TransCacheTest extends TestCase
         self::assertSame('Latest title', $nextRequest->getLine('catalog', 'title', 'en'));
     }
 
-    public function test_model_edits_preserve_legacy_text_and_publish_only_committed_translations(): void
+    public function test_edits_keep_legacy_text_and_publish_on_commit(): void
     {
         $previous = Container::getInstance();
         $container = new Container();

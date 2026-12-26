@@ -48,7 +48,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_upload_returns_file_instance_when_file_is_valid()
+    public function test_valid_upload_returns_file()
     {
         [
             $repo,
@@ -677,7 +677,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $instance->unBind('fileable-id', $mockFile, true);
     }
 
-    public function test_uninferrable_upload_does_not_append_a_trailing_dot()
+    public function test_unknown_extension_leaves_no_trailing_dot()
     {
         list(
             $repo,
@@ -735,7 +735,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         ));
     }
 
-    public function test_forced_upload_rejects_image_rename_to_server_config(): void
+    public function test_forced_upload_rejects_config_disguise(): void
     {
         $storage = $this->makeStorage(...$this->getMocks());
 
@@ -751,7 +751,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_forced_upload_detects_actual_mime_and_rejects_executables()
+    public function test_forced_upload_blocks_executables_by_mime()
     {
         list(
             $repo,
@@ -821,7 +821,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_create_propagates_write_failure_without_registration(): void
+    public function test_write_failure_skips_registration(): void
     {
         list($repo, $handler, $keygen, $distributor, , $response, $filter) = $this->getMocks();
 
@@ -867,7 +867,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_create_rejects_a_path_in_the_filename_before_writing(): void
+    public function test_create_rejects_paths_before_writing(): void
     {
         list(
             $repo,
@@ -901,7 +901,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_stream_download_sends_bytes_and_closes_the_source(): void
+    public function test_download_streams_bytes_and_closes_source(): void
     {
         list(
             $repo,

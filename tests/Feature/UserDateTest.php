@@ -36,7 +36,7 @@ final class UserDateTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_login_persists_dates_without_exposing_them_in_public_json(): void
+    public function test_login_saves_dates_but_hides_them_from_json(): void
     {
         $id = (string) Str::uuid();
 

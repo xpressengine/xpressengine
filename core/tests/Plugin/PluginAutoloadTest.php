@@ -47,7 +47,7 @@ final class PluginAutoloadTest extends TestCase
 
     private PluginScanner $scanner;
 
-    public function test_missing_entry_is_not_discovered_and_throws_for_cached_entity(): void
+    public function test_missing_entry_blocks_discovery_and_cache_use(): void
     {
         $this->assertSame([], $this->scanner->scanDirectory());
         $this->assertSame([], $this->scanner->scanDirectory('example'));
@@ -60,7 +60,7 @@ final class PluginAutoloadTest extends TestCase
         $entity->getObject();
     }
 
-    public function test_refresh_drops_removed_plugins_from_empty_manifest(): void
+    public function test_refresh_clears_plugins_on_empty_manifest(): void
     {
         file_put_contents($this->entry, '<?php class CachedExample {}');
         file_put_contents(
@@ -86,7 +86,7 @@ final class PluginAutoloadTest extends TestCase
         ))->load());
     }
 
-    public function test_removed_metadata_refreshes_caches_without_executing_plugins(): void
+    public function test_metadata_removal_refreshes_without_boot(): void
     {
         $metadata = dirname($this->entry).'/composer.json';
         $marker = $this->directory.'/unexpected-entry-execution';
@@ -192,7 +192,7 @@ final class PluginAutoloadTest extends TestCase
         }
     }
 
-    public function test_short_write_preserves_published_manifest(): void
+    public function test_short_write_preserves_manifest(): void
     {
         $manifest = $this->directory.'/plugins.php';
 
@@ -226,7 +226,7 @@ final class PluginAutoloadTest extends TestCase
         }
     }
 
-    public function test_entry_dependencies_and_classmap_load_once_across_entities(): void
+    public function test_entry_dependencies_and_classmap_load_once(): void
     {
         $root = dirname($this->entry);
         mkdir($root.'/src');
@@ -313,7 +313,7 @@ final class PluginAutoloadTest extends TestCase
         }
     }
 
-    public function test_vendor_bootstrap_precedes_entry_once_across_entities(): void
+    public function test_vendor_bootstraps_once_before_entry(): void
     {
         $root = dirname($this->entry);
         mkdir($root.'/vendor');
@@ -346,7 +346,7 @@ PHP,
         $this->assertSame('x', file_get_contents($root.'/vendor/loaded'));
     }
 
-    public function test_cached_manifest_detects_metadata_and_entry_changes(): void
+    public function test_manifest_detects_metadata_and_entry_changes(): void
     {
         file_put_contents($this->entry, '<?php class BeforeRefresh {}');
 
@@ -374,7 +374,7 @@ PHP,
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
     #[DataProvider('incompleteAutoloadMetadata')]
-    public function test_direct_entities_lazily_load_helpers_once_across_copies(array $metadata): void
+    public function test_entity_copies_lazy_load_helpers_once(array $metadata): void
     {
         $suffix = bin2hex(random_bytes(8));
         $package = 'vendor/xe-manifest-'.$suffix;
@@ -461,7 +461,7 @@ PHP,
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_manifest_fallback_keeps_helper_paths_inside_the_plugin(): void
+    public function test_fallback_confines_helpers_to_plugin(): void
     {
         $directory = dirname($this->entry);
         $outside = $this->directory.'/outside.php';
@@ -503,7 +503,7 @@ PHP,
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_manifest_fallback_defers_root_packages_to_composer(): void
+    public function test_fallback_leaves_root_packages_to_composer(): void
     {
         $package = 'vendor/xe-root-boundary';
         $marker = $this->directory.'/root-package-helper';
@@ -581,7 +581,7 @@ PHP,
         $this->assertSame('x', file_get_contents($marker));
     }
 
-    public function test_composer_files_are_deduplicated_across_plugin_copies(): void
+    public function test_composer_files_load_once_across_copies(): void
     {
         $package = 'vendor/xe-copy-'.bin2hex(random_bytes(8));
         $identifier = md5($package.':helpers.php');

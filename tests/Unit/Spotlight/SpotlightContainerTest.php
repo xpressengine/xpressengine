@@ -55,7 +55,7 @@ final class SpotlightContainerTest extends TestCase
     /**
      * Ensure search matches titles and descriptions without case sensitivity.
      */
-    public function test_search_matches_title_and_description_case_insensitively(): void
+    public function test_title_and_description_search_ignores_case(): void
     {
         $this->container->add([
             'id' => 'settings.general',
@@ -82,7 +82,7 @@ final class SpotlightContainerTest extends TestCase
     /**
      * Ensure missing URLs do not resolve to an unrelated spotlight item.
      */
-    public function test_find_first_by_link_returns_null_for_missing_link(): void
+    public function test_missing_link_returns_null(): void
     {
         $this->assertNull($this->container->findFirstByLink('/missing'));
     }

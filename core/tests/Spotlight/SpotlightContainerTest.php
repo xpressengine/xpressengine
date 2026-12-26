@@ -41,7 +41,7 @@ final class SpotlightContainerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_zero_unicode_and_metacharacters_are_literal_search_terms(): void
+    public function test_matches_zero_unicode_and_symbols_literally(): void
     {
         $items = new SpotlightContainer();
         $items->add(new SpotlightEntity('zero', 'Order 0', null, '/0'));
@@ -53,7 +53,7 @@ final class SpotlightContainerTest extends TestCase
         $this->assertSame([], $items->search('?')->all());
     }
 
-    public function test_import_failure_and_invalid_siblings_do_not_abort_index(): void
+    public function test_index_skips_failed_imports_and_bad_siblings(): void
     {
         /** @var LoggerInterface&MockInterface $logger */
         $logger = Mockery::mock(LoggerInterface::class);
@@ -82,7 +82,7 @@ final class SpotlightContainerTest extends TestCase
         $this->assertSame(['kept'], array_keys($items->all()->all()));
     }
 
-    public function test_entity_fields_normalize_scalars_and_reject_objects(): void
+    public function test_normalizes_scalars_and_rejects_objects(): void
     {
         $item = SpotlightEntity::make([
             'id' => 0,

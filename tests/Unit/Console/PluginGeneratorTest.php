@@ -160,7 +160,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('scaffoldRefreshOutcomes')]
-    public function test_scaffold_registers_metadata_and_restores_directory_on_failure(bool $fail): void
+    public function test_scaffold_restores_cwd_on_failure(bool $fail): void
     {
         $manifest = $this->files->get($this->root.'/composer.json');
         $directory = $this->root.'/src/Themes/Example';
@@ -275,7 +275,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('classGenerators')]
-    public function test_generated_types_are_autoloadable_from_the_plugin(string $kind): void
+    public function test_generated_plugin_classes_autoload(string $kind): void
     {
         $this->artisan('plugin:make:'.$kind, [
             'plugin' => 'fixture',
@@ -608,7 +608,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function test_model_factory_and_related_files_work_inside_the_plugin(): void
+    public function test_generates_plugin_models_and_factories(): void
     {
         $this->artisan('plugin:make:model', [
             'plugin' => 'fixture',
@@ -655,7 +655,7 @@ final class PluginGeneratorTest extends TestCase
         );
     }
 
-    public function test_generated_component_renders_plugin_namespaced_view(): void
+    public function test_component_renders_plugin_view(): void
     {
         $this->artisan('plugin:make:component', [
             'plugin' => 'fixture',
@@ -672,7 +672,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('tableGenerators')]
-    public function test_generated_table_migrations_execute_on_sqlite(
+    public function test_generated_migrations_run_on_sqlite(
         string $kind,
         string $table,
     ): void {
@@ -744,7 +744,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function test_migration_uses_plugin_path_outside_application_base(): void
+    public function test_supports_external_plugin_migrations(): void
     {
         $this->artisan('plugin:make:migration', [
             'plugin' => 'fixture',
@@ -779,7 +779,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function test_custom_migration_directory_cannot_escape_the_plugin(): void
+    public function test_rejects_migration_paths_outside_plugin(): void
     {
         $outside = $this->root.'-outside';
         $this->files->makeDirectory($outside, 0700);
@@ -801,7 +801,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function test_missing_migration_path_skips_database_setup(): void
+    public function test_missing_migrations_skip_db_setup(): void
     {
         $database = $this->app['db'];
         $previous = $database->getDefaultConnection();
@@ -893,7 +893,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('escapingPaths')]
-    public function test_autoload_cannot_redirect_generated_code_outside_plugin(string $path): void
+    public function test_rejects_autoload_paths_outside_plugin(string $path): void
     {
         $this->writeComposer($path);
 
@@ -912,7 +912,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function test_root_autoload_mapping_and_array_paths_are_supported(): void
+    public function test_supports_root_and_array_autoload_paths(): void
     {
         $this->assertSame(
             $this->root.'/src/Item.php',

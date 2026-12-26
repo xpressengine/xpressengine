@@ -45,7 +45,7 @@ use Xpressengine\Storage\Storage;
 #[PreserveGlobalState(false)]
 final class SkinRenderingTest extends RenderingTestCase
 {
-    public function test_skin_render_receives_normalized_configuration(): void
+    public function test_render_receives_normalized_config(): void
     {
         $skin = new class(['hero' => 'file-one']) extends GenericSkin
         {
@@ -66,7 +66,7 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->assertSame('/media/file-one', $skin->setView('preview')->render());
     }
 
-    public function test_skin_settings_preserve_upload_and_deletion_lifecycle(): void
+    public function test_settings_manage_uploads_and_deletions(): void
     {
         $this->app['config']->set('skin.storage', [
             'path' => 'skins',
@@ -163,7 +163,7 @@ final class SkinRenderingTest extends RenderingTestCase
         ], $config);
     }
 
-    public function test_skin_rejects_invalid_storage_segment_before_upload(): void
+    public function test_invalid_storage_segment_blocks_upload(): void
     {
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);

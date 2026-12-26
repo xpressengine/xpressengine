@@ -83,7 +83,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
     }
 
     #[DataProvider('legacyPluginSearches')]
-    public function test_legacy_plugin_search_preserves_its_query_and_partial_response(
+    public function test_legacy_search_keeps_query_and_partial_view(
         array $query,
         array $filters,
         ?string $filter,
@@ -197,7 +197,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         ];
     }
 
-    public function test_legacy_purchases_without_token_keep_settings_link(): void
+    public function test_legacy_purchases_link_settings_without_token(): void
     {
         $config = app(ConfigManager::class)->get('plugin');
         $config->set('site_token', null);
@@ -223,7 +223,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         );
     }
 
-    public function test_invalid_store_cards_do_not_hide_valid_results(): void
+    public function test_invalid_cards_leave_valid_results_visible(): void
     {
         $listing = $this->pluginStoreListing(1);
         $invalid = clone $listing->items->data[0];
@@ -244,7 +244,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             ->assertJsonPath('extensions.total', 13);
     }
 
-    public function test_unresponsive_store_returns_a_safe_listing_error(): void
+    public function test_unresponsive_store_shows_safe_error(): void
     {
         // The listening socket completes TCP connections but never sends an HTTP response.
         $server = stream_socket_server('tcp://127.0.0.1:0');
@@ -263,7 +263,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         }
     }
 
-    public function test_store_pagination_preserves_sort_without_exposing_credentials(): void
+    public function test_pagination_keeps_sort_and_hides_credentials(): void
     {
         $config = app(ConfigManager::class)->get('plugin');
         $config->set('site_token', 'server-store-token');
@@ -313,7 +313,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             ->assertDontSee('request-store-token', false);
     }
 
-    public function test_invalid_store_identifiers_cannot_start_an_operation(): void
+    public function test_invalid_ids_block_operations(): void
     {
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
@@ -334,7 +334,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         }
     }
 
-    public function test_unknown_store_package_does_not_start_an_operation(): void
+    public function test_unknown_package_blocks_operations(): void
     {
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
@@ -355,7 +355,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertNull($this->operator->getOperation());
     }
 
-    public function test_legacy_install_queues_canonical_packages_and_shows_progress(): void
+    public function test_legacy_install_queues_canonical_packages(): void
     {
         $this->app['config']->set('xe.console_allow_url_fopen', false);
 

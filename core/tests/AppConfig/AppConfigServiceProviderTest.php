@@ -43,7 +43,7 @@ final class AppConfigServiceProviderTest extends TestCase
 {
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_facade_and_service_read_updated_application_settings(): void
+    public function test_facade_and_service_read_new_settings(): void
     {
         $previous = Container::getInstance();
         $facadeApp = Facade::getFacadeApplication();

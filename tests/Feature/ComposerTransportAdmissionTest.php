@@ -230,7 +230,7 @@ final class ComposerTransportAdmissionTest extends TestCase
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
     #[DataProvider('transports')]
-    public function test_both_real_presentations_report_transport_availability(
+    public function test_both_views_report_transport_availability(
         bool $curl,
         string $streams,
         bool $available,

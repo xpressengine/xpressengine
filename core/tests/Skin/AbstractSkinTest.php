@@ -72,7 +72,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['name' => 'config2'], $skin->setting());
     }
 
-    public function test_accepts_render_method_resolver_from_constructor(): void
+    public function test_constructor_accepts_render_resolver(): void
     {
         $resolver = new SkinMethodResolver();
         $skin = new TestSkin(null, $resolver);
@@ -119,7 +119,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $skin->render();
     }
 
-    public function test_render_throws_when_view_maps_to_non_render_base_method(): void
+    public function test_rejects_views_mapped_to_base_helpers(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('does not resolve to an invokable render method');

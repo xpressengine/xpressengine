@@ -60,7 +60,7 @@ final class MimeFilterTest extends TestCase
         }
     }
 
-    public function test_legacy_mime_map_keeps_ordinary_files_and_blocks_script_types(): void
+    public function test_legacy_map_allows_files_but_blocks_scripts(): void
     {
         $config = new Repository([
             'filesystems' => [
@@ -91,7 +91,7 @@ final class MimeFilterTest extends TestCase
         self::assertFalse($policy->allows($file, 'txt', 'none'));
     }
 
-    public function test_configured_blocks_apply_even_without_mime_consistency_checks(): void
+    public function test_blocks_apply_without_mime_checks(): void
     {
         $config = new Repository();
         $policy = new MimeFilter(new FilesystemConfigStore($config));
@@ -155,7 +155,7 @@ final class MimeFilterTest extends TestCase
         }
     }
 
-    public function test_invalid_blocks_reject_uploads_and_log_without_exposing_values(): void
+    public function test_invalid_blocks_deny_uploads_and_log_safely(): void
     {
         $config = new Repository();
         $config->set('filesystems.mimes.white', ['txt' => 'text/plain']);
@@ -190,7 +190,7 @@ final class MimeFilterTest extends TestCase
         }
     }
 
-    public function test_filename_policy_checks_all_extensions_and_reserved_names(): void
+    public function test_checks_all_extensions_and_reserved_names(): void
     {
         $config = new Repository();
         $config->set('filesystems.mimes.blocked', ['custom' => 'application/custom']);

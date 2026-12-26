@@ -100,7 +100,7 @@ final class CoreUpdateLockTest extends TestCase
     /**
      * 잠금 소유자가 다르면 백업과 작업 잠금이 유지되어야 한다.
      */
-    public function test_different_lock_owner_prevents_vendor_restoration(): void
+    public function test_foreign_lock_blocks_vendor_restore(): void
     {
         $this->interruptVendorSwap();
 
@@ -116,7 +116,7 @@ final class CoreUpdateLockTest extends TestCase
     /**
      * 부팅에 필요한 자동 로더만 복원하고 작업 잠금은 유지한다.
      */
-    public function test_interrupted_vendor_swap_restores_boot_without_unlocking(): void
+    public function test_swap_recovery_restores_boot_and_keeps_lock(): void
     {
         $this->interruptVendorSwap();
 
@@ -134,7 +134,7 @@ final class CoreUpdateLockTest extends TestCase
     /**
      * 명시적 복구가 원래 잠금 파일을 복원하고 다른 작업 공간은 보존하는지 확인한다.
      */
-    public function test_recovery_restores_composer_lock_and_removes_only_the_owned_workspace(): void
+    public function test_restores_lock_and_cleans_only_own_workspace(): void
     {
         $this->interruptVendorSwap();
         $this->recovery->restoreMissingVendor();
@@ -169,7 +169,7 @@ final class CoreUpdateLockTest extends TestCase
     /**
      * 만료된 작업을 복구한 뒤에만 새 업데이트의 버전 검증을 진행한다.
      */
-    public function test_expired_update_requires_explicit_recovery_before_retry(): void
+    public function test_expired_update_needs_recovery_before_retry(): void
     {
         $this->startExpiredUpdate();
 

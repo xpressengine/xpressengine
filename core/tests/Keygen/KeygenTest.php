@@ -56,7 +56,7 @@ final class KeygenTest extends TestCase
         $generator->generate();
     }
 
-    public function test_generate_supports_new_uuid_and_sortable_modes(): void
+    public function test_generates_uuids_and_ulids(): void
     {
         foreach ([
             6,
@@ -94,7 +94,7 @@ final class KeygenTest extends TestCase
         Keygen::makeMode('5')->generate();
     }
 
-    public function test_invalid_version_includes_the_requested_number(): void
+    public function test_invalid_version_error_names_version(): void
     {
         $generator = Keygen::makeVersion(0);
 

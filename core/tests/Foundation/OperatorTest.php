@@ -38,7 +38,7 @@ final class OperatorTest extends TestCase
 {
     private $path;
 
-    public function test_unavailable_operations_return_null_and_keep_mode(): void
+    public function test_unavailable_returns_null_and_keeps_mode(): void
     {
         $operator = new Operator(
             operationFilePath: $this->path,
@@ -54,7 +54,7 @@ final class OperatorTest extends TestCase
         $this->assertSame('logs/private.log', $operator->getLogFile());
     }
 
-    public function test_unlock_without_an_operation_does_not_clear_the_lock(): void
+    public function test_unlock_without_operation_keeps_lock(): void
     {
         file_put_contents($this->path, '{"lock":true}');
 
@@ -70,7 +70,7 @@ final class OperatorTest extends TestCase
         }
     }
 
-    public function test_expired_live_process_rejects_recovery_without_writes(): void
+    public function test_live_process_blocks_expiry_recovery(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
@@ -256,7 +256,7 @@ final class OperatorTest extends TestCase
         }
     }
 
-    public function test_recovery_rejects_changed_owner_and_unknown_process(): void
+    public function test_recovery_denies_new_owner_or_unknown_process(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
@@ -294,7 +294,7 @@ final class OperatorTest extends TestCase
         self::assertStringEqualsFile($this->path, $json);
     }
 
-    public function test_corrupt_state_reports_diagnostics_without_writes(): void
+    public function test_diagnoses_corrupt_state_without_writes(): void
     {
         foreach (
             [
@@ -325,7 +325,7 @@ final class OperatorTest extends TestCase
         }
     }
 
-    public function test_status_masks_both_saved_error_fields_without_rewriting_state(): void
+    public function test_status_masks_saved_errors_without_writes(): void
     {
         $snapshot = json_encode([
             'type' => 'plugin',
@@ -348,7 +348,7 @@ final class OperatorTest extends TestCase
         self::assertSame($snapshot, file_get_contents($this->path));
     }
 
-    public function test_backup_permission_failure_preserves_state_and_lock(): void
+    public function test_backup_denial_keeps_state_and_lock(): void
     {
         if (
             DIRECTORY_SEPARATOR === '\\'
@@ -386,7 +386,7 @@ final class OperatorTest extends TestCase
         }
     }
 
-    public function test_log_reads_mask_secrets_and_enforce_ownership_boundaries(): void
+    public function test_log_reads_mask_secrets_and_check_owner(): void
     {
         mkdir(dirname($this->path).'/logs');
 
@@ -454,7 +454,7 @@ final class OperatorTest extends TestCase
         $this->assertNotNull($operator->readLog()['error']);
     }
 
-    public function test_log_tail_discards_first_partial_line_but_preserves_complete_output(): void
+    public function test_log_tail_skips_only_partial_first_line(): void
     {
         $logDirectory = dirname($this->path).'/logs';
         mkdir($logDirectory);
@@ -475,7 +475,7 @@ final class OperatorTest extends TestCase
         self::assertSame("build finished\n", $read['text']);
     }
 
-    public function test_corrupt_state_is_read_only_on_use_and_can_be_repaired(): void
+    public function test_corrupt_state_is_read_only_until_repair(): void
     {
         file_put_contents($this->path, '{"lock":');
 
@@ -496,7 +496,7 @@ final class OperatorTest extends TestCase
         $this->assertTrue($operator->isPlugin());
     }
 
-    public function test_recovery_excludes_writers_and_rejects_replacement_owners(): void
+    public function test_recovery_blocks_writers_and_owner_changes(): void
     {
         $first = new Operator($this->path);
         $first->setPrivateMode()->log('logs/same.log');
@@ -530,7 +530,7 @@ final class OperatorTest extends TestCase
         }
     }
 
-    public function test_concurrent_first_save_preserves_existing_lock(): void
+    public function test_concurrent_first_save_keeps_lock(): void
     {
         unlink($this->path);
 
@@ -566,7 +566,7 @@ final class OperatorTest extends TestCase
         $this->assertTrue($saved->getOperation(Operator::TYPE_CORE)->isFailed());
     }
 
-    public function test_unreadable_path_preserves_operation_and_write_snapshot(): void
+    public function test_read_failure_keeps_operation_and_snapshot(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->install('vendor/example', '1.0');
@@ -610,7 +610,7 @@ final class OperatorTest extends TestCase
         $this->assertTrue((new Operator($this->path))->isSucceed());
     }
 
-    public function test_malformed_reload_preserves_previous_lock(): void
+    public function test_malformed_reload_keeps_lock(): void
     {
         $operator = new Operator($this->path);
         $operator->setCoreMode()->lock();
@@ -637,7 +637,7 @@ final class OperatorTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_short_write_preserves_file_and_allows_retry(): void
+    public function test_short_write_keeps_file_retryable(): void
     {
         if (
             ! function_exists('posix_setrlimit')
@@ -675,7 +675,7 @@ final class OperatorTest extends TestCase
         $this->assertSame($operator->getInstall(), (new Operator($this->path))->getInstall());
     }
 
-    public function test_queued_plugin_clears_results_and_preserves_core_history(): void
+    public function test_plugin_queue_preserves_core_history(): void
     {
         $core = [
             'status' => 'succeed',
@@ -740,7 +740,7 @@ final class OperatorTest extends TestCase
         $this->assertSame($core, $running->getOperation(Operator::TYPE_CORE)->toArray());
     }
 
-    public function test_unlock_distinguishes_unfinished_and_expired_operations(): void
+    public function test_unlock_distinguishes_pending_from_expired(): void
     {
         $operator = new Operator($this->path);
         $operator->setPrivateMode()->lock();
@@ -791,7 +791,7 @@ final class OperatorTest extends TestCase
         }
     }
 
-    public function test_stale_writer_cannot_replace_another_commands_lock(): void
+    public function test_stale_writer_cannot_replace_foreign_lock(): void
     {
         $first = new Operator($this->path);
         $second = new Operator($this->path);

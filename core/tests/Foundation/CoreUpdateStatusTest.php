@@ -101,7 +101,7 @@ final class CoreUpdateStatusTest extends TestCase
     }
 
     #[DataProvider('releases')]
-    public function test_admin_status_distinguishes_remote_and_local_versions(
+    public function test_admin_separates_local_and_remote_versions(
         ?string $installed,
         string $index,
         string $status,
@@ -117,7 +117,7 @@ final class CoreUpdateStatusTest extends TestCase
         ], $provider->getCoreUpdateStatus($installed));
     }
 
-    public function test_network_failure_returns_unavailable_status(): void
+    public function test_network_error_means_unavailable(): void
     {
         $provider = $this->provider(new ConnectException(
             'Timeout',

@@ -172,7 +172,7 @@ final class CacheDecoratorTest extends TestCase
         $this->assertEquals(3, count($descendant));
     }
 
-    public function test_rolled_back_config_is_not_published_to_cache(): void
+    public function test_rollback_keeps_config_out_of_cache(): void
     {
         /** @var DatabaseRepository&MockInterface $repo */
         $repo = m::mock(DatabaseRepository::class);

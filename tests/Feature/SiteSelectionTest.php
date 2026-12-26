@@ -113,7 +113,7 @@ final class SiteSelectionTest extends TestCase
         $this->assertSame('default', app(SiteHandler::class)->getCurrentSiteKey());
     }
 
-    public function test_explicit_authority_overrides_portless_site_match(): void
+    public function test_explicit_authority_beats_portless_match(): void
     {
         DB::table('site')->insert([
             [
@@ -140,7 +140,7 @@ final class SiteSelectionTest extends TestCase
         }
     }
 
-    public function test_unknown_host_without_default_rejects_other_sites(): void
+    public function test_unknown_host_requires_default_site(): void
     {
         DB::table('site')->where('site_key', 'default')->delete();
 

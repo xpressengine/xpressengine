@@ -42,7 +42,7 @@ use Xpressengine\Storage\Storage;
  */
 final class SkinSettingsActionTest extends TestCase
 {
-    public function test_save_config_stores_uploaded_file_reference(): void
+    public function test_saves_uploaded_file_reference(): void
     {
         $configStore = $this->createMock(ConfigManager::class);
         $skinConfigStore = $this->skinConfigStore();

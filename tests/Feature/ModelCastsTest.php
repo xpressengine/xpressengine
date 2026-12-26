@@ -45,7 +45,7 @@ final class ModelCastsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_document_flags_coexist_with_dynamic_attributes(): void
+    public function test_document_flags_work_with_dynamic_fields(): void
     {
         $flags = [
             'status' => 30,
@@ -78,7 +78,7 @@ final class ModelCastsTest extends TestCase
         $this->assertAttributes($saved, $flags + ['extra_score' => 7]);
     }
 
-    public function test_menu_activation_stays_numeric_and_term_flags_stay_boolean(): void
+    public function test_numeric_menu_activation_boolean_term_flags(): void
     {
         $item = new MenuItem([
             'menu_id' => 'test',
@@ -129,7 +129,7 @@ final class ModelCastsTest extends TestCase
         $this->assertRoundTrip($log, $fields);
     }
 
-    public function test_media_and_metadata_read_the_same_structured_values(): void
+    public function test_media_and_metadata_read_matching_structures(): void
     {
         $audio = [
             'audio' => [
@@ -149,7 +149,7 @@ final class ModelCastsTest extends TestCase
         $this->assertMediaRoundTrip(Video::class, VideoMeta::class, $video);
     }
 
-    public function test_widget_history_snapshots_stay_site_scoped(): void
+    public function test_widget_history_is_site_scoped(): void
     {
         $id = (string) Str::uuid();
 

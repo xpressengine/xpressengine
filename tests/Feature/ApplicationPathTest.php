@@ -29,7 +29,7 @@ use Xpressengine\Foundation\Application;
  */
 final class ApplicationPathTest extends TestCase
 {
-    public function test_storage_changes_isolate_installation_version_and_proxies(): void
+    public function test_storage_isolates_version_and_proxies(): void
     {
         /** @var Application $app */
         $app = $this->app;

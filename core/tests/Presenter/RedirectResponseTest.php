@@ -41,7 +41,7 @@ final class RedirectResponseTest extends TestCase
         $this->assertSame('/articles/42', $response->headers->get('Location'));
     }
 
-    public function test_json_retains_response_with_data_and_target_link(): void
+    public function test_json_keeps_response_data_and_target_link(): void
     {
         $request = Request::create(
             '/save',
@@ -74,7 +74,7 @@ final class RedirectResponseTest extends TestCase
         ], json_decode($response->getContent(), true));
     }
 
-    public function test_symfony_head_request_prepares_json_without_a_body(): void
+    public function test_symfony_head_returns_bodyless_json(): void
     {
         $request = SymfonyRequest::create(
             '/save',

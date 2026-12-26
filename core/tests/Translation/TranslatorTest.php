@@ -122,7 +122,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->t->setLocales([]);
     }
 
-    public function test_preprocessor_pairs_translations_by_sequence(): void
+    public function test_preprocessor_pairs_by_sequence(): void
     {
         $inputs = [
             'xe_lang_preprocessor://form/seq/2/locale/ko' => '본문',
@@ -172,7 +172,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertNotEquals($this->t->genUserKey(), $this->t->genUserKey());
     }
 
-    public function test_model_json_pairs_translated_fields_with_visible_keys(): void
+    public function test_model_json_pairs_visible_keys_and_fields(): void
     {
         $previous = Container::getInstance();
         $container = new Container();
@@ -288,7 +288,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
     }
 
-    public function test_file_fallback_preserves_requested_locale_and_database_overrides(): void
+    public function test_fallback_keeps_locale_and_database_overrides(): void
     {
         $loader = new ArrayLoader();
         $loader->addMessages('ko', 'operation', ['recover' => ':id 복구']);
@@ -316,7 +316,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertSame('other.label', $translator->get('other.label', [], 'ko'));
     }
 
-    public function test_xe_and_laravel_imports_preserve_php_and_json(): void
+    public function test_xe_and_laravel_import_php_and_json(): void
     {
         $root = sys_get_temp_dir().'/xe-language-import-'.bin2hex(random_bytes(8));
         mkdir($root.'/en', 0777, true);

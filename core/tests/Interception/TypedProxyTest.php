@@ -123,7 +123,7 @@ final class TypedProxyTest extends TestCase
         }
     }
 
-    public function test_config_offsets_cast_and_restore_inherited_values(): void
+    public function test_config_offsets_restore_inherited_values(): void
     {
         $class = $this->handler->proxy(ConfigEntity::class);
         $config = new $class(['name' => 'site.board']);
@@ -150,7 +150,7 @@ final class TypedProxyTest extends TestCase
         $this->assertNull($config['title']);
     }
 
-    public function test_permission_offsets_preserve_readonly_inherited_grants(): void
+    public function test_inherited_grants_stay_readonly(): void
     {
         $child = new Permission([
             'name' => 'site.board',
@@ -188,7 +188,7 @@ final class TypedProxyTest extends TestCase
         $this->assertSame(['enabled' => false], json_decode(json_encode($config), true));
     }
 
-    public function test_settings_json_preserves_child_keys_and_parent_ids(): void
+    public function test_json_keeps_child_keys_and_parent_ids(): void
     {
         $class = $this->handler->proxy(SettingsMenu::class);
 
@@ -209,7 +209,7 @@ final class TypedProxyTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_sensitive_arguments_are_hidden_in_direct_proxy_and_advisor_frames(): void
+    public function test_traces_hide_sensitive_arguments(): void
     {
         ini_set('zend.exception_ignore_args', '0');
         $secret = bin2hex(random_bytes(24));
@@ -249,7 +249,7 @@ final class TypedProxyTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_admin_credentials_remain_hidden_when_a_nested_guard_call_fails(): void
+    public function test_nested_guard_failure_hides_admin_credentials(): void
     {
         ini_set('zend.exception_ignore_args', '0');
 
@@ -306,7 +306,7 @@ final class TypedProxyTest extends TestCase
         return $calls;
     }
 
-    public function test_sensitive_reference_variadics_and_defaults_keep_their_call_contract(): void
+    public function test_sensitive_parameters_keep_call_semantics(): void
     {
         $class = $this->handler->proxy(CredentialTarget::class);
 
@@ -325,7 +325,7 @@ final class TypedProxyTest extends TestCase
         self::assertSame(['prefix-one', 'prefix-two'], [$first, $second]);
     }
 
-    public function test_variadics_preserve_keys_and_omitted_defaults(): void
+    public function test_variadics_keep_keys_and_defaults(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
 
@@ -402,7 +402,7 @@ final class TypedProxyTest extends TestCase
         ], $seen);
     }
 
-    public function test_void_magic_call_forwards_method_name_and_named_arguments(): void
+    public function test_void_magic_calls_forward_name_and_arguments(): void
     {
         $this->handler->addAdvisor(
             VoidMagicTarget::class.'@record',
@@ -422,7 +422,7 @@ final class TypedProxyTest extends TestCase
         ], $proxy->lastCall);
     }
 
-    public function test_fixed_and_variadic_references_reach_the_caller(): void
+    public function test_fixed_and_variadic_references_propagate(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
         $proxy = new $class();
@@ -445,7 +445,7 @@ final class TypedProxyTest extends TestCase
         ]);
     }
 
-    public function test_named_argument_reaches_a_never_returning_method(): void
+    public function test_never_method_accepts_named_arguments(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
 
@@ -488,7 +488,7 @@ final class TypedProxyTest extends TestCase
         ]);
     }
 
-    public function test_advisor_changes_invalidate_chains_and_resolve_aliases(): void
+    public function test_advisor_changes_refresh_chains_and_aliases(): void
     {
         $class = $this->handler->proxy(ReadonlyTarget::class, 'ReadonlyAlias');
 
@@ -519,7 +519,7 @@ final class TypedProxyTest extends TestCase
         $this->assertSame(21, $proxy->read());
     }
 
-    public function test_readonly_interception_preserves_protected_visibility(): void
+    public function test_readonly_proxy_keeps_methods_protected(): void
     {
         $this->handler->addAdvisor(
             ReadonlyTarget::class.'@answer',
@@ -535,7 +535,7 @@ final class TypedProxyTest extends TestCase
         $this->assertTrue((new ReflectionMethod($class, 'answer'))->isProtected());
     }
 
-    public function test_request_locale_requires_present_enabled_segment(): void
+    public function test_locale_requires_an_enabled_segment(): void
     {
         $class = $this->handler->proxy(Request::class);
         $request = $class::create('/ko/news/42');

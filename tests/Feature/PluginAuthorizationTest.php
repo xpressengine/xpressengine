@@ -50,7 +50,7 @@ final class PluginAuthorizationTest extends TestCase
     private string $directory;
 
     #[DataProvider('untrustedPermissions')]
-    public function test_untrusted_plugin_mutations_leave_files_and_state_untouched(
+    public function test_untrusted_mutations_change_nothing(
         string $state,
         bool $member,
     ): void {
@@ -146,7 +146,7 @@ final class PluginAuthorizationTest extends TestCase
         }
     }
 
-    public function test_legacy_store_routes_require_plugin_permission(): void
+    public function test_legacy_store_requires_plugin_permission(): void
     {
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldNotReceive('search');
@@ -205,7 +205,7 @@ final class PluginAuthorizationTest extends TestCase
         }
     }
 
-    public function test_permission_settings_do_not_grant_plugin_management(): void
+    public function test_permission_settings_exclude_plugin_control(): void
     {
         $permissions = app(PermissionHandler::class);
 
@@ -244,7 +244,7 @@ final class PluginAuthorizationTest extends TestCase
     }
 
     #[DataProvider('authorizedPermissions')]
-    public function test_admins_and_delegates_reach_mutation_validation(
+    public function test_admins_and_delegates_reach_validation(
         string $state,
         string $actor,
     ): void {
@@ -331,7 +331,7 @@ final class PluginAuthorizationTest extends TestCase
         );
     }
 
-    public function test_web_upload_can_be_disabled_for_super_admins_without_disabling_the_store(): void
+    public function test_disabling_uploads_keeps_store_access(): void
     {
         $this->loginAs('admin');
         config(['xe.plugin.web_upload_enabled' => false]);

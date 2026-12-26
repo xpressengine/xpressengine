@@ -628,7 +628,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertEquals('<div attr="foo"></div>', $content);
     }
 
-    public function test_compile_runs_known_tools_and_drops_unknown_ones(): void
+    public function test_compile_runs_only_known_tools(): void
     {
         [
             , , , , , $compileContent,
@@ -682,7 +682,7 @@ final class EditorHandlerTest extends TestCase
         );
     }
 
-    public function test_resolve_attached_files_sets_url_for_image_files(): void
+    public function test_sets_image_attachment_urls(): void
     {
         /** @var FileRepository&MockInterface $mock */
         $mock = m::mock(FileRepository::class);

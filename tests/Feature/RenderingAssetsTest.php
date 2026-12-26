@@ -41,7 +41,7 @@ use Xpressengine\Presenter\Providers\PresenterInterceptServiceProvider;
 #[PreserveGlobalState(false)]
 final class RenderingAssetsTest extends RenderingTestCase
 {
-    public function test_plugin_assets_load_after_their_real_ui_dependencies(): void
+    public function test_plugin_assets_follow_ui_dependencies(): void
     {
         $frontend = $this->app[FrontendHandler::class];
         $skin = new class() extends PluginSettingsSkin
@@ -76,7 +76,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         );
     }
 
-    public function test_category_and_toggle_views_preserve_asset_order(): void
+    public function test_category_and_toggle_keep_asset_order(): void
     {
         $routes = $this->routes;
 
@@ -169,7 +169,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         $this->assertSame('width=720', $viewport->getAttribute('content'));
     }
 
-    public function test_public_wrapper_preserves_custom_head_viewport(): void
+    public function test_public_wrapper_keeps_custom_viewport(): void
     {
         $this->app[FrontendHandler::class]->html('custom-viewport')->content(
             "<meta content='width=640' name='viewport'>",
@@ -185,7 +185,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         $this->assertSame('width=640', $viewport->getAttribute('content'));
     }
 
-    public function test_settings_wrapper_does_not_supply_public_viewport(): void
+    public function test_settings_wrapper_omits_public_viewport(): void
     {
         $html = $this->app['view']->make('common.base', [
             'content' => '',
@@ -207,7 +207,7 @@ final class RenderingAssetsTest extends RenderingTestCase
     }
 
     #[DataProvider('wrappers')]
-    public function test_common_wrappers_render_published_aliases_and_css_slots(string $wrapper): void
+    public function test_wrappers_render_aliases_and_css_slots(string $wrapper): void
     {
         $frontend = $this->app[FrontendHandler::class];
 

@@ -51,14 +51,14 @@ final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('<div>template</div>', (string) $uio->render());
     }
 
-    public function test_to_string_does_not_expose_render_exception_message(): void
+    public function test_string_cast_hides_render_error_message(): void
     {
         $uio = new FailingUIObject([]);
 
         $this->assertSame('', (string) $uio);
     }
 
-    public function test_to_string_throws_render_exception_in_debug_mode(): void
+    public function test_string_cast_throws_render_errors_in_debug(): void
     {
         $container = new Container();
         $container->instance(

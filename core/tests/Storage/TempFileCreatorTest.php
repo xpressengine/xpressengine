@@ -64,7 +64,7 @@ final class TempFileCreatorTest extends TestCase
         $this->assertFileDoesNotExist($pending->getPathname());
     }
 
-    public function test_termination_cleans_temporary_media_after_decoder_failure(): void
+    public function test_termination_cleans_up_after_decoder_failure(): void
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));
@@ -118,7 +118,7 @@ final class TempFileCreatorTest extends TestCase
         }
     }
 
-    public function test_termination_removes_content_and_unfinished_outputs(): void
+    public function test_termination_clears_data_and_partial_files(): void
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));

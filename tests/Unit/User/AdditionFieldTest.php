@@ -100,7 +100,7 @@ final class AdditionFieldTest extends TestCase
             ->setValue($this->controller, $this->handler);
     }
 
-    public function test_only_selected_address_columns_reach_the_authenticated_user(): void
+    public function test_saves_only_selected_user_address_fields(): void
     {
         $address = ['home_postcode' => '01234', 'home_address1' => 'Seoul'];
         $request = UpdateAdditionFieldRequest::create('/home?home_address2=query', 'PUT', $address + [

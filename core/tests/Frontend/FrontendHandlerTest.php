@@ -107,14 +107,14 @@ namespace Xpressengine\Tests\Frontend {
             self::assertSame('hi', $frontend->output('js', 'body.prepend'));
         }
 
-        public function test_output_returns_null_for_unregistered_optional_slot(): void
+        public function test_missing_optional_slot_returns_null(): void
         {
             $frontend = new FrontendHandler($this->tagList());
 
             self::assertNull($frontend->output('missing'));
         }
 
-        public function test_magic_method_throws_clear_exception_for_unknown_tag(): void
+        public function test_magic_call_reports_unknown_tag(): void
         {
             $frontend = new FrontendHandler($this->tagList());
 

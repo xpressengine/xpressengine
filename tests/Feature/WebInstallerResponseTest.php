@@ -93,7 +93,7 @@ final class WebInstallerResponseTest extends TestCase
         self::assertStringContainsString('Installation failed.', $response->getContent());
     }
 
-    public function test_installer_exception_does_not_expose_credentials(): void
+    public function test_installer_errors_hide_credentials(): void
     {
         $secret = 'private-database-credential';
 
@@ -109,7 +109,7 @@ final class WebInstallerResponseTest extends TestCase
         self::assertFileDoesNotExist($this->app->getInstalledPath());
     }
 
-    public function test_installed_site_rejects_both_requests_before_validating_input(): void
+    public function test_installed_site_rejects_before_validation(): void
     {
         file_put_contents($this->app->getInstalledPath(), 'test-installation');
         Artisan::shouldReceive('call')->never();
@@ -124,7 +124,7 @@ final class WebInstallerResponseTest extends TestCase
         ]);
     }
 
-    public function test_invalid_input_preserves_database_json_and_session_free_installation_error(): void
+    public function test_invalid_input_returns_json_or_form_errors(): void
     {
         Artisan::shouldReceive('call')->never();
 

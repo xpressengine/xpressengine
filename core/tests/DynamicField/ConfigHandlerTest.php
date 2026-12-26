@@ -39,7 +39,7 @@ final class ConfigHandlerTest extends TestCase
     /**
      * test config handler
      */
-    public function test_get_default_with_and_without_stored_config(): void
+    public function test_defaults_with_and_without_config(): void
     {
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');

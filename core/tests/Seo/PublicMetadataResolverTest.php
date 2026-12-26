@@ -112,7 +112,7 @@ final class PublicMetadataResolverTest extends TestCase
         self::assertSame([], $metadata->images);
     }
 
-    public function test_to_data_does_not_duplicate_the_same_public_title(): void
+    public function test_avoids_duplicate_public_titles(): void
     {
         $siteHandler = $this->createMock(SiteHandler::class);
         $presenter = $this->createMock(Presenter::class);
@@ -178,7 +178,7 @@ final class PublicMetadataResolverTest extends TestCase
         self::assertSame('XE3', $metadata->pageTitle);
     }
 
-    public function test_legacy_browser_titles_stay_separate_from_metadata(): void
+    public function test_keeps_legacy_browser_titles_separate(): void
     {
         $previous = Container::getInstance();
         $app = new Container();
@@ -248,7 +248,7 @@ final class PublicMetadataResolverTest extends TestCase
         }
     }
 
-    public function test_to_data_appends_current_menu_title_to_seo_usable_title(): void
+    public function test_appends_menu_title_to_seo_title(): void
     {
         $siteHandler = $this->createStub(SiteHandler::class);
         $presenter = $this->createStub(Presenter::class);

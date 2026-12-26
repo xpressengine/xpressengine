@@ -53,7 +53,7 @@ final class ThemeInstanceTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_theme_setting_lifecycle_starts_empty_themes_at_zero(): void
+    public function test_first_theme_setting_uses_index_zero(): void
     {
         $siteKey = 'first-theme-'.Str::uuid();
 
@@ -134,7 +134,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertFalse($handler->hasThemeInstance('theme/test@first.0'));
     }
 
-    public function test_theme_upload_keeps_client_name_and_binds_generated_name(): void
+    public function test_upload_keeps_client_and_binds_generated_name(): void
     {
         $disk = Storage::fake('theme-uploads');
 
@@ -166,7 +166,7 @@ final class ThemeInstanceTest extends TestCase
         $disk->assertExists($file->getPathname());
     }
 
-    public function test_schema_settings_allow_overrides_of_stored_values(): void
+    public function test_schema_can_override_stored_settings(): void
     {
         $theme = new class() extends GenericTheme
         {
@@ -195,7 +195,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertSame('Original', $entity->setting()->get('caption'));
     }
 
-    public function test_new_site_can_select_device_themes_independently(): void
+    public function test_new_sites_choose_themes_per_device(): void
     {
         $siteKey = 'theme-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
@@ -223,7 +223,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertSame('theme/test@mobile.1', $handler->getSiteThemeId('mobile'));
     }
 
-    public function test_selector_offers_creation_and_unconfigured_themes(): void
+    public function test_selector_lists_creation_and_unset_themes(): void
     {
         $configurable = new ThemeEntity(
             new class() extends FirstThemeFixture
@@ -274,7 +274,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertStringContainsString('data-config-id="theme/test@plain"', $html);
     }
 
-    public function test_theme_error_template_escapes_exception_messages(): void
+    public function test_error_template_escapes_exception_messages(): void
     {
         $html = view(
             'theme.error',

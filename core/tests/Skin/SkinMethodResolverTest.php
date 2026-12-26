@@ -50,7 +50,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertSame('boardList', $render());
     }
 
-    public function test_rejects_unsupported_view_identifier_characters(): void
+    public function test_rejects_invalid_view_id_characters(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('contains unsupported characters');

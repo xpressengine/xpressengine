@@ -330,7 +330,7 @@ namespace Xpressengine\Tests\Widget {
             $this->assertSame(['widget/sample' => FakeWidget::class], $widgetHandler->getAll());
         }
 
-        public function test_widget_type_errors_are_reported_and_rendering_continues(): void
+        public function test_reports_type_errors_and_keeps_rendering(): void
         {
             $broken = new class() extends FakeWidget
             {
@@ -415,7 +415,7 @@ namespace Xpressengine\Tests\Widget {
             $this->reporter = m::mock(ExceptionHandler::class);
         }
 
-        public function test_serialization_failure_uses_the_original_user_and_reports_once(): void
+        public function test_serialization_failure_is_reported_once(): void
         {
             $widget = new class() extends FakeWidget
             {

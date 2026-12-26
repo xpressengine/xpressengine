@@ -53,7 +53,7 @@ final class TranslatableAttributesTest extends TestCase
         ]);
     }
 
-    public function test_search_uses_the_display_translation_or_plain_title(): void
+    public function test_search_matches_display_or_plain_title(): void
     {
         $locales = ['en', 'ko'];
 
@@ -62,14 +62,14 @@ final class TranslatableAttributesTest extends TestCase
         self::assertSame([2], $this->products()->whereTranslated('title', '=', 'Alpha', $locales)->pluck('id')->all());
     }
 
-    public function test_admin_search_matches_any_locale_but_not_other_sellers_or_raw_keys(): void
+    public function test_admin_search_scopes_locales_to_seller(): void
     {
         self::assertSame([1], $this->products()->whereAnyTranslationLike('title', '%카메라%')->pluck('id')->all());
         self::assertSame([], $this->products()->whereAnyTranslationLike('title', '%user::%')->pluck('id')->all());
         self::assertSame([3], $this->products()->where('id', '>', 1)->whereAnyTranslationLike('title', '%Camera%')->pluck('id')->all());
     }
 
-    public function test_sort_uses_the_same_locale_priority_as_search(): void
+    public function test_sort_and_search_share_locale_order(): void
     {
         $locales = ['en', 'ko'];
 

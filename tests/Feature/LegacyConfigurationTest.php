@@ -178,7 +178,7 @@ final class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('routeExceptions')]
-    public function test_required_fields_exempt_only_configured_route_forms(
+    public function test_only_configured_forms_skip_required_fields(
         array $names,
         array $expected,
     ): void {

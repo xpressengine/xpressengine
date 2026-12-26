@@ -66,7 +66,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
 
-    public function test_activation_normalizes_and_deduplicates_item_keys(): void
+    public function test_normalizes_and_deduplicates_item_keys(): void
     {
         [
             $config,
@@ -228,7 +228,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('someTypemenu/xe@somemenu3', current($keys));
     }
 
-    public function test_get_activated_ignores_invalid_activation_config()
+    public function test_ignores_invalid_activation_config()
     {
         [
             $configStore,

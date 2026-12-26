@@ -105,7 +105,7 @@ final class HtmlTest extends TestCase
 <span>3</span>', trim($output));
     }
 
-    public function test_aliases_are_not_printed_into_rendered_markup(): void
+    public function test_omits_aliases_from_markup(): void
     {
         (new Html('----><script>alert(1)</script>'))
             ->content('<b>safe</b>')

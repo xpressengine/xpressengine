@@ -37,7 +37,7 @@ use Xpressengine\User\UserHandler;
  */
 final class RegistrationRequestTest extends ApplicationUserTestCase
 {
-    public function test_closed_registration_redirects_before_validating_the_form(): void
+    public function test_closed_registration_redirects_before_checks(): void
     {
         app(ConfigManager::class)->setVal('user.register.joinable', false);
 
@@ -50,7 +50,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
             ->assertSessionHasNoErrors();
     }
 
-    public function test_required_and_optional_agreements_survive_the_redirect_without_unrelated_input(): void
+    public function test_redirect_keeps_only_agreement_input(): void
     {
         DB::table('user_terms')->update(['is_enabled' => false]);
 
@@ -81,7 +81,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
         );
     }
 
-    public function test_registration_form_renders_without_validating_post_fields(): void
+    public function test_form_display_skips_post_validation(): void
     {
         app(ConfigManager::class)->setVal('user.register.joinable', true);
 
@@ -93,7 +93,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
             ->assertSee('name="password"', false);
     }
 
-    public function test_form_part_validation_does_not_consume_agreements_on_failure(): void
+    public function test_failed_part_validation_keeps_agreements(): void
     {
         app(ConfigManager::class)->setVal('user.register.joinable', true);
 
@@ -107,7 +107,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
             ->assertSessionHas('user_agree_terms', $terms);
     }
 
-    public function test_additional_information_cannot_overwrite_account_fields(): void
+    public function test_extra_info_cannot_override_account_fields(): void
     {
         $user = $this->user();
 
@@ -124,7 +124,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
         self::assertSame($user->display_name, $saved->display_name);
     }
 
-    public function test_availability_checks_preserve_the_api_result_for_taken_and_usable_values(): void
+    public function test_availability_api_reports_taken_and_free(): void
     {
         $user = $this->user();
 
@@ -153,7 +153,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
         }
     }
 
-    public function test_approval_requires_a_token_and_resend_requires_an_email_address(): void
+    public function test_approval_needs_token_and_resend_needs_email(): void
     {
         $this->get(route('auth.approve_email'))->assertBadRequest();
 
@@ -163,7 +163,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
 
     #[TestWith([true], 'matching confirmation code')]
     #[TestWith([false], 'incorrect confirmation code')]
-    public function test_only_a_matching_code_activates_the_pending_account(bool $matches): void
+    public function test_only_matching_code_activates_account(bool $matches): void
     {
         $user = $this->user();
         $user->status = User::STATUS_PENDING_EMAIL;

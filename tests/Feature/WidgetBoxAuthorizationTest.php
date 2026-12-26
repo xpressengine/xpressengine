@@ -168,7 +168,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         }
     }
 
-    public function test_preview_and_update_reject_unregistered_presenters(): void
+    public function test_preview_and_update_require_known_presenters(): void
     {
         $user = new User();
         $user->id = 'editor';
@@ -215,7 +215,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         }
     }
 
-    public function test_management_rejects_foreign_widget_or_site_grants(): void
+    public function test_rejects_cross_widget_and_cross_site_grants(): void
     {
         $permissions = app(PermissionHandler::class);
         $permissions->register('widgetbox', new Grant());
@@ -271,7 +271,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         );
     }
 
-    public function test_inherited_edit_allows_updates_but_not_delegation(): void
+    public function test_inherited_edit_excludes_delegation(): void
     {
         $permissions = app(PermissionHandler::class);
         $permissions->register(

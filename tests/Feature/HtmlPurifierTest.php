@@ -7,7 +7,7 @@ use Xpressengine\Support\Purifier;
 
 final class HtmlPurifierTest extends TestCase
 {
-    public function test_editor_markup_preserves_text_and_links_but_removes_scripts_and_event_handlers(): void
+    public function test_sanitizes_editor_html(): void
     {
         $html = (new Purifier())->purify(<<<'HTML'
             <p><strong>게시글</strong> &amp; 댓글</p>

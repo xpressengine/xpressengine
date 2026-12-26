@@ -39,7 +39,7 @@ use Xpressengine\Interception\Proxy\ProxyGenerator;
  */
 final class MethodDefinitionPassTest extends TestCase
 {
-    public function test_generated_overrides_respect_parameter_types_and_visibility(): void
+    public function test_overrides_keep_types_and_visibility(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader(),
@@ -67,7 +67,7 @@ final class MethodDefinitionPassTest extends TestCase
         $this->assertFalse(method_exists($class, 'hidden'));
     }
 
-    public function test_inherited_relative_and_compound_types_survive_advised_calls(): void
+    public function test_advice_keeps_inherited_and_compound_types(): void
     {
         $previous = Container::getInstance();
         $container = new Container();

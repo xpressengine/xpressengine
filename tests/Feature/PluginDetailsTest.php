@@ -30,7 +30,7 @@ use Xpressengine\Plugin\PluginProvider;
  */
 final class PluginDetailsTest extends TestCase
 {
-    public function test_category_failure_does_not_discard_the_store_listing(): void
+    public function test_category_failure_keeps_store_listing(): void
     {
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('search')->once()->andReturn((object) [
@@ -61,7 +61,7 @@ final class PluginDetailsTest extends TestCase
             ->assertDontSee('private-value');
     }
 
-    public function test_incomplete_store_page_displays_an_error_instead_of_an_empty_search(): void
+    public function test_incomplete_page_shows_error_not_no_results(): void
     {
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('search')->once()->andReturn((object) [
@@ -80,7 +80,7 @@ final class PluginDetailsTest extends TestCase
             ->assertJsonPath('storeError', xe_trans('xe::failToLoadStorePlugins'));
     }
 
-    public function test_listing_failure_returns_public_error_without_transport_details(): void
+    public function test_listing_errors_hide_transport_details(): void
     {
         $secret = 'store-listing-fixture-token';
         $provider = $this->mock(PluginProvider::class);
@@ -98,7 +98,7 @@ final class PluginDetailsTest extends TestCase
             ->assertDontSee($secret, false);
     }
 
-    public function test_missing_plugin_returns_404_before_provider_sync(): void
+    public function test_missing_plugin_returns_404_before_sync(): void
     {
         $handler = $this->mock(PluginHandler::class);
         $handler->shouldReceive('getAllPlugins')->once()->with(true);

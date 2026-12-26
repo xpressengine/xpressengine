@@ -43,7 +43,7 @@ use Xpressengine\Site\SiteHandler;
  */
 final class PresenterProvidersTest extends TestCase
 {
-    public function test_register_binds_presenter_related_providers(): void
+    public function test_registers_presenter_providers(): void
     {
         $app = new Application(dirname(__DIR__, 3));
 

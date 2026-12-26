@@ -15,7 +15,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
 {
     #[TestWith([['comment', 'theme', 'board', 'poll', 'board', 'disabled']])]
     #[TestWith([['disabled', 'poll', 'board', 'comment', 'theme']])]
-    public function test_preview_and_cli_order_shared_dependencies_and_skip_inactive_plugins(array $ids): void
+    public function test_preview_and_cli_order_active_dependencies(array $ids): void
     {
         $this->installPlugins(
             [
@@ -41,7 +41,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertFalse($this->handler->isActivated('comment'));
     }
 
-    public function test_all_external_blockers_are_reported_before_the_batch_starts(): void
+    public function test_reports_all_blockers_before_starting(): void
     {
         $this->installPlugins([
             'comment' => [],
@@ -62,7 +62,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
     #[TestWith([['available', 'missing'], 'Plugin not found: missing'])]
     #[TestWith([['available', 'left', 'right'], 'dependency cycle'])]
     #[TestWith([['available', 'self'], 'dependency cycle'])]
-    public function test_invalid_selections_never_start_an_independent_plugin(array $ids, string $reason): void
+    public function test_invalid_selection_starts_no_plugins(array $ids, string $reason): void
     {
         $this->installPlugins([
             'available' => [],
@@ -76,7 +76,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertTrue($this->handler->isActivated('available'));
     }
 
-    public function test_self_dependency_remains_a_cycle_after_another_dependent_is_sorted(): void
+    public function test_self_cycle_survives_dependent_sorting(): void
     {
         $this->installPlugins([
             'consumer' => ['self'],
@@ -93,7 +93,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
 
     #[TestWith([['comments', 'board']])]
     #[TestWith([['board', 'comments']])]
-    public function test_admin_dialog_and_submit_follow_dependency_order(array $ids): void
+    public function test_admin_forms_follow_dependency_order(array $ids): void
     {
         $this->installPlugins(
             ['comments' => [], 'board' => ['comments']]
@@ -117,7 +117,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertSame(['board', 'comments'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
     }
 
-    public function test_admin_submission_rechecks_the_selection_after_confirmation(): void
+    public function test_submit_rechecks_confirmed_selection(): void
     {
         $this->installPlugins([
             'comments' => [],
@@ -146,7 +146,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         );
     }
 
-    public function test_admin_hook_failure_shows_completed_failed_and_unattempted_plugins(): void
+    public function test_admin_shows_each_plugin_status_on_failure(): void
     {
         $this->installPlugins([
             'comments' => [],
@@ -171,7 +171,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertSame(['theme', 'board'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
     }
 
-    public function test_inactive_intermediate_is_not_executed_but_preserves_transitive_order(): void
+    public function test_inactive_nodes_preserve_transitive_order(): void
     {
         $this->installPlugins(
             [
@@ -190,7 +190,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertSame(['theme', 'base'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
     }
 
-    public function test_already_inactive_selection_succeeds_with_a_localized_summary(): void
+    public function test_inactive_selection_shows_localized_success(): void
     {
         $this->installPlugins(
             ['board' => []],
@@ -207,7 +207,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertFileDoesNotExist(storage_path('attempts'));
     }
 
-    public function test_hook_failure_reports_partial_progress_and_stops(): void
+    public function test_hook_failure_stops_and_reports_progress(): void
     {
         $this->installPlugins([
             'comment' => [],

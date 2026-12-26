@@ -31,7 +31,7 @@ use Tests\DuskTestCase;
 final class LoginTest extends DuskTestCase
 {
     #[Group('login')]
-    public function test_dashboard_access_before_and_after_logout(): void
+    public function test_dashboard_access_across_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(new Login())

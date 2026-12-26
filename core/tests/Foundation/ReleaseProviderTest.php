@@ -40,7 +40,7 @@ use Xpressengine\Foundation\ReleaseProvider;
 #[PreserveGlobalState(false)]
 final class ReleaseProviderTest extends TestCase
 {
-    public function test_updates_contain_unique_newer_versions_in_order(): void
+    public function test_orders_and_deduplicates_newer_versions(): void
     {
         $provider = $this->provider("3.1.10.zip\r\n3.1.2.zip\n3.1.3.zip\n3.1.4.zip\n3.1.4.zip\n");
 
@@ -51,7 +51,7 @@ final class ReleaseProviderTest extends TestCase
         $this->assertSame('3.1.10', $provider->getLatestCoreVersion());
     }
 
-    public function test_older_versions_remain_visible_but_not_updatable(): void
+    public function test_older_versions_are_listed_not_updatable(): void
     {
         $provider = $this->provider("3.1.2.zip\r3.0.10.zip\r3.0.9.zip\r3.1.2.zip\r");
 
@@ -76,7 +76,7 @@ final class ReleaseProviderTest extends TestCase
         $this->assertSame('3.2.0', $provider->getLatestCoreVersion());
     }
 
-    public function test_empty_index_cannot_confirm_the_latest_release(): void
+    public function test_empty_index_cannot_confirm_latest(): void
     {
         $provider = $this->provider("\r\n \n");
 
@@ -87,7 +87,7 @@ final class ReleaseProviderTest extends TestCase
         $provider->getLatestCoreVersion();
     }
 
-    public function test_invalid_release_cannot_create_a_download_directory(): void
+    public function test_invalid_release_creates_no_directory(): void
     {
         $dir = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
 
@@ -104,7 +104,7 @@ final class ReleaseProviderTest extends TestCase
         }
     }
 
-    public function test_missing_archive_is_not_kept_as_an_update(): void
+    public function test_missing_archive_removes_update(): void
     {
         $dir = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
         $provider = $this->provider('not found', 404);
@@ -121,7 +121,7 @@ final class ReleaseProviderTest extends TestCase
         }
     }
 
-    public function test_archive_at_download_limit_is_published_without_temporary_files(): void
+    public function test_archive_at_limit_leaves_no_temp_files(): void
     {
         $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
 
@@ -141,7 +141,7 @@ final class ReleaseProviderTest extends TestCase
         }
     }
 
-    public function test_oversized_download_without_content_length_preserves_existing_file(): void
+    public function test_oversize_stream_without_length_keeps_file(): void
     {
         $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);

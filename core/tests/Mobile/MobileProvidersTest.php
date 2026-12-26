@@ -48,7 +48,7 @@ final class MobileProvidersTest extends TestCase
 {
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_rebound_request_persists_blade_and_detector_selections(): void
+    public function test_rebind_persists_blade_and_detector_choices(): void
     {
         $previous = Container::getInstance();
         $facadeApp = Facade::getFacadeApplication();
@@ -100,7 +100,7 @@ final class MobileProvidersTest extends TestCase
         }
     }
 
-    public function test_only_supported_cookie_values_override_device_selection(): void
+    public function test_only_valid_cookies_override_device(): void
     {
         $cookies = new CookieJar();
         $store = new MobileModeCookieStore($cookies);

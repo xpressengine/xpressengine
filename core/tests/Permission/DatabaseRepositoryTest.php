@@ -33,7 +33,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_find_registered_permission_by_type_and_name()
+    public function test_finds_permission_by_type_and_name()
     {
         [$conn, $query] = $this->getMocks();
 

@@ -71,7 +71,7 @@ describe('Media library search controls', function () {
     window.XE.get = originalGet
   })
 
-  it('keeps the populated clear control visible after blur and restores the folder list', async function () {
+  it('keeps clear visible on blur and restores folders', async function () {
     const style = document.createElement('style')
     style.textContent =
       '.media-library__input-group > .media-library__button-text-remove { display: none; }'
@@ -99,7 +99,7 @@ describe('Media library search controls', function () {
     })
   })
 
-  it('submits a trimmed query from the first page without changing its folder', async function () {
+  it('searches the same folder from page one after trimming', async function () {
     input(root.querySelector('.media-library__search input'), ' new query ')
     root.querySelector('.media-library__button-icon--search').click()
     await settle()
@@ -108,7 +108,7 @@ describe('Media library search controls', function () {
     expect(store.state.media.media).to.deep.equal(files.slice(0, 1))
   })
 
-  it('opens an empty mobile search without requesting or changing the current folder', async function () {
+  it('opens mobile search without fetching folders', async function () {
     store.commit('media/SET_FILTER', { filter: { keyword: null } })
     await settle()
     root.querySelector('.media-library__button-icon--search').click()
@@ -119,7 +119,7 @@ describe('Media library search controls', function () {
     expect(store.state.media.filter.folder_id).to.equal('folder')
   })
 
-  it('does not overwrite an unsent query when pagination data arrives', async function () {
+  it('preserves draft queries during pagination', async function () {
     input(root.querySelector('.media-library__search input'), 'pending query')
     store.commit('media/SET_PAGINATE', { current_page: 2 })
     await settle()
@@ -209,7 +209,7 @@ describe('Media image resize editor', function () {
     window.XE.toast = originalToast
   })
 
-  it('keeps the aspect ratio, draws the resized pixels and saves the resized dimensions', async function () {
+  it('saves resized pixels at the original aspect ratio', async function () {
     await loaded(120, 80)
     await apply('너비', '60')
     const record = canvases[0]
@@ -231,7 +231,7 @@ describe('Media image resize editor', function () {
     expect([saved.canvas.width, saved.canvas.height]).to.deep.equal([60, 40])
   })
 
-  it('uses rotated natural dimensions when a height input drives the resize', async function () {
+  it('resizes by height using rotated dimensions', async function () {
     await loaded(120, 80)
     root.querySelector('.media-library__button-icon--rotation').closest('button').click()
     expect([canvases[0].canvas.width, canvases[0].canvas.height]).to.deep.equal([80, 120])
@@ -242,7 +242,7 @@ describe('Media image resize editor', function () {
     expect([canvases[1].canvas.width, canvases[1].canvas.height]).to.deep.equal([40, 60])
   })
 
-  it('rejects blank, nonpositive, fractional and enlarged dimensions', async function () {
+  it('rejects invalid or enlarged dimensions', async function () {
     await loaded(120, 80)
     for (const value of ['', '0', '-1', '1.5', '121']) {
       await apply('너비', value)
@@ -251,7 +251,7 @@ describe('Media image resize editor', function () {
     expect(canvases).to.have.length(0)
   })
 
-  it('discards an unfinished resize on close and does not retain old editor save handlers', async function () {
+  it('clears pending resizes and save handlers on close', async function () {
     await loaded(120, 80)
     await apply('너비', '60')
     const pending = pendingBlobs.shift()

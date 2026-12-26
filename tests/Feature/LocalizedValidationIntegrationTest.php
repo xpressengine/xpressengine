@@ -32,7 +32,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_translation_rules_preserve_paths_and_only_pass_submitted_lines_to_storage(): void
+    public function test_keeps_paths_and_stores_only_submitted_lines(): void
     {
         $translator = xe_trans();
         $translator->setLocales(['ko', 'en']);
@@ -69,7 +69,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
         }
     }
 
-    public function test_patch_distinguishes_missing_lines_from_deletions_and_rejects_external_keys(): void
+    public function test_patch_distinguishes_omissions_from_deletes(): void
     {
         xe_trans()->setLocales(['ko', 'en']);
         xe_trans()->setLocale('en');
@@ -86,7 +86,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
         $this->assertTrue($make(['translations' => ['en' => ['title' => 'user::foreign']]])->fails());
     }
 
-    public function test_validation_is_read_only_and_lang_required_still_uses_the_active_ui_locale(): void
+    public function test_read_only_validation_uses_active_ui_locale(): void
     {
         xe_trans()->setLocales(['ko', 'en']);
         xe_trans()->setLocale('en');
@@ -121,7 +121,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
         }
     }
 
-    public function test_lang_required_preserves_custom_error_message(): void
+    public function test_lang_required_keeps_custom_message(): void
     {
         $validator = app('validator')->make(
             ['itemTitle' => ''],
@@ -138,7 +138,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
         );
     }
 
-    public function test_localized_required_values_use_default_locale(): void
+    public function test_required_values_use_default_locale(): void
     {
         $locale = app(Translator::class)->getLocale();
         $make = static fn ($value) => app('validator')->make(

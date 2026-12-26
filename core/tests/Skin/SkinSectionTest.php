@@ -44,7 +44,7 @@ final class SkinSectionTest extends TestCase
         );
     }
 
-    public function test_legacy_constructor_accepts_target_and_instance_id(): void
+    public function test_legacy_constructor_takes_target_and_id(): void
     {
         $section = new CoreSkinSection(
             target: 'module/board',

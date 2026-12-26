@@ -56,7 +56,7 @@ use Xpressengine\Widget\WidgetParser;
 #[PreserveGlobalState(false)]
 final class PresenterRenderingTest extends RenderingTestCase
 {
-    public function test_presenter_preserves_generated_controller_title(): void
+    public function test_keeps_generated_controller_title(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader(),
@@ -227,7 +227,7 @@ final class PresenterRenderingTest extends RenderingTestCase
         $this->assertStringNotContainsString('skin content', $html);
     }
 
-    public function test_unsupported_presenter_format_renders_http_not_acceptable(): void
+    public function test_unsupported_format_returns_406(): void
     {
         $request = Request::create(
             '/',

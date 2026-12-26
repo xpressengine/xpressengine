@@ -83,7 +83,7 @@ final class WidgetBoxPolicyTest extends TestCase
         self::assertSame([['widgetbox.main', 'default']], $calls);
     }
 
-    public function test_update_denies_widget_box_without_permission(): void
+    public function test_update_requires_permission(): void
     {
         $permissionHandler = new WidgetBoxPolicyPermissionHandlerDouble();
         $policy = new WidgetBoxPolicy(
@@ -98,7 +98,7 @@ final class WidgetBoxPolicyTest extends TestCase
         );
     }
 
-    public function test_widget_service_provider_registers_widget_box_policy(): void
+    public function test_widget_provider_registers_policy(): void
     {
         /** @var GateContract&MockInterface $gate */
         $gate = Mockery::mock(GateContract::class);

@@ -52,7 +52,7 @@ use Xpressengine\Migrations\UserMigration;
 final class SettingsMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
-    public function test_config_install_preserves_empty_and_populated_site_settings(string $engine): void
+    public function test_install_preserves_site_settings(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -73,7 +73,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function test_captcha_upgrade_keeps_credentials_and_deduplicates_blocks(string $engine): void
+    public function test_captcha_keeps_keys_and_deduplicates_blocks(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -182,7 +182,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function test_captcha_upgrade_rolls_back_all_sites_on_malformed_stored_json(string $engine): void
+    public function test_invalid_captcha_json_rolls_back_all_sites(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -230,7 +230,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function test_default_seeds_keep_existing_values_and_separate_sites(string $engine): void
+    public function test_seeds_preserve_site_specific_values(string $engine): void
     {
         $this->useEngine($engine);
 

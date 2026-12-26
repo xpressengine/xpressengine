@@ -43,7 +43,7 @@ final class GenericThemeTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_footer_html_does_not_depend_on_header_html_being_configured(): void
+    public function test_footer_html_works_without_header_html(): void
     {
         $previous = Container::getInstance();
         $previousFacadeApplication = Facade::getFacadeApplication();

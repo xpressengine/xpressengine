@@ -51,7 +51,7 @@ final class WidgetLayoutSecurityTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_layout_settings_cannot_inject_events_or_executable_styles(): void
+    public function test_blocks_layout_events_and_executable_styles(): void
     {
         $presenter = new AttributeRenderingPresenter([]);
         $html = $presenter->attributes([
@@ -71,7 +71,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         $this->assertStringNotContainsString('" onmouseover="', $html);
     }
 
-    public function test_malformed_layout_siblings_do_not_discard_valid_columns(): void
+    public function test_keeps_valid_columns_beside_bad_siblings(): void
     {
         $presenter = new XEUIPresenter([
             null,
@@ -94,7 +94,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         $this->assertStringContainsString('xe-col-md-12', $presenter->render());
     }
 
-    public function test_root_columns_and_malformed_grid_options_keep_valid_siblings(): void
+    public function test_bad_grid_and_root_columns_keep_siblings(): void
     {
         $presenter = new XEUIPresenter([
             [
@@ -137,7 +137,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         $this->assertStringNotContainsString('xe-container-fluid', $container->render());
     }
 
-    public function test_invalid_rows_keep_sibling_and_container_attributes(): void
+    public function test_bad_rows_preserve_siblings_and_attributes(): void
     {
         $presenter = new ContainerPresenter([
             [
@@ -178,7 +178,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         );
     }
 
-    public function test_nested_layout_uses_active_leaves_with_raw_settings(): void
+    public function test_nested_active_leaves_use_raw_settings(): void
     {
         $generator = new ReflectionProperty(XEUIPresenter::class, 'generator');
         $previous = $generator->getValue();
@@ -238,7 +238,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         }
     }
 
-    public function test_lifecycle_exposes_rendered_elements_in_order(): void
+    public function test_lifecycle_exposes_render_order(): void
     {
         $previous = Facade::getFacadeApplication();
         $container = new Container();
@@ -295,7 +295,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         }
     }
 
-    public function test_layout_round_trips_html_with_single_xml_escaping(): void
+    public function test_html_round_trip_escapes_xml_once(): void
     {
         $generator = new ReflectionProperty(AbstractWidgetLayoutPresenter::class, 'generator');
         $previous = $generator->getValue();

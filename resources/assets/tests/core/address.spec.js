@@ -52,7 +52,7 @@ describe('Scoped postcode fields', function () {
     document.head.appendChild = originals.append
   })
 
-  it('opens readonly fields and writes the selected address only into their own form', function () {
+  it('fills only the originating form on address selection', function () {
     const fields = fixture.querySelectorAll('.xe-dynamicField')
     fields[1].querySelector('[data-postcode-value]').click()
     return flush().then(() => {
@@ -76,7 +76,7 @@ describe('Scoped postcode fields', function () {
     })
   })
 
-  it('supports the Kakao constructor and closes the selected panel', function () {
+  it('closes the Kakao panel after selection', function () {
     window.kakao = { Postcode }
     window.daum = undefined
     fixture.querySelector('[data-xe-postcode="open"]').click()
@@ -88,7 +88,7 @@ describe('Scoped postcode fields', function () {
     })
   })
 
-  it('does not launch the finder from disabled readonly fields', function () {
+  it('ignores disabled readonly fields', function () {
     const input = fixture.querySelector('[data-postcode-value]')
     input.disabled = true
     input.click()
@@ -97,7 +97,7 @@ describe('Scoped postcode fields', function () {
     })
   })
 
-  it('reports loader failure and shares one retry request across concurrent forms', function () {
+  it('shares one retry after a loader error', function () {
     window.daum = undefined
     const scripts = []
     const errors = []

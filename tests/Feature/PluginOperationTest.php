@@ -52,7 +52,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
 {
     private CommandTester $command;
 
-    public function test_worker_lease_survives_expiry_and_masks_failure(): void
+    public function test_worker_keeps_lease_and_masks_failure(): void
     {
         $command = new class(
             $this->operator,
@@ -164,7 +164,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         }
     }
 
-    public function test_delayed_or_failed_launch_rejects_replacement_requests(): void
+    public function test_slow_or_failed_launch_blocks_replacement(): void
     {
         $launcher = new class()
         {
@@ -225,7 +225,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         );
     }
 
-    public function test_make_cleanup_stops_at_composer_success_or_ownership_change(): void
+    public function test_make_cleanup_respects_success_and_ownership(): void
     {
         $command = new class(app('files'), $this->operator, $this->handler, app(
             PluginProvider::class,
@@ -355,7 +355,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         });
     }
 
-    public function test_plugin_updates_keep_dev_packages_out_of_production(): void
+    public function test_production_updates_exclude_dev_packages(): void
     {
         $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand
         {
@@ -431,7 +431,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         }
     }
 
-    public function test_uninstall_requires_every_requested_package_to_be_removed(): void
+    public function test_uninstall_must_remove_all_packages(): void
     {
         $this->createPluginFixture('retained');
         $this->createPluginFixture('removed');
@@ -500,7 +500,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->assertFalse($this->operator->isLocked());
     }
 
-    public function test_invalid_operations_cannot_roll_back_other_commands(): void
+    public function test_invalid_jobs_cannot_undo_other_commands(): void
     {
         $original = file_get_contents($this->writer->getPath());
 
@@ -530,7 +530,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->assertSame($original, file_get_contents($this->writer->getPath()));
     }
 
-    public function test_replacement_lock_survives_failure_and_allows_retry(): void
+    public function test_replacement_lock_allows_retry_after_failure(): void
     {
         $original = file_get_contents($this->writer->getPath());
 

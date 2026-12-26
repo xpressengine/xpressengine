@@ -64,7 +64,7 @@ final class MediaLibraryAccessTest extends TestCase
 
     private string $site;
 
-    public function test_member_can_browse_new_and_legacy_root_folders_only(): void
+    public function test_members_browse_only_new_and_legacy_roots(): void
     {
         $this->actingAs($this->owner);
 
@@ -81,7 +81,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->handler->getFolderItem($this->folder());
     }
 
-    public function test_guests_cannot_browse_download_or_write_library_items(): void
+    public function test_guests_cannot_browse_download_or_write(): void
     {
         $file = $this->file();
 
@@ -99,7 +99,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertTrue(Storage::disk('media')->exists($file->file->getPathname()));
     }
 
-    public function test_repository_rejects_non_xe_user_before_building_file_filters(): void
+    public function test_rejects_non_xe_users_before_filtering(): void
     {
         $guard = $this->createStub(Guard::class);
         $guard->method('user')
@@ -112,7 +112,7 @@ final class MediaLibraryAccessTest extends TestCase
         app(MediaLibraryFileRepository::class)->getItems([]);
     }
 
-    public function test_public_svg_is_downloaded_on_the_direct_file_route(): void
+    public function test_direct_public_svg_forces_download(): void
     {
         config(['filesystems.disks.media.visibility' => 'public']);
         $file = $this->file()->file;
@@ -129,7 +129,7 @@ final class MediaLibraryAccessTest extends TestCase
             ->assertContent($svg);
     }
 
-    public function test_svg_previews_read_original_bytes_from_the_files_disk(): void
+    public function test_svg_preview_reads_original_from_file_disk(): void
     {
         $this->actingAs($this->owner);
 
@@ -151,7 +151,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function test_missing_svg_does_not_prevent_listing_other_files(): void
+    public function test_missing_svg_does_not_block_listing(): void
     {
         $this->actingAs($this->owner);
         $missing = $this->file();
@@ -177,7 +177,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame([$other->id], array_column($items->items(), 'id'));
     }
 
-    public function test_svg_read_failure_does_not_create_an_empty_data_url(): void
+    public function test_svg_read_failure_avoids_empty_data_url(): void
     {
         $this->actingAs($this->owner);
         $file = $this->file();
@@ -206,7 +206,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function test_sharing_allows_reading_but_rejects_original_changes(): void
+    public function test_shared_originals_are_read_only(): void
     {
         $file = $this->file();
         $reader = $this->user();
@@ -254,7 +254,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame('renamed', $file->fresh()->title);
     }
 
-    public function test_mixed_selections_require_authorization_before_mutation(): void
+    public function test_mixed_selection_checks_access_before_changes(): void
     {
         $this->actingAs($this->owner);
         $owned = $this->file(folder: $this->folder());
@@ -282,7 +282,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function test_owner_deleting_library_entry_keeps_the_document_attachment(): void
+    public function test_owner_deletion_keeps_document_attachment(): void
     {
         $this->actingAs($this->owner);
         $file = $this->file();
@@ -317,7 +317,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame('original', Storage::disk('media')->get($file->file->getPathname()));
     }
 
-    public function test_editor_instance_without_an_upload_grant_cannot_create_media(): void
+    public function test_editor_needs_upload_grant_to_create_media(): void
     {
         $this->actingAs($this->owner);
 
@@ -329,7 +329,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame([], Storage::disk('media')->allFiles());
     }
 
-    public function test_granted_comment_upload_preserves_ownership_and_download(): void
+    public function test_comment_upload_keeps_owner_and_download(): void
     {
         $instanceId = (string) Str::uuid();
         app(ConfigManager::class)->set('comment.'.$instanceId, ['instanceId' => $instanceId]);
@@ -353,7 +353,7 @@ final class MediaLibraryAccessTest extends TestCase
             ->assertOk();
     }
 
-    public function test_only_admin_can_delete_an_unshared_upload_through_the_library_api(): void
+    public function test_only_admin_can_delete_unshared_uploads(): void
     {
         $disk = Storage::disk('media');
         $contents = 'private media library upload';
@@ -385,7 +385,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->actingAs($this->owner)->getJson($download)->assertNotFound();
     }
 
-    public function test_rolling_back_an_upload_removes_the_registered_file_and_its_bytes(): void
+    public function test_upload_rollback_removes_record_and_bytes(): void
     {
         $this->actingAs($this->owner);
 
@@ -413,7 +413,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertFalse(Storage::disk('media')->exists($path));
     }
 
-    public function test_unknown_search_target_is_rejected_before_querying_files(): void
+    public function test_unknown_search_target_fails_before_query(): void
     {
         $this->actingAs($this->owner);
 
@@ -474,7 +474,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function test_folder_changes_reject_site_reassignment_and_mixed_subtrees(): void
+    public function test_folders_reject_site_changes_and_mixed_trees(): void
     {
         $folder = $this->folder();
 
@@ -522,7 +522,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function test_foreign_destination_is_rejected_before_writing_an_upload(): void
+    public function test_foreign_destination_blocks_upload_write(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
 

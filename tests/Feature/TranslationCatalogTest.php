@@ -64,7 +64,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     private Repository $cache;
 
     #[Test]
-    public function upgradesOnlyUnchangedDefaultsAndPreservesCustomOrEmptyTranslations(): void
+    public function updatesOnlyUnmodifiedTranslations(): void
     {
         $this->writeCatalog([
             'product.title' => ['ko' => '상품', 'en' => 'Product'],
@@ -91,7 +91,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function repairsMissingLocalesDespiteCachedFallbacksAndExtraDatabaseRows(): void
+    public function restoresMissingLocalesDespiteCachedFallbacks(): void
     {
         $this->writeCatalog(['product.title' => ['ko' => '상품', 'en' => 'Product', 'ja' => '商品']]);
         $this->catalog()->sync();
@@ -113,7 +113,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function adoptsExistingInstallationsWithoutGuessingTheirPreviousDefaults(): void
+    public function adoptsExistingTranslationsWithoutOverwriting(): void
     {
         $this->translator->save('catalog_test::product.title', 'ko', '이전 사이트 문구');
         $this->translator->save('catalog_test::product.title', 'en', 'Legacy custom title');
@@ -128,7 +128,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function synchronizingAnUnchangedReorderedCatalogDoesNotWrite(): void
+    public function skipsWritesForReorderedCatalogs(): void
     {
         $this->writeCatalog([
             'product.title' => ['ko' => '상품', 'en' => 'Product'],
@@ -156,7 +156,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function failedCompletionRollsBackTranslationsAndCanBeRetriedWithTheSameTranslator(): void
+    public function rollsBackFailedSyncAndAllowsRetry(): void
     {
         $this->writeCatalog(['product.title' => ['ko' => '상품', 'en' => 'Product']]);
         $this->catalog()->sync();
@@ -190,7 +190,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     #[Test]
     #[TestWith([true])]
     #[TestWith([false])]
-    public function refreshesCachedTranslationsOnlyAfterTheOutermostCommit(bool $commit): void
+    public function refreshesCacheAfterOutermostCommit(bool $commit): void
     {
         $this->writeCatalog(['product.title' => ['ko' => '상품', 'en' => 'Product']]);
         $this->catalog()->sync();
@@ -225,7 +225,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     #[TestWith([['product.title' => ['ko' => '상품', 'en' => ' ']]])]
     #[TestWith([['product.title' => ['ko' => '상품', 'en' => 12]]])]
     #[TestWith(['not a catalog'])]
-    public function rejectsInvalidCatalogsBeforeWritingTranslationsOrCompletion(mixed $messages): void
+    public function rejectsInvalidCatalogsBeforeWriting(mixed $messages): void
     {
         $this->writeCatalog($messages);
 
@@ -239,7 +239,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function rejectsDuplicateKeysAcrossFilesBeforeInstallingEitherDefinition(): void
+    public function rejectsDuplicateKeysAcrossFiles(): void
     {
         $messages = ['product.title' => ['ko' => '상품', 'en' => 'Product']];
         $this->writeCatalog($messages);
@@ -255,7 +255,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function adoptsKnownSingleLanguageDefaultsOnlyOnceAndRetainsRemovedKeys(): void
+    public function adoptsLegacyDefaultsOnceAndKeepsRemovedKeys(): void
     {
         $this->translator->save('catalog_test::post.write', 'ko', '글 작성');
         $this->writeCatalog(['post.write' => ['ko' => '글쓰기'], 'removed' => ['ko' => '기존']]);
@@ -274,7 +274,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function commandSyncUsesTheWholePluginCatalogWithoutFilenamePrefixes(): void
+    public function syncsPluginCatalogWithoutFilenamePrefixes(): void
     {
         $this->writeCatalog(['post.write' => ['ko' => '작성']]);
         $this->writeCatalog(['post.read' => ['en' => 'Read']], 'other.php');
@@ -300,7 +300,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function acceptsResourcesLangButRejectsPartialDirectories(): void
+    public function acceptsOnlyCompleteLanguageDirectories(): void
     {
         $path = dirname($this->directory).'/resources/lang';
         mkdir($path.'/partial', 0700, true);

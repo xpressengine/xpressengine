@@ -35,7 +35,7 @@ use Xpressengine\Register\Container;
  */
 final class ComponentListTest extends TestCase
 {
-    public function test_plugin_json_lists_real_metadata_in_id_order(): void
+    public function test_plugin_json_orders_metadata_by_id(): void
     {
         /** @var PluginCollection&MockInterface $collection */
         $collection = Mockery::mock(PluginCollection::class);
@@ -87,7 +87,7 @@ final class ComponentListTest extends TestCase
         ], $rows);
     }
 
-    public function test_component_aliases_do_not_duplicate_groups(): void
+    public function test_aliases_preserve_unique_groups(): void
     {
         $register = new Container();
         $reader = new ComponentRegistryReader($register);

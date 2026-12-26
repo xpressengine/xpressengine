@@ -32,7 +32,7 @@ use Xpressengine\Support\LogMasker;
 final class LogMaskerTest extends TestCase
 {
     #[DataProvider('redactionCases')]
-    public function test_masks_sensitive_text_without_discarding_public_output(
+    public function test_masks_secrets_but_keeps_public_text(
         string $input,
         string $expected,
     ): void {

@@ -40,7 +40,7 @@ final class TranslationImportTest extends TestCase
 
     private string $originalBase;
 
-    public function test_directory_import_only_passes_php_sources_and_forwards_force(): void
+    public function test_directory_import_forwards_force_for_php(): void
     {
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
@@ -63,7 +63,7 @@ final class TranslationImportTest extends TestCase
         ]));
     }
 
-    public function test_symlinked_source_outside_plugin_aborts_before_any_import(): void
+    public function test_external_symlink_blocks_entire_import(): void
     {
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
@@ -96,7 +96,7 @@ final class TranslationImportTest extends TestCase
         ]));
     }
 
-    public function test_only_the_named_plugins_own_translation_tree_is_allowed(): void
+    public function test_rejects_other_plugins_translation_paths(): void
     {
         $this->files->makeDirectory($this->root.'/plugins/other/langs', 0700, true);
         $this->files->put($this->root.'/plugins/other/langs/en.php', '<?php return [];');
@@ -114,7 +114,7 @@ final class TranslationImportTest extends TestCase
         }
     }
 
-    public function test_explicit_plugin_source_accepts_only_php_within_langs(): void
+    public function test_requires_php_sources_under_plugin_langs(): void
     {
         $source = 'plugins/fixture/langs/en.php';
         $this->files->put($this->root.'/'.$source, '<?php return [];');
@@ -137,7 +137,7 @@ final class TranslationImportTest extends TestCase
         ]));
     }
 
-    public function test_sync_rejects_force_partial_paths_and_non_plugin_targets(): void
+    public function test_sync_rejects_force_and_invalid_targets(): void
     {
         $this->files->put($this->root.'/plugins/fixture/langs/text.php', '<?php return [];');
         /** @var Translator&MockInterface $translator */

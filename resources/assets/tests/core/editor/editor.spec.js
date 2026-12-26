@@ -81,7 +81,7 @@ describe('Editor', function () {
           expect(editorInstance.getEditor('MyEditor')).to.be.an.instanceof(Promise)
         })
 
-        it('getEditor() onFulfilled 시 EditorDefine instance를 argument로 전달 받음', function (done) {
+        it('getEditor()가 EditorDefine 인스턴스를 전달함', function (done) {
           editorInstance.getEditor('MyEditor').then(isEditorInstance => {
             expect(isEditorInstance).to.be.an.instanceof(EditorDefine)
             done()

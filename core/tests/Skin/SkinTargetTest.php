@@ -44,7 +44,7 @@ final class SkinTargetTest extends TestCase
         $this->assertSame('module/a:notice', $target->storeKey());
     }
 
-    public function test_from_target_keeps_existing_instance_merge_rule()
+    public function test_fills_missing_target_instance()
     {
         $target = SkinTarget::fromTarget(['module/a', null], 'notice');
 

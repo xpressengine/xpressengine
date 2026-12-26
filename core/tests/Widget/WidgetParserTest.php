@@ -141,7 +141,7 @@ final class WidgetParserTest extends TestCase
         $this->assertSame($inputs, $this->widget->setting());
     }
 
-    public function test_parse_xml_replaces_null_with_empty_string(): void
+    public function test_xml_null_becomes_empty_string(): void
     {
         $parser = $this->parser;
 
@@ -153,7 +153,7 @@ final class WidgetParserTest extends TestCase
         $this->assertEquals('', $resultString);
     }
 
-    public function test_rejects_declarations_malformed_xml_and_foreign_roots(): void
+    public function test_rejects_malformed_or_foreign_xml(): void
     {
         foreach ([
             '<!DOCTYPE xe-widget [<!ENTITY text "injected">]><xe-widget id="demo">&text;</xe-widget>',
@@ -191,7 +191,7 @@ final class WidgetParserTest extends TestCase
         $this->assertSame('0', $this->parser->parseXml($code));
     }
 
-    public function test_xml_serializer_round_trips_html_unicode_and_unsafe_names(): void
+    public function test_xml_round_trips_html_unicode_unsafe_names(): void
     {
         $payload = '<p title="한글">Café & tea</p>';
         $code = (new WidgetXmlSerializer())->serialize('xe-widget', [
@@ -212,7 +212,7 @@ final class WidgetParserTest extends TestCase
         ], $this->parser->parseCode($code));
     }
 
-    public function test_replacement_limit_still_allows_large_html_widgets(): void
+    public function test_replacement_limit_allows_large_html_widgets(): void
     {
         $this->widget->shouldReceive('render')->times(100)->andReturn('x');
 
@@ -231,7 +231,7 @@ final class WidgetParserTest extends TestCase
         );
     }
 
-    public function test_parser_renders_both_self_closing_and_paired_widget_tags(): void
+    public function test_renders_self_closing_and_paired_tags(): void
     {
         $this->registry->shouldReceive('get')
             ->twice()

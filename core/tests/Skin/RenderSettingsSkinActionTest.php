@@ -70,7 +70,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         );
     }
 
-    public function test_settings_errors_are_reported_and_shown_to_managers(): void
+    public function test_reports_and_shows_errors_to_managers(): void
     {
         $skinId = 'module/a/skin/failing';
         $skinInstanceId = 'module-a-instance';
@@ -107,7 +107,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         );
     }
 
-    public function test_render_setting_hides_error_from_guest_ratings(): void
+    public function test_hides_settings_errors_from_guests(): void
     {
         $skinId = 'module/a/skin/failing';
         $skinInstanceId = 'module-a-instance';

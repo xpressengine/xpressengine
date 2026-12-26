@@ -20,7 +20,7 @@ final class LogoutRedirectTest extends TestCase
 
     #[TestWith([false], 'guest logout')]
     #[TestWith([true], 'protected destination before guest logout')]
-    public function test_guest_logout_preserves_login_and_protected_destination(bool $visitDashboard): void
+    public function test_guest_logout_keeps_intended_login_redirect(bool $visitDashboard): void
     {
         $name = 'member'.Str::lower(Str::random(10));
 
