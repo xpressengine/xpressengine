@@ -163,14 +163,16 @@ final class RegisterController extends Controller
         $request->session()->forget('url.intended');
 
         if (app('config')->get('xe.user.registrationAutoLogin') === true) {
-            $this->auth->login($user);
-
             switch ($user->status) {
+                case User::STATUS_ACTIVATED:
+                    $this->auth->login($user);
+                    break;
+
                 case User::STATUS_PENDING_ADMIN:
-                    return redirect()->route('auth.pending_admin');
+                    return redirect()->route('auth.pending_admin')->with('pending_admin', true);
 
                 case User::STATUS_PENDING_EMAIL:
-                    return redirect()->route('auth.pending_email');
+                    return redirect()->route('auth.pending_email')->with('pending_email', $user->email);
             }
         }
 

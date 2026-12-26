@@ -67,7 +67,7 @@ final class SafeModeController extends Controller
         /** @var \Illuminate\Contracts\Auth\StatefulGuard $guard */
         $guard = Auth::guard('safe');
 
-        if ($guard->attempt($request->validated() + ['rating' => 'super'])) {
+        if ($guard->attempt(['rating' => 'super', 'status' => \Xpressengine\User\Models\User::STATUS_ACTIVATED] + $request->validated())) {
             return redirect()->route('__safe_mode.dashboard');
         }
 

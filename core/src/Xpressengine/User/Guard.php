@@ -106,7 +106,7 @@ class Guard extends SessionGuard implements GuardInterface
 
     public function check()
     {
-        return ! is_null(parent::user());
+        return ! ($this->user() instanceof Guest);
     }
 
     /**
@@ -114,23 +114,24 @@ class Guard extends SessionGuard implements GuardInterface
      */
     public function user()
     {
-        return parent::user() ?: $this->makeGuest();
+        $user = parent::user();
+        if ($user instanceof User && $user->getStatus() !== User::STATUS_ACTIVATED) {
+            $this->clearUserDataFromStorage();
+            $this->clearAdminAuth();
+            $this->user = null;
+            $this->loggedOut = true;
+
+            return $this->makeGuest();
+        }
+
+        return $user ?: $this->makeGuest();
     }
 
     public function id()
     {
-        if ($this->loggedOut) {
-            return null;
-        }
+        $user = $this->user();
 
-        $recaller = $this->recaller();
-        $id = $this->session->get($this->getName(), $recaller?->id());
-
-        if (is_null($id) && $this->check()) {
-            $id = $this->user()->getAuthIdentifier();
-        }
-
-        return $id;
+        return $user instanceof Guest ? null : $user->getAuthIdentifier();
     }
 
     public function logout()

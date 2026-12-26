@@ -176,21 +176,24 @@ final class PasswordController extends Controller
 
         Event::dispatch(new UserPasswordResettingEvent($credentials));
 
+        $loggedIn = false;
         $passwordResetStatus = $this->passwords->reset(
             $credentials,
-            function ($user, #[SensitiveParameter] $password) {
+            function ($user, #[SensitiveParameter] $password) use (&$loggedIn) {
                 $this->handler->update($user, ['password' => $password]);
                 Event::dispatch(new PasswordReset($user));
 
-                if ($this->config->get('xe.user.registrationAutoLogin')) {
+                if ($this->config->get('xe.user.registrationAutoLogin')
+                    && $user->fresh()?->getStatus() === \Xpressengine\User\Models\User::STATUS_ACTIVATED) {
                     $this->auth->login($user);
+                    $loggedIn = true;
                 }
             },
         );
 
         switch ($passwordResetStatus) {
             case PasswordBroker::PASSWORD_RESET:
-                if ($this->config->get('xe.user.registrationAutoLogin')) {
+                if ($loggedIn) {
                     return redirect('/')->with('status', PasswordBroker::PASSWORD_RESET);
                 } else {
                     return redirect(route('login'))->with('status', PasswordBroker::PASSWORD_RESET);

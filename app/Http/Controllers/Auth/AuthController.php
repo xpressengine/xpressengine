@@ -83,8 +83,6 @@ final class AuthController extends Controller
                     'getConfirm',
                     'getAdminAuth',
                     'postAdminAuth',
-                    'pendingAdmin',
-                    'pendingEmail',
                 ],
             ],
         );
@@ -237,14 +235,23 @@ final class AuthController extends Controller
         /** @var Guard $guard */
         $guard = $this->auth->guard();
 
-        if ($guard->attempt($credentials, $request->rememberLogin())) {
-            $user = $guard->user();
+        $pending = null;
+        $active = static function (User $user) use (&$pending): bool {
+            if ($user->getStatus() === User::STATUS_ACTIVATED) {
+                return true;
+            }
+            $pending = $user;
 
-            return match ($user->getStatus()) {
-                User::STATUS_PENDING_ADMIN => redirect()->route('auth.pending_admin'),
-                User::STATUS_PENDING_EMAIL => redirect()->route('auth.pending_email'),
-                default => redirect()->intended($this->redirectPath()),
-            };
+            return false;
+        };
+        if ($guard->attemptWhen($credentials, $active, $request->rememberLogin())) {
+            return redirect()->intended($this->redirectPath());
+        }
+        if ($pending?->getStatus() === User::STATUS_PENDING_EMAIL) {
+            return redirect()->route('auth.pending_email')->with('pending_email', $pending->email);
+        }
+        if ($pending?->getStatus() === User::STATUS_PENDING_ADMIN) {
+            return redirect()->route('auth.pending_admin')->with('pending_admin', true);
         }
 
         return redirect()->back()
@@ -266,17 +273,9 @@ final class AuthController extends Controller
      */
     public function pendingAdmin(Request $request)
     {
-        /** @var Guard $guard */
-        $guard = $this->auth->guard();
-        $user = $guard->user();
-
-        if ($user->getStatus() === User::STATUS_ACTIVATED) {
+        if (! $request->session()->pull('pending_admin')) {
             return redirect('/');
         }
-
-        $this->auth->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
 
         return XePresenter::make('pending_admin');
     }
@@ -292,20 +291,13 @@ final class AuthController extends Controller
      */
     public function pendingEmail(Request $request)
     {
-        /** @var Guard $guard */
-        $guard = $this->auth->guard();
-        $user = $guard->user();
-
-        if ($user->getStatus() === User::STATUS_ACTIVATED) {
+        $email = $request->session()->pull('pending_email');
+        if (! $email) {
             return redirect('/');
         }
 
-        $this->auth->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
         return XePresenter::make('pending_email', [
-            'user' => $user,
+            'user' => (object) ['email' => $email],
         ]);
     }
 
