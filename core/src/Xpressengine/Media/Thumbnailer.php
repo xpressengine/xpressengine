@@ -13,6 +13,11 @@
 
 namespace Xpressengine\Media;
 
+use Intervention\Image\Colors\Rgb\Color;
+use Intervention\Image\Decoders\Base64ImageDecoder;
+use Intervention\Image\Decoders\BinaryImageDecoder;
+use Intervention\Image\Decoders\DataUriImageDecoder;
+use Intervention\Image\Decoders\FilePathImageDecoder;
 use Intervention\Image\ImageManager;
 use Xpressengine\Media\Commands\CommandInterface;
 use Xpressengine\Media\Coordinators\Dimension;
@@ -120,7 +125,13 @@ class Thumbnailer
             throw new PropertyNotSetException;
         }
 
-        $image = static::$manager->read($this->image);
+        // Intervention 3.x의 객체 디코더는 문자열에 is_a()를 호출해 PHP 8.6에서 경고가 발생한다.
+        $image = static::$manager->read($this->image, [
+            FilePathImageDecoder::class,
+            BinaryImageDecoder::class,
+            DataUriImageDecoder::class,
+            Base64ImageDecoder::class,
+        ]);
         $width = $image->width();
         $height = $image->height();
 
@@ -128,6 +139,11 @@ class Thumbnailer
             $command->setOriginDimension(new Dimension($width, $height));
             $method = $command->getMethod();
             $args = $command->getExecArgs();
+
+            // Pass the default white background as a color, not a string for auto-detection.
+            if ($method === 'crop' && ! array_key_exists(4, $args) && ! array_key_exists('background', $args)) {
+                $args['background'] = new Color(255, 255, 255);
+            }
 
             // Keep XE command names and argument positions independent of Intervention's API.
             $image = match ($method) {

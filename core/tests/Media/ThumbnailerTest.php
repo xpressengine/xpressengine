@@ -54,6 +54,29 @@ final class ThumbnailerTest extends TestCase
         }
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_crop_accepts_image_paths_and_encoded_strings(): void
+    {
+        Thumbnailer::setManager(ImageManager::gd());
+
+        $path = __DIR__.'/sample.png';
+        $encoded = base64_encode(file_get_contents($path));
+
+        foreach ([$path, $encoded, 'data:image/png;base64,'.$encoded] as $source) {
+            $crop = new CropCommand;
+            $crop->setDimension(new Dimension(24, 16));
+
+            $output = (new Thumbnailer)
+                ->setOrigin($source)
+                ->addCommand($crop)
+                ->generate();
+
+            [$width, $height, $type] = getimagesizefromstring($output);
+            self::assertSame([24, 16, IMAGETYPE_PNG], [$width, $height, $type]);
+        }
+    }
+
     // Isolate the static image manager without copying the entire suite's static state.
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
