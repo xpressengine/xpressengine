@@ -44,6 +44,12 @@ jobs:
         run: >-
           composer install --no-plugins --no-scripts --prefer-dist
           --no-interaction --no-progress
+      - name: Check runtime configuration and route contracts
+        if: matrix.php == '8.3'
+        run: composer --no-plugins analyse:runtime -- --no-progress
+      - name: Check existing application and core contracts
+        if: matrix.php == '8.3'
+        run: composer --no-plugins analyse -- --no-progress
       - name: Check formatting
         run: >-
           composer --no-plugins format:check --
