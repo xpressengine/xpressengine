@@ -557,6 +557,7 @@ final class EditorController extends Controller
     private function resolveReadableEditorFile(string $fileId, string $instanceId, string $ability): File
     {
         $permission = new PermissionInstance($this->editorHandler->getPermKey($instanceId));
+
         if (Gate::denies('download', $permission)) {
             throw new AccessDeniedHttpException;
         }

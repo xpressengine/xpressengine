@@ -47,9 +47,11 @@ final class StorageController extends Controller
             && ($file->origin_id === null || $file->origin->isPublicPath($this->filesystems));
 
         $inlineMime = self::inlineMime((string) $file->mime);
+
         if (! $public) {
             $editorImage = str_starts_with($file->getPathname(), 'editor/')
                 && str_starts_with($inlineMime ?? '', 'image/');
+
             if (! $editorImage) {
                 $inlineMime = null;
             }

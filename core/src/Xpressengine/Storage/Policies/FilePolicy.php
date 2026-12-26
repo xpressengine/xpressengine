@@ -22,16 +22,19 @@ final readonly class FilePolicy
     public function view(?UserInterface $user, File $file, ?string $instanceId = null): Response
     {
         $site = XeSite::getCurrentSiteKey();
+
         if (! $file->belongsToSite($site)) {
             return Response::denyAsNotFound();
         }
 
         $original = $file->origin_id === null ? $file : $file->origin;
+
         if ($original === null || $original->origin_id !== null || ! $original->belongsToSite($site)) {
             return Response::denyAsNotFound();
         }
 
         $access = $this->attachments?->allows($original, $user, $instanceId);
+
         if ($access !== null) {
             return $access ? Response::allow() : Response::denyAsNotFound();
         }

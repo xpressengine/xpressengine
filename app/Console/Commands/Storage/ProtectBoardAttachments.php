@@ -32,6 +32,7 @@ final class ProtectBoardAttachments extends Command
             ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('fileables')
                 ->whereColumn('fileables.fileable_id', 'posts.id'))
             ->count();
+
         if ($unlinked > 0) {
             $this->warn("첨부 관계가 없는 정적 URL 포함 게시물: {$unlinked}건 (자동 이전 제외)");
         }
@@ -45,6 +46,7 @@ final class ProtectBoardAttachments extends Command
             ->where(fn ($query) => $query->whereIn('id', $roots)->orWhereIn('origin_id', $roots));
 
         $count = $blocked = 0;
+
         foreach ($files->lazyById() as $file) {
             if (! $file->isPublicPath($config)) {
                 continue;
@@ -57,8 +59,7 @@ final class ProtectBoardAttachments extends Command
                 ->leftJoin('documents as posts', 'posts.id', '=', 'links.fileable_id')
                 ->where('links.file_id', $root)
                 ->get(['posts.id', 'posts.site_key', 'posts.type']);
-            $exclusive = $links->isNotEmpty() && $links->every(static fn ($post) =>
-                $post->site_key === $site && $post->type === BoardAttachmentAccess::DOCUMENT_TYPE);
+            $exclusive = $links->isNotEmpty() && $links->every(static fn ($post) => $post->site_key === $site && $post->type === BoardAttachmentAccess::DOCUMENT_TYPE);
 
             if (! $exclusive || ! preg_match('/\\A[a-zA-Z0-9_-]+\\z/', (string) $file->getKey())
                 || basename($file->filename) !== $file->filename || str_contains($file->filename, '\\')
@@ -70,10 +71,12 @@ final class ProtectBoardAttachments extends Command
                     ->where('filename', $file->filename)->whereKeyNot($file->getKey())->exists()) {
                 $this->warn('수동 점검 필요: '.$file->getKey());
                 ++$blocked;
+
                 continue;
             }
 
             ++$count;
+
             if ($apply) {
                 $this->move($file, $target, $links->pluck('id')->all(), $urls);
             }
@@ -84,7 +87,9 @@ final class ProtectBoardAttachments extends Command
         return $blocked === 0 ? self::SUCCESS : self::FAILURE;
     }
 
-    /** @param list<string> $postIds */
+    /**
+     * @param list<string> $postIds
+     */
     private function move(File $file, string $target, array $postIds, UrlMaker $urls): void
     {
         $source = Storage::disk($file->disk)->path($file->getPathname());
@@ -92,25 +97,30 @@ final class ProtectBoardAttachments extends Command
         $old = $urls->url($file);
         $path = parse_url($old, PHP_URL_PATH);
         $new = $urls->route($file);
+
         if (! is_string($path) || $path === '' || $old === $new) {
             throw new RuntimeException('기존 파일 URL을 확인할 수 없습니다.');
         }
 
         Storage::disk('private')->makeDirectory(dirname($target));
         $moved = false;
+
         try {
             DB::transaction(function () use ($file, $target, $postIds, $source, $destination, $old, $path, $new, &$moved): void {
                 $updated = DB::table('files')->where('id', $file->getKey())->where('site_key', $file->site_key)
                     ->where('disk', $file->disk)->where('path', $file->path)->where('filename', $file->filename)
                     ->update(['disk' => 'private', 'path' => dirname($target)]);
+
                 if ($updated !== 1 || file_exists($destination)) {
                     throw new RuntimeException('파일 상태가 변경되었습니다. 다시 점검하세요.');
                 }
 
                 $posts = DB::table('documents')->whereIn('id', $postIds)->where('site_key', $file->site_key)
                     ->lockForUpdate()->get(['id', 'content']);
+
                 foreach ($posts as $post) {
                     $content = str_replace([$old, $path], [$new, parse_url($new, PHP_URL_PATH)], $post->content);
+
                     if ($content !== $post->content) {
                         DB::table('documents')->where('id', $post->id)->update(['content' => $content]);
                     }
@@ -119,6 +129,7 @@ final class ProtectBoardAttachments extends Command
                     ->whereIn('board_thumbnail_path', [$old, $path])->update(['board_thumbnail_path' => $new]);
 
                 $moved = rename($source, $destination);
+
                 if (! $moved) {
                     throw new RuntimeException('첨부파일 이전 실패');
                 }
@@ -127,6 +138,7 @@ final class ProtectBoardAttachments extends Command
             if ($moved) {
                 rename($destination, $source);
             }
+
             throw $error;
         }
     }

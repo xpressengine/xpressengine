@@ -58,6 +58,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->make('events')->listen('booted.plugins', function (): void {
             if ($this->app->bound('xe.board.config')) {
                 $this->app->bind(AttachmentAccess::class, BoardAttachmentAccess::class);
+
                 if ($this->app->runningInConsole()) {
                     $this->commands([ProtectBoardAttachments::class]);
                 }

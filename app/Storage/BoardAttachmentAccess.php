@@ -52,6 +52,7 @@ final readonly class BoardAttachmentAccess implements AttachmentAccess
 
         // 공유된 파일은 모든 연결 글의 제한을 지켜야 한다. 요청한 인스턴스도 실제 연결되어야 한다.
         $matched = $instanceId === null;
+
         foreach ($posts as $post) {
             if ($post->site_key !== $original->site_key || $post->deleted_at !== null) {
                 return false;
@@ -64,17 +65,20 @@ final readonly class BoardAttachmentAccess implements AttachmentAccess
 
             $boardId = $post->instance_id;
             $config = $this->config->get($boardId);
+
             if ($config?->get('boardId') !== $boardId) {
                 return false;
             }
 
             $matched = $matched || $instanceId === $boardId;
+
             if ($gate->denies('download', new Instance($editor->getPermKey($boardId)))) {
                 return false;
             }
 
             $board = new Instance($permissions->name($boardId));
             $manager = $gate->allows(BoardPermissionHandler::ACTION_MANAGE, $board);
+
             if (! $manager && $gate->denies(BoardPermissionHandler::ACTION_READ, $board)) {
                 return false;
             }

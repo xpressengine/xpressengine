@@ -114,7 +114,9 @@ class File extends DynamicModel
         static::$urls = $urlMaker;
     }
 
-    /** @return BelongsTo<File, $this> */
+    /**
+     * @return BelongsTo<File, $this>
+     */
     public function origin(): BelongsTo
     {
         return $this->belongsTo(self::class, 'origin_id');

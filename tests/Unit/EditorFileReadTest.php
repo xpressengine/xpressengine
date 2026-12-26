@@ -6,9 +6,9 @@ namespace Tests\Unit;
 
 use App\Http\Controllers\EditorController;
 use App\Http\Requests\Editor\EditorFileRequest;
-use Illuminate\Config\Repository;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Gate;
+use Illuminate\Config\Repository;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Foundation\Application;
@@ -57,76 +57,6 @@ final class EditorFileReadTest extends TestCase
 
     private EditorController $controller;
 
-    private function prepareReader(?string $reader, bool $editorAllowed = true): void
-    {
-        $app = new Application;
-        Facade::setFacadeApplication($app);
-        $app->instance(SiteHandler::class, Mockery::mock(['getCurrentSiteKey' => 'site']));
-        $app->instance(ResponseFactory::class, new \Illuminate\Routing\ResponseFactory(
-            $this->createStub(\Illuminate\Contracts\View\Factory::class),
-            $this->createStub(Redirector::class),
-        ));
-
-        /** @var EditorHandler&MockInterface $editor */
-        $editor = Mockery::mock(EditorHandler::class);
-        $editor->shouldReceive('getPermKey')->with('forum')->andReturn('editor.forum');
-        $user = $reader === null ? null : Mockery::mock(UserInterface::class, [
-            'getId' => $reader,
-            'getRating' => $reader === 'super' ? Rating::SUPER : Rating::USER,
-            'isAdmin' => $reader === 'super',
-        ]);
-        $gate = new Gate($app, fn () => $user);
-        $gate->before(static function (?UserInterface $user, string $ability, array $arguments) use ($editorAllowed): ?bool {
-            if ($arguments[0] instanceof Instance) {
-                return $editorAllowed && $ability === 'download' && $arguments[0]->getName() === 'editor.forum';
-            }
-
-            return null;
-        });
-        $app->instance(GateContract::class, $gate);
-        (new StoragePolicyServiceProvider($app))->boot($gate);
-        $config = new FilesystemConfigStore(new Repository([
-            'filesystems' => ['disks' => ['public' => ['visibility' => 'public']]],
-        ]));
-        $app->instance(FilesystemConfigStore::class, $config);
-        $this->storage = Mockery::mock(Storage::class);
-        $this->media = Mockery::mock(MediaManager::class);
-        $this->controller = new EditorController(
-            $this->storage,
-            $editor,
-            $this->media,
-        );
-    }
-
-    private function request(bool $routeId): EditorFileRequest
-    {
-        $request = new EditorFileRequest(new Request);
-        $route = new Route('GET', 'file/{id?}', fn () => null);
-        $route->bind(Request::create($routeId ? '/file/selected' : '/file'));
-        $request->setRouteResolver(fn () => $route);
-        $request->query->set('fileId', $routeId ? 'ignored' : 'selected');
-        $request->setValidator(new Validator(
-            new Translator(new ArrayLoader, 'en'),
-            $request->validationData(),
-            $request->rules(),
-        ));
-
-        return $request;
-    }
-
-    private function image(string $disk = 'private', string $site = 'site', ?string $origin = null): Image
-    {
-        return (new Image)->setRawAttributes([
-            'disk' => $disk,
-            'site_key' => $site,
-            'user_id' => 'owner',
-            'origin_id' => $origin,
-            'mime' => 'image/png',
-            'path' => 'editor',
-            'filename' => 'photo.png',
-        ]);
-    }
-
     public function test_post_access_overrides_disk_visibility_for_original_and_thumbnail(): void
     {
         $this->prepareReader('other');
@@ -154,10 +84,10 @@ final class EditorFileReadTest extends TestCase
     public static function attachmentRequests(): iterable
     {
         foreach (['source', 'download'] as $endpoint) {
-            yield "$endpoint private attachment" => [$endpoint, '/selected?fileId=ignored', 'other', 'private', 404];
-            yield "$endpoint public derivative of private attachment" => [$endpoint, '?fileId=selected', 'other', 'public', 404];
-            yield "$endpoint owner" => [$endpoint, '/selected', 'owner', 'private', 200];
-            yield "$endpoint public attachment" => [$endpoint, '?fileId=selected', null, 'public', 200];
+            yield "{$endpoint} private attachment" => [$endpoint, '/selected?fileId=ignored', 'other', 'private', 404];
+            yield "{$endpoint} public derivative of private attachment" => [$endpoint, '?fileId=selected', 'other', 'public', 404];
+            yield "{$endpoint} owner" => [$endpoint, '/selected', 'owner', 'private', 200];
+            yield "{$endpoint} public attachment" => [$endpoint, '?fileId=selected', null, 'public', 200];
         }
     }
 
@@ -210,8 +140,10 @@ final class EditorFileReadTest extends TestCase
         }
 
         self::assertSame($status, $response->getStatusCode());
+
         if ($status === 200) {
             self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+
             if ($endpoint === 'source') {
                 self::assertSame('image bytes', $response->getContent());
             }
@@ -223,12 +155,12 @@ final class EditorFileReadTest extends TestCase
     public static function deniedReads(): iterable
     {
         foreach (['fileSource', 'fileDownload'] as $action) {
-            yield "$action unrelated editor permission" => [$action, 'other', true];
-            yield "$action private guest" => [$action, null, false];
-            yield "$action cross-site public" => [$action, 'super', false, 'public', 'other'];
-            yield "$action cross-site owner" => [$action, 'owner', true, 'private', 'other'];
-            yield "$action editor denied" => [$action, 'owner', true, 'private', 'site', false];
-            yield "$action public derivative of private file" => [$action, 'other', false, 'public', 'site', true, 'original'];
+            yield "{$action} unrelated editor permission" => [$action, 'other', true];
+            yield "{$action} private guest" => [$action, null, false];
+            yield "{$action} cross-site public" => [$action, 'super', false, 'public', 'other'];
+            yield "{$action} cross-site owner" => [$action, 'owner', true, 'private', 'other'];
+            yield "{$action} editor denied" => [$action, 'owner', true, 'private', 'site', false];
+            yield "{$action} public derivative of private file" => [$action, 'other', false, 'public', 'site', true, 'original'];
         }
     }
 
@@ -244,6 +176,7 @@ final class EditorFileReadTest extends TestCase
     ): void {
         $this->prepareReader($reader, $editorAllowed);
         $file = $this->image($disk, $site, $origin);
+
         if ($origin !== null) {
             $file->setRelation('origin', $this->image());
         }
@@ -324,6 +257,7 @@ final class EditorFileReadTest extends TestCase
         $images->shouldReceive('getThumbnail')->with($file, EditorHandler::THUMBNAIL_TYPE, 'L')
             ->andReturn($thumbnailSite === null ? $file : $this->image($disk, $thumbnailSite, 'selected'));
         $this->media->shouldReceive('images')->andReturn($images);
+
         if ($thumbnailSite === 'other') {
             File::setContentReader(static fn () => self::fail('Cross-site thumbnail was read'));
             $this->expectException(NotFoundHttpException::class);
@@ -336,5 +270,75 @@ final class EditorFileReadTest extends TestCase
         self::assertSame($thumbnailSite === null ? 'original' : 'thumbnail', $response->getContent());
         self::assertSame('image/png', $response->headers->get('Content-Type'));
         self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+    }
+
+    private function prepareReader(?string $reader, bool $editorAllowed = true): void
+    {
+        $app = new Application;
+        Facade::setFacadeApplication($app);
+        $app->instance(SiteHandler::class, Mockery::mock(['getCurrentSiteKey' => 'site']));
+        $app->instance(ResponseFactory::class, new \Illuminate\Routing\ResponseFactory(
+            $this->createStub(\Illuminate\Contracts\View\Factory::class),
+            $this->createStub(Redirector::class),
+        ));
+
+        /** @var EditorHandler&MockInterface $editor */
+        $editor = Mockery::mock(EditorHandler::class);
+        $editor->shouldReceive('getPermKey')->with('forum')->andReturn('editor.forum');
+        $user = $reader === null ? null : Mockery::mock(UserInterface::class, [
+            'getId' => $reader,
+            'getRating' => $reader === 'super' ? Rating::SUPER : Rating::USER,
+            'isAdmin' => $reader === 'super',
+        ]);
+        $gate = new Gate($app, fn () => $user);
+        $gate->before(static function (?UserInterface $user, string $ability, array $arguments) use ($editorAllowed): ?bool {
+            if ($arguments[0] instanceof Instance) {
+                return $editorAllowed && $ability === 'download' && $arguments[0]->getName() === 'editor.forum';
+            }
+
+            return null;
+        });
+        $app->instance(GateContract::class, $gate);
+        (new StoragePolicyServiceProvider($app))->boot($gate);
+        $config = new FilesystemConfigStore(new Repository([
+            'filesystems' => ['disks' => ['public' => ['visibility' => 'public']]],
+        ]));
+        $app->instance(FilesystemConfigStore::class, $config);
+        $this->storage = Mockery::mock(Storage::class);
+        $this->media = Mockery::mock(MediaManager::class);
+        $this->controller = new EditorController(
+            $this->storage,
+            $editor,
+            $this->media,
+        );
+    }
+
+    private function request(bool $routeId): EditorFileRequest
+    {
+        $request = new EditorFileRequest(new Request);
+        $route = new Route('GET', 'file/{id?}', fn () => null);
+        $route->bind(Request::create($routeId ? '/file/selected' : '/file'));
+        $request->setRouteResolver(fn () => $route);
+        $request->query->set('fileId', $routeId ? 'ignored' : 'selected');
+        $request->setValidator(new Validator(
+            new Translator(new ArrayLoader, 'en'),
+            $request->validationData(),
+            $request->rules(),
+        ));
+
+        return $request;
+    }
+
+    private function image(string $disk = 'private', string $site = 'site', ?string $origin = null): Image
+    {
+        return (new Image)->setRawAttributes([
+            'disk' => $disk,
+            'site_key' => $site,
+            'user_id' => 'owner',
+            'origin_id' => $origin,
+            'mime' => 'image/png',
+            'path' => 'editor',
+            'filename' => 'photo.png',
+        ]);
     }
 }
