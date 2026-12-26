@@ -44,10 +44,14 @@ final class ReleaseProviderTest extends TestCase
     {
         $provider = $this->provider("3.1.10.zip\r\n3.1.2.zip\n3.1.3.zip\n3.1.4.zip\n3.1.4.zip\n");
 
-        $this->assertSame([
-            '3.1.4',
-            '3.1.10',
-        ], $provider->getUpdatableVersions());
+        $this->assertSame(
+            [
+                '3.1.4',
+                '3.1.10',
+            ],
+            $provider->getUpdatableVersions(),
+        );
+
         $this->assertSame('3.1.10', $provider->getLatestCoreVersion());
     }
 
@@ -55,11 +59,15 @@ final class ReleaseProviderTest extends TestCase
     {
         $provider = $this->provider("3.1.2.zip\r3.0.10.zip\r3.0.9.zip\r3.1.2.zip\r");
 
-        $this->assertSame([
-            '3.0.9',
-            '3.0.10',
-            '3.1.2',
-        ], $provider->coreVersions());
+        $this->assertSame(
+            [
+                '3.0.9',
+                '3.0.10',
+                '3.1.2',
+            ],
+            $provider->coreVersions(),
+        );
+
         $this->assertSame('3.1.2', $provider->getLatestCoreVersion());
         $this->assertSame([], $provider->getUpdatableVersions());
     }
@@ -68,11 +76,15 @@ final class ReleaseProviderTest extends TestCase
     {
         $provider = $this->provider("3.2.0.zip\n3.2.0-RC1.zip\n3.1.3-RC2.zip\n3.2.0-beta2.zip\n");
 
-        $this->assertSame([
-            '3.2.0-beta2',
-            '3.2.0-RC1',
-            '3.2.0',
-        ], $provider->getUpdatableVersions());
+        $this->assertSame(
+            [
+                '3.2.0-beta2',
+                '3.2.0-RC1',
+                '3.2.0',
+            ],
+            $provider->getUpdatableVersions(),
+        );
+
         $this->assertSame('3.2.0', $provider->getLatestCoreVersion());
     }
 
@@ -131,11 +143,15 @@ final class ReleaseProviderTest extends TestCase
             $path = $this->provider('data')->download('3.1.4', $directory);
 
             self::assertSame('data', file_get_contents($path));
-            self::assertSame([
-                '.',
-                '..',
-                'changed.3.1.4.zip',
-            ], scandir($directory));
+
+            self::assertSame(
+                [
+                    '.',
+                    '..',
+                    'changed.3.1.4.zip',
+                ],
+                scandir($directory),
+            );
         } finally {
             (new Filesystem())->deleteDirectory($directory);
         }
@@ -159,11 +175,15 @@ final class ReleaseProviderTest extends TestCase
             self::assertStringContainsString('size limit', $exception->getMessage());
 
             self::assertSame('old', file_get_contents($previous));
-            self::assertSame([
-                '.',
-                '..',
-                'changed.3.1.4.zip',
-            ], scandir($directory));
+
+            self::assertSame(
+                [
+                    '.',
+                    '..',
+                    'changed.3.1.4.zip',
+                ],
+                scandir($directory),
+            );
         } finally {
             (new Filesystem())->deleteDirectory($directory);
         }

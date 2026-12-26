@@ -38,41 +38,48 @@ final class ProxyTraceFilterTest extends TestCase
     public function test_filter_keeps_application_frames(): void
     {
         $exception = new RuntimeException('failed');
-        $this->replaceTrace($exception, [
+
+        $this->replaceTrace(
+            $exception,
             [
-                'file' => '/example/storage/app/interception/Proxy_Xpressengine_Storage_Storage.php',
-                'line' => 99,
-                'function' => '_proxyTargetCall',
-                'class' => 'Proxy_Xpressengine_Storage_Storage',
-                'type' => '->',
+                [
+                    'file' => '/example/storage/app/interception/Proxy_Xpressengine_Storage_Storage.php',
+                    'line' => 99,
+                    'function' => '_proxyTargetCall',
+                    'class' => 'Proxy_Xpressengine_Storage_Storage',
+                    'type' => '->',
+                ],
+                [
+                    'file' => '/example/core/src/Xpressengine/Interception/AdvisorChainExecutor.php',
+                    'line' => 69,
+                    'function' => '__invoke',
+                    'class' => 'Xpressengine\\Interception\\AdvisorChainExecutor',
+                    'type' => '->',
+                ],
+                [
+                    'file' => '/example/core/src/Xpressengine/Storage/Storage.php',
+                    'line' => 123,
+                    'function' => 'upload',
+                    'class' => 'Xpressengine\\Storage\\Storage',
+                    'type' => '->',
+                ],
             ],
-            [
-                'file' => '/example/core/src/Xpressengine/Interception/AdvisorChainExecutor.php',
-                'line' => 69,
-                'function' => '__invoke',
-                'class' => 'Xpressengine\\Interception\\AdvisorChainExecutor',
-                'type' => '->',
-            ],
-            [
-                'file' => '/example/core/src/Xpressengine/Storage/Storage.php',
-                'line' => 123,
-                'function' => 'upload',
-                'class' => 'Xpressengine\\Storage\\Storage',
-                'type' => '->',
-            ],
-        ]);
+        );
 
         (new ProxyTraceFilter())->filter($exception);
 
-        self::assertSame([
+        self::assertSame(
             [
-                'file' => '/example/core/src/Xpressengine/Storage/Storage.php',
-                'line' => 123,
-                'function' => 'upload',
-                'class' => 'Xpressengine\\Storage\\Storage',
-                'type' => '->',
+                [
+                    'file' => '/example/core/src/Xpressengine/Storage/Storage.php',
+                    'line' => 123,
+                    'function' => 'upload',
+                    'class' => 'Xpressengine\\Storage\\Storage',
+                    'type' => '->',
+                ],
             ],
-        ], $exception->getTrace());
+            $exception->getTrace(),
+        );
     }
 
     public function test_keeps_cause_without_internal_frames(): void
@@ -88,14 +95,17 @@ final class ProxyTraceFilterTest extends TestCase
             'type' => '->',
         ];
 
-        $this->replaceTrace($cause, [
+        $this->replaceTrace(
+            $cause,
             [
-                'file' => '/example/storage/app/interception/Proxy_Upload.php',
-                'line' => 9,
-                'function' => '_proxyTargetCall',
+                [
+                    'file' => '/example/storage/app/interception/Proxy_Upload.php',
+                    'line' => 9,
+                    'function' => '_proxyTargetCall',
+                ],
+                $publicFrame,
             ],
-            $publicFrame,
-        ]);
+        );
 
         (new ProxyTraceFilter())->filter($exception);
 
@@ -107,7 +117,11 @@ final class ProxyTraceFilterTest extends TestCase
 
     private function replaceTrace(Throwable $exception, array $trace): void
     {
-        $traceProperty = new ReflectionProperty($exception instanceof Error ? Error::class : Exception::class, 'trace');
+        $traceProperty = new ReflectionProperty(
+            $exception instanceof Error ? Error::class : Exception::class,
+            'trace',
+        );
+
         $traceProperty->setValue($exception, $trace);
     }
 }

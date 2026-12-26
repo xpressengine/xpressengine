@@ -59,7 +59,10 @@ final class HtmlTest extends TestCase
     public function test_append_to(): void
     {
         $content = '<p>pp</p>';
-        $this->html->content($content)->appendTo('head')->load();
+        $this->html
+            ->content($content)
+            ->appendTo('head')
+            ->load();
 
         $output = Html::output('body.append');
 
@@ -73,7 +76,10 @@ final class HtmlTest extends TestCase
     public function test_prepend_to(): void
     {
         $content = '<p>pp</p>';
-        $this->html->content($content)->prependTo('head')->load();
+        $this->html
+            ->content($content)
+            ->prependTo('head')
+            ->load();
 
         $output = Html::output('body.prepend');
 

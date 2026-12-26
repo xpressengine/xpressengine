@@ -72,7 +72,9 @@ final class PluginManageControllerTest extends TestCase
         $error = new RuntimeException('Failed to write /private/xe-plugin-test/plugin.php');
         /** @var ExceptionHandler&MockInterface $exceptions */
         $exceptions = Mockery::mock(ExceptionHandler::class);
-        $exceptions->shouldReceive('report')->once()->with($error);
+        $exceptions->shouldReceive('report')
+            ->once()
+            ->with($error);
         $app->instance(ExceptionHandler::class, $exceptions);
 
         /** @var PluginHandler&MockInterface $plugins */
@@ -80,6 +82,7 @@ final class PluginManageControllerTest extends TestCase
         $plugins->shouldReceive('uploadPlugin')
             ->once()
             ->andThrow($error);
+
         $request = UploadPluginRequest::create('/settings/plugins/upload', 'POST');
         $request->files->set('plugin', UploadedFile::fake()->create('plugin.zip'));
         $factory = new Factory(new \Illuminate\Translation\Translator(new ArrayLoader(), 'en'));

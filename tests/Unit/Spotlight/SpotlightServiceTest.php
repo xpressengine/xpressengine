@@ -65,18 +65,26 @@ final class SpotlightServiceTest extends TestCase
 
         $container = new SpotlightContainer();
         $container->addImporter('array', new ArrayImporter());
-        $container->add([
-            'id' => 'settings.general',
-            'title' => 'General Settings',
-            'description' => 'Core configuration',
-            'link' => '/settings/general',
-        ], 'array');
-        $container->add([
-            'id' => 'dashboard.analytics',
-            'title' => 'Analytics',
-            'description' => 'Traffic Dashboard',
-            'link' => '/analytics',
-        ], 'array');
+
+        $container->add(
+            [
+                'id' => 'settings.general',
+                'title' => 'General Settings',
+                'description' => 'Core configuration',
+                'link' => '/settings/general',
+            ],
+            'array',
+        );
+
+        $container->add(
+            [
+                'id' => 'dashboard.analytics',
+                'title' => 'Analytics',
+                'description' => 'Traffic Dashboard',
+                'link' => '/analytics',
+            ],
+            'array',
+        );
 
         $this->spotlightService = new SpotlightService($container);
     }

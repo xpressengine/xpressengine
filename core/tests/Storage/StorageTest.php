@@ -104,21 +104,24 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             }), 'local', [])
             ->andReturn(true);
 
-        $repo->shouldReceive('create')->once()->with(m::on(function ($args) {
-            $arr = [
-                'user_id' => null,
-                'clientname' => 'foo.jpg',
-                'mime' => 'image/png',
-                'size' => 123_456,
-            ];
+        $repo->shouldReceive('create')
+            ->once()
+            ->with(m::on(function ($args) {
+                $arr = [
+                    'user_id' => null,
+                    'clientname' => 'foo.jpg',
+                    'mime' => 'image/png',
+                    'size' => 123_456,
+                ];
 
-            $args = array_intersect_key($args, $arr);
+                $args = array_intersect_key($args, $arr);
 
-            return $args['user_id'] === null
-                && $args['clientname'] === 'foo.jpg'
-                && $args['mime'] === 'image/png'
-                && $args['size'] === 123_456;
-        }), 'made-key')->andReturn($mockFile);
+                return $args['user_id'] === null
+                    && $args['clientname'] === 'foo.jpg'
+                    && $args['mime'] === 'image/png'
+                    && $args['size'] === 123_456;
+            }), 'made-key')
+            ->andReturn($mockFile);
 
         $file = $instance->upload(
             uploaded: $uploaded,
@@ -187,17 +190,20 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             }), 'local', [])
             ->andReturn(true);
 
-        $repo->shouldReceive('create')->once()->with(m::on(function ($args) {
-            $arr = [
-                'filename' => null,
-                'clientname' => null,
-            ];
+        $repo->shouldReceive('create')
+            ->once()
+            ->with(m::on(function ($args) {
+                $arr = [
+                    'filename' => null,
+                    'clientname' => null,
+                ];
 
-            $args = array_intersect_key($args, $arr);
+                $args = array_intersect_key($args, $arr);
 
-            return str_ends_with($args['filename'], '.png')
-                && $args['clientname'] === 'upload.png';
-        }), 'made-key')->andReturn($mockFile);
+                return str_ends_with($args['filename'], '.png')
+                    && $args['clientname'] === 'upload.png';
+            }), 'made-key')
+            ->andReturn($mockFile);
 
         $file = $instance->upload($uploaded, 'attached', null, null, $mockGuest);
 
@@ -247,7 +253,10 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Storage\Exceptions\InvalidFileException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Storage\Exceptions\InvalidFileException',
+                $e,
+            );
         }
     }
 
@@ -319,7 +328,10 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Storage\Exceptions\WritingFailException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Storage\Exceptions\WritingFailException',
+                $e,
+            );
         }
     }
 
@@ -351,21 +363,27 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')->once()->with('file_get_content', m::on(function () {
-            return true;
-        }), 'local', [])->andReturn(true);
+        $handler->shouldReceive('store')
+            ->once()
+            ->with('file_get_content', m::on(function () {
+                return true;
+            }), 'local', [])
+            ->andReturn(true);
 
-        $repo->shouldReceive('create')->once()->with(m::on(function ($args) {
-            $arr = [
-                'user_id' => null,
-                'size' => strlen('file_get_content'),
-            ];
+        $repo->shouldReceive('create')
+            ->once()
+            ->with(m::on(function ($args) {
+                $arr = [
+                    'user_id' => null,
+                    'size' => strlen('file_get_content'),
+                ];
 
-            $args = array_intersect_key($args, $arr);
+                $args = array_intersect_key($args, $arr);
 
-            return $args['user_id'] === null
-                && $args['size'] === strlen('file_get_content');
-        }), 'made-key')->andReturn($mockFile);
+                return $args['user_id'] === null
+                    && $args['size'] === strlen('file_get_content');
+            }), 'made-key')
+            ->andReturn($mockFile);
 
         $file = $instance->create(
             'file_get_content',
@@ -468,9 +486,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $conn->shouldReceive('afterCommit')
             ->twice()
             ->andReturnUsing(static fn ($callback) => $callback());
-        $conn->shouldReceive('transaction')->twice()->andReturnUsing(
-            static fn (callable $callback): mixed => $callback(),
-        );
+        $conn->shouldReceive('transaction')
+            ->twice()
+            ->andReturnUsing(
+                static fn (callable $callback): mixed => $callback(),
+            );
         $conn->shouldReceive('table')->andReturnSelf();
         $conn->shouldReceive('where')
             ->once()
@@ -550,9 +570,12 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('fileable_table')
             ->andReturnSelf();
-        $mockConn->shouldReceive('insert')->once()->with(m::on(function ($args) {
-            return $args['file_id'] == 'file-id' && $args['fileable_id'] == 'fileable-id';
-        }))->andReturnSelf();
+        $mockConn->shouldReceive('insert')
+            ->once()
+            ->with(m::on(function ($args) {
+                return $args['file_id'] == 'file-id' && $args['fileable_id'] == 'fileable-id';
+            }))
+            ->andReturnSelf();
 
         $repo->shouldReceive('increment')->andReturn(true);
 
@@ -602,7 +625,9 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('fileable_id', '=', 'fileable-id')
             ->andReturnSelf();
-        $mockConn->shouldReceive('delete')->once()->andReturn(1);
+        $mockConn->shouldReceive('delete')
+            ->once()
+            ->andReturn(1);
 
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')
@@ -637,7 +662,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
                     $temps,
                     $response,
                     $filter,
-                )
+                ),
             )
             ->getMock();
 
@@ -662,7 +687,9 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('fileable_id', '=', 'fileable-id')
             ->andReturnSelf();
-        $mockConn->shouldReceive('delete')->once()->andReturn(1);
+        $mockConn->shouldReceive('delete')
+            ->once()
+            ->andReturn(1);
 
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')
@@ -718,14 +745,19 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')->once()->andReturn(true);
+        $handler->shouldReceive('store')
+            ->once()
+            ->andReturn(true);
 
         $expected = new File();
 
-        $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
-            return $attributes['clientname'] === 'clipboard'
-                && ! str_ends_with($attributes['filename'], '.');
-        }), 'made-key')->andReturn($expected);
+        $repo->shouldReceive('create')
+            ->once()
+            ->with(m::on(function ($attributes) {
+                return $attributes['clientname'] === 'clipboard'
+                    && ! str_ends_with($attributes['filename'], '.');
+            }), 'made-key')
+            ->andReturn($expected);
 
         $this->assertSame($expected, $instance->upload(
             $uploaded,
@@ -784,17 +816,23 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')->once()->with(
-            file_get_contents(__DIR__.'/sample.png'),
-            m::type('string'),
-            'local',
-            [],
-        )->andReturn(true);
+        $handler->shouldReceive('store')
+            ->once()
+            ->with(
+                file_get_contents(__DIR__.'/sample.png'),
+                m::type('string'),
+                'local',
+                [],
+            )
+            ->andReturn(true);
 
-        $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
-            return $attributes['mime'] === 'image/png'
-                && $attributes['clientname'] === 'imported.png';
-        }), 'made-key')->andReturn(new File());
+        $repo->shouldReceive('create')
+            ->once()
+            ->with(m::on(function ($attributes) {
+                return $attributes['mime'] === 'image/png'
+                    && $attributes['clientname'] === 'imported.png';
+            }), 'made-key')
+            ->andReturn(new File());
 
         $instance->upload(
             $upload,
@@ -846,7 +884,9 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')->once()->andThrow($failure);
+        $handler->shouldReceive('store')
+            ->once()
+            ->andThrow($failure);
 
         $repo->shouldNotReceive('create');
 
@@ -945,7 +985,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->with($file)
             ->andReturn($stream);
 
-        $response->shouldReceive('streamDownload')->once()
+        $response->shouldReceive('streamDownload')
+            ->once()
             ->with(m::type('Closure'), 'safe name.png')
             ->andReturnUsing(fn ($callback) => new StreamedResponse($callback));
 
@@ -984,8 +1025,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         ] = $this->getMocks();
 
-        $keygen = new readonly class() extends \Xpressengine\Keygen\Keygen
-        {
+        $keygen = new readonly class () extends \Xpressengine\Keygen\Keygen {
             private ArrayIterator $ids;
 
             public function __construct()
@@ -994,7 +1034,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
                     'abcd1',
                     'abcd2',
                     'abcd3',
-                    'abcd4'
+                    'abcd4',
                 ]);
             }
 
@@ -1014,7 +1054,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $keygen,
             $distributor,
             new \Xpressengine\Storage\Factories\TempFileFactory(
-                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem())
+                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem()),
             ),
             $response,
             $filter,
@@ -1034,19 +1074,21 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $failure = new RuntimeException('registration failed');
 
-        $repo->shouldReceive('create')->times(4)->andReturnUsing(
-            function ($attributes, $id) use ($disk, $failure) {
-                $file = new File($attributes);
+        $repo->shouldReceive('create')
+            ->times(4)
+            ->andReturnUsing(
+                function ($attributes, $id) use ($disk, $failure) {
+                    $file = new File($attributes);
 
-                $this->assertTrue($disk->exists($file->getPathname()));
+                    $this->assertTrue($disk->exists($file->getPathname()));
 
-                if ($id === 'abcd1' || $id === 'abcd3') {
-                    throw $failure;
-                }
+                    if ($id === 'abcd1' || $id === 'abcd3') {
+                        throw $failure;
+                    }
 
-                return $file;
-            },
-        );
+                    return $file;
+                },
+            );
 
         try {
             $disk->put('media/ab/cd/same.png', 'legacy');

@@ -100,8 +100,7 @@ final class HtmlPresenterTest extends TestCase
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
         /** @var SeoHandler&MockInterface $seo */
         $seo = m::mock('Xpressengine\Seo\SeoHandler');
-        $widget = new class() extends AbstractWidget
-        {
+        $widget = new class () extends AbstractWidget {
             public static array $ratingWhiteList = [Rating::MANAGER];
 
             protected function init()
@@ -163,10 +162,14 @@ final class HtmlPresenterTest extends TestCase
                 'key2-2' => 'value2-2',
             ],
         ]);
+
         $presenter->shouldReceive('getShared')->andReturn([]);
 
         $this->assertEquals('html', $renderer->format());
-        $this->assertInstanceOf('Xpressengine\Presenter\Presenter', $renderer->getPresenter());
+        $this->assertInstanceOf(
+            'Xpressengine\Presenter\Presenter',
+            $renderer->getPresenter(),
+        );
 
         $seo->shouldReceive('import');
 
@@ -197,6 +200,7 @@ final class HtmlPresenterTest extends TestCase
         $component->shouldReceive('render')
             ->once()
             ->andReturn($themeViewInstance);
+
         $themeInstance = new ThemeEntity($component);
 
         $theme->shouldReceive('resolveAssignedTheme')
@@ -245,6 +249,7 @@ final class HtmlPresenterTest extends TestCase
                 $event->skinTargetId,
             ];
         });
+
         $this->events->listen(HtmlRenderingAfter::class, function ($event) use (&$events) {
             $events[] = [
                 $event::class,
@@ -255,17 +260,20 @@ final class HtmlPresenterTest extends TestCase
 
         $renderer->render();
 
-        $this->assertSame([
+        $this->assertSame(
             [
-                HtmlRenderingBefore::class,
-                'id',
-                'skinTargetId',
+                [
+                    HtmlRenderingBefore::class,
+                    'id',
+                    'skinTargetId',
+                ],
+                [
+                    HtmlRenderingAfter::class,
+                    'id',
+                    'skinTargetId',
+                ],
             ],
-            [
-                HtmlRenderingAfter::class,
-                'id',
-                'skinTargetId',
-            ],
-        ], $events);
+            $events,
+        );
     }
 }

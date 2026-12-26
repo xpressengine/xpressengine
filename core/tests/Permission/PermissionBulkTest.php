@@ -64,16 +64,23 @@ final class PermissionBulkTest extends TestCase
     public function test_lookup_respects_site_and_ancestor_grants(): void
     {
         $handler = new PermissionHandler($this->repository);
-        $permissions = $handler->getManyWithNames([
-            'board.news.item',
-            'missing',
-            'board.news',
-        ], 'A');
 
-        self::assertEqualsCanonicalizing([
-            'board.news.item',
-            'board.news',
-        ], $permissions->keys()->all());
+        $permissions = $handler->getManyWithNames(
+            [
+                'board.news.item',
+                'missing',
+                'board.news',
+            ],
+            'A',
+        );
+
+        self::assertEqualsCanonicalizing(
+            [
+                'board.news.item',
+                'board.news',
+            ],
+            $permissions->keys()->all(),
+        );
 
         $item = $permissions['board.news.item'];
 
@@ -90,6 +97,7 @@ final class PermissionBulkTest extends TestCase
             VirtualGroupRepositoryInterface::class,
             Mockery::mock(VirtualGroupRepositoryInterface::class),
         );
+
         $policy = new PermissionPolicy(new InspectFactory($container, new InspectStore()));
         $guest = new Guest();
 
@@ -184,7 +192,10 @@ final class PermissionBulkTest extends TestCase
             'A',
         );
 
-        self::assertSame(['rating' => 'manager'], $handler->get('board.archive', 'A')['read']);
+        self::assertSame(
+            ['rating' => 'manager'],
+            $handler->get('board.archive', 'A')['read'],
+        );
         self::assertSame(
             ['board.archive'],
             $handler->getManyWithNames(['board.archive'], 'A')->keys()->all(),
@@ -202,32 +213,42 @@ final class PermissionBulkTest extends TestCase
         XePermission::swap($handler);
         Container::setInstance($app);
 
-        $support = new class()
-        {
+        $support = new class () {
             use PermissionSupport;
         };
 
         try {
-            $saved = $support->permissionRegisterArray([
-                'writeMode' => 'inherit',
-                'writeRating' => 'super',
-                'editMode' => 'manual',
-                'editRating' => 'user',
-                'editGroup' => 'editors,,0',
-                'editUser' => [
-                    'member',
-                    '',
-                    0,
+            $saved = $support->permissionRegisterArray(
+                [
+                    'writeMode' => 'inherit',
+                    'writeRating' => 'super',
+                    'editMode' => 'manual',
+                    'editRating' => 'user',
+                    'editGroup' => 'editors,,0',
+                    'editUser' => [
+                        'member',
+                        '',
+                        0,
+                    ],
+                    'editExcept' => 'blocked,,other',
+                    'editExceptGroup' => [
+                        'suspended',
+                    ],
+                    'editVGroup' => [
+                        'subscribers',
+                    ],
+                    'editUnknown' => [
+                        'injected',
+                    ],
+                    'deleteRating' => 'guest',
                 ],
-                'editExcept' => 'blocked,,other',
-                'editExceptGroup' => ['suspended'],
-                'editVGroup' => ['subscribers'],
-                'editUnknown' => ['injected'],
-                'deleteRating' => 'guest',
-            ], 'board.news', [
-                'write',
-                'edit',
-            ], 'A');
+                'board.news',
+                [
+                    'write',
+                    'edit',
+                ],
+                'A',
+            );
 
             self::assertInstanceOf(Permission::class, $saved);
             self::assertSame('A', $saved->site_key);
@@ -236,32 +257,47 @@ final class PermissionBulkTest extends TestCase
 
             self::assertNull($loaded->pure('write'));
             self::assertSame(['rating' => 'user'], $loaded['write']);
-            self::assertSame([
-                'rating' => 'user',
-                'group' => [
-                    'editors',
-                    '0',
+
+            self::assertSame(
+                [
+                    'rating' => 'user',
+                    'group' => [
+                        'editors',
+                        '0',
+                    ],
+                    'user' => [
+                        'member',
+                        0,
+                    ],
+                    'except' => [
+                        'blocked',
+                        'other',
+                    ],
+                    'exceptGroup' => [
+                        'suspended',
+                    ],
+                    'vgroup' => [
+                        'subscribers',
+                    ],
                 ],
-                'user' => [
-                    'member',
-                    0,
-                ],
-                'except' => [
-                    'blocked',
-                    'other',
-                ],
-                'exceptGroup' => ['suspended'],
-                'vgroup' => ['subscribers'],
-            ], $loaded->pure('edit'));
+                $loaded->pure('edit'),
+            );
+
             self::assertNull($loaded->pure('delete'));
             self::assertNull($handler->get('board.news', 'B')->pure('edit'));
 
-            $request = Request::create('/', 'POST', [
-                'editUser' => ['owner'],
-                'editExceptGroup' => 'suspended',
-                'writeMode' => 'inherit',
-                'writeRating' => 'guest',
-            ]);
+            $request = Request::create(
+                '/',
+                'POST',
+                [
+                    'editUser' => [
+                        'owner',
+                    ],
+                    'editExceptGroup' => 'suspended',
+                    'writeMode' => 'inherit',
+                    'writeRating' => 'guest',
+                ],
+            );
 
             $saved = $support->permissionRegister(
                 $request,
@@ -270,10 +306,18 @@ final class PermissionBulkTest extends TestCase
                 'B',
             );
 
-            self::assertSame([
-                'user' => ['owner'],
-                'exceptGroup' => ['suspended'],
-            ], $saved->pure('edit'));
+            self::assertSame(
+                [
+                    'user' => [
+                        'owner',
+                    ],
+                    'exceptGroup' => [
+                        'suspended',
+                    ],
+                ],
+                $saved->pure('edit'),
+            );
+
             self::assertNull($saved->pure('write'));
 
             Mockery::mock('alias:'.XeSite::class)
@@ -291,10 +335,14 @@ final class PermissionBulkTest extends TestCase
                 ['rating' => 'manager'],
                 $handler->getManyWithNames(['board.news'])['board.news']->pure('edit'),
             );
-            self::assertSame([
-                'editors',
-                '0',
-            ], $handler->get('board.news', 'A')->pure('edit')['group']);
+
+            self::assertSame(
+                [
+                    'editors',
+                    '0',
+                ],
+                $handler->get('board.news', 'A')->pure('edit')['group'],
+            );
         } finally {
             Container::setInstance($previous);
         }
@@ -316,6 +364,7 @@ final class PermissionBulkTest extends TestCase
                 .'updated_at TEXT, '
                 .'UNIQUE(site_key, name))',
             );
+
         $this->repository = new DatabaseRepository(new VirtualConnection(
             $this->database,
             Mockery::mock(ProxyManager::class),

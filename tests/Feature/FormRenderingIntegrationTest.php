@@ -45,14 +45,17 @@ final class FormRenderingIntegrationTest extends TestCase
 
     public function test_readonly_ratings_submit_separate_values(): void
     {
-        $rating = uio('formFeedback', [
-            'name' => 'scores.first',
-            'id' => 'first-rating',
-            'star' => 3.5,
-            'max-rating' => 10,
-            'increment' => 0.5,
-            'label' => 'First rating',
-        ]);
+        $rating = uio(
+            'formFeedback',
+            [
+                'name' => 'scores.first',
+                'id' => 'first-rating',
+                'star' => 3.5,
+                'max-rating' => 10,
+                'increment' => 0.5,
+                'label' => 'First rating',
+            ],
+        );
 
         $this->assertInstanceOf(HtmlString::class, $rating);
 
@@ -60,15 +63,19 @@ final class FormRenderingIntegrationTest extends TestCase
 
         $this->assertSame($html, $rating->toHtml());
 
-        $readonlyRating = uio('formFeedback', [
-            'name' => 'scores.second',
-            'id' => 'second-rating',
-            'value' => 0,
-            'read-only' => true,
-            'label' => 'Second rating',
-        ]);
+        $readonlyRating = uio(
+            'formFeedback',
+            [
+                'name' => 'scores.second',
+                'id' => 'second-rating',
+                'value' => 0,
+                'read-only' => true,
+                'label' => 'Second rating',
+            ],
+        );
 
         $this->assertInstanceOf(HtmlString::class, $readonlyRating);
+
         $html .= $readonlyRating->toHtml();
 
         $document = new DOMDocument();
@@ -76,9 +83,11 @@ final class FormRenderingIntegrationTest extends TestCase
             '<html><body><form>'.$html.'</form></body></html>',
             LIBXML_NOERROR | LIBXML_NOWARNING,
         );
+
         $xpath = new DOMXPath($document);
         $first = $xpath->query('//div[@id="first-rating"]//input[@name="scores[first]"]')
             ->item(0);
+
         $second = $xpath->query('//div[@id="second-rating"]//input[@name="scores[second]"]')
             ->item(0);
 

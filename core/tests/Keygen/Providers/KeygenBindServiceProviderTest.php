@@ -41,10 +41,15 @@ final class KeygenBindServiceProviderTest extends TestCase
         try {
             $app = new Application(sys_get_temp_dir());
             $config = new Repository();
-            $config->set('xe.uid', [
-                'version' => 5,
-                'namespace' => 'site-A',
-            ]);
+
+            $config->set(
+                'xe.uid',
+                [
+                    'version' => 5,
+                    'namespace' => 'site-A',
+                ],
+            );
+
             $app->instance(ConfigRepository::class, $config);
             (new KeygenBindServiceProvider($app))->register();
 

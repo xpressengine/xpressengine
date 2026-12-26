@@ -51,11 +51,12 @@ final class RenderingPrivacyTest extends RenderingTestCase
 {
     public static function privacyCases(): array
     {
-        return [[
-            true,
-            Rating::GUEST,
-            false,
-        ],
+        return [
+            [
+                true,
+                Rating::GUEST,
+                false,
+            ],
             [
                 false,
                 Rating::SUPER,
@@ -70,7 +71,8 @@ final class RenderingPrivacyTest extends RenderingTestCase
                 true,
                 Rating::SUPER,
                 true,
-            ]];
+            ],
+        ];
     }
 
     #[DataProvider('privacyCases')]
@@ -101,8 +103,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
 
-        $prototype = new class() extends AbstractSkin
-        {
+        $prototype = new class () extends AbstractSkin {
             protected function broken()
             {
                 throw new Error('secret <unsafe>');
@@ -145,6 +146,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
 
             $this->app['view']->getFinder()
                 ->prependLocation($this->directory);
+
             $this->app['view']->getFinder()->flush();
 
             $this->assertSame(
@@ -190,8 +192,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
 
-        $object = new class() extends AbstractUIObject
-        {
+        $object = new class () extends AbstractUIObject {
             public function render()
             {
                 throw new Error('private database path');

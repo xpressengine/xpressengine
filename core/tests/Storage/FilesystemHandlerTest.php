@@ -82,6 +82,7 @@ final class FilesystemHandlerTest extends TestCase
             'root' => $root,
             'throw' => $throw,
         ]));
+
         $handler = new FilesystemHandler($manager);
 
         $file = new File([

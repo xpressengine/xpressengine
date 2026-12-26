@@ -81,36 +81,41 @@ final class WidgetRenderUIObjectTest extends TestCase
 
         /** @var Mockery\Expectation $pluginExpectation */
         $pluginExpectation = $this->pluginRegister->shouldReceive('get');
-        $pluginExpectation->once()
+        $pluginExpectation
+            ->once()
             ->with('widget/xpressengine@welcomeMessage')
             ->andReturn(WidgetRenderUIObjectFakeWidget::class);
 
         /** @var Mockery\Expectation $containerExpectation */
         $containerExpectation = $this->container->shouldReceive('make');
-        $containerExpectation->once()
+        $containerExpectation
+            ->once()
             ->withArgs(function (string $widgetClass, array $parameters): bool {
                 self::assertSame(WidgetRenderUIObjectFakeWidget::class, $widgetClass);
 
                 $payload = $parameters['config'] ?? null;
 
-                self::assertSame([
-                    'body' => 'hello',
-                    'take' => 5,
-                    'attributes' => [
-                        'id' => 'legacy',
+                self::assertSame(
+                    [
+                        'body' => 'hello',
+                        'take' => 5,
+                        'attributes' => [
+                            'id' => 'legacy',
+                        ],
+                        'data' => [
+                            'body' => 'legacy',
+                        ],
+                        WidgetAttribute::ROOT => [
+                            WidgetAttribute::ID => 'widget/xpressengine@welcomeMessage',
+                            WidgetAttribute::TITLE => '환영 위젯',
+                            WidgetAttribute::SKIN_ID => 'widget/xpressengine@welcomeMessage/skin/xpressengine@default',
+                            WidgetAttribute::ACTIVATE => WidgetAttribute::ACTIVATE,
+                        ],
+                        'widgetId' => 'legacy.widget',
+                        'widget_id' => 'legacy_widget',
                     ],
-                    'data' => [
-                        'body' => 'legacy',
-                    ],
-                    WidgetAttribute::ROOT => [
-                        WidgetAttribute::ID => 'widget/xpressengine@welcomeMessage',
-                        WidgetAttribute::TITLE => '환영 위젯',
-                        WidgetAttribute::SKIN_ID => 'widget/xpressengine@welcomeMessage/skin/xpressengine@default',
-                        WidgetAttribute::ACTIVATE => WidgetAttribute::ACTIVATE,
-                    ],
-                    'widgetId' => 'legacy.widget',
-                    'widget_id' => 'legacy_widget',
-                ], $payload);
+                    $payload,
+                );
 
                 return true;
             })
@@ -129,22 +134,27 @@ final class WidgetRenderUIObjectTest extends TestCase
     {
         /** @var Mockery\Expectation $pluginExpectation */
         $pluginExpectation = $this->pluginRegister->shouldReceive('get');
-        $pluginExpectation->once()
+        $pluginExpectation
+            ->once()
             ->with('widget/sample')
             ->andReturn(WidgetRenderUIObjectFakeWidget::class);
 
         /** @var Mockery\Expectation $containerExpectation */
         $containerExpectation = $this->container->shouldReceive('make');
-        $containerExpectation->once()
+        $containerExpectation
+            ->once()
             ->withArgs(function (string $widgetClass, array $parameters): bool {
                 self::assertSame(WidgetRenderUIObjectFakeWidget::class, $widgetClass);
 
                 $payload = $parameters['config'] ?? null;
 
-                self::assertSame([
-                    'en',
-                    'ko',
-                ], $payload[WidgetAttribute::ROOT][WidgetAttribute::LOCALE] ?? null);
+                self::assertSame(
+                    [
+                        'en',
+                        'ko',
+                    ],
+                    $payload[WidgetAttribute::ROOT][WidgetAttribute::LOCALE] ?? null,
+                );
 
                 return true;
             })
@@ -157,7 +167,10 @@ final class WidgetRenderUIObjectTest extends TestCase
                 'id' => 'widget/sample',
                 'title' => '샘플',
                 'skin-id' => 'widget/sample/skin/default',
-                'locale' => ['en', 'ko'],
+                'locale' => [
+                    'en',
+                    'ko',
+                ],
                 'body' => 'content',
             ],
         );

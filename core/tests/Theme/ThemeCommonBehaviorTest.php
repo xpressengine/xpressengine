@@ -142,6 +142,7 @@ final class ThemeCommonBehaviorTest extends TestCase
             DebugConfigStore::class,
             new DebugConfigStore($container->make('config')),
         );
+
         $container->instance(RegisterContainer::class, new RegisterContainer());
 
         /** @var UserInterface&MockInterface $user */
@@ -172,10 +173,13 @@ final class ThemeCommonBehaviorTest extends TestCase
             ->times(3)
             ->andReturn('authorized error view');
 
-        $view->shouldReceive('make')->times(3)->with(
-            'theme.error',
-            ['message' => 'private theme failure'],
-        )->andReturn($rendered);
+        $view->shouldReceive('make')
+            ->times(3)
+            ->with(
+                'theme.error',
+                ['message' => 'private theme failure'],
+            )
+            ->andReturn($rendered);
         $container->instance(ViewFactory::class, $view);
 
         try {

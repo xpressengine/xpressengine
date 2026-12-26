@@ -50,11 +50,14 @@ final class PendingEmailRepositoryTest extends TestCase
 
         $relation = Mockery::mock('\Illuminate\Database\Eloquent\Relations\HasOne');
 
-        $relation->shouldReceive('create')->with(Mockery::on(function ($d) use ($self) {
-            $self->assertArrayHasKey('confirmation_code', $d);
+        $relation->shouldReceive('create')
+            ->with(Mockery::on(function ($d) use ($self) {
+                $self->assertArrayHasKey('confirmation_code', $d);
 
-            return true;
-        }))->once()->andReturn($email);
+                return true;
+            }))
+            ->once()
+            ->andReturn($email);
 
         $user->shouldReceive('pendingEmail')
             ->once()
@@ -71,7 +74,9 @@ final class PendingEmailRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
-        $email->shouldReceive('newQuery')->once()->andReturnSelf();
+        $email->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $email->shouldReceive('where')
             ->once()
             ->with('user_id', $userId)
@@ -95,7 +100,9 @@ final class PendingEmailRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
-        $email->shouldReceive('newQuery')->once()->andReturnSelf();
+        $email->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $email->shouldReceive('where')
             ->once()
             ->with('address', $address)
@@ -118,7 +125,9 @@ final class PendingEmailRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
-        $email->shouldReceive('newQuery')->once()->andReturnSelf();
+        $email->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $email->shouldReceive('whereIn')
             ->once()
             ->with('user_id', ['123'])

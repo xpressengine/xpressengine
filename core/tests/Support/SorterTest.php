@@ -69,14 +69,17 @@ final class SorterTest extends TestCase
 
         $this->assertEquals(
             [],
-            array_diff($this->sorter->tails, [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5',
-                '6',
-            ]),
+            array_diff(
+                $this->sorter->tails,
+                [
+                    '1',
+                    '2',
+                    '3',
+                    '4',
+                    '5',
+                    '6',
+                ],
+            ),
         );
         $this->assertEquals(6, count($this->sorter->tails));
 
@@ -112,13 +115,16 @@ final class SorterTest extends TestCase
 
         $this->assertEquals(
             [],
-            array_diff($this->sorter->tails, [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5',
-            ]),
+            array_diff(
+                $this->sorter->tails,
+                [
+                    '1',
+                    '2',
+                    '3',
+                    '4',
+                    '5',
+                ],
+            ),
         );
         $this->assertEquals(5, count($this->sorter->tails));
 
@@ -139,21 +145,36 @@ final class SorterTest extends TestCase
     public function test_sort_using_array(): void
     {
         // 2 6 4 3 5 1
-        $this->sorter->add([
-            '6',
-            '5',
-        ], Sorter::BEFORE, '2');
+        $this->sorter->add(
+            [
+                '6',
+                '5',
+            ],
+            Sorter::BEFORE,
+            '2',
+        );
+
         $this->sorter->add('1', Sorter::BEFORE, '5');
 
-        $this->sorter->add([
-            '2',
-            '6',
-        ], Sorter::AFTER, '4');
-        $this->sorter->add([
-            '3',
-            '6',
+        $this->sorter->add(
+            [
+                '2',
+                '6',
+            ],
+            Sorter::AFTER,
             '4',
-        ], Sorter::AFTER, '5');
+        );
+
+        $this->sorter->add(
+            [
+                '3',
+                '6',
+                '4',
+            ],
+            Sorter::AFTER,
+            '5',
+        );
+
         $this->sorter->add('4', Sorter::AFTER, '3');
 
         $list = $this->sorter->sort();
@@ -176,24 +197,44 @@ final class SorterTest extends TestCase
     public function test_sort_using_complex_array(): void
     {
         // 2 6 4 3 5 1
-        $this->sorter->add([
-            '6',
-            '5',
-        ], Sorter::BEFORE, '2');
-        $this->sorter->add('1', Sorter::BEFORE, [
-            '3',
-            '5',
-        ]);
+        $this->sorter->add(
+            [
+                '6',
+                '5',
+            ],
+            Sorter::BEFORE,
+            '2',
+        );
+
+        $this->sorter->add(
+            '1',
+            Sorter::BEFORE,
+            [
+                '3',
+                '5',
+            ],
+        );
+
         $this->sorter->add('5', Sorter::BEFORE, '3');
 
-        $this->sorter->add([
-            '2',
-            '6',
-        ], Sorter::AFTER, '4');
-        $this->sorter->add([
-            '6',
+        $this->sorter->add(
+            [
+                '2',
+                '6',
+            ],
+            Sorter::AFTER,
             '4',
-        ], Sorter::AFTER, '5');
+        );
+
+        $this->sorter->add(
+            [
+                '6',
+                '4',
+            ],
+            Sorter::AFTER,
+            '5',
+        );
+
         $this->sorter->add('4', Sorter::AFTER, '3');
 
         $list = $this->sorter->sort();
@@ -215,30 +256,43 @@ final class SorterTest extends TestCase
     public function test_sort_using_array_target(): void
     {
         // 2 6 4 3 5 1
-        $this->sorter->add('2', Sorter::AFTER, [
-            '3',
-            '6',
-        ]);
+        $this->sorter->add(
+            '2',
+            Sorter::AFTER,
+            [
+                '3',
+                '6',
+            ],
+        );
+
         $this->sorter->add('4', Sorter::AFTER, '3');
         $this->sorter->add('3', Sorter::AFTER, '5');
         $this->sorter->add('6', Sorter::AFTER, '4');
 
-        $this->sorter->add('1', Sorter::BEFORE, [
-            '5',
-            '6',
-        ]);
+        $this->sorter->add(
+            '1',
+            Sorter::BEFORE,
+            [
+                '5',
+                '6',
+            ],
+        );
+
         $this->sorter->add('5', Sorter::BEFORE, '4');
 
         $this->assertEquals(
             [],
-            array_diff($this->sorter->tails, [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5',
-                '6',
-            ]),
+            array_diff(
+                $this->sorter->tails,
+                [
+                    '1',
+                    '2',
+                    '3',
+                    '4',
+                    '5',
+                    '6',
+                ],
+            ),
         );
         $this->assertEquals(6, count($this->sorter->tails));
 
@@ -340,24 +394,44 @@ final class SorterTest extends TestCase
     public function test_sort_with_key_list_complex(): void
     {
         // 2 6 4 3 5 1
-        $this->sorter->add([
-            '6',
-            '5',
-        ], Sorter::BEFORE, '2');
-        $this->sorter->add('1', Sorter::BEFORE, [
-            '3',
-            '5',
-        ]);
+        $this->sorter->add(
+            [
+                '6',
+                '5',
+            ],
+            Sorter::BEFORE,
+            '2',
+        );
+
+        $this->sorter->add(
+            '1',
+            Sorter::BEFORE,
+            [
+                '3',
+                '5',
+            ],
+        );
+
         $this->sorter->add('5', Sorter::BEFORE, '3');
 
-        $this->sorter->add([
-            '2',
-            '6',
-        ], Sorter::AFTER, '4');
-        $this->sorter->add([
-            '6',
+        $this->sorter->add(
+            [
+                '2',
+                '6',
+            ],
+            Sorter::AFTER,
             '4',
-        ], Sorter::AFTER, '5');
+        );
+
+        $this->sorter->add(
+            [
+                '6',
+                '4',
+            ],
+            Sorter::AFTER,
+            '5',
+        );
+
         $this->sorter->add('4', Sorter::AFTER, '3');
 
         $list = $this->sorter->sort([

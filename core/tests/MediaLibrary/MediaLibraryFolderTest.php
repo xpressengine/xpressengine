@@ -60,11 +60,13 @@ final class MediaLibraryFolderTest extends ModelTestCase
                 'ordering' => 0,
             ],
         ]);
+
         DB::table('media_library_folder_closure')->insert([
             'ancestor' => $parentId,
             'descendant' => $childId,
             'depth' => 1,
         ]);
+
         DB::table('media_library_files')->insert([
             'id' => $fileId,
             'file_id' => $fileId,
@@ -79,7 +81,8 @@ final class MediaLibraryFolderTest extends ModelTestCase
             ->findMany([
                 $parentId,
                 $childId,
-            ])->keyBy('id');
+            ])
+            ->keyBy('id');
 
         $this->assertSame([$fileId], $folders[$childId]->files->modelKeys());
         $this->assertSame([$parentId], $folders[$childId]->ancestors->modelKeys());
@@ -97,10 +100,12 @@ final class MediaLibraryFolderTest extends ModelTestCase
 
         $this->assertSame(
             'original-file',
-            DB::table('media_library_files')->where(
-                'id',
-                'edited',
-            )->value('origin_file_id'),
+            DB::table('media_library_files')
+                ->where(
+                    'id',
+                    'edited',
+                )
+                ->value('origin_file_id'),
         );
     }
 
@@ -109,6 +114,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
         Schema::table('media_library_files', function ($table) {
             $table->dropColumn('origin_file_id');
         });
+
         Schema::create('config', function ($table) {
             $table->string('name');
             $table->text('vars');
@@ -149,10 +155,12 @@ final class MediaLibraryFolderTest extends ModelTestCase
 
         $this->assertSame(
             'original-file',
-            DB::table('media_library_files')->where(
-                'id',
-                'edited',
-            )->value('origin_file_id'),
+            DB::table('media_library_files')
+                ->where(
+                    'id',
+                    'edited',
+                )
+                ->value('origin_file_id'),
         );
         $this->assertTrue($migration->checkUpdated());
     }

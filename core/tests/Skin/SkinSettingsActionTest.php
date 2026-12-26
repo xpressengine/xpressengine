@@ -73,15 +73,19 @@ final class SkinSettingsActionTest extends TestCase
                     'id' => 'old-file-id',
                 ],
             ]);
+
         $configStore->expects($this->once())
             ->method('setVal')
-            ->with('skins.configs.module/board.skin/test', [
-                '_configId' => 'skin-config.1',
-                'hero' => [
-                    'id' => 'new-file-id',
-                    'filename' => 'hero.png',
+            ->with(
+                'skins.configs.module/board.skin/test',
+                [
+                    '_configId' => 'skin-config.1',
+                    'hero' => [
+                        'id' => 'new-file-id',
+                        'filename' => 'hero.png',
+                    ],
                 ],
-            ])
+            )
             ->willReturn(null);
 
         $fileRepository->expects($this->once())
@@ -93,6 +97,7 @@ final class SkinSettingsActionTest extends TestCase
             ->method('delete')
             ->with($oldFile)
             ->willReturn(true);
+
         $storage->expects($this->once())
             ->method('upload')
             ->with($uploadedFile, 'skins/skin-config.1', null, 'public')
@@ -108,8 +113,18 @@ final class SkinSettingsActionTest extends TestCase
             'hero' => $uploadedFile,
         ]));
 
-        $this->action($configStore, $skinConfigStore, $fileRepository, $storage, $mediaManager)
-            ->saveConfig('module/board', $skinEntity);
+        $this->action(
+            $configStore,
+            $skinConfigStore,
+            $fileRepository,
+            $storage,
+            $mediaManager,
+        )
+            ->saveConfig(
+                'module/board',
+                $skinEntity,
+            );
+
         $this->addToAssertionCount(1);
     }
 
@@ -133,12 +148,16 @@ final class SkinSettingsActionTest extends TestCase
                     'id' => 'old-file-id',
                 ],
             ]);
+
         $configStore->expects($this->once())
             ->method('setVal')
-            ->with('skins.configs.module/board.skin/test', [
-                'hero' => null,
-                '_configId' => 'skin-config.1',
-            ])
+            ->with(
+                'skins.configs.module/board.skin/test',
+                [
+                    'hero' => null,
+                    '_configId' => 'skin-config.1',
+                ],
+            )
             ->willReturn(null);
 
         $fileRepository->expects($this->once())
@@ -155,8 +174,18 @@ final class SkinSettingsActionTest extends TestCase
             'hero' => '__delete_file__',
         ]));
 
-        $this->action($configStore, $skinConfigStore, $fileRepository, $storage, $mediaManager)
-            ->saveConfig('module/board', $skinEntity);
+        $this->action(
+            $configStore,
+            $skinConfigStore,
+            $fileRepository,
+            $storage,
+            $mediaManager,
+        )
+            ->saveConfig(
+                'module/board',
+                $skinEntity,
+            );
+
         $this->addToAssertionCount(1);
     }
 
@@ -181,6 +210,7 @@ final class SkinSettingsActionTest extends TestCase
     private function skinConfigStore(): SkinConfigStore
     {
         $configRepository = $this->createStub(ConfigRepository::class);
+
         $configRepository->method('get')->willReturn([
             'defaultSkins' => [],
             'defaultSettingsSkins' => [],

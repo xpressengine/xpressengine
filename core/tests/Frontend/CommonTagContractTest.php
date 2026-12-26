@@ -55,20 +55,25 @@ final class CommonTagContractTest extends TestCase
         Preload::init();
         Meta::init();
 
-        $js->module()
+        $js
+            ->module()
             ->nonce('n" onload="unsafe')
             ->integrity('sha256-example')
             ->crossorigin();
 
-        $css->nonce('n" onload="unsafe')
+        $css
+            ->nonce('n" onload="unsafe')
             ->integrity('sha256-example')
             ->crossorigin();
 
-        (new Preload())->href('/font.woff?a=1&b=2')
+        (new Preload())
+            ->href('/font.woff?a=1&b=2')
             ->nonce('n" onload="unsafe')
             ->integrity('sha256-font')
             ->load();
-        (new Meta())->name('description')
+
+        (new Meta())
+            ->name('description')
             ->content('A&B "quoted" <unsafe>')
             ->load();
 
@@ -77,6 +82,7 @@ final class CommonTagContractTest extends TestCase
             $css->render('/style.css?next="unsafe"&a=1').$js
                 ->render('/script.js?next="unsafe"&a=1').Preload::output().Meta::output(),
         );
+
         $script = $document->getElementsByTagName('script')->item(0);
 
         $this->assertSame('module', $script->getAttribute('type'));
@@ -104,12 +110,15 @@ final class CommonTagContractTest extends TestCase
     {
         Meta::init();
 
-        $old = (new Meta('description'))->name('description')
+        $old = (new Meta('description'))
+            ->name('description')
             ->content('old')
             ->load();
+
         $old->unload();
 
-        (new Meta('description'))->name('description')
+        (new Meta('description'))
+            ->name('description')
             ->content('replacement')
             ->load();
 
@@ -119,22 +128,32 @@ final class CommonTagContractTest extends TestCase
 
     public function test_dynamic_registration_resets_request_state(): void
     {
-        (new Route('stale', [
-            'uri' => 'old',
-            'methods' => ['GET'],
-            'params' => [],
-        ]));
+        (new Route(
+            'stale',
+            [
+                'uri' => 'old',
+                'methods' => [
+                    'GET',
+                ],
+                'params' => [],
+            ],
+        ));
 
         $frontend = new FrontendHandler();
         $frontend->addTag('route', Route::class);
 
         $this->assertSame([], Route::getRoutes());
 
-        $frontend->route('current', [
-            'uri' => 'new',
-            'methods' => ['POST'],
-            'params' => [],
-        ]);
+        $frontend->route(
+            'current',
+            [
+                'uri' => 'new',
+                'methods' => [
+                    'POST',
+                ],
+                'params' => [],
+            ],
+        );
 
         $this->assertSame('current', Route::getRoutes()['current']['name']);
 
@@ -148,13 +167,18 @@ final class CommonTagContractTest extends TestCase
         Route::init();
 
         $name = '</script><script>unsafe</script>';
-        new Route($name, [
-            'uri' => 'posts/{id}',
-            'methods' => ['GET'],
-            'params' => [
-                'id' => 'A&B "quoted"',
+        new Route(
+            $name,
+            [
+                'uri' => 'posts/{id}',
+                'methods' => [
+                    'GET',
+                ],
+                'params' => [
+                    'id' => 'A&B "quoted"',
+                ],
             ],
-        ]);
+        );
 
         $json = Route::output();
 
@@ -244,12 +268,19 @@ final class CommonTagContractTest extends TestCase
                 'unloaded',
                 'aliasSeq',
             ],
-            Preload::class => ['tags'],
-            Route::class => ['routes'],
-            JSVariable::class => ['variables'],
+            Preload::class => [
+                'tags',
+            ],
+            Route::class => [
+                'routes',
+            ],
+            JSVariable::class => [
+                'variables',
+            ],
         ] as $class => $properties) {
             foreach ($properties as $name) {
                 $property = new ReflectionProperty($class, $name);
+
                 $this->previousState[] = [
                     $property,
                     $property->getValue(),

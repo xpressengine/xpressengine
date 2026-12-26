@@ -101,7 +101,10 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame($afterRecovery, $this->rows(['widgetbox']));
 
-        $contents = DB::table('widgetbox')->orderBy('content')->pluck('content')->all();
+        $contents = DB::table('widgetbox')
+            ->orderBy('content')
+            ->pluck('content')
+            ->all();
 
         $this->assertSame(['default-site content', 'null-site content'], $contents);
 
@@ -167,7 +170,12 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
 
         $expected = array_map(
             static fn ($name) => 'widget/xpressengine@'.$name,
-            ['welcomeMessage', 'userInfo', 'boardTrend', 'storageSpace'],
+            [
+                'welcomeMessage',
+                'userInfo',
+                'boardTrend',
+                'storageSpace',
+            ],
         );
 
         sort($expected);
@@ -182,10 +190,13 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
             ->where('id', 'dashboard')
             ->sole();
 
-        $handler->update($owned, [
-            'title' => 'Owned title',
-            'content' => [],
-        ]);
+        $handler->update(
+            $owned,
+            [
+                'title' => 'Owned title',
+                'content' => [],
+            ],
+        );
 
         $permission->register(
             'widgetbox.dashboard',

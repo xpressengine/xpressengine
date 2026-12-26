@@ -66,11 +66,14 @@ final class FitCommandTest extends TestCase
         $instance->setOriginDimension($oriDimension);
         $instance->setPosition('left');
 
-        $this->assertEquals([
-            100,
-            150,
-            null,
-            'left',
-        ], $instance->getExecArgs());
+        $this->assertEquals(
+            [
+                100,
+                150,
+                null,
+                'left',
+            ],
+            $instance->getExecArgs(),
+        );
     }
 }

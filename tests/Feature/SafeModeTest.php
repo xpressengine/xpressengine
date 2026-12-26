@@ -38,7 +38,10 @@ final class SafeModeTest extends TestCase
     public function test_recovery_groups_plugins_by_active_state(): void
     {
         $this->app->register(SafeModeServiceProvider::class);
-        $this->app->make('router')->getRoutes()->refreshNameLookups();
+        $this->app
+            ->make('router')
+            ->getRoutes()
+            ->refreshNameLookups();
 
         $id = (string) Str::uuid();
 
@@ -55,6 +58,7 @@ final class SafeModeTest extends TestCase
             ->where('name', 'plugin');
 
         $vars = json_decode($query->value('vars'), true, 512, JSON_THROW_ON_ERROR);
+
         $vars['list'] = [
             'enabled-z' => [
                 'status' => 'activated',
@@ -72,6 +76,7 @@ final class SafeModeTest extends TestCase
                 'status' => 'installed',
             ],
         ];
+
         $query->update(['vars' => json_encode($vars, JSON_THROW_ON_ERROR)]);
 
         $this->actingAs(User::findOrFail($id), 'safe')

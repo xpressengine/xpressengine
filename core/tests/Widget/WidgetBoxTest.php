@@ -61,7 +61,9 @@ final class WidgetBoxTest extends ModelTestCase
         $second->update([
             'content' => [
                 [
-                    'cols' => [2],
+                    'cols' => [
+                        2,
+                    ],
                 ],
             ],
         ]);
@@ -69,7 +71,9 @@ final class WidgetBoxTest extends ModelTestCase
         $first->update([
             'content' => [
                 [
-                    'cols' => [1],
+                    'cols' => [
+                        1,
+                    ],
                 ],
             ],
         ]);
@@ -80,16 +84,29 @@ final class WidgetBoxTest extends ModelTestCase
         $migration->update();
 
         $this->assertTrue($migration->checkUpdated());
-        $this->assertSame([
+
+        $this->assertSame(
             [
-                'cols' => [1],
+                [
+                    'cols' => [
+                        1,
+                    ],
+                ],
             ],
-        ], $first->refresh()->content);
-        $this->assertSame([
+            $first->refresh()->content,
+        );
+
+        $this->assertSame(
             [
-                'cols' => [2],
+                [
+                    'cols' => [
+                        2,
+                    ],
+                ],
             ],
-        ], $second->fresh()->content);
+            $second->fresh()->content,
+        );
+
         $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($first)->count());
         $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($second)->count());
 
@@ -124,7 +141,9 @@ final class WidgetBoxTest extends ModelTestCase
                     $partial->update([
                         'content' => [
                             [
-                                'cols' => [1],
+                                'cols' => [
+                                    1,
+                                ],
                             ],
                         ],
                     ]);
@@ -154,6 +173,7 @@ final class WidgetBoxTest extends ModelTestCase
         });
 
         $boxes = Schema::getConnection()->table('widgetbox');
+
         $boxes->insert([
             [
                 'id' => 'dashboard',
@@ -186,11 +206,17 @@ final class WidgetBoxTest extends ModelTestCase
         $migration->update();
 
         $this->assertTrue($migration->checkUpdated());
-        $this->assertSame([
-            'default' => 'Legacy',
-            'second' => 'Current',
-        ], $boxes->orderBy('site_key')
-            ->pluck('title', 'site_key')->all());
+
+        $this->assertSame(
+            [
+                'default' => 'Legacy',
+                'second' => 'Current',
+            ],
+            $boxes
+                ->orderBy('site_key')
+                ->pluck('title', 'site_key')
+                ->all(),
+        );
     }
 
     #[DataProvider('layouts')]
@@ -235,6 +261,7 @@ final class WidgetBoxTest extends ModelTestCase
     {
         $expectedRows = WidgetboxMigration::getDefaultDashboard();
         $legacyRows = array_column($expectedRows, 'cols');
+
         $box = WidgetBox::create([
             'id' => 'default-dashboard',
             'title' => 'Dashboard',
@@ -283,19 +310,27 @@ final class WidgetBoxTest extends ModelTestCase
             'id' => 'legacy-layout',
             'title' => 'Legacy layout',
             'site_key' => 'site-a',
-            'content' => [$column],
+            'content' => [
+                $column,
+            ],
             'options' => [
                 'presenter' => 'UnavailablePresenter',
                 'custom' => 'kept',
             ],
         ]);
 
-        $this->assertSame([
+        $this->assertSame(
             [
-                'cols' => [$column],
-                'options' => [],
+                [
+                    'cols' => [
+                        $column,
+                    ],
+                    'options' => [],
+                ],
             ],
-        ], $box->fresh()->content);
+            $box->fresh()->content,
+        );
+
         $this->assertSame(XEUIPresenter::class, $box->options['presenter']);
         $this->assertSame('kept', $box->options['custom']);
         $this->assertSame('site-a', $box->site_key);
@@ -309,19 +344,27 @@ final class WidgetBoxTest extends ModelTestCase
 
         $rows = [
             [
-                'cols' => [1],
+                'cols' => [
+                    1,
+                ],
             ],
             [
-                'cols' => [2],
+                'cols' => [
+                    2,
+                ],
             ],
         ];
 
         $containers = [
             [
-                'rows' => [$rows[0]],
+                'rows' => [
+                    $rows[0],
+                ],
             ],
             [
-                'rows' => [$rows[1]],
+                'rows' => [
+                    $rows[1],
+                ],
             ],
         ];
 

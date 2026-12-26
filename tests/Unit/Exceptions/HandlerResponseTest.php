@@ -104,10 +104,14 @@ final class HandlerResponseTest extends TestCase
             $request->fullUrl(),
             app('session.store')->get('url.intended'),
         );
-        self::assertSame([
-            'type' => 'warning',
-            'message' => '로그인이 필요한 서비스입니다. 로그인 후 이용해주세요.',
-        ], app('session.store')->get('alert'));
+
+        self::assertSame(
+            [
+                'type' => 'warning',
+                'message' => '로그인이 필요한 서비스입니다. 로그인 후 이용해주세요.',
+            ],
+            app('session.store')->get('alert'),
+        );
     }
 
     public function test_denied_members_see_xe_error_page(): void
@@ -261,6 +265,7 @@ final class HandlerResponseTest extends TestCase
             $table->string('site_key', 50)->default('default');
             $table->string('name', 255);
             $table->longText('vars')->default('');
+
             $table->primary([
                 'site_key',
                 'name',

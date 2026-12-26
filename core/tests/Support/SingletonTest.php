@@ -39,10 +39,14 @@ final class SingletonTest extends TestCase
         $sample3 = SampleSingleton::instance();
 
         $this->assertEquals('bar', $sample3->get('foo'));
-        $this->assertEquals([
-            'foo' => 'bar',
-            'baz' => 'qux',
-        ], $sample3->getAttributes());
+
+        $this->assertEquals(
+            [
+                'foo' => 'bar',
+                'baz' => 'qux',
+            ],
+            $sample3->getAttributes(),
+        );
     }
 
     public function test_subclass_instance_shares_state(): void
@@ -56,10 +60,14 @@ final class SingletonTest extends TestCase
         $sample3 = SampleSingleton2::instance();
 
         $this->assertEquals('bbb', $sample3->get('aaa'));
-        $this->assertEquals([
-            'aaa' => 'bbb',
-            'ccc' => 'ddd',
-        ], $sample3->getAttributes());
+
+        $this->assertEquals(
+            [
+                'aaa' => 'bbb',
+                'ccc' => 'ddd',
+            ],
+            $sample3->getAttributes(),
+        );
     }
 
     public function test_subclass_instances_keep_separate_state(): void
@@ -73,10 +81,14 @@ final class SingletonTest extends TestCase
         $sample3 = SampleSingleton::instance();
 
         $this->assertEquals('bar', $sample3->get('foo'));
-        $this->assertEquals([
-            'foo' => 'bar',
-            'baz' => 'qux',
-        ], $sample3->getAttributes());
+
+        $this->assertEquals(
+            [
+                'foo' => 'bar',
+                'baz' => 'qux',
+            ],
+            $sample3->getAttributes(),
+        );
 
         $sample4 = SampleSingleton2::instance();
         $sample4->set('aaa', 'bbb');
@@ -87,18 +99,26 @@ final class SingletonTest extends TestCase
         $sample6 = SampleSingleton2::instance();
 
         $this->assertEquals('bbb', $sample6->get('aaa'));
-        $this->assertEquals([
-            'aaa' => 'bbb',
-            'ccc' => 'ddd',
-        ], $sample6->getAttributes());
+
+        $this->assertEquals(
+            [
+                'aaa' => 'bbb',
+                'ccc' => 'ddd',
+            ],
+            $sample6->getAttributes(),
+        );
 
         $sample7 = SampleSingleton::instance();
 
         $this->assertEquals('bar', $sample7->get('foo'));
-        $this->assertEquals([
-            'foo' => 'bar',
-            'baz' => 'qux',
-        ], $sample7->getAttributes());
+
+        $this->assertEquals(
+            [
+                'foo' => 'bar',
+                'baz' => 'qux',
+            ],
+            $sample7->getAttributes(),
+        );
     }
 }
 

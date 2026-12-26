@@ -71,11 +71,14 @@ final class ComposerFileWriterTest extends TestCase
 
         $reloaded = new ComposerFileWriter($this->file, $this->scanner);
 
-        $this->assertSame([
-            'extra' => [
-                'site' => 'default',
+        $this->assertSame(
+            [
+                'extra' => [
+                    'site' => 'default',
+                ],
             ],
-        ], $reloaded->get(''));
+            $reloaded->get(''),
+        );
     }
 
     public function test_rollback_restores_file_or_absence(): void
@@ -124,7 +127,12 @@ final class ComposerFileWriterTest extends TestCase
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->reset()->write(true);
 
-        $config = json_decode(file_get_contents($this->file), false, 512, JSON_THROW_ON_ERROR);
+        $config = json_decode(
+            file_get_contents($this->file),
+            false,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
 
         $this->assertEquals((object) [], $config->require);
         $this->assertEquals((object) [], $config->replace);
@@ -171,7 +179,8 @@ final class ComposerFileWriterTest extends TestCase
     public function test_edits_and_rollback_keep_literal_names(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
-        $writer->addRequire('vendor/a.b', '1.0')
+        $writer
+            ->addRequire('vendor/a.b', '1.0')
             ->addRequire('vendor/c', '3.0')
             ->write(true);
 
@@ -180,21 +189,28 @@ final class ComposerFileWriterTest extends TestCase
         $writer->set('require.vendor/a.b', '2.0');
         $writer->addRequire('vendor/d.e', '1.0')
             ->removeRequire('vendor/d.e');
+
         $writer->setUpdateMode(['vendor/a.b']);
         $writer->write();
 
-        $this->assertSame([
-            'vendor/a.b' => '2.0',
-            'vendor/c' => '>=3.0',
-        ], $writer->get('require'));
+        $this->assertSame(
+            [
+                'vendor/a.b' => '2.0',
+                'vendor/c' => '>=3.0',
+            ],
+            $writer->get('require'),
+        );
 
         $writer->rollback();
         $writer->load();
 
-        $this->assertSame([
-            'vendor/a.b' => '1.0',
-            'vendor/c' => '3.0',
-        ], $writer->get('require'));
+        $this->assertSame(
+            [
+                'vendor/a.b' => '1.0',
+                'vendor/c' => '3.0',
+            ],
+            $writer->get('require'),
+        );
     }
 
     public function test_rollback_spares_malformed_reload(): void

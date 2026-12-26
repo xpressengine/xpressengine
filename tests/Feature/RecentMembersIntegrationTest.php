@@ -92,9 +92,11 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
             DB::table('user')
                 ->where('id', $boundary->id)
                 ->update(['created_at' => '2026-11-19 00:00:00']);
+
             DB::table('user')
                 ->where('id', $old->id)
                 ->update(['created_at' => '2026-11-18 23:59:59']);
+
             DB::table('user')
                 ->where('id', $future->id)
                 ->update(['created_at' => '2026-12-19 00:00:00']);
@@ -149,10 +151,14 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
             $this->assertSame('2026-11-19', $viewData['dates'][0]);
             $this->assertSame(1, $viewData['chartData'][0]);
             $this->assertSame(1, $viewData['chartData'][29]);
-            $this->assertSame([
-                $recent->id,
-                $boundary->id,
-            ], $viewData['latestUsers']->pluck('id')->all());
+
+            $this->assertSame(
+                [
+                    $recent->id,
+                    $boundary->id,
+                ],
+                $viewData['latestUsers']->pluck('id')->all(),
+            );
 
             $document = new DOMDocument();
             $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);

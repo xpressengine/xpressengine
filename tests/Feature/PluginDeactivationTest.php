@@ -13,31 +13,65 @@ use Xpressengine\Plugin\PluginProvider;
 
 final class PluginDeactivationTest extends PluginSandboxTestCase
 {
-    #[TestWith([['comment', 'theme', 'board', 'poll', 'board', 'disabled']])]
-    #[TestWith([['disabled', 'poll', 'board', 'comment', 'theme']])]
+    #[TestWith([
+        [
+            'comment',
+            'theme',
+            'board',
+            'poll',
+            'board',
+            'disabled',
+        ],
+    ])]
+    #[TestWith([
+        [
+            'disabled',
+            'poll',
+            'board',
+            'comment',
+            'theme',
+        ],
+    ])]
     public function test_preview_and_cli_order_active_dependencies(array $ids): void
     {
         $this->installPlugins(
             [
                 'comment' => [],
-                'board' => ['comment'],
-                'poll' => ['comment'],
-                'theme' => ['board', 'poll'],
-                'disabled' => ['theme'],
+                'board' => [
+                    'comment',
+                ],
+                'poll' => [
+                    'comment',
+                ],
+                'theme' => [
+                    'board',
+                    'poll',
+                ],
+                'disabled' => [
+                    'theme',
+                ],
             ],
             inactive: ['disabled'],
         );
 
         $preview = (new PluginDeactivator($this->handler))->preflight($ids);
+
         self::assertTrue($preview->succeeded(), $preview->error ?? '');
         self::assertSame(['theme', 'board', 'poll', 'comment'], $preview->pending);
         self::assertSame(['disabled'], $preview->skipped);
         self::assertFileDoesNotExist(storage_path('attempts'));
 
         $output = $this->runCommand($ids, 0);
-        self::assertStringContainsString('Deactivation completed: theme, board, poll, comment', $output);
+
+        self::assertStringContainsString(
+            'Deactivation completed: theme, board, poll, comment',
+            $output,
+        );
         self::assertStringContainsString('Skipped (already deactivated): disabled', $output);
-        self::assertSame($preview->pending, file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
+        self::assertSame(
+            $preview->pending,
+            file(storage_path('attempts'), FILE_IGNORE_NEW_LINES),
+        );
         self::assertFalse($this->handler->isActivated('comment'));
     }
 
@@ -45,9 +79,15 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
     {
         $this->installPlugins([
             'comment' => [],
-            'board' => ['comment'],
-            'gallery' => ['comment'],
-            'theme' => ['board'],
+            'board' => [
+                'comment',
+            ],
+            'gallery' => [
+                'comment',
+            ],
+            'theme' => [
+                'board',
+            ],
         ]);
 
         $output = $this->runCommand(['board', 'comment'], 1);
@@ -59,16 +99,41 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertTrue($this->handler->isActivated('gallery'));
     }
 
-    #[TestWith([['available', 'missing'], 'Plugin not found: missing'])]
-    #[TestWith([['available', 'left', 'right'], 'dependency cycle'])]
-    #[TestWith([['available', 'self'], 'dependency cycle'])]
+    #[TestWith([
+        [
+            'available',
+            'missing',
+        ],
+        'Plugin not found: missing',
+    ])]
+    #[TestWith([
+        [
+            'available',
+            'left',
+            'right',
+        ],
+        'dependency cycle',
+    ])]
+    #[TestWith([
+        [
+            'available',
+            'self',
+        ],
+        'dependency cycle',
+    ])]
     public function test_invalid_selection_starts_no_plugins(array $ids, string $reason): void
     {
         $this->installPlugins([
             'available' => [],
-            'left' => ['right'],
-            'right' => ['left'],
-            'self' => ['self'],
+            'left' => [
+                'right',
+            ],
+            'right' => [
+                'left',
+            ],
+            'self' => [
+                'self',
+            ],
         ]);
 
         self::assertStringContainsString($reason, $this->runCommand($ids, 1));
@@ -79,67 +144,116 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
     public function test_self_cycle_survives_dependent_sorting(): void
     {
         $this->installPlugins([
-            'consumer' => ['self'],
-            'self' => ['self'],
+            'consumer' => [
+                'self',
+            ],
+            'self' => [
+                'self',
+            ],
         ]);
 
         self::assertStringContainsString(
             'dependency cycle',
-            $this->runCommand(['consumer', 'self'], 1)
+            $this->runCommand(['consumer', 'self'], 1),
         );
 
         self::assertFileDoesNotExist(storage_path('attempts'));
     }
 
-    #[TestWith([['comments', 'board']])]
-    #[TestWith([['board', 'comments']])]
+    #[TestWith([
+        [
+            'comments',
+            'board',
+        ],
+    ])]
+    #[TestWith([
+        [
+            'board',
+            'comments',
+        ],
+    ])]
     public function test_admin_forms_follow_dependency_order(array $ids): void
     {
         $this->installPlugins(
-            ['comments' => [], 'board' => ['comments']]
+            [
+                'comments' => [],
+                'board' => [
+                    'comments',
+                ],
+            ],
         );
 
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->withoutMiddleware();
 
         $html = $this->getJson(
-            route('settings.plugins.manage.deactivate', [
-                'pluginId' => implode(',', $ids),
-            ], false)
-        )->assertOk()->json('result');
+            route(
+                'settings.plugins.manage.deactivate',
+                [
+                    'pluginId' => implode(',', $ids),
+                ],
+                false,
+            ),
+        )
+            ->assertOk()
+            ->json('result');
 
         self::assertMatchesRegularExpression('/value="board".*value="comments"/s', $html);
         self::assertFileDoesNotExist(storage_path('attempts'));
 
-        $this->post(route('settings.plugins.manage.deactivate.store', [], false), [
-            'pluginId' => $ids,
-        ])->assertRedirect()->assertSessionHas('alert.type', 'success');
-        self::assertSame(['board', 'comments'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
+        $this->post(
+            route('settings.plugins.manage.deactivate.store', [], false),
+            [
+                'pluginId' => $ids,
+            ],
+        )
+            ->assertRedirect()
+            ->assertSessionHas('alert.type', 'success');
+
+        self::assertSame(
+            ['board', 'comments'],
+            file(storage_path('attempts'), FILE_IGNORE_NEW_LINES),
+        );
     }
 
     public function test_submit_rechecks_confirmed_selection(): void
     {
         $this->installPlugins([
             'comments' => [],
-            'board' => ['comments'],
-            'gallery' => ['comments'],
+            'board' => [
+                'comments',
+            ],
+            'gallery' => [
+                'comments',
+            ],
         ]);
 
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->withoutMiddleware();
 
         $this->getJson(
-            route('settings.plugins.manage.deactivate', [
-                'pluginId' => 'board,gallery,comments',
-            ], false)
-        )->assertOk()->assertSee('gallery');
+            route(
+                'settings.plugins.manage.deactivate',
+                [
+                    'pluginId' => 'board,gallery,comments',
+                ],
+                false,
+            ),
+        )
+            ->assertOk()
+            ->assertSee('gallery');
 
         $this->postJson(
             route('settings.plugins.manage.deactivate.store', [], false),
             [
-                'pluginId' => ['board', 'comments'],
-            ]
-        )->assertForbidden()->assertSee('gallery');
+                'pluginId' => [
+                    'board',
+                    'comments',
+                ],
+            ],
+        )
+            ->assertForbidden()
+            ->assertSee('gallery');
 
         self::assertFileDoesNotExist(
             storage_path('attempts'),
@@ -150,8 +264,12 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
     {
         $this->installPlugins([
             'comments' => [],
-            'board' => ['comments'],
-            'theme' => ['board'],
+            'board' => [
+                'comments',
+            ],
+            'theme' => [
+                'board',
+            ],
         ]);
 
         touch(plugins_path('board/fail'));
@@ -161,14 +279,26 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
 
         xe_trans()->setLocales(['en']);
 
-        $this->postJson(route('settings.plugins.manage.deactivate.store', [], false), [
-            'pluginId' => ['board', 'comments', 'theme'],
-        ])->assertStatus(422)
+        $this->postJson(
+            route('settings.plugins.manage.deactivate.store', [], false),
+            [
+                'pluginId' => [
+                    'board',
+                    'comments',
+                    'theme',
+                ],
+            ],
+        )
+            ->assertStatus(422)
             ->assertSee('Deactivation completed: theme')
             ->assertSee('Deactivation failed: board')
             ->assertSee('Not run: comments')
             ->assertDontSee('internal hook details');
-        self::assertSame(['theme', 'board'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
+
+        self::assertSame(
+            ['theme', 'board'],
+            file(storage_path('attempts'), FILE_IGNORE_NEW_LINES),
+        );
     }
 
     public function test_inactive_nodes_preserve_transitive_order(): void
@@ -176,25 +306,35 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         $this->installPlugins(
             [
                 'base' => [],
-                'bridge' => ['base'],
-                'theme' => ['bridge'],
+                'bridge' => [
+                    'base',
+                ],
+                'theme' => [
+                    'bridge',
+                ],
             ],
             inactive: ['bridge'],
         );
+
         $deactivator = new PluginDeactivator($this->handler);
 
         $result = $deactivator->deactivate(['base', 'bridge', 'theme']);
 
         self::assertSame(['theme', 'base'], $result->completed);
         self::assertSame(['bridge'], $result->skipped);
-        self::assertSame(['theme', 'base'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
+        self::assertSame(
+            ['theme', 'base'],
+            file(storage_path('attempts'), FILE_IGNORE_NEW_LINES),
+        );
     }
 
     public function test_inactive_selection_shows_localized_success(): void
     {
         $this->installPlugins(
-            ['board' => []],
-            inactive: ['board']
+            [
+                'board' => [],
+            ],
+            inactive: ['board'],
         );
 
         xe_trans()->setLocales(['ko']);
@@ -211,8 +351,12 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
     {
         $this->installPlugins([
             'comment' => [],
-            'board' => ['comment'],
-            'theme' => ['board'],
+            'board' => [
+                'comment',
+            ],
+            'theme' => [
+                'board',
+            ],
         ]);
 
         touch(plugins_path('board/fail'));
@@ -226,7 +370,10 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
         self::assertStringContainsString('Deactivation failed: board', $output);
         self::assertStringContainsString('Not run: comment', $output);
         self::assertStringNotContainsString('internal hook details', $output);
-        self::assertSame(['theme', 'board'], file(storage_path('attempts'), FILE_IGNORE_NEW_LINES));
+        self::assertSame(
+            ['theme', 'board'],
+            file(storage_path('attempts'), FILE_IGNORE_NEW_LINES),
+        );
         self::assertFalse($this->handler->isActivated('theme'));
         self::assertTrue($this->handler->isActivated('board'));
         self::assertTrue($this->handler->isActivated('comment'));
@@ -273,7 +420,7 @@ final class PluginDeactivationTest extends PluginSandboxTestCase
             mkdir($path);
 
             $packages = array_map(
-                static fn(string $name) => 'xpressengine-plugin/'.$name,
+                static fn (string $name) => 'xpressengine-plugin/'.$name,
                 $requires,
             );
 

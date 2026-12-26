@@ -64,6 +64,7 @@ final class WidgetBoxObserverTest extends TestCase
         ];
 
         $widgetBox = new WidgetBox();
+
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
             WidgetBoxField::SITE_KEY => 'site',
@@ -71,28 +72,42 @@ final class WidgetBoxObserverTest extends TestCase
                 $rows,
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
             ),
-            WidgetBoxField::OPTIONS => json_encode([
-                WidgetBoxField::PRESENTER => XEUIPresenter::class,
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            WidgetBoxField::OPTIONS => json_encode(
+                [
+                    WidgetBoxField::PRESENTER => XEUIPresenter::class,
+                ],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ),
         ], true);
 
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, $rows);
-        $widgetBox->setAttribute(WidgetBoxField::OPTIONS, [
-            WidgetBoxField::PRESENTER => ContainerPresenter::class,
-        ]);
+
+        $widgetBox->setAttribute(
+            WidgetBoxField::OPTIONS,
+            [
+                WidgetBoxField::PRESENTER => ContainerPresenter::class,
+            ],
+        );
 
         (new PresenterContainerPolicyObserver())->saving($widgetBox);
 
-        self::assertSame([
-            WidgetBoxField::PRESENTER => ContainerPresenter::class,
-            WidgetBoxField::SUPPORT_CONTAINER => true,
-        ], $widgetBox->getOptions());
-        self::assertSame([
+        self::assertSame(
             [
-                'rows' => $rows,
-                'options' => [],
+                WidgetBoxField::PRESENTER => ContainerPresenter::class,
+                WidgetBoxField::SUPPORT_CONTAINER => true,
             ],
-        ], $widgetBox->getAttribute(WidgetBoxField::CONTENT));
+            $widgetBox->getOptions(),
+        );
+
+        self::assertSame(
+            [
+                [
+                    'rows' => $rows,
+                    'options' => [],
+                ],
+            ],
+            $widgetBox->getAttribute(WidgetBoxField::CONTENT),
+        );
     }
 
     public function test_disabling_containers_unwraps_content(): void
@@ -118,6 +133,7 @@ final class WidgetBoxObserverTest extends TestCase
         ];
 
         $widgetBox = new WidgetBox();
+
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
             WidgetBoxField::SITE_KEY => 'site',
@@ -125,55 +141,73 @@ final class WidgetBoxObserverTest extends TestCase
                 $containers,
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
             ),
-            WidgetBoxField::OPTIONS => json_encode([
-                WidgetBoxField::PRESENTER => ContainerPresenter::class,
-                WidgetBoxField::SUPPORT_CONTAINER => true,
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            WidgetBoxField::OPTIONS => json_encode(
+                [
+                    WidgetBoxField::PRESENTER => ContainerPresenter::class,
+                    WidgetBoxField::SUPPORT_CONTAINER => true,
+                ],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ),
         ], true);
 
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, $containers);
-        $widgetBox->setAttribute(WidgetBoxField::OPTIONS, [
-            WidgetBoxField::PRESENTER => XEUIPresenter::class,
-        ]);
+
+        $widgetBox->setAttribute(
+            WidgetBoxField::OPTIONS,
+            [
+                WidgetBoxField::PRESENTER => XEUIPresenter::class,
+            ],
+        );
 
         (new PresenterContainerPolicyObserver())->saving($widgetBox);
 
-        self::assertSame([
-            WidgetBoxField::PRESENTER => XEUIPresenter::class,
-            WidgetBoxField::SUPPORT_CONTAINER => false,
-        ], $widgetBox->getOptions());
+        self::assertSame(
+            [
+                WidgetBoxField::PRESENTER => XEUIPresenter::class,
+                WidgetBoxField::SUPPORT_CONTAINER => false,
+            ],
+            $widgetBox->getOptions(),
+        );
+
         self::assertSame($rows, $widgetBox->getAttribute(WidgetBoxField::CONTENT));
     }
 
     public function test_widget_history_uses_original_json(): void
     {
         $widgetBox = new WidgetBox();
-        $widgetBox->setRawAttributes([
-            WidgetBoxField::ID => 'box',
-            WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => '{"rows":[{"cols":[]}]}',
-            WidgetBoxField::OPTIONS => '{"presenter":"example"}',
-        ], true);
+
+        $widgetBox->setRawAttributes(
+            [
+                WidgetBoxField::ID => 'box',
+                WidgetBoxField::SITE_KEY => 'site',
+                WidgetBoxField::CONTENT => '{"rows":[{"cols":[]}]}',
+                WidgetBoxField::OPTIONS => '{"presenter":"example"}',
+            ],
+            true,
+        );
 
         $observer = new WidgetBoxHistoryObserver();
         $reflection = new ReflectionMethod($observer, 'getHistoryStoredData');
 
         $storedData = $reflection->invoke($observer, $widgetBox);
 
-        self::assertSame([
-            WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => [
-                'rows' => [
-                    [
-                        'cols' => [],
+        self::assertSame(
+            [
+                WidgetBoxField::SITE_KEY => 'site',
+                WidgetBoxField::CONTENT => [
+                    'rows' => [
+                        [
+                            'cols' => [],
+                        ],
                     ],
                 ],
+                WidgetBoxField::OPTIONS => [
+                    WidgetBoxField::PRESENTER => 'example',
+                ],
+                WidgetBoxField::WIDGETBOX_ID => 'box',
             ],
-            WidgetBoxField::OPTIONS => [
-                WidgetBoxField::PRESENTER => 'example',
-            ],
-            WidgetBoxField::WIDGETBOX_ID => 'box',
-        ], $storedData);
+            $storedData,
+        );
     }
 
     public function test_normalizes_legacy_rows_and_containers(): void
@@ -191,15 +225,47 @@ final class WidgetBoxObserverTest extends TestCase
 
         $widgetBox = new WidgetBox();
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, [$legacyRows]);
-        $widgetBox->setAttribute(WidgetBoxField::OPTIONS, [
-            WidgetBoxField::PRESENTER => ContainerPresenter::class,
-        ]);
 
-        self::assertSame([
+        $widgetBox->setAttribute(
+            WidgetBoxField::OPTIONS,
             [
-                WidgetLayout::ROWS => [
-                    [
-                        WidgetLayout::COLS => [
+                WidgetBoxField::PRESENTER => ContainerPresenter::class,
+            ],
+        );
+
+        self::assertSame(
+            [
+                [
+                    WidgetLayout::ROWS => [
+                        [
+                            WidgetLayout::COLS => [
+                                [
+                                    WidgetLayout::GRID => [
+                                        'md' => 12,
+                                    ],
+                                    WidgetLayout::WIDGETS => [],
+                                ],
+                            ],
+                            WidgetLayout::OPTIONS => [],
+                        ],
+                    ],
+                    WidgetLayout::OPTIONS => [],
+                ],
+            ],
+            $widgetBox->getContent(),
+        );
+    }
+
+    public function test_non_container_flattens_containers_to_rows(): void
+    {
+        $widgetBox = new WidgetBox();
+
+        $widgetBox->setAttribute(
+            WidgetBoxField::CONTENT,
+            [
+                [
+                    WidgetLayout::ROWS => [
+                        [
                             [
                                 WidgetLayout::GRID => [
                                     'md' => 12,
@@ -207,21 +273,23 @@ final class WidgetBoxObserverTest extends TestCase
                                 WidgetLayout::WIDGETS => [],
                             ],
                         ],
-                        WidgetLayout::OPTIONS => [],
                     ],
+                    WidgetLayout::OPTIONS => [],
                 ],
-                WidgetLayout::OPTIONS => [],
             ],
-        ], $widgetBox->getContent());
-    }
+        );
 
-    public function test_non_container_flattens_containers_to_rows(): void
-    {
-        $widgetBox = new WidgetBox();
-        $widgetBox->setAttribute(WidgetBoxField::CONTENT, [
+        $widgetBox->setAttribute(
+            WidgetBoxField::OPTIONS,
             [
-                WidgetLayout::ROWS => [
-                    [
+                WidgetBoxField::PRESENTER => XEUIPresenter::class,
+            ],
+        );
+
+        self::assertSame(
+            [
+                [
+                    WidgetLayout::COLS => [
                         [
                             WidgetLayout::GRID => [
                                 'md' => 12,
@@ -229,27 +297,11 @@ final class WidgetBoxObserverTest extends TestCase
                             WidgetLayout::WIDGETS => [],
                         ],
                     ],
+                    WidgetLayout::OPTIONS => [],
                 ],
-                WidgetLayout::OPTIONS => [],
             ],
-        ]);
-        $widgetBox->setAttribute(WidgetBoxField::OPTIONS, [
-            WidgetBoxField::PRESENTER => XEUIPresenter::class,
-        ]);
-
-        self::assertSame([
-            [
-                WidgetLayout::COLS => [
-                    [
-                        WidgetLayout::GRID => [
-                            'md' => 12,
-                        ],
-                        WidgetLayout::WIDGETS => [],
-                    ],
-                ],
-                WidgetLayout::OPTIONS => [],
-            ],
-        ], $widgetBox->getContent());
+            $widgetBox->getContent(),
+        );
     }
 
     public function test_widget_box_returns_normalized_site_key(): void

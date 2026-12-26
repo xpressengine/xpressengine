@@ -81,7 +81,9 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('site_key', 'default')
             ->andReturnSelf();
-        $mockModel->shouldReceive('first')->once()->andReturn('route');
+        $mockModel->shouldReceive('first')
+            ->once()
+            ->andReturn('route');
 
         $instance->expects($this->once())
             ->method('createModel')
@@ -108,7 +110,9 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('instance_id', 'abcdefg')
             ->andReturnSelf();
-        $mockModel->shouldReceive('first')->once()->andReturn('route');
+        $mockModel->shouldReceive('first')
+            ->once()
+            ->andReturn('route');
 
         $instance->expects($this->once())
             ->method('createModel')
@@ -238,7 +242,10 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Routing\Exceptions\UnusableUrlException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Routing\Exceptions\UnusableUrlException',
+                $e,
+            );
         }
     }
 
@@ -264,11 +271,15 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
             ->with('board', 'default')
             ->willReturn(null);
 
-        $result = $this->invokedMethod($instance, 'validateUrl', [
-            'default',
-            'board',
-            true,
-        ]);
+        $result = $this->invokedMethod(
+            $instance,
+            'validateUrl',
+            [
+                'default',
+                'board',
+                true,
+            ],
+        );
 
         $this->assertTrue($result);
     }

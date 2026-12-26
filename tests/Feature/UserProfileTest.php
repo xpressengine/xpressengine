@@ -45,6 +45,7 @@ final class UserProfileTest extends TestCase
     {
         $target = $this->user();
         $disk = Storage::fake(config('xe.user.profileImage.storage.disk'));
+
         $data = [
             'display_name' => 'Another name',
             'introduction' => 'Another introduction',
@@ -60,12 +61,16 @@ final class UserProfileTest extends TestCase
             ->post('/@'.$target->display_name, $data, $headers)
             ->assertForbidden();
 
-        $this->assertDatabaseHas('user', [
-            'id' => $target->id,
-            'display_name' => $target->display_name,
-            'introduction' => 'Original',
-            'profile_image_id' => null,
-        ]);
+        $this->assertDatabaseHas(
+            'user',
+            [
+                'id' => $target->id,
+                'display_name' => $target->display_name,
+                'introduction' => 'Original',
+                'profile_image_id' => null,
+            ],
+        );
+
         $this->assertSame([], $disk->allFiles());
     }
 
@@ -73,17 +78,23 @@ final class UserProfileTest extends TestCase
     {
         $owner = $this->user();
         $disk = Storage::fake(config('xe.user.profileImage.storage.disk'));
+
         $query = http_build_query([
             'display_name' => 'Query name',
             'introduction' => '<b>Query</b>',
         ]);
 
-        $this->actingAs($owner)->post('/@'.$owner->id.'?'.$query, [
-            'display_name' => '새 이름',
-            'introduction' => '<strong onclick="alert(1)">안녕하세요</strong>',
-            'profile_img_file' => UploadedFile::fake()->image('photo.png', 80, 32),
-            'rating' => Rating::SUPER,
-        ])->assertRedirect(route('user.profile', [$owner->id]));
+        $this->actingAs($owner)
+            ->post(
+                '/@'.$owner->id.'?'.$query,
+                [
+                    'display_name' => '새 이름',
+                    'introduction' => '<strong onclick="alert(1)">안녕하세요</strong>',
+                    'profile_img_file' => UploadedFile::fake()->image('photo.png', 80, 32),
+                    'rating' => Rating::SUPER,
+                ],
+            )
+            ->assertRedirect(route('user.profile', [$owner->id]));
 
         $saved = $owner->fresh();
 
@@ -110,26 +121,42 @@ final class UserProfileTest extends TestCase
         $owner = $this->user();
         $url = '/@'.$owner->id;
 
-        $this->actingAs($owner)->post($url, [
-            'display_name' => 'New name',
-            'profile_img_file' => UploadedFile::fake()->create('photo.txt', 1, 'text/plain'),
-        ], ['Accept' => 'application/json'])->assertUnprocessable();
-        $this->postJson($url, [
-            'display_name' => 'New name',
-            'introduction' => ['invalid'],
-        ])->assertUnprocessable();
+        $this->actingAs($owner)
+            ->post(
+                $url,
+                [
+                    'display_name' => 'New name',
+                    'profile_img_file' => UploadedFile::fake()->create('photo.txt', 1, 'text/plain'),
+                ],
+                ['Accept' => 'application/json'],
+            )
+            ->assertUnprocessable();
+
+        $this->postJson(
+            $url,
+            [
+                'display_name' => 'New name',
+                'introduction' => [
+                    'invalid',
+                ],
+            ],
+        )->assertUnprocessable();
+
         $this->postJson(
             $url.'?display_name=Query',
             ['introduction' => 'Changed'],
         )
             ->assertUnprocessable();
 
-        $this->assertDatabaseHas('user', [
-            'id' => $owner->id,
-            'display_name' => $owner->display_name,
-            'introduction' => 'Original',
-            'profile_image_id' => null,
-        ]);
+        $this->assertDatabaseHas(
+            'user',
+            [
+                'id' => $owner->id,
+                'display_name' => $owner->display_name,
+                'introduction' => 'Original',
+                'profile_image_id' => null,
+            ],
+        );
     }
 
     public function test_user_edit_rights_do_not_imply_ownership(): void
@@ -174,46 +201,59 @@ final class UserProfileTest extends TestCase
             ['introduction' => '<b onclick="alert(1)">서식</b>'],
         );
 
-        $this->assertDatabaseHas('user', [
-            'id' => $user->id,
-            'introduction' => '<b>서식</b>',
-        ]);
+        $this->assertDatabaseHas(
+            'user',
+            [
+                'id' => $user->id,
+                'introduction' => '<b>서식</b>',
+            ],
+        );
     }
 
     public function test_stored_markup_keeps_safe_formatting(): void
     {
         $user = $this->user();
-        DB::table('user')->where('id', $user->id)->update([
-            'introduction' => '<em onclick="legacyProfile()">소개글</em><script>legacyProfile()</script>',
-        ]);
 
-        $this->get('/@'.$user->id)->assertOk()
+        DB::table('user')
+            ->where('id', $user->id)
+            ->update([
+                'introduction' => '<em onclick="legacyProfile()">소개글</em><script>legacyProfile()</script>',
+            ]);
+
+        $this->get('/@'.$user->id)
+            ->assertOk()
             ->assertSee('<em>소개글</em>', false)
             ->assertDontSee('legacyProfile()', false);
     }
 
     public function test_sanitizes_query_and_body_separately(): void
     {
-        $this->app->make('router')->post('/profile-input', function () {
-            return [
-                'query' => request()->query('item'),
-                'body' => request()->input('item'),
-                'queryOnly' => request()->post('queryOnly'),
-            ];
-        })->middleware(Purifying::class);
+        $this->app
+            ->make('router')
+            ->post('/profile-input', function () {
+                return [
+                    'query' => request()->query('item'),
+                    'body' => request()->input('item'),
+                    'queryOnly' => request()->post('queryOnly'),
+                ];
+            })
+            ->middleware(Purifying::class);
 
         $query = http_build_query([
             'item' => '<b onclick="alert(1)">query</b>',
             'queryOnly' => 'value',
         ]);
 
-        $this->postJson('/profile-input?'.$query, [
-            'item' => [
-                '<em onclick="alert(1)">body</em>',
-                2,
-                null,
+        $this->postJson(
+            '/profile-input?'.$query,
+            [
+                'item' => [
+                    '<em onclick="alert(1)">body</em>',
+                    2,
+                    null,
+                ],
             ],
-        ])
+        )
             ->assertExactJson([
                 'query' => '<b>query</b>',
                 'body' => [
@@ -241,11 +281,16 @@ final class UserProfileTest extends TestCase
             '',
             'Wrong123!',
         ] as $current) {
-            $this->postJson(route('user.settings.password.update'), [
-                'current_password' => $current,
-                'password' => 'Replacement123!',
-                'password_confirmation' => 'Replacement123!',
-            ])->assertOk()->assertJsonFragment(['result' => false]);
+            $this->postJson(
+                route('user.settings.password.update'),
+                [
+                    'current_password' => $current,
+                    'password' => 'Replacement123!',
+                    'password_confirmation' => 'Replacement123!',
+                ],
+            )
+                ->assertOk()
+                ->assertJsonFragment(['result' => false]);
 
             $this->assertSame($hash, $owner->fresh()->password);
         }

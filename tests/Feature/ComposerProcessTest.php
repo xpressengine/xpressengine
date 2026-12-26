@@ -36,8 +36,7 @@ final class ComposerProcessTest extends TestCase
 {
     public function test_store_auth_precedes_updates_and_installs(): void
     {
-        $runner = new class()
-        {
+        $runner = new class () {
             use RunsComposer { runComposer as public; }
         };
 
@@ -67,7 +66,9 @@ final class ComposerProcessTest extends TestCase
                 ],
             ],
             'autoload' => [
-                'classmap' => ['Probe.php'],
+                'classmap' => [
+                    'Probe.php',
+                ],
             ],
             'scripts' => [],
         ];
@@ -89,6 +90,7 @@ final class ComposerProcessTest extends TestCase
                 $dir.'/composer.json',
                 json_encode($manifest, JSON_THROW_ON_ERROR),
             );
+
             file_put_contents($dir.'/expected-token-hash', hash('sha256', $token));
             file_put_contents($dir.'/Probe.php', <<<'PHP'
 <?php
@@ -111,14 +113,20 @@ PHP);
                 'install',
             ] as $command) {
                 $output = new BufferedOutput();
-                $code = $runner->runComposer([
-                    'command' => $command,
-                    '--working-dir' => $dir,
-                ], true, $output);
+
+                $code = $runner->runComposer(
+                    [
+                        'command' => $command,
+                        '--working-dir' => $dir,
+                    ],
+                    true,
+                    $output,
+                );
 
                 $log = $output->fetch();
 
                 $this->assertSame(0, $code, $log);
+
                 $this->assertSame(
                     [
                         'pre-'.$command.'-cmd',
@@ -131,6 +139,7 @@ PHP);
                         JSON_THROW_ON_ERROR,
                     ),
                 );
+
                 self::assertStringNotContainsString($token, $log);
 
                 foreach (['composer.json', 'composer.lock'] as $artifact) {
@@ -153,8 +162,7 @@ PHP);
 
     public function test_failed_install_keeps_missing_plugin_request(): void
     {
-        $runner = new class()
-        {
+        $runner = new class () {
             use RunsComposer { runComposer as public; }
         };
 
@@ -164,6 +172,7 @@ PHP);
         $output = new BufferedOutput();
         $plugin = 'wikimedia/composer-merge-plugin';
         $settings = 'storage/app/composer.plugins.json';
+
         $root = [
             'name' => 'xe/merge-test',
             'repositories' => [
@@ -185,7 +194,9 @@ PHP);
             ],
             'extra' => [
                 'merge-plugin' => [
-                    'include' => [$settings],
+                    'include' => [
+                        $settings,
+                    ],
                 ],
             ],
             'scripts' => [
@@ -197,11 +208,15 @@ PHP);
             file_put_contents($dir.'/composer.json', json_encode($root, JSON_THROW_ON_ERROR));
 
             // 잠금 파일만 준비해 첫 install에서 merge-plugin 자체가 설치되도록 한다.
-            $code = $runner->runComposer([
-                'command' => 'update',
-                '--working-dir' => $dir,
-                '--no-install' => true,
-            ], false, $output);
+            $code = $runner->runComposer(
+                [
+                    'command' => 'update',
+                    '--working-dir' => $dir,
+                    '--no-install' => true,
+                ],
+                false,
+                $output,
+            );
 
             $this->assertSame(0, $code, $output->fetch());
 
@@ -210,11 +225,15 @@ PHP);
             $request = '{"require":{"site/missing-plugin":"1.0.0"}}';
             file_put_contents($dir.'/'.$settings, $request);
 
-            $code = $runner->runComposer([
-                'command' => 'install',
-                '--working-dir' => $dir,
-                '--no-dev' => true,
-            ], false, $output);
+            $code = $runner->runComposer(
+                [
+                    'command' => 'install',
+                    '--working-dir' => $dir,
+                    '--no-dev' => true,
+                ],
+                false,
+                $output,
+            );
 
             $this->assertNotSame(0, $code);
             $this->assertStringContainsString(
@@ -230,8 +249,7 @@ PHP);
 
     public function test_solver_retry_preserves_caller_environment(): void
     {
-        $runner = new class()
-        {
+        $runner = new class () {
             use RunsComposer { runComposer as public; }
         };
 
@@ -268,7 +286,9 @@ PHP);
                 'xe/missing-package' => '1.0.0',
             ],
             'autoload' => [
-                'classmap' => ['Probe.php'],
+                'classmap' => [
+                    'Probe.php',
+                ],
             ],
             'scripts' => [
                 'post-autoload-dump' => 'ComposerProcessProbe::record',
@@ -286,7 +306,11 @@ class ComposerProcessProbe
     }
 }
 PHP);
-            file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+
+            file_put_contents(
+                $dir.'/composer.json',
+                json_encode($manifest, JSON_THROW_ON_ERROR),
+            );
 
             $failedOutput = new BufferedOutput();
 
@@ -297,9 +321,16 @@ PHP);
 
             unset($manifest['require']);
 
-            file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+            file_put_contents(
+                $dir.'/composer.json',
+                json_encode($manifest, JSON_THROW_ON_ERROR),
+            );
 
-            $this->assertSame(0, $runner->runComposer($inputs, false, $output), $output->fetch());
+            $this->assertSame(
+                0,
+                $runner->runComposer($inputs, false, $output),
+                $output->fetch(),
+            );
 
             [$pid, $skip] = json_decode(
                 file_get_contents($dir.'/result.json'),
@@ -314,14 +345,21 @@ PHP);
 
             $showOutput = new BufferedOutput();
 
-            $this->assertSame(0, $runner->runComposer([
-                'command' => 'show',
-                '--working-dir' => $dir,
-                '--self' => true,
-                '--format' => 'json',
-            ], true, $showOutput));
+            $this->assertSame(0, $runner->runComposer(
+                [
+                    'command' => 'show',
+                    '--working-dir' => $dir,
+                    '--self' => true,
+                    '--format' => 'json',
+                ],
+                true,
+                $showOutput,
+            ));
             // runComposer combines Composer diagnostics (including Xdebug warnings) and JSON.
-            $this->assertSame(1, preg_match('/^\{.*\}\r?$/ms', $showOutput->fetch(), $matches));
+            $this->assertSame(
+                1,
+                preg_match('/^\{.*\}\r?$/ms', $showOutput->fetch(), $matches),
+            );
 
             $package = json_decode($matches[0], true, 512, JSON_THROW_ON_ERROR);
 

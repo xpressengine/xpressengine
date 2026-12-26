@@ -41,6 +41,7 @@ final class MemoryDecoratorTest extends TestCase
     {
         /** @var PermissionRepository&MockInterface $repository */
         $repository = m::mock(PermissionRepository::class);
+
         $permission = new Permission([
             'site_key' => 'default',
             'name' => 'board.notice',
@@ -61,6 +62,7 @@ final class MemoryDecoratorTest extends TestCase
     {
         /** @var PermissionRepository&MockInterface $repository */
         $repository = m::mock(PermissionRepository::class);
+
         $permission = new Permission([
             'site_key' => 'default',
             'name' => 'board.notice.item',
@@ -87,6 +89,7 @@ final class MemoryDecoratorTest extends TestCase
     {
         /** @var PermissionRepository&MockInterface $repository */
         $repository = m::mock(PermissionRepository::class);
+
         $before = new Permission([
             'site_key' => 'default',
             'name' => 'board.notice',

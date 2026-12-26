@@ -57,9 +57,12 @@ final class UIObjectFactoryTest extends TestCase
         $factory = $this->factory();
 
         /** @var FactoryUIObjectStub $instance */
-        $instance = $factory->makeFromComponentClass(FactoryUIObjectStub::class, [
-            'name' => 'xpressengine',
-        ]);
+        $instance = $factory->makeFromComponentClass(
+            FactoryUIObjectStub::class,
+            [
+                'name' => 'xpressengine',
+            ],
+        );
 
         $this->assertSame(['name' => 'xpressengine'], $instance->getArguments());
     }
@@ -78,18 +81,25 @@ final class UIObjectFactoryTest extends TestCase
         $pluginRegister = $this->pluginRegister();
         /** @var Mockery\Expectation $registerExpectation */
         $registerExpectation = $pluginRegister->shouldReceive('get');
-        $registerExpectation->once()
+        $registerExpectation
+            ->once()
             ->with('uiobject|xpressengine@phone')
             ->andReturn(FactoryUIObjectStub::class);
 
-        $factory = $this->factory($pluginRegister, [
-            'phone' => 'uiobject|xpressengine@phone',
-        ]);
+        $factory = $this->factory(
+            $pluginRegister,
+            [
+                'phone' => 'uiobject|xpressengine@phone',
+            ],
+        );
 
         /** @var FactoryUIObjectStub $instance */
-        $instance = $factory->make('phone', [
-            'name' => 'xpressengine',
-        ]);
+        $instance = $factory->make(
+            'phone',
+            [
+                'name' => 'xpressengine',
+            ],
+        );
 
         $this->assertInstanceOf(FactoryUIObjectStub::class, $instance);
         $this->assertSame(['name' => 'xpressengine'], $instance->getArguments());
@@ -102,7 +112,8 @@ final class UIObjectFactoryTest extends TestCase
         $pluginRegister = $this->pluginRegister();
         /** @var Mockery\Expectation $registerExpectation */
         $registerExpectation = $pluginRegister->shouldReceive('get');
-        $registerExpectation->once()
+        $registerExpectation
+            ->once()
             ->with('uiobject/unknown')
             ->andReturnNull();
 

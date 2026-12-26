@@ -98,6 +98,7 @@ final class PluginAutoloadTest extends TestCase
                 true,
             ).', "entry"); class MetadataRemovedPlugin {}',
         );
+
         file_put_contents($metadata, json_encode([
             'name' => 'vendor/example',
             'extra' => [
@@ -208,8 +209,7 @@ final class PluginAutoloadTest extends TestCase
 
         unlink($this->entry);
 
-        $files = new class() extends Filesystem
-        {
+        $files = new class () extends Filesystem {
             public function put($path, $contents, $lock = false)
             {
                 return parent::put($path, substr($contents, 0, 6), $lock);
@@ -238,20 +238,24 @@ final class PluginAutoloadTest extends TestCase
             $root.'/src/Base.php',
             '<?php namespace XeLoaderTest; abstract class Base extends \\Xpressengine\\Plugin\\AbstractPlugin {}',
         );
+
         file_put_contents(
             $root.'/first/Feature.php',
             '<?php namespace XeLoaderTest\\Parts; trait Feature { public function boot() {} }',
         );
+
         file_put_contents(
             $root.'/second/Other.php',
             '<?php namespace XeLoaderTest\\Parts; class Other {}',
         );
+
         file_put_contents($root.'/legacy/classes.php', '<?php class XeLoaderLegacy {}');
         file_put_contents($root.'/bundle.php', '<?php class XeLoaderBundle {}');
         file_put_contents(
             $this->directory.'/Outside.php',
             '<?php namespace XeLoaderOutside; class Outside {}',
         );
+
         file_put_contents(
             $this->entry,
             '<?php namespace XeLoaderTest; class Entry extends Base { use Parts\\Feature; }',
@@ -283,6 +287,7 @@ final class PluginAutoloadTest extends TestCase
                 'XeLoaderTest\\Entry',
                 $metadata,
             );
+
             $object = $entity->getObject();
 
             $this->assertInstanceOf('XeLoaderTest\\Base', $object);
@@ -326,15 +331,20 @@ file_put_contents(__DIR__.'/loaded', 'x', FILE_APPEND);
 trait XeVendorFeature { public function boot() {} }
 PHP,
         );
+
         file_put_contents($root.'/composer.json', json_encode([
             'autoload' => [
-                'files' => ['helpers.php'],
+                'files' => [
+                    'helpers.php',
+                ],
             ],
         ]));
+
         file_put_contents(
             $root.'/helpers.php',
             '<?php trait XeManifestFeature { use XeVendorFeature; }',
         );
+
         file_put_contents(
             $this->entry,
             '<?php class XeVendorEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { use XeManifestFeature; }',
@@ -395,9 +405,12 @@ PHP,
             file_put_contents($directory.'/composer.json', json_encode([
                 'name' => $package,
                 'autoload' => [
-                    'files' => ['helpers.php'],
+                    'files' => [
+                        'helpers.php',
+                    ],
                 ],
             ]));
+
             file_put_contents(
                 $directory.'/helpers.php',
                 '<?php function '.$helper.'() { return "manifest helper"; } file_put_contents('.var_export(
@@ -405,6 +418,7 @@ PHP,
                     true,
                 ).', "x", FILE_APPEND);',
             );
+
             file_put_contents(
                 $directory.'/plugin.php',
                 '<?php class '.$class
@@ -437,12 +451,15 @@ PHP,
 
     public static function incompleteAutoloadMetadata(): iterable
     {
-        yield 'empty metadata' => [[]];
+        yield 'empty metadata' => [
+            [],
+        ];
         yield 'missing autoload' => [
             [
                 'version' => '1.0',
             ],
         ];
+
         yield 'missing files' => [
             [
                 'autoload' => [
@@ -450,6 +467,7 @@ PHP,
                 ],
             ],
         ];
+
         yield 'empty files' => [
             [
                 'autoload' => [
@@ -483,6 +501,7 @@ PHP,
                 ],
             ],
         ]));
+
         file_put_contents(
             $this->entry,
             '<?php class XeContainedManifestEntry extends \\Xpressengine\\Plugin\\AbstractPlugin {'
@@ -519,9 +538,12 @@ PHP,
             file_put_contents($directory.'/composer.json', json_encode([
                 'name' => $package,
                 'autoload' => [
-                    'files' => ['helpers.php'],
+                    'files' => [
+                        'helpers.php',
+                    ],
                 ],
             ]));
+
             file_put_contents(
                 $directory.'/helpers.php',
                 '<?php function xeRootBoundaryHelper() { return "local copy"; } file_put_contents('.var_export(
@@ -536,6 +558,7 @@ PHP,
             '<?php class XeRootComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin {'
             .' public function boot() {} }',
         );
+
         file_put_contents(
             $copy.'/plugin.php',
             '<?php class XeLocalComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin {'
@@ -549,18 +572,21 @@ PHP,
         $vendor = $this->directory.'/vendor';
         mkdir($vendor.'/composer', 0700, true);
 
-        file_put_contents($vendor.'/composer/installed.php', '<?php return '.var_export([
-            'root' => [
-                'name' => 'fixture/root',
-            ],
-            'versions' => [
-                $package => [
-                    'pretty_version' => '1.0.0',
-                    'version' => '1.0.0.0',
-                    'install_path' => $root,
+        file_put_contents($vendor.'/composer/installed.php', '<?php return '.var_export(
+            [
+                'root' => [
+                    'name' => 'fixture/root',
+                ],
+                'versions' => [
+                    $package => [
+                        'pretty_version' => '1.0.0',
+                        'version' => '1.0.0.0',
+                        'install_path' => $root,
+                    ],
                 ],
             ],
-        ], true).';');
+            true,
+        ).';');
 
         $composer = new ClassLoader($vendor);
         $composer->register();
@@ -575,6 +601,7 @@ PHP,
             'XeLocalComposerEntry',
             [],
         ))->getObject();
+
         $object->boot();
 
         $this->assertSame('local copy', file_get_contents($bootMarker));
@@ -604,12 +631,20 @@ PHP,
                     ).', "x", FILE_APPEND);',
                 );
 
-                $entity = new PluginEntity($id, $directory.'/plugin.php', 'UnusedClass', [
-                    'name' => $package,
-                    'autoload' => [
-                        'files' => ['helpers.php'],
+                $entity = new PluginEntity(
+                    $id,
+                    $directory.'/plugin.php',
+                    'UnusedClass',
+                    [
+                        'name' => $package,
+                        'autoload' => [
+                            'files' => [
+                                'helpers.php',
+                            ],
+                        ],
                     ],
-                ]);
+                );
+
                 (new ReflectionMethod($entity, 'registerPluginAutoload'))->invoke($entity);
             }
 

@@ -41,22 +41,32 @@ final class ComponentListTest extends TestCase
         $collection = Mockery::mock(PluginCollection::class);
 
         $collection->shouldReceive('getList')->andReturn([
-            'z_plugin' => new PluginEntity('z_plugin', '/unused/z/plugin.php', 'Example\\ZPlugin', [
-                'extra' => [
-                    'xpressengine' => [
-                        'title' => '마지막 플러그인',
+            'z_plugin' => new PluginEntity(
+                'z_plugin',
+                '/unused/z/plugin.php',
+                'Example\\ZPlugin',
+                [
+                    'extra' => [
+                        'xpressengine' => [
+                            'title' => '마지막 플러그인',
+                        ],
                     ],
+                    'version' => '2.0.0',
                 ],
-                'version' => '2.0.0',
-            ]),
-            'a_plugin' => new PluginEntity('a_plugin', '/unused/a/plugin.php', 'Example\\APlugin', [
-                'extra' => [
-                    'xpressengine' => [
-                        'title' => '첫 플러그인',
+            ),
+            'a_plugin' => new PluginEntity(
+                'a_plugin',
+                '/unused/a/plugin.php',
+                'Example\\APlugin',
+                [
+                    'extra' => [
+                        'xpressengine' => [
+                            'title' => '첫 플러그인',
+                        ],
                     ],
+                    'version' => '1.0.0',
                 ],
-                'version' => '1.0.0',
-            ]),
+            ),
         ]);
 
         /** @var PluginHandler&MockInterface $handler */
@@ -69,22 +79,25 @@ final class ComponentListTest extends TestCase
 
         $rows = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame([
+        $this->assertSame(
             [
-                'id' => 'a_plugin',
-                'status' => PluginHandler::STATUS_DEACTIVATED,
-                'title' => '첫 플러그인',
-                'version' => '1.0.0',
-                'class' => 'Example\\APlugin',
+                [
+                    'id' => 'a_plugin',
+                    'status' => PluginHandler::STATUS_DEACTIVATED,
+                    'title' => '첫 플러그인',
+                    'version' => '1.0.0',
+                    'class' => 'Example\\APlugin',
+                ],
+                [
+                    'id' => 'z_plugin',
+                    'status' => PluginHandler::STATUS_DEACTIVATED,
+                    'title' => '마지막 플러그인',
+                    'version' => '2.0.0',
+                    'class' => 'Example\\ZPlugin',
+                ],
             ],
-            [
-                'id' => 'z_plugin',
-                'status' => PluginHandler::STATUS_DEACTIVATED,
-                'title' => '마지막 플러그인',
-                'version' => '2.0.0',
-                'class' => 'Example\\ZPlugin',
-            ],
-        ], $rows);
+            $rows,
+        );
     }
 
     public function test_aliases_preserve_unique_groups(): void
@@ -105,31 +118,40 @@ final class ComponentListTest extends TestCase
 
         $rows = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame([
+        $this->assertSame(
+            [
+                [
+                    'type' => 'FieldType',
+                    'plugin' => 'fixture',
+                    'id' => $id,
+                    'name' => 'Text field',
+                    'description' => 'Fixture field',
+                    'class' => ListedField::class,
+                ],
+            ],
+            $rows,
+        );
+
+        $this->assertSame(0, Artisan::call(
+            'component:list',
             [
                 'type' => 'FieldType',
-                'plugin' => 'fixture',
-                'id' => $id,
-                'name' => 'Text field',
-                'description' => 'Fixture field',
-                'class' => ListedField::class,
+                '--json' => true,
             ],
-        ], $rows);
-
-        $this->assertSame(0, Artisan::call('component:list', [
-            'type' => 'FieldType',
-            '--json' => true,
-        ]));
+        ));
 
         $this->assertSame(
             $rows,
             json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR),
         );
 
-        $this->assertSame(0, Artisan::call('component:list', [
-            'type' => 'unknown',
-            '--json' => true,
-        ]));
+        $this->assertSame(0, Artisan::call(
+            'component:list',
+            [
+                'type' => 'unknown',
+                '--json' => true,
+            ],
+        ));
 
         $this->assertSame([], json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR));
     }

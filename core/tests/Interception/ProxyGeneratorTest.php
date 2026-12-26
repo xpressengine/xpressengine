@@ -40,6 +40,7 @@ final class ProxyGeneratorTest extends TestCase
             new EvalLoader(),
             [new ClassPipe(), new MethodDefinitionPipe()],
         );
+
         $class = $generator->generate(EvalTarget::class);
 
         $this->assertSame('Proxy_Xpressengine_Tests_Interception_EvalTarget', $class);
@@ -53,7 +54,15 @@ final class ProxyGeneratorTest extends TestCase
 
         try {
             $loader = new FileLoader($directory);
-            $generator = new ProxyGenerator($loader, [new ClassPipe(), new MethodDefinitionPipe()]);
+
+            $generator = new ProxyGenerator(
+                $loader,
+                [
+                    new ClassPipe(),
+                    new MethodDefinitionPipe(),
+                ],
+            );
+
             $config = new ProxyConfig(FileTarget::class);
             $legacy = $directory.'/'.$config->getProxyName().'.v6.php';
             file_put_contents($legacy, '<?php throw new LogicException("Stale proxy");');

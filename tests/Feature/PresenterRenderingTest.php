@@ -70,9 +70,9 @@ final class PresenterRenderingTest extends RenderingTestCase
             new AdvisorRegistry(),
             $generator,
         );
+
         $this->app->instance(InterceptionHandler::class, $interception);
-        $this->app->instance(SiteHandler::class, new class()
-        {
+        $this->app->instance(SiteHandler::class, new class () {
             public function getSiteConfig()
             {
                 return collect(['site_title' => 'Site Identity']);
@@ -98,6 +98,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             Mockery::mock(SettingsHandler::class),
             $instance,
         );
+
         $presenter->widgetParsing(false);
 
         /** @var SeoHandler&MockInterface $seo */
@@ -118,6 +119,7 @@ final class PresenterRenderingTest extends RenderingTestCase
                 'common.popup',
             ),
         );
+
         $this->app->instance(Presenter::class, $presenter);
         (new PresenterInterceptServiceProvider($this->app))->boot();
 
@@ -126,6 +128,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             __DIR__,
             2,
         ).'/app/Console/Commands/Plugin/Scaffolds/stubs/plugin/src/Controller.stub');
+
         $stub = str_replace(
             [
                 'DummyNamespace',
@@ -139,6 +142,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             ],
             $stub,
         );
+
         $stub .= "\nclass Plugin { public static function asset(\$path) { return '/fixture/'.\$path; } }\n";
 
         file_put_contents($this->directory.'/Controller.php', $stub);
@@ -173,13 +177,14 @@ final class PresenterRenderingTest extends RenderingTestCase
 
         $this->app['view']->getFinder()->prependLocation($this->directory);
 
-        $theme = new ThemeEntity(new class() extends AbstractTheme
-        {
-            public function render()
-            {
-                return '<aside>policy-safe error</aside>';
-            }
-        });
+        $theme = new ThemeEntity(
+            new class () extends AbstractTheme {
+                public function render()
+                {
+                    return '<aside>policy-safe error</aside>';
+                }
+            },
+        );
 
         /** @var ThemeHandler&MockInterface $themes */
         $themes = Mockery::mock(ThemeHandler::class);
@@ -200,6 +205,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             Mockery::mock(SettingsHandler::class),
             $instance,
         );
+
         $presenter->widgetParsing(false);
 
         /** @var SeoHandler&MockInterface $seo */
@@ -220,6 +226,7 @@ final class PresenterRenderingTest extends RenderingTestCase
                 'common.popup',
             ),
         );
+
         $html = $presenter->make('inner')->render();
 
         $this->assertStringContainsString('<html', $html);
@@ -237,6 +244,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             [],
             ['HTTP_ACCEPT' => 'application/xml'],
         );
+
         $presenter = new Presenter(
             $this->app['view'],
             $request,

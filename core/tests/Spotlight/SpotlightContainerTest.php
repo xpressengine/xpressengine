@@ -60,9 +60,9 @@ final class SpotlightContainerTest extends TestCase
         $logger->shouldReceive('warning')
             ->twice()
             ->withArgs(static fn ($message, $context) => $context['exception'] instanceof Throwable);
+
         $items = new SpotlightContainer($logger);
-        $items->addImporter('broken', new class() extends AbstractImporter
-        {
+        $items->addImporter('broken', new class () extends AbstractImporter {
             protected function importItems(mixed $value): mixed
             {
                 throw new RuntimeException('broken plugin');
@@ -73,7 +73,9 @@ final class SpotlightContainerTest extends TestCase
                 return false;
             }
         });
+
         $items->add([], 'broken');
+
         $items->add([
             new SpotlightEntity('kept', 'Kept', null, '/kept'),
             new stdClass(),
@@ -86,8 +88,7 @@ final class SpotlightContainerTest extends TestCase
     {
         $item = SpotlightEntity::make([
             'id' => 0,
-            'title' => new class() implements Stringable
-            {
+            'title' => new class () implements Stringable {
                 public function __toString(): string
                 {
                     return 'title';
@@ -96,12 +97,16 @@ final class SpotlightContainerTest extends TestCase
             'link' => false,
         ]);
 
-        $this->assertSame([
-            'id' => '0',
-            'title' => 'title',
-            'description' => null,
-            'link' => '',
-        ], $item->toArray());
+        $this->assertSame(
+            [
+                'id' => '0',
+                'title' => 'title',
+                'description' => null,
+                'link' => '',
+            ],
+            $item->toArray(),
+        );
+
         $this->expectException(SpotlightEntityException::class);
 
         SpotlightEntity::make([

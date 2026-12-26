@@ -145,7 +145,9 @@ final class WidgetParserTest extends TestCase
     {
         $parser = $this->parser;
 
-        $this->widget->shouldReceive('render')->once()->andReturnNull();
+        $this->widget->shouldReceive('render')
+            ->once()
+            ->andReturnNull();
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString);
@@ -166,23 +168,27 @@ final class WidgetParserTest extends TestCase
 
     public function test_preserves_zero_and_normalizes_locale_list(): void
     {
-        $this->assertSame([
-            '@attributes' => [
-                'id' => 'demo',
-                'locale' => [
-                    'en',
-                    'ko',
+        $this->assertSame(
+            [
+                '@attributes' => [
+                    'id' => 'demo',
+                    'locale' => [
+                        'en',
+                        'ko',
+                    ],
                 ],
+                'count' => '0',
             ],
-            'count' => '0',
-        ], $this->parser->parseCode(
-            '<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>',
-        ));
+            $this->parser->parseCode(
+                '<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>',
+            ),
+        );
     }
 
     public function test_supports_htmlable_render_results_and_zero(): void
     {
-        $this->widget->shouldReceive('render')->twice()
+        $this->widget->shouldReceive('render')
+            ->twice()
             ->andReturn(new HtmlString('<strong>widget</strong>'), '0');
 
         $code = '<xe-widget id="demo"></xe-widget>';
@@ -194,27 +200,36 @@ final class WidgetParserTest extends TestCase
     public function test_xml_round_trips_html_unicode_unsafe_names(): void
     {
         $payload = '<p title="한글">Café & tea</p>';
-        $code = (new WidgetXmlSerializer())->serialize('xe-widget', [
-            '@id' => 'demo',
-            'content' => $payload,
-            'count' => 0,
-            'bad><script' => 'text',
-        ]);
+        $code = (new WidgetXmlSerializer())->serialize(
+            'xe-widget',
+            [
+                '@id' => 'demo',
+                'content' => $payload,
+                'count' => 0,
+                'bad><script' => 'text',
+            ],
+        );
 
         $this->assertStringNotContainsString('<script', $code);
-        $this->assertSame([
-            '@attributes' => [
-                'id' => 'demo',
+
+        $this->assertSame(
+            [
+                '@attributes' => [
+                    'id' => 'demo',
+                ],
+                'content' => $payload,
+                'count' => '0',
+                'item' => 'text',
             ],
-            'content' => $payload,
-            'count' => '0',
-            'item' => 'text',
-        ], $this->parser->parseCode($code));
+            $this->parser->parseCode($code),
+        );
     }
 
     public function test_replacement_limit_allows_large_html_widgets(): void
     {
-        $this->widget->shouldReceive('render')->times(100)->andReturn('x');
+        $this->widget->shouldReceive('render')
+            ->times(100)
+            ->andReturn('x');
 
         $code = '<xe-widget id="demo"></xe-widget>';
 

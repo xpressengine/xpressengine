@@ -80,6 +80,7 @@ final class AdditionFieldTest extends TestCase
                 'id' => $id,
                 'use' => $use,
             ])]));
+
             $fields->shouldReceive('get')
                 ->with('user', $id)
                 ->andReturn($type);
@@ -102,11 +103,27 @@ final class AdditionFieldTest extends TestCase
 
     public function test_saves_only_selected_user_address_fields(): void
     {
-        $address = ['home_postcode' => '01234', 'home_address1' => 'Seoul'];
-        $request = UpdateAdditionFieldRequest::create('/home?home_address2=query', 'PUT', $address + [
-            'id' => 'other', 'rating' => 'super', 'status' => 'disabled', 'group_id' => ['other'],
-            'password' => 'unrelated', 'office_postcode' => 'other', 'home_unknown' => 'other',
-        ]);
+        $address = [
+            'home_postcode' => '01234',
+            'home_address1' => 'Seoul',
+        ];
+
+        $request = UpdateAdditionFieldRequest::create(
+            '/home?home_address2=query',
+            'PUT',
+            $address + [
+                'id' => 'other',
+                'rating' => 'super',
+                'status' => 'disabled',
+                'group_id' => [
+                    'other',
+                ],
+                'password' => 'unrelated',
+                'office_postcode' => 'other',
+                'home_unknown' => 'other',
+            ],
+        );
+
         $request->setUserResolver(fn () => $this->user);
         $this->resolveRequest($request);
 
@@ -115,7 +132,14 @@ final class AdditionFieldTest extends TestCase
             ->with($this->user, $address);
 
         app()->instance('url', Mockery::mock(['route' => '/show']));
-        app()->instance(Presenter::class, Mockery::mock(['makeApi' => ['type' => 'success']]));
+        app()->instance(
+            Presenter::class,
+            Mockery::mock([
+                'makeApi' => [
+                    'type' => 'success',
+                ],
+            ]),
+        );
 
         $this->controller->updateAdditionField($request, 'home');
     }
@@ -123,10 +147,38 @@ final class AdditionFieldTest extends TestCase
     public static function denied(): array
     {
         return [
-            'guest' => ['home', false, ['home_address1' => 'Seoul'], 403],
-            'unknown' => ['unknown', true, ['unknown_address1' => 'Seoul'], 404],
-            'disabled' => ['disabled', true, ['disabled_address1' => 'Seoul'], 404],
-            'no selected input' => ['home', true, ['rating' => 'super'], 422],
+            'guest' => [
+                'home',
+                false,
+                [
+                    'home_address1' => 'Seoul',
+                ],
+                403,
+            ],
+            'unknown' => [
+                'unknown',
+                true,
+                [
+                    'unknown_address1' => 'Seoul',
+                ],
+                404,
+            ],
+            'disabled' => [
+                'disabled',
+                true,
+                [
+                    'disabled_address1' => 'Seoul',
+                ],
+                404,
+            ],
+            'no selected input' => [
+                'home',
+                true,
+                [
+                    'rating' => 'super',
+                ],
+                422,
+            ],
         ];
     }
 
@@ -154,7 +206,17 @@ final class AdditionFieldTest extends TestCase
 
     private function resolveRequest(UpdateAdditionFieldRequest $request): void
     {
-        $route = (new Route('PUT', '/{field}', [UserController::class, 'updateAdditionField']))->bind($request);
+        $route = (new Route(
+            'PUT',
+            '/{field}',
+            [
+                UserController::class,
+                'updateAdditionField',
+            ],
+        ))->bind(
+            $request,
+        );
+
         $request->setRouteResolver(static fn () => $route);
         $request->setContainer(app())->validateResolved();
     }

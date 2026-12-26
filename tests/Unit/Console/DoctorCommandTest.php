@@ -38,6 +38,7 @@ final class DoctorCommandTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->storage = sys_get_temp_dir().'/xe-doctor-'.bin2hex(random_bytes(8));
         mkdir($this->storage.'/app', 0700, true);
     }
@@ -45,6 +46,7 @@ final class DoctorCommandTest extends TestCase
     protected function tearDown(): void
     {
         (new Filesystem())->deleteDirectory($this->storage);
+
         parent::tearDown();
     }
 
@@ -84,7 +86,14 @@ final class DoctorCommandTest extends TestCase
             require 'artisan';
             PHP;
 
-        $process = $this->runPhp('-r', $script, '--', 'xe:doctor', '--no-database', '--json');
+        $process = $this->runPhp(
+            '-r',
+            $script,
+            '--',
+            'xe:doctor',
+            '--no-database',
+            '--json',
+        );
 
         $this->assertSame(
             Command::FAILURE,
@@ -159,7 +168,11 @@ final class DoctorCommandTest extends TestCase
     {
         $path = $this->storage.'/app/operations.json';
         $operator = new Operator($path);
-        $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00')->lastError('private failure details');
+        $operator
+            ->setPluginMode()
+            ->expiresAt('2000-01-01 00:00:00')
+            ->lastError('private failure details');
+
         $lease = $operator->startProcess();
 
         try {
@@ -178,10 +191,18 @@ final class DoctorCommandTest extends TestCase
         }
 
         $id = $operator->getId();
-        $table = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--fail-on-warning');
+        $table = $this->runPhp(
+            'artisan',
+            'xe:doctor',
+            '--no-database',
+            '--fail-on-warning',
+        );
 
         $this->assertSame(Command::FAILURE, $table->getExitCode());
-        $this->assertStringContainsString('php artisan xe:operation:reset '.$id, $table->getOutput());
+        $this->assertStringContainsString(
+            'php artisan xe:operation:reset '.$id,
+            $table->getOutput(),
+        );
         $this->assertStringNotContainsString('private failure details', $table->getOutput());
         $this->assertSame($original, file_get_contents($path));
         $this->assertSame([], glob($path.'.recovery-*'));
@@ -203,6 +224,7 @@ final class DoctorCommandTest extends TestCase
             $operator->lock();
 
             $this->assertSame('ok', $this->operationCheck()['status']);
+
             $operator->failed();
             $operator->save();
         } finally {
@@ -212,7 +234,10 @@ final class DoctorCommandTest extends TestCase
         $check = $this->operationCheck();
 
         $this->assertSame('warning', $check['status']);
-        $this->assertStringContainsString('xe:operation:reset '.$operator->getId(), $check['recommendation']);
+        $this->assertStringContainsString(
+            'xe:operation:reset '.$operator->getId(),
+            $check['recommendation'],
+        );
 
         unlink($this->storage.'/app/.operation-'.$operator->getId().'.lock');
         $check = $this->operationCheck();
@@ -238,9 +263,17 @@ final class DoctorCommandTest extends TestCase
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
 
-        $this->assertSame($exitCode, $process->getExitCode(), $process->getErrorOutput());
+        $this->assertSame(
+            $exitCode,
+            $process->getExitCode(),
+            $process->getErrorOutput(),
+        );
 
-        $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        $report = json_decode(
+            $process->getOutput(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
         return array_column($report['checks'], null, 'name')['Operation'];
     }
@@ -250,8 +283,12 @@ final class DoctorCommandTest extends TestCase
         $process = new Process(
             [PHP_BINARY, ...$arguments],
             dirname(__DIR__, 3),
-            ['APP_ENV' => 'testing', 'LARAVEL_STORAGE_PATH' => $this->storage],
+            [
+                'APP_ENV' => 'testing',
+                'LARAVEL_STORAGE_PATH' => $this->storage,
+            ],
         );
+
         $process->run();
 
         return $process;

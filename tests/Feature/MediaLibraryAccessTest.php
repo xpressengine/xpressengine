@@ -88,12 +88,18 @@ final class MediaLibraryAccessTest extends TestCase
         $this->getJson(route('media_library.index'))->assertUnauthorized();
         $this->getJson(route('media_library.download_file', [$file->id]))
             ->assertUnauthorized();
+
         $this->postJson(route('media_library.upload'))
             ->assertUnauthorized();
 
-        $this->deleteJson(route('media_library.drop'), [
-            'target_ids' => [$file->id],
-        ])->assertUnauthorized();
+        $this->deleteJson(
+            route('media_library.drop'),
+            [
+                'target_ids' => [
+                    $file->id,
+                ],
+            ],
+        )->assertUnauthorized();
 
         $this->assertNotNull($file->fresh());
         $this->assertTrue(Storage::disk('media')->exists($file->file->getPathname()));
@@ -104,6 +110,7 @@ final class MediaLibraryAccessTest extends TestCase
         $guard = $this->createStub(Guard::class);
         $guard->method('user')
             ->willReturn($this->createStub(Authenticatable::class));
+
         Auth::shouldReceive('guard')->andReturn($guard);
 
         $this->expectException(RuntimeException::class);
@@ -115,9 +122,14 @@ final class MediaLibraryAccessTest extends TestCase
     public function test_direct_public_svg_forces_download(): void
     {
         config(['filesystems.disks.media.visibility' => 'public']);
+
         $file = $this->file()->file;
         $svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>Example</title></svg>';
-        $file->update(['mime' => 'image/svg+xml', 'clientname' => 'example.svg']);
+        $file->update([
+            'mime' => 'image/svg+xml',
+            'clientname' => 'example.svg',
+        ]);
+
         Storage::disk('media')->put($file->getPathname(), $svg);
 
         $this->get(route('file.path', ['id' => $file->id]))
@@ -188,7 +200,9 @@ final class MediaLibraryAccessTest extends TestCase
         $disk->shouldReceive('exists')
             ->with($file->file->getPathname())
             ->andReturnTrue();
-        Storage::shouldReceive('disk')->with('media')->andReturn($disk);
+        Storage::shouldReceive('disk')
+            ->with('media')
+            ->andReturn($disk);
 
         foreach ([
             null,
@@ -214,6 +228,7 @@ final class MediaLibraryAccessTest extends TestCase
 
         $this->getJson(route('media_library.get_file', [$file->id]))
             ->assertNotFound();
+
         $this->getJson(route('media_library.download_file', [$file->id]))
             ->assertNotFound();
 
@@ -240,13 +255,20 @@ final class MediaLibraryAccessTest extends TestCase
             ['title' => 'changed'],
         )
             ->assertNotFound();
-        $this->postJson(route('media_library.modify_file', [$file->id]), [
-            'file' => UploadedFile::fake()->create('replacement.txt', 1),
-        ])->assertNotFound();
+
+        $this->postJson(
+            route('media_library.modify_file', [$file->id]),
+            [
+                'file' => UploadedFile::fake()->create('replacement.txt', 1),
+            ],
+        )->assertNotFound();
 
         $this->assertSame($file->title, $file->fresh()->title);
         $this->assertSame([$file->file->getPathname()], Storage::disk('media')->allFiles());
-        $this->assertSame('original', Storage::disk('media')->get($file->file->getPathname()));
+        $this->assertSame(
+            'original',
+            Storage::disk('media')->get($file->file->getPathname()),
+        );
 
         $this->actingAs($this->owner);
         $this->handler->updateFile($file->id, ['title' => 'renamed'], $this->owner);
@@ -259,6 +281,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->actingAs($this->owner);
         $owned = $this->file(folder: $this->folder());
         $other = $this->file(owner: $this->user());
+
         $ids = [
             $owned->id,
             $other->id,
@@ -269,9 +292,14 @@ final class MediaLibraryAccessTest extends TestCase
 
         $this->assertSame($owned->folder_id, $owned->fresh()->folder_id);
 
-        $this->deleteJson(route('media_library.drop'), [
-            'target_ids' => [$ids],
-        ])->assertForbidden();
+        $this->deleteJson(
+            route('media_library.drop'),
+            [
+                'target_ids' => [
+                    $ids,
+                ],
+            ],
+        )->assertForbidden();
 
         foreach ([
             $owned,
@@ -303,28 +331,41 @@ final class MediaLibraryAccessTest extends TestCase
             ]);
         }
 
-        $this->handler->dropItems([[$file->id]]);
+        $this->handler->dropItems([
+            [
+                $file->id,
+            ],
+        ]);
 
         $this->assertNull($file->fresh());
         $this->assertSame(
             [$attachment],
-            DB::table('fileables')->where(
-                'file_id',
-                $file->file_id,
-            )->pluck('fileable_id')->all(),
+            DB::table('fileables')
+                ->where(
+                    'file_id',
+                    $file->file_id,
+                )
+                ->pluck('fileable_id')
+                ->all(),
         );
         $this->assertSame(1, (int) $file->file->use_count);
-        $this->assertSame('original', Storage::disk('media')->get($file->file->getPathname()));
+        $this->assertSame(
+            'original',
+            Storage::disk('media')->get($file->file->getPathname()),
+        );
     }
 
     public function test_editor_needs_upload_grant_to_create_media(): void
     {
         $this->actingAs($this->owner);
 
-        $this->postJson(route('media_library.upload'), [
-            'instance_id' => (string) Str::uuid(),
-            'file' => UploadedFile::fake()->create('document.txt', 1),
-        ])->assertUnauthorized();
+        $this->postJson(
+            route('media_library.upload'),
+            [
+                'instance_id' => (string) Str::uuid(),
+                'file' => UploadedFile::fake()->create('document.txt', 1),
+            ],
+        )->assertUnauthorized();
 
         $this->assertSame([], Storage::disk('media')->allFiles());
     }
@@ -338,10 +379,15 @@ final class MediaLibraryAccessTest extends TestCase
             (new Grant())->set('upload', Grant::USER_TYPE, [$this->owner->id]),
         );
 
-        $this->actingAs($this->owner)->postJson(route('media_library.upload'), [
-            'instance_id' => $instanceId,
-            'file' => UploadedFile::fake()->createWithContent('document.txt', 'comment attachment'),
-        ])->assertOk();
+        $this->actingAs($this->owner)
+            ->postJson(
+                route('media_library.upload'),
+                [
+                    'instance_id' => $instanceId,
+                    'file' => UploadedFile::fake()->createWithContent('document.txt', 'comment attachment'),
+                ],
+            )
+            ->assertOk();
 
         $entry = MediaLibraryFile::where('user_id', $this->owner->id)->sole();
 
@@ -349,6 +395,7 @@ final class MediaLibraryAccessTest extends TestCase
             'comment attachment',
             Storage::disk('media')->get($entry->file->getPathname()),
         );
+
         $this->get(route('media_library.download_file', [$entry->id]))
             ->assertOk();
     }
@@ -358,31 +405,48 @@ final class MediaLibraryAccessTest extends TestCase
         $disk = Storage::disk('media');
         $contents = 'private media library upload';
 
-        $this->actingAs($this->owner)->post(route('media_library.upload'), [
-            'file' => UploadedFile::fake()->createWithContent('private.txt', $contents),
-        ], ['Accept' => 'application/json'])->assertOk();
+        $this->actingAs($this->owner)
+            ->post(
+                route('media_library.upload'),
+                [
+                    'file' => UploadedFile::fake()->createWithContent('private.txt', $contents),
+                ],
+                ['Accept' => 'application/json'],
+            )
+            ->assertOk();
 
         $entry = MediaLibraryFile::where('user_id', $this->owner->id)->sole();
         $path = $entry->file->getPathname();
         $download = route('media_library.download_file', [$entry->id]);
         $drop = route('media_library.drop');
-        $selection = ['target_ids' => [$entry->id]];
+        $selection = [
+            'target_ids' => [
+                $entry->id,
+            ],
+        ];
 
         $this->get($download)->assertOk();
         $this->deleteJson($drop, $selection)->assertForbidden();
 
-        $this->actingAs($this->user())->getJson($download)->assertNotFound();
+        $this->actingAs($this->user())
+            ->getJson($download)
+            ->assertNotFound();
+
         $this->deleteJson($drop, $selection)->assertForbidden();
 
         $this->assertSame($contents, $disk->get($path));
 
-        $this->actingAs($this->user(Rating::SUPER))->deleteJson($drop, $selection)
+        $this->actingAs($this->user(Rating::SUPER))
+            ->deleteJson($drop, $selection)
             ->assertOk();
 
         $this->assertNull($entry->fresh());
         $this->assertFalse(DB::table('files')->where('id', $entry->file_id)->exists());
         $this->assertFalse($disk->exists($path));
-        $this->actingAs($this->owner)->getJson($download)->assertNotFound();
+
+        $this->actingAs($this->owner)
+            ->getJson($download)
+            ->assertNotFound();
     }
 
     public function test_upload_rollback_removes_record_and_bytes(): void
@@ -392,12 +456,15 @@ final class MediaLibraryAccessTest extends TestCase
         DB::beginTransaction();
 
         try {
-            $this->postJson(route('media_library.upload'), [
-                'file' => UploadedFile::fake()->createWithContent(
-                    'document.txt',
-                    'rollback attachment',
-                ),
-            ])->assertOk();
+            $this->postJson(
+                route('media_library.upload'),
+                [
+                    'file' => UploadedFile::fake()->createWithContent(
+                        'document.txt',
+                        'rollback attachment',
+                    ),
+                ],
+            )->assertOk();
 
             $entry = MediaLibraryFile::where('user_id', $this->owner->id)->sole();
             $path = $entry->file->getPathname();
@@ -417,15 +484,23 @@ final class MediaLibraryAccessTest extends TestCase
     {
         $this->actingAs($this->owner);
 
-        $this->getJson(route('media_library.index', [
-            'keyword' => 'private',
-            'target' => 'site_key',
-        ]))
-            ->assertUnprocessable()->assertJsonValidationErrors('target');
-        $this->getJson(route('media_library.index', [
-            'keyword' => 'private',
-            'target' => 'title',
-        ]))
+        $this->getJson(route(
+            'media_library.index',
+            [
+                'keyword' => 'private',
+                'target' => 'site_key',
+            ],
+        ))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('target');
+
+        $this->getJson(route(
+            'media_library.index',
+            [
+                'keyword' => 'private',
+                'target' => 'title',
+            ],
+        ))
             ->assertOk();
     }
 
@@ -453,10 +528,14 @@ final class MediaLibraryAccessTest extends TestCase
         $this->actingAs($admin);
         $items = $this->handler->getMediaLibraryFileList($root, $filters, $admin);
 
-        $this->assertEqualsCanonicalizing([
-            $own->id,
-            $other->id,
-        ], array_column($items->items(), 'id'));
+        $this->assertEqualsCanonicalizing(
+            [
+                $own->id,
+                $other->id,
+            ],
+            array_column($items->items(), 'id'),
+        );
+
         $this->assertSame(
             $other->id,
             app(FetchFilesAction::class)->getFileForUpdate(
@@ -491,13 +570,18 @@ final class MediaLibraryAccessTest extends TestCase
             ->json('path');
 
         $this->getJson(route('media_library.index', ['folder_id' => $folder]))
-            ->assertOk()->assertJsonPath('path', $rootPath);
+            ->assertOk()
+            ->assertJsonPath('path', $rootPath);
 
         $this->actingAs($this->user(Rating::SUPER));
-        $this->handler->updateFolder($folder, [
-            'name' => 'renamed',
-            'site_key' => 'other',
-        ]);
+
+        $this->handler->updateFolder(
+            $folder,
+            [
+                'name' => 'renamed',
+                'site_key' => 'other',
+            ],
+        );
 
         $saved = MediaLibraryFolder::findOrFail($folder);
 
@@ -527,10 +611,13 @@ final class MediaLibraryAccessTest extends TestCase
         $this->actingAs($this->user(Rating::SUPER));
 
         try {
-            $this->withoutExceptionHandling()->postJson(route('media_library.upload'), [
-                'folder_id' => $this->folder('other'),
-                'file' => UploadedFile::fake()->create('document.txt', 1),
-            ]);
+            $this->withoutExceptionHandling()->postJson(
+                route('media_library.upload'),
+                [
+                    'folder_id' => $this->folder('other'),
+                    'file' => UploadedFile::fake()->create('document.txt', 1),
+                ],
+            );
 
             $this->fail('A foreign folder cannot receive an upload.');
         } catch (NotFoundFolderException) {
@@ -586,6 +673,7 @@ final class MediaLibraryAccessTest extends TestCase
         $id = (string) Str::uuid();
         $path = 'public/media_library';
         Storage::disk('media')->put($path.'/'.$id, 'original');
+
         DB::table('files')->insert([
             'id' => $id,
             'user_id' => $owner->id,

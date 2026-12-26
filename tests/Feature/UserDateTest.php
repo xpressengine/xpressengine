@@ -84,6 +84,7 @@ final class UserDateTest extends TestCase
             'login_at',
             'password_updated_at',
         ]);
+
         $dates = json_decode($saved->toJson(), true);
 
         $this->assertSame($loginTime->toJSON(), $dates['login_at']);
@@ -105,9 +106,13 @@ final class UserDateTest extends TestCase
 
         $this->assertNull($user->login_at);
         $this->assertNull($user->password_updated_at);
-        $this->assertSame([
-            'login_at' => null,
-            'password_updated_at' => null,
-        ], json_decode($user->toJson(), true));
+
+        $this->assertSame(
+            [
+                'login_at' => null,
+                'password_updated_at' => null,
+            ],
+            json_decode($user->toJson(), true),
+        );
     }
 }

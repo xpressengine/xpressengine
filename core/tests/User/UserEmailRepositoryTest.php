@@ -48,10 +48,13 @@ final class UserEmailRepositoryTest extends TestCase
         $user->shouldReceive('getId')->andReturn('identifier');
 
         $email = $this->makeEmail();
-        $email->shouldReceive('create')->with([
-            'foo' => 'foo',
-            'user_id' => 'identifier',
-        ])->once()->andReturnSelf();
+        $email->shouldReceive('create')
+            ->with([
+                'foo' => 'foo',
+                'user_id' => 'identifier',
+            ])
+            ->once()
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -67,7 +70,9 @@ final class UserEmailRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
-        $email->shouldReceive('newQuery')->once()->andReturnSelf();
+        $email->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $email->shouldReceive('where')
             ->once()
             ->with('user_id', $userId)
@@ -91,7 +96,9 @@ final class UserEmailRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
-        $email->shouldReceive('newQuery')->once()->andReturnSelf();
+        $email->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $email->shouldReceive('where')
             ->once()
             ->with('address', $address)
@@ -173,7 +180,9 @@ final class UserEmailRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
-        $email->shouldReceive('newQuery')->once()->andReturnSelf();
+        $email->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $email->shouldReceive('whereIn')
             ->once()
             ->with('user_id', ['123'])

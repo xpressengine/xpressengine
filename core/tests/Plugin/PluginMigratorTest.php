@@ -35,6 +35,7 @@ final class PluginMigratorTest extends TestCase
     public function test_rollback_preserves_order_and_other_plugins(): void
     {
         $capsule = new Manager();
+
         $capsule->addConnection([
             'driver' => 'sqlite',
             'database' => ':memory:',
@@ -111,11 +112,15 @@ PHP,
                 ['pretend' => true],
                 $pluginFiles,
             ));
-            $this->assertSame([
-                $board,
-                $post,
-                $page,
-            ], $repository->getRan());
+
+            $this->assertSame(
+                [
+                    $board,
+                    $post,
+                    $page,
+                ],
+                $repository->getRan(),
+            );
 
             $schema = $db->getSchemaBuilder();
 

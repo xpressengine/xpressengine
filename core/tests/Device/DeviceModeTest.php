@@ -57,8 +57,7 @@ final class DeviceModeTest extends TestCase
 
     public function test_distinguishes_unknown_and_unsupported_modes(): void
     {
-        $component = new class()
-        {
+        $component = new class () {
             use DeviceSupport;
 
             public function __construct()
@@ -68,14 +67,23 @@ final class DeviceModeTest extends TestCase
             }
         };
 
-        self::assertSame([
-            'desktop' => false,
-            'mobile' => true,
-        ], $component->supportAll());
+        self::assertSame(
+            [
+                'desktop' => false,
+                'mobile' => true,
+            ],
+            $component->supportAll(),
+        );
+
         self::assertFalse($component::supportsDeviceMode(deviceMode: DeviceMode::DESKTOP));
         self::assertTrue($component::supportsDeviceMode(deviceMode: 'mobile'));
 
-        foreach (['tablet', null, false, []] as $unknown) {
+        foreach ([
+            'tablet',
+            null,
+            false,
+            [],
+        ] as $unknown) {
             self::assertNull($component::supportsDeviceMode(deviceMode: $unknown));
         }
     }

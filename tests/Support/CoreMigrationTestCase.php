@@ -107,8 +107,12 @@ abstract class CoreMigrationTestCase extends TestCase
     public static function engines(): array
     {
         return [
-            'sqlite' => ['sqlite'],
-            'disposable mysql or mariadb' => ['mysql'],
+            'sqlite' => [
+                'sqlite',
+            ],
+            'disposable mysql or mariadb' => [
+                'mysql',
+            ],
         ];
     }
 
@@ -127,6 +131,7 @@ abstract class CoreMigrationTestCase extends TestCase
         $this->app->instance('db.transactions', new DatabaseTransactionsManager());
 
         $this->capsule = new Capsule($this->app);
+
         $this->capsule->addConnection([
             'driver' => 'sqlite',
             'database' => ':memory:',
@@ -134,7 +139,11 @@ abstract class CoreMigrationTestCase extends TestCase
         ]);
 
         $manager = $this->capsule->getDatabaseManager();
-        $this->database = new DatabaseHandler($manager, ProxyManager::instance(new Registry()));
+        $this->database = new DatabaseHandler(
+            $manager,
+            ProxyManager::instance(new Registry()),
+        );
+
         $this->connection = $this->database->connection();
 
         $this->app->instance('db', $manager);
@@ -202,6 +211,7 @@ abstract class CoreMigrationTestCase extends TestCase
             Facade::clearResolvedInstances();
             Facade::setFacadeApplication(null);
             ProxyManager::destruct();
+
             Mockery::close();
 
             parent::tearDown();
@@ -229,7 +239,10 @@ abstract class CoreMigrationTestCase extends TestCase
                 ->map(static fn ($row) => (array) $row)
                 ->all();
 
-            usort($rows[$table], static fn ($a, $b) => strcmp(json_encode($a), json_encode($b)));
+            usort(
+                $rows[$table],
+                static fn ($a, $b) => strcmp(json_encode($a), json_encode($b)),
+            );
         }
 
         return $rows;
@@ -256,6 +269,7 @@ abstract class CoreMigrationTestCase extends TestCase
 
         $this->capsule->getDatabaseManager()
             ->setDefaultConnection('owned_migrations');
+
         $this->connection = $this->database->connection();
         Facade::clearResolvedInstance('db.schema');
         $this->externalDatabase = (bool) $manifest;
@@ -264,7 +278,13 @@ abstract class CoreMigrationTestCase extends TestCase
     /** @return array<string, string|int> */
     private function manifestConnection(string $manifest): array
     {
-        $settings = json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR);
+        $settings = json_decode(
+            file_get_contents($manifest),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
         $site = realpath($settings['site']);
         $work = realpath(dirname($manifest));
 
@@ -314,6 +334,7 @@ abstract class CoreMigrationTestCase extends TestCase
 
         $user = posix_getpwuid(posix_geteuid())['name'];
         $directory = sys_get_temp_dir().'/xe-db-'.bin2hex(random_bytes(8));
+
         if (! mkdir($directory, 0700)) {
             throw new RuntimeException('Cannot create a private MariaDB directory.');
         }
@@ -338,6 +359,7 @@ abstract class CoreMigrationTestCase extends TestCase
             '--socket='.$socket,
             '--pid-file='.$directory.'/db.pid',
         ]);
+
         $this->localServer->start();
 
         if (! $this->localServer->waitUntil(

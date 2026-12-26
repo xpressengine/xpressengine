@@ -55,23 +55,27 @@ final class ModelCastsTest extends TestCase
             'format' => 10,
         ];
 
-        $document = new Document(array_map('strval', $flags) + [
-            'user_id' => '',
-            'writer' => 'XE',
-            'certify_key' => '',
-            'title' => 'Test',
-            'content' => 'Text',
-            'pure_content' => 'Text',
-            'head' => (string) Str::uuid(),
-            'reply' => '',
-            'ipaddress' => '127.0.0.1',
-        ]);
+        $document = new Document(
+            array_map('strval', $flags) + [
+                'user_id' => '',
+                'writer' => 'XE',
+                'certify_key' => '',
+                'title' => 'Test',
+                'content' => 'Text',
+                'pure_content' => 'Text',
+                'head' => (string) Str::uuid(),
+                'reply' => '',
+                'ipaddress' => '127.0.0.1',
+            ],
+        );
 
         $this->assertAttributes($document, $flags);
 
         $document->save();
 
-        $saved = Document::query()->select('*')->selectRaw("'07' AS extra_score")
+        $saved = Document::query()
+            ->select('*')
+            ->selectRaw("'07' AS extra_score")
             ->withCasts(['extra_score' => 'integer'])
             ->findOrFail($document->id);
 
@@ -99,10 +103,13 @@ final class ModelCastsTest extends TestCase
             'is_require' => '1',
         ]);
 
-        $this->assertRoundTrip($term, [
-            'is_enabled' => false,
-            'is_require' => true,
-        ]);
+        $this->assertRoundTrip(
+            $term,
+            [
+                'is_enabled' => false,
+                'is_require' => true,
+            ],
+        );
     }
 
     public function test_log_preserves_nested_request_data(): void
@@ -112,19 +119,23 @@ final class ModelCastsTest extends TestCase
                 'page' => 2,
             ],
             'data' => [
-                'tags' => ['한글'],
+                'tags' => [
+                    '한글',
+                ],
                 'active' => false,
             ],
         ];
 
-        $log = new Log($fields + [
-            'type' => 'test',
-            'user_id' => '',
-            'method' => 'POST',
-            'url' => '/',
-            'summary' => 'Test',
-            'ipaddress' => '127.0.0.1',
-        ]);
+        $log = new Log(
+            $fields + [
+                'type' => 'test',
+                'user_id' => '',
+                'method' => 'POST',
+                'url' => '/',
+                'summary' => 'Test',
+                'ipaddress' => '127.0.0.1',
+            ],
+        );
 
         $this->assertRoundTrip($log, $fields);
     }
@@ -171,19 +182,24 @@ final class ModelCastsTest extends TestCase
                 ],
             ];
 
-            $box = new WidgetBox([
-                'id' => $id,
-                'options' => $options,
-                'content' => $content,
-            ] + [
-                'site_key' => $site,
-                'title' => 'Test',
-            ]);
+            $box = new WidgetBox(
+                [
+                    'id' => $id,
+                    'options' => $options,
+                    'content' => $content,
+                ] + [
+                    'site_key' => $site,
+                    'title' => 'Test',
+                ],
+            );
 
-            $box = $this->assertRoundTrip($box, [
-                'content' => $content,
-                'options' => $options,
-            ]);
+            $box = $this->assertRoundTrip(
+                $box,
+                [
+                    'content' => $content,
+                    'options' => $options,
+                ],
+            );
 
             $box->update([
                 'content' => [],
@@ -197,26 +213,33 @@ final class ModelCastsTest extends TestCase
         ] as $site) {
             $box = WidgetBox::where('site_key', $site)->findOrFail($id);
 
-            $this->assertAttributes($box, [
-                'content' => [],
-                'options' => $options + ['version' => $site],
-            ]);
+            $this->assertAttributes(
+                $box,
+                [
+                    'content' => [],
+                    'options' => $options + ['version' => $site],
+                ],
+            );
 
             $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
 
             $this->assertIsInt($history->id);
-            $this->assertAttributes($history, [
-                'content' => [
-                    [
-                        'cols' => [],
-                        'options' => [
-                            'label' => $site,
+
+            $this->assertAttributes(
+                $history,
+                [
+                    'content' => [
+                        [
+                            'cols' => [],
+                            'options' => [
+                                'label' => $site,
+                            ],
                         ],
                     ],
+                    'options' => $options,
+                    'site_key' => $site,
                 ],
-                'options' => $options,
-                'site_key' => $site,
-            ]);
+            );
         }
     }
 
@@ -226,10 +249,12 @@ final class ModelCastsTest extends TestCase
      */
     private function assertMediaRoundTrip(string $media, string $meta, array $fields): void
     {
-        $metadata = new $meta($fields + [
-            'playtime' => 60,
-            'bitrate' => 128,
-        ]);
+        $metadata = new $meta(
+            $fields + [
+                'playtime' => 60,
+                'bitrate' => 128,
+            ],
+        );
 
         $metadata->file_id = (string) Str::uuid();
 

@@ -67,7 +67,13 @@ abstract class DuskTestCase extends BaseTestCase
             );
         }
 
-        $settings = json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR);
+        $settings = json_decode(
+            file_get_contents($manifest),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
         $site = realpath($settings['site']);
         $work = realpath(dirname($manifest));
 
@@ -78,7 +84,11 @@ abstract class DuskTestCase extends BaseTestCase
             || ! str_starts_with($site, $work.DIRECTORY_SEPARATOR)
             || ! is_file($site.'/.xe-local-validation')
             || parse_url($settings['url'], PHP_URL_SCHEME) !== 'http'
-            || ! in_array(parse_url($settings['url'], PHP_URL_HOST), ['127.0.0.1', '::1'], true)
+            || ! in_array(
+                parse_url($settings['url'], PHP_URL_HOST),
+                ['127.0.0.1', '::1'],
+                true,
+            )
             || ! in_array($settings['database_host'], ['127.0.0.1', '::1'], true)
         ) {
             throw new RuntimeException(
@@ -134,10 +144,13 @@ abstract class DuskTestCase extends BaseTestCase
             self::hubUrl(),
             DesiredCapabilities::chrome()
                 ->setCapability(ChromeOptions::CAPABILITY, $options)
-                ->setCapability('goog:loggingPrefs', [
-                    'browser' => 'ALL',
-                    'performance' => 'ALL',
-                ]),
+                ->setCapability(
+                    'goog:loggingPrefs',
+                    [
+                        'browser' => 'ALL',
+                        'performance' => 'ALL',
+                    ],
+                ),
         );
     }
 

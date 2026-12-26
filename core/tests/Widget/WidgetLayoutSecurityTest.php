@@ -54,6 +54,7 @@ final class WidgetLayoutSecurityTest extends TestCase
     public function test_blocks_layout_events_and_executable_styles(): void
     {
         $presenter = new AttributeRenderingPresenter([]);
+
         $html = $presenter->attributes([
             'onclick' => 'alert(1)',
             'title' => '\" onmouseover=\"alert(2)',
@@ -85,7 +86,9 @@ final class WidgetLayoutSecurityTest extends TestCase
                             'md' => 12,
                         ],
                         'options' => null,
-                        'widgets' => [null],
+                        'widgets' => [
+                            null,
+                        ],
                     ],
                 ],
             ],
@@ -182,6 +185,7 @@ final class WidgetLayoutSecurityTest extends TestCase
     {
         $generator = new ReflectionProperty(XEUIPresenter::class, 'generator');
         $previous = $generator->getValue();
+
         $widget = [
             '@attributes' => [
                 'id' => ' html ',
@@ -195,7 +199,9 @@ final class WidgetLayoutSecurityTest extends TestCase
                 'grid' => [
                     'md' => 12,
                 ],
-                'widgets' => [$widget],
+                'widgets' => [
+                    $widget,
+                ],
                 'rows' => [
                     [
                         'cols' => [
@@ -281,14 +287,18 @@ final class WidgetLayoutSecurityTest extends TestCase
             ]);
 
             $this->assertStringContainsString('xe-col-md-12', $presenter->render());
-            $this->assertSame([
-                PresenterRenderStarting::class,
-                ColumnContentElementCreated::class,
-                RowContentElementCreated::class,
-                ContainerContentElementCreated::class,
-                PresenterRendered::class,
-                PresenterRenderFinished::class,
-            ], $seen);
+
+            $this->assertSame(
+                [
+                    PresenterRenderStarting::class,
+                    ColumnContentElementCreated::class,
+                    RowContentElementCreated::class,
+                    ContainerContentElementCreated::class,
+                    PresenterRendered::class,
+                    PresenterRenderFinished::class,
+                ],
+                $seen,
+            );
         } finally {
             Facade::clearResolvedInstance('events');
             Facade::setFacadeApplication($previous);
@@ -297,7 +307,11 @@ final class WidgetLayoutSecurityTest extends TestCase
 
     public function test_html_round_trip_escapes_xml_once(): void
     {
-        $generator = new ReflectionProperty(AbstractWidgetLayoutPresenter::class, 'generator');
+        $generator = new ReflectionProperty(
+            AbstractWidgetLayoutPresenter::class,
+            'generator',
+        );
+
         $previous = $generator->getValue();
         $app = new Container();
         $app->instance(ContainerContract::class, $app);

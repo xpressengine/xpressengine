@@ -123,6 +123,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
             $app->instance(MenuHandler::class, $menus);
             $app->instance(ThemeHandler::class, $themeHandler);
         });
+
         $app->make(Kernel::class)->bootstrap(true);
 
         return $app;
@@ -279,6 +280,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         $statement = $pdo->prepare(
             'SELECT id, display_name, introduction FROM user WHERE id = :id',
         );
+
         $statement->execute(['id' => $userId]);
 
         return $statement->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -323,11 +325,13 @@ final class ProfileRouteExposureHttpTest extends TestCase
             .'site_key TEXT NOT NULL, name TEXT NOT NULL, vars TEXT NOT NULL DEFAULT "", '
             .'PRIMARY KEY (site_key, name))',
         );
+
         $pdo->exec(
             'CREATE TABLE site ('
             .'site_key TEXT NOT NULL PRIMARY KEY, host TEXT NOT NULL, created_at TEXT NULL, '
             .'updated_at TEXT NULL)',
         );
+
         $pdo->exec(
             'CREATE TABLE user ('
             .'id TEXT NOT NULL PRIMARY KEY, display_name TEXT NOT NULL, email TEXT NULL, '
@@ -346,21 +350,27 @@ final class ProfileRouteExposureHttpTest extends TestCase
             [
                 'site_key' => 'default',
                 'name' => 'user.register',
-                'vars' => json_encode([
-                    'display_name_caption' => 'display_name',
-                    'use_display_name' => true,
-                    'display_name_unique' => true,
-                    'dynamic_fields' => false,
-                ], JSON_THROW_ON_ERROR),
+                'vars' => json_encode(
+                    [
+                        'display_name_caption' => 'display_name',
+                        'use_display_name' => true,
+                        'display_name_unique' => true,
+                        'dynamic_fields' => false,
+                    ],
+                    JSON_THROW_ON_ERROR,
+                ),
             ],
             [
                 'site_key' => 'default',
                 'name' => 'user.common',
-                'vars' => json_encode([
-                    'guard_forced' => false,
-                    'webmasterEmail' => '',
-                    'webmasterName' => '',
-                ], JSON_THROW_ON_ERROR),
+                'vars' => json_encode(
+                    [
+                        'guard_forced' => false,
+                        'webmasterEmail' => '',
+                        'webmasterName' => '',
+                    ],
+                    JSON_THROW_ON_ERROR,
+                ),
             ],
             [
                 'site_key' => 'default',

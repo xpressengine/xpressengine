@@ -101,9 +101,12 @@ final class MimeFilterTest extends TestCase
 
         self::assertFalse($policy->allows($file, 'txt', 'none'));
 
-        $config->set('filesystems.mimes.blocked', [
-            'log' => 'application/pdf',
-        ]);
+        $config->set(
+            'filesystems.mimes.blocked',
+            [
+                'log' => 'application/pdf',
+            ],
+        );
 
         self::assertTrue($policy->allows($file, 'txt', 'none'));
         self::assertFalse($policy->allows($file, 'log', 'none'));
@@ -115,10 +118,13 @@ final class MimeFilterTest extends TestCase
         self::assertFalse($policy->allows($file, 'log42a', 'none'));
         self::assertTrue($policy->allows($file, 'catalog', 'none'));
 
-        $config->set('filesystems.mimes.blocked.log', [
-            'application/pdf',
-            'text/plain',
-        ]);
+        $config->set(
+            'filesystems.mimes.blocked.log',
+            [
+                'application/pdf',
+                'text/plain',
+            ],
+        );
 
         self::assertFalse($policy->allows($file, 'txt', 'none'));
     }
@@ -126,14 +132,27 @@ final class MimeFilterTest extends TestCase
     public function test_custom_blocks_extend_defaults_in_every_mode(): void
     {
         $config = new Repository();
-        $config->set('filesystems.mimes', [
-            'blocked' => [
-                'PHP*' => 'application/custom',
-                'log' => 'application/log',
+
+        $config->set(
+            'filesystems.mimes',
+            [
+                'blocked' => [
+                    'PHP*' => 'application/custom',
+                    'log' => 'application/log',
+                ],
+                'black' => [
+                    'txt' => 'text/plain',
+                ],
+                'white' => [
+                    'txt' => [
+                        'text/plain',
+                        'application/custom',
+                        'application/x-php',
+                    ],
+                ],
             ],
-            'black' => ['txt' => 'text/plain'],
-            'white' => ['txt' => ['text/plain', 'application/custom', 'application/x-php']],
-        ]);
+        );
+
         $filter = new MimeFilter(new FilesystemConfigStore($config));
 
         foreach (['none', 'black', 'white'] as $mode) {
@@ -174,13 +193,28 @@ final class MimeFilterTest extends TestCase
             null,
             [],
             'invalid',
-            ['log' => []],
-            ['log' => ['text/plain', false]],
-            ['log' => 'invalid'],
-            ['lo*g' => 'text/plain'],
-            ['text/plain'],
+            [
+                'log' => [],
+            ],
+            [
+                'log' => [
+                    'text/plain',
+                    false,
+                ],
+            ],
+            [
+                'log' => 'invalid',
+            ],
+            [
+                'lo*g' => 'text/plain',
+            ],
+            [
+                'text/plain',
+            ],
         ];
-        $logger->shouldReceive('error')->times(count($invalid))
+
+        $logger->shouldReceive('error')
+            ->times(count($invalid))
             ->with('Invalid filesystems.mimes.blocked configuration; upload denied.');
 
         foreach ($invalid as $rules) {

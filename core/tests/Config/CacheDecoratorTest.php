@@ -49,7 +49,8 @@ final class CacheDecoratorTest extends TestCase
                 $repo,
                 $cache,
             ])
-            ->onlyMethods(['getData'])->getMock();
+            ->onlyMethods(['getData'])
+            ->getMock();
 
         $mockItem1 = new stdClass();
         $mockItem1->name = 'foo';
@@ -63,7 +64,8 @@ final class CacheDecoratorTest extends TestCase
 
         $calls = $this->exactly(2);
 
-        $instance->expects($calls)->method('getData')
+        $instance->expects($calls)
+            ->method('getData')
             ->willReturnCallback(function ($siteKey, $head) use (
                 $calls,
                 $mockItem1,
@@ -100,7 +102,8 @@ final class CacheDecoratorTest extends TestCase
                 $repo,
                 $cache,
             ])
-            ->onlyMethods(['getData'])->getMock();
+            ->onlyMethods(['getData'])
+            ->getMock();
 
         $mockItem1 = new stdClass();
         $mockItem1->name = 'foo';
@@ -132,7 +135,8 @@ final class CacheDecoratorTest extends TestCase
                 $repo,
                 $cache,
             ])
-            ->onlyMethods(['getData'])->getMock();
+            ->onlyMethods(['getData'])
+            ->getMock();
 
         /** @var ConfigEntity&MockInterface $mockItem1 */
         $mockItem1 = m::mock('Xpressengine\Config\ConfigEntity');
@@ -194,6 +198,7 @@ final class CacheDecoratorTest extends TestCase
         $repo->shouldReceive('find')
             ->with('default', 'document')
             ->andReturn(null);
+
         $instance = new CacheDecorator($repo, $cache);
 
         $this->assertSame($pending, $instance->find('default', 'document.sandbox'));

@@ -52,10 +52,13 @@ final class TranslatorTest extends TranslationTestCase
         );
         $this->assertEquals(
             'msg! message!',
-            $this->t->trans('test::replacements', [
-                'long' => 'msg',
-                'longer' => 'message',
-            ]),
+            $this->t->trans(
+                'test::replacements',
+                [
+                    'long' => 'msg',
+                    'longer' => 'message',
+                ],
+            ),
         );
 
         $this->assertEquals('monday', $this->t->trans('namespace::week.mon'));
@@ -74,10 +77,13 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertSame('Information: -1', $this->t->transChoice('test::limits', -1));
         $this->assertSame('Information: 0', $this->t->transChoice('test::limits', 0));
         $this->assertSame('Infinite: 1', $this->t->transChoice('test::limits', 1));
-        $this->assertSame('Infinite: 2', $this->t->transChoice('test::limits', [
-            'a',
-            'b',
-        ]));
+        $this->assertSame('Infinite: 2', $this->t->transChoice(
+            'test::limits',
+            [
+                'a',
+                'b',
+            ],
+        ));
         $this->assertSame('Infinite: 2', $this->t->transChoice('test::limits', new ArrayObject([
             'a',
             'b',
@@ -98,18 +104,25 @@ final class TranslatorTest extends TranslationTestCase
 
         $this->assertEquals('en', $this->t->getLocale());
 
-        $this->assertEquals([
-            'en',
-            'ko',
-        ], $this->t->getLocales());
+        $this->assertEquals(
+            [
+                'en',
+                'ko',
+            ],
+            $this->t->getLocales(),
+        );
 
         $this->t->setLocale('ko');
 
         $this->assertEquals('ko', $this->t->getLocale());
-        $this->assertEquals([
-            'ko',
-            'en',
-        ], $this->t->getLocales());
+
+        $this->assertEquals(
+            [
+                'ko',
+                'en',
+            ],
+            $this->t->getLocales(),
+        );
 
         $this->t->setLocales(['en']);
         $this->t->setLocale('en');
@@ -134,22 +147,32 @@ final class TranslatorTest extends TranslationTestCase
             'xe_lang_preprocessor://form/seq/1/locale/ko' => '제목',
         ];
 
-        $this->assertSame([
-            'title' => 'Title',
-            'body' => 'Body',
-        ], $this->t->getPreprocessorValues($inputs));
-        $this->assertSame([
-            'title' => '제목',
-            'body' => '본문',
-        ], $this->t->getPreprocessorValues($inputs, 'ko'));
+        $this->assertSame(
+            [
+                'title' => 'Title',
+                'body' => 'Body',
+            ],
+            $this->t->getPreprocessorValues($inputs),
+        );
+
+        $this->assertSame(
+            [
+                'title' => '제목',
+                'body' => '본문',
+            ],
+            $this->t->getPreprocessorValues($inputs, 'ko'),
+        );
     }
 
     public function test_preprocessor_returns_null_for_missing_locale(): void
     {
-        $this->assertSame(['title' => null], $this->t->getPreprocessorValues([
-            'xe_lang_preprocessor://form/seq/1/name' => 'title',
-            'xe_lang_preprocessor://form/seq/1/locale/ko' => '제목',
-        ], 'en'));
+        $this->assertSame(['title' => null], $this->t->getPreprocessorValues(
+            [
+                'xe_lang_preprocessor://form/seq/1/name' => 'title',
+                'xe_lang_preprocessor://form/seq/1/locale/ko' => '제목',
+            ],
+            'en',
+        ));
     }
 
     public function test_get_original_line(): void
@@ -181,9 +204,14 @@ final class TranslatorTest extends TranslationTestCase
 
         try {
             $this->t->save('user::name', 'en', 'Camera');
-            $model = new #[Appends('display_code')] class() extends DynamicModel
-            {
-                protected array $translatable = ['title', 'bundle_unit_name', 'origin', 'secret', 'missing'];
+            $model = new #[Appends('display_code')] class () extends DynamicModel {
+                protected array $translatable = [
+                    'title',
+                    'bundle_unit_name',
+                    'origin',
+                    'secret',
+                    'missing',
+                ];
 
                 protected $appends = ['label'];
 
@@ -199,40 +227,61 @@ final class TranslatorTest extends TranslationTestCase
                     return Attribute::get(fn () => strtoupper($this->label));
                 }
             };
-            $model->setRawAttributes([
-                'title' => 'user::name',
-                'bundle_unit_name' => 'user::name',
-                'origin' => '0',
-                'secret' => 'user::hidden',
-            ], true);
 
-            self::assertEquals([
-                'title' => 'Camera',
-                'title_lang_key' => 'user::name',
-                'bundle_unit_name' => 'Camera',
-                'bundle_unit_name_lang_key' => 'user::name',
-                'origin' => '0',
-                'origin_lang_key' => null,
-                'label' => 'catalog',
-                'display_code' => 'CATALOG',
-            ], json_decode($model->toJson(), true));
+            $model->setRawAttributes(
+                [
+                    'title' => 'user::name',
+                    'bundle_unit_name' => 'user::name',
+                    'origin' => '0',
+                    'secret' => 'user::hidden',
+                ],
+                true,
+            );
+
+            self::assertEquals(
+                [
+                    'title' => 'Camera',
+                    'title_lang_key' => 'user::name',
+                    'bundle_unit_name' => 'Camera',
+                    'bundle_unit_name_lang_key' => 'user::name',
+                    'origin' => '0',
+                    'origin_lang_key' => null,
+                    'label' => 'catalog',
+                    'display_code' => 'CATALOG',
+                ],
+                json_decode($model->toJson(), true),
+            );
+
             self::assertSame('user::name', $model->bundle_unit_name_lang_key);
             self::assertSame('Camera', $model->title);
             self::assertSame('Camera', $model->trans('title', 'ko'));
+
             $this->t->save('user::name', 'ko', '카메라');
 
             self::assertSame('카메라', $model->trans('title', 'ko'));
             self::assertSame(['en' => 'Camera', 'ko' => '카메라'], $model->transAll('title'));
+
             $this->t->setLocale('ko');
 
             self::assertSame('카메라', $model->title);
             self::assertSame('user::name', $model->getRawOriginal('title'));
             self::assertSame(['en' => '0'], $model->transAll('origin'));
             self::assertFalse($model->isDirty());
-            self::assertArrayNotHasKey('title_lang_key', $model->makeHidden('title_lang_key')->toArray());
-            self::assertSame(['title' => '카메라'], $model->setVisible(['title', 'origin_lang_key'])->toArray());
+            self::assertArrayNotHasKey(
+                'title_lang_key',
+                $model
+                    ->makeHidden('title_lang_key')
+                    ->toArray(),
+            );
+            self::assertSame(
+                ['title' => '카메라'],
+                $model
+                    ->setVisible(['title', 'origin_lang_key'])
+                    ->toArray(),
+            );
 
             $this->expectException(LogicException::class);
+
             $model->title_lang_key = 'user::another';
         } finally {
             Container::setInstance($previous);
@@ -277,14 +326,20 @@ final class TranslatorTest extends TranslationTestCase
                 ],
             ],
         );
+
         $translator->putFromLangDataSource('edge', 'edge.php');
 
         $this->assertSame('', $translator->get('edge::empty'));
         $this->assertSame('0', $translator->get('edge::zero'));
-        $this->assertSame([
-            'en' => '',
-            'ko' => 'fallback',
-        ], $translator->all('edge::empty')->all());
+
+        $this->assertSame(
+            [
+                'en' => '',
+                'ko' => 'fallback',
+            ],
+            $translator->all('edge::empty')->all(),
+        );
+
         $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
     }
 
@@ -292,7 +347,16 @@ final class TranslatorTest extends TranslationTestCase
     {
         $loader = new ArrayLoader();
         $loader->addMessages('ko', 'operation', ['recover' => ':id 복구']);
-        $loader->addMessages('en', 'operation', ['recover' => 'Recover :id', 'refresh' => 'Refresh']);
+
+        $loader->addMessages(
+            'en',
+            'operation',
+            [
+                'recover' => 'Recover :id',
+                'refresh' => 'Refresh',
+            ],
+        );
+
         $loader->addMessages('ko', 'other', ['label' => '기타']);
         $fileTranslator = new FileTranslator($loader, 'en');
         $fileTranslator->setFallback('en');
@@ -302,7 +366,16 @@ final class TranslatorTest extends TranslationTestCase
         $repo->putLine('laravel', 'operation.refresh', 'en', 'Refresh status');
 
         $translator = new Translator(
-            ['locales' => ['en', 'ko'], 'localeTexts' => [], 'fileFallbackGroups' => ['operation']],
+            [
+                'locales' => [
+                    'en',
+                    'ko',
+                ],
+                'localeTexts' => [],
+                'fileFallbackGroups' => [
+                    'operation',
+                ],
+            ],
             $this->getKeyGen(),
             $repo,
             $this->getLoader(),
@@ -310,8 +383,14 @@ final class TranslatorTest extends TranslationTestCase
             $fileTranslator,
         );
 
-        $this->assertSame('42 복구', $translator->get('operation.recover', ['id' => '42'], 'ko'));
-        $this->assertSame('Restore 42', $translator->get('operation.recover', ['id' => '42'], 'en'));
+        $this->assertSame(
+            '42 복구',
+            $translator->get('operation.recover', ['id' => '42'], 'ko'),
+        );
+        $this->assertSame(
+            'Restore 42',
+            $translator->get('operation.recover', ['id' => '42'], 'en'),
+        );
         $this->assertSame('Refresh status', $translator->get('operation.refresh', [], 'ko'));
         $this->assertSame('other.label', $translator->get('other.label', [], 'ko'));
     }
@@ -321,11 +400,16 @@ final class TranslatorTest extends TranslationTestCase
         $root = sys_get_temp_dir().'/xe-language-import-'.bin2hex(random_bytes(8));
         mkdir($root.'/en', 0777, true);
 
-        file_put_contents($root.'/group.php', "<?php return ['welcome' => ['en' => 'Hello']];");
+        file_put_contents(
+            $root.'/group.php',
+            "<?php return ['welcome' => ['en' => 'Hello']];",
+        );
+
         file_put_contents(
             $root.'/en.json',
             '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}',
         );
+
         file_put_contents(
             $root.'/en/messages.php',
             "<?php return ['welcome' => 'Laravel PHP'];",
@@ -333,7 +417,9 @@ final class TranslatorTest extends TranslationTestCase
 
         $translator = new Translator(
             [
-                'locales' => ['en'],
+                'locales' => [
+                    'en',
+                ],
                 'localeTexts' => [],
             ],
             $this->getKeyGen(),
@@ -430,6 +516,7 @@ final class TranslatorTest extends TranslationTestCase
             'en',
             'ko',
         ]);
+
         $this->t->putFromLangDataSource('namespace', 'source_1.php');
 
         $this->t->putFromLangDataSource(

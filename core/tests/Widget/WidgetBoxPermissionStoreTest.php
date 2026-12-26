@@ -117,7 +117,16 @@ final class WidgetBoxPermissionStoreTest extends TestCase
             $permission,
             $store->findPermission('/main//section/', 'default'),
         );
-        self::assertSame([['widgetbox.main.section', 'default']], $calls);
+
+        self::assertSame(
+            [
+                [
+                    'widgetbox.main.section',
+                    'default',
+                ],
+            ],
+            $calls,
+        );
     }
 
     private function makeStore(PermissionHandler $permissionHandler): WidgetBoxPermissionStore

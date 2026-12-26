@@ -48,8 +48,9 @@ final class QueueBatchRetryTest extends TestCase
             reserved_at INTEGER,
             available_at INTEGER,
             created_at INTEGER
-        )'
+        )',
         );
+
         $this->db->statement(
             'CREATE TABLE job_batches (
             id TEXT PRIMARY KEY,
@@ -62,7 +63,7 @@ final class QueueBatchRetryTest extends TestCase
             cancelled_at INTEGER,
             created_at INTEGER,
             finished_at INTEGER
-        )'
+        )',
         );
 
         $batch = Bus::batch([new FailOnceBatchJob()])
@@ -81,7 +82,14 @@ final class QueueBatchRetryTest extends TestCase
             $batch->fresh()->failedJobIds,
         );
 
-        Artisan::call('queue:retry-batch', ['id' => [$batch->id]]);
+        Artisan::call(
+            'queue:retry-batch',
+            [
+                'id' => [
+                    $batch->id,
+                ],
+            ],
+        );
 
         $this->assertSame(1, $this->db->table('jobs')->count());
         $this->assertSame(0, $this->db->table('failed_jobs')->count());
@@ -89,6 +97,7 @@ final class QueueBatchRetryTest extends TestCase
         Artisan::call('queue:work', $workerOptions);
 
         $completedBatch = $batch->fresh();
+
         $this->assertSame(0, $completedBatch->pendingJobs);
         $this->assertSame([], $completedBatch->failedJobIds);
     }
@@ -145,14 +154,16 @@ final class QueueBatchRetryTest extends TestCase
     {
         $this->db->statement(
             "CREATE TABLE failed_jobs (id INTEGER PRIMARY KEY, {$uuidColumn}
-            connection TEXT, queue TEXT, payload TEXT, exception TEXT, failed_at TEXT)"
+            connection TEXT, queue TEXT, payload TEXT, exception TEXT, failed_at TEXT)",
         );
     }
 }
 
 final class FailOnceBatchJob implements ShouldQueue
 {
-    use Batchable, InteractsWithQueue, Queueable;
+    use Batchable;
+    use InteractsWithQueue;
+    use Queueable;
 
     public function handle(): void
     {

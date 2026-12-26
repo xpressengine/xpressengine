@@ -36,7 +36,11 @@ final class PluginDependencyCommandsTest extends PluginSandboxTestCase
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
 
-        self::assertSame(1, $tester->execute(['plugin' => ['guardboard']]));
+        self::assertSame(1, $tester->execute([
+            'plugin' => [
+                'guardboard',
+            ],
+        ]));
         self::assertStringContainsString('설치', $tester->getDisplay());
         self::assertStringContainsString('guardcomment (^1)', $tester->getDisplay());
         self::assertFalse($this->handler->isActivated('guardboard'));
@@ -45,6 +49,7 @@ final class PluginDependencyCommandsTest extends PluginSandboxTestCase
     public function test_blocked_force_uninstall_keeps_plugins_active(): void
     {
         $this->createRequiringPlugin('guardtheme', 'vendor/guardbase');
+
         foreach (['guardfirst', 'guardbase'] as $id) {
             $this->createPluginFixture($id);
             mkdir(plugins_path($id.'/vendor'));
@@ -54,11 +59,15 @@ final class PluginDependencyCommandsTest extends PluginSandboxTestCase
             'status' => PluginHandler::STATUS_ACTIVATED,
             'version' => '1.0',
         ];
-        app(ConfigManager::class)->setVal('plugin.list', [
-            'guardfirst' => $active,
-            'guardbase' => $active,
-            'guardtheme' => $active,
-        ]);
+
+        app(ConfigManager::class)->setVal(
+            'plugin.list',
+            [
+                'guardfirst' => $active,
+                'guardbase' => $active,
+                'guardtheme' => $active,
+            ],
+        );
 
         $command = new PluginUninstall(
             $this->operator,
@@ -70,10 +79,16 @@ final class PluginDependencyCommandsTest extends PluginSandboxTestCase
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
 
-        $exitCode = $tester->execute([
-            'plugin' => ['guardfirst', 'guardbase'],
-            '--force' => true,
-        ], ['interactive' => false]);
+        $exitCode = $tester->execute(
+            [
+                'plugin' => [
+                    'guardfirst',
+                    'guardbase',
+                ],
+                '--force' => true,
+            ],
+            ['interactive' => false],
+        );
 
         self::assertSame(1, $exitCode);
         self::assertStringContainsString('guardtheme', $tester->getDisplay());
@@ -88,11 +103,16 @@ final class PluginDependencyCommandsTest extends PluginSandboxTestCase
 
         file_put_contents(
             plugins_path($id.'/composer.json'),
-            json_encode([
-                'name' => 'vendor/'.$id,
-                'version' => '1.0',
-                'require' => [$package => '^1'],
-            ], JSON_THROW_ON_ERROR),
+            json_encode(
+                [
+                    'name' => 'vendor/'.$id,
+                    'version' => '1.0',
+                    'require' => [
+                        $package => '^1',
+                    ],
+                ],
+                JSON_THROW_ON_ERROR,
+            ),
         );
     }
 }

@@ -70,7 +70,10 @@ final class RenderSkinActionTest extends TestCase
             ->withArgs(['skins.selected.module/a:notice.desktop'])
             ->andReturn('module/a/skin/test');
         $configStore->shouldReceive('getPureVal')
-            ->withArgs(['skins.configs.module/a:notice.module/a/skin/test', []])
+            ->withArgs([
+                'skins.configs.module/a:notice.module/a/skin/test',
+                [],
+            ])
             ->andReturn(['foo' => 'bar']);
 
         $action = $this->makeAction(
@@ -98,7 +101,10 @@ final class RenderSkinActionTest extends TestCase
             ->withArgs(['skins.selected.module/a.desktop'])
             ->andReturn('module/a/skin/test');
         $configStore->shouldReceive('getPureVal')
-            ->withArgs(['skins.configs.module/a.module/a/skin/test', []])
+            ->withArgs([
+                'skins.configs.module/a.module/a/skin/test',
+                [],
+            ])
             ->andReturn([]);
 
         /** @var ExceptionHandler&MockInterface $exceptions */
@@ -146,7 +152,10 @@ final class RenderSkinActionTest extends TestCase
             ->withArgs(['skins.selected.module/a.desktop'])
             ->andReturn('module/a/skin/test');
         $configStore->shouldReceive('getPureVal')
-            ->withArgs(['skins.configs.module/a.module/a/skin/test', []])
+            ->withArgs([
+                'skins.configs.module/a.module/a/skin/test',
+                [],
+            ])
             ->andReturn([]);
 
         /** @var ExceptionHandler&MockInterface $exceptions */
@@ -182,6 +191,7 @@ final class RenderSkinActionTest extends TestCase
                 ],
             ])),
         );
+
         Container::setInstance($container);
         Facade::setFacadeApplication($container);
 
@@ -197,7 +207,10 @@ final class RenderSkinActionTest extends TestCase
             ->withArgs(['skins.selected.module/a.desktop'])
             ->andReturn('module/a/skin/test');
         $configStore->shouldReceive('getPureVal')
-            ->withArgs(['skins.configs.module/a.module/a/skin/test', []])
+            ->withArgs([
+                'skins.configs.module/a.module/a/skin/test',
+                [],
+            ])
             ->andReturn([]);
 
         /** @var ExceptionHandler&MockInterface $exceptions */
@@ -240,7 +253,10 @@ final class RenderSkinActionTest extends TestCase
             ->withArgs(['skins.selected.module/a.desktop'])
             ->andReturn('module/a/skin/test');
         $configStore->shouldReceive('getPureVal')
-            ->withArgs(['skins.configs.module/a.module/a/skin/test', []])
+            ->withArgs([
+                'skins.configs.module/a.module/a/skin/test',
+                [],
+            ])
             ->andReturn([]);
 
         $action = $this->makeAction(
@@ -262,6 +278,7 @@ final class RenderSkinActionTest extends TestCase
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
+
         $pluginRegister->shouldReceive('get')
             ->withArgs(['module/a/settingsSkin'])
             ->andReturn([

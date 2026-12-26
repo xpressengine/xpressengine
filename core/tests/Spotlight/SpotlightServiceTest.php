@@ -41,6 +41,7 @@ final class SpotlightServiceTest extends TestCase
             'Description',
             '/custom',
         ));
+
         $service = new SpotlightService($container);
 
         self::assertSame('custom', $service->search('CUSTOM')->first()->getId());

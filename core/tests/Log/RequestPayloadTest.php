@@ -48,10 +48,17 @@ final class RequestPayloadTest extends TestCase
         Request::setTrustedProxies($proxies, Request::HEADER_X_FORWARDED_FOR);
 
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.99';
-        $request = Request::create('http://example.test/settings/users', 'POST', ['password' => 'private'], [], [], [
-            'REMOTE_ADDR' => '192.0.2.10',
-            'HTTP_X_FORWARDED_FOR' => '198.51.100.20',
-        ]);
+        $request = Request::create(
+            'http://example.test/settings/users',
+            'POST',
+            ['password' => 'private'],
+            [],
+            [],
+            [
+                'REMOTE_ADDR' => '192.0.2.10',
+                'HTTP_X_FORWARDED_FOR' => '198.51.100.20',
+            ],
+        );
 
         $container = new ApplicationContainer();
         $container->instance('request', $request);
@@ -69,6 +76,7 @@ final class RequestPayloadTest extends TestCase
                 $payload,
                 $request,
             );
+
             $record['ipaddress'] = (new ReflectionMethod($action, 'secureIp'))->invoke(
                 $action,
                 $request,
@@ -77,10 +85,15 @@ final class RequestPayloadTest extends TestCase
             $this->assertSame($expectedIp, $record['ipaddress']);
             $this->assertSame('settings.users', $record['data']['route']);
             $this->assertSame('account', $record['data']['subject']);
-            $this->assertSame([
-                'remote_addr' => '192.0.2.10',
-                'http_x_forwarded_for' => '198.51.100.20',
-            ], $record['data']['_security_context']);
+
+            $this->assertSame(
+                [
+                    'remote_addr' => '192.0.2.10',
+                    'http_x_forwarded_for' => '198.51.100.20',
+                ],
+                $record['data']['_security_context'],
+            );
+
             $this->assertSame('[REDACTED]', $record['parameters']['password']);
         } finally {
             ApplicationContainer::setInstance($previousContainer);
@@ -102,7 +115,9 @@ final class RequestPayloadTest extends TestCase
                 '192.0.2.10',
             ],
             'explicitly trusted proxy' => [
-                ['192.0.2.10'],
+                [
+                    '192.0.2.10',
+                ],
                 '198.51.100.20',
             ],
         ];
@@ -110,15 +125,19 @@ final class RequestPayloadTest extends TestCase
 
     public function test_masks_nested_secrets_without_user_or_route(): void
     {
-        $request = Request::create('/', 'POST', [
-            'profile' => [
-                'Password' => 'secret',
-                'name' => 'Visible',
+        $request = Request::create(
+            '/',
+            'POST',
+            [
+                'profile' => [
+                    'Password' => 'secret',
+                    'name' => 'Visible',
+                ],
+                'TOKEN' => [
+                    'nested' => 'secret',
+                ],
             ],
-            'TOKEN' => [
-                'nested' => 'secret',
-            ],
-        ]);
+        );
 
         $payload = $this->capture($request);
 
@@ -134,12 +153,16 @@ final class RequestPayloadTest extends TestCase
         $request = Request::create(
             'https://example.test/settings?form[access_token]=private&tab=account',
         );
+
         $payload = $this->capture($request);
 
         self::assertSame('https://example.test/settings', $payload['url']);
         self::assertSame('[REDACTED]', $payload['parameters']['form']['access_token']);
         self::assertSame('account', $payload['parameters']['tab']);
-        self::assertStringNotContainsString('private', json_encode($payload, JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString(
+            'private',
+            json_encode($payload, JSON_THROW_ON_ERROR),
+        );
     }
 
     public function test_query_drops_only_the_csrf_token(): void
@@ -152,16 +175,23 @@ final class RequestPayloadTest extends TestCase
 
         self::assertSame('https://example.test/settings', $payload['url']);
         self::assertSame(['tab' => 'account'], $payload['parameters']);
-        self::assertStringNotContainsString('csrf-log-fixture', json_encode($payload, JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString(
+            'csrf-log-fixture',
+            json_encode($payload, JSON_THROW_ON_ERROR),
+        );
     }
 
     public function test_masks_large_secrets_before_truncation(): void
     {
         $secret = 'large-secret-fixture-';
-        $request = Request::create('/settings', 'POST', [
-            'token' => str_repeat($secret, 4_000),
-            'tab' => 'account',
-        ]);
+        $request = Request::create(
+            '/settings',
+            'POST',
+            [
+                'token' => str_repeat($secret, 4_000),
+                'tab' => 'account',
+            ],
+        );
 
         $payload = $this->capture($request);
 
@@ -169,23 +199,30 @@ final class RequestPayloadTest extends TestCase
             ['token' => '[REDACTED]', 'tab' => 'account'],
             $payload['parameters'],
         );
-        self::assertStringNotContainsString($secret, json_encode($payload, JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString(
+            $secret,
+            json_encode($payload, JSON_THROW_ON_ERROR),
+        );
     }
 
     public function test_truncates_oversized_or_unencodable_input(): void
     {
         foreach ([
-            ['large' => str_repeat(
+            [
+                'large' => str_repeat(
                 '한',
                 30_000,
-            )],
+            ),
+            ],
             [
                 'invalid' => "\xff",
             ],
-            [str_repeat(
+            [
+                str_repeat(
                 'key',
                 30_000,
-            ) => 'value'],
+            ) => 'value',
+            ],
         ] as $parameters) {
             $payload = $this->capture(Request::create('/', 'POST', $parameters));
 

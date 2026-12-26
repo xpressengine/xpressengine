@@ -146,9 +146,12 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('fetchAncestor')
             ->once()
             ->andReturn([$mockParent]);
-        $repo->shouldReceive('insert')->once()->with(m::on(function ($value) {
-            return $value instanceof Permission;
-        }))->andReturn($mockPermission);
+        $repo->shouldReceive('insert')
+            ->once()
+            ->with(m::on(function ($value) {
+                return $value instanceof Permission;
+            }))
+            ->andReturn($mockPermission);
 
         $instance->register('plugin.dummy', $grant, 'default');
 
@@ -174,6 +177,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             'site_key' => 'default',
             'name' => 'plugin.dummy',
         ]);
+
         $mockPermission->exists = true;
 
         $repo->shouldReceive('findByName')
@@ -217,7 +221,9 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('default', 'plugin.dummy')
             ->andReturn([]);
-        $repo->shouldReceive('delete')->once()->with($mockPermission);
+        $repo->shouldReceive('delete')
+            ->once()
+            ->with($mockPermission);
 
         $instance->destroy('plugin.dummy', 'default');
 
@@ -266,7 +272,10 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Permission\Exceptions\NoParentException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Permission\Exceptions\NoParentException',
+                $e,
+            );
         }
     }
 
@@ -333,6 +342,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             'type' => 'instance',
             'name' => 'plugin.name',
         ]);
+
         $mockPermission->addParent($mockParent);
 
         $mockToRegistered = new Permission([

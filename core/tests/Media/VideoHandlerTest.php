@@ -59,7 +59,10 @@ final class VideoHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\WrongInstanceException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\WrongInstanceException',
+                $e,
+            );
         }
     }
 
@@ -86,13 +89,17 @@ final class VideoHandlerTest extends TestCase
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
         /** @var VideoHandler&MockInterface $instance */
-        $instance = m::mock(VideoHandler::class, [
-            $repo,
-            $reader,
-            $temp,
-            $extension,
-            $fromSecond,
-        ]);
+        $instance = m::mock(
+            VideoHandler::class,
+            [
+                $repo,
+                $reader,
+                $temp,
+                $extension,
+                $fromSecond,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -113,7 +120,10 @@ final class VideoHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\NotAvailableException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\NotAvailableException',
+                $e,
+            );
         }
     }
 
@@ -122,13 +132,17 @@ final class VideoHandlerTest extends TestCase
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
         /** @var VideoHandler&MockInterface $instance */
-        $instance = m::mock(VideoHandler::class, [
-            $repo,
-            $reader,
-            $temp,
-            $extension,
-            $fromSecond,
-        ]);
+        $instance = m::mock(
+            VideoHandler::class,
+            [
+                $repo,
+                $reader,
+                $temp,
+                $extension,
+                $fromSecond,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -141,17 +155,20 @@ final class VideoHandlerTest extends TestCase
 
         /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
-        $mockRelate->shouldReceive('create')->once()->with([
-            'audio' => [
-                'streams' => true,
-            ],
-            'video' => [
-                'var1' => 'val1',
-                'var2' => 'val2',
-            ],
-            'playtime' => 30,
-            'bitrate' => 123_456,
-        ])->andReturnSelf();
+        $mockRelate->shouldReceive('create')
+            ->once()
+            ->with([
+                'audio' => [
+                    'streams' => true,
+                ],
+                'video' => [
+                    'var1' => 'val1',
+                    'var2' => 'val2',
+                ],
+                'playtime' => 30,
+                'bitrate' => 123_456,
+            ])
+            ->andReturnSelf();
 
         /** @var Video&MockInterface $mockVideo */
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
@@ -173,6 +190,7 @@ final class VideoHandlerTest extends TestCase
             ->once()
             ->with($mockFile)
             ->andReturn($mockVideo);
+
         $instance->shouldReceive('extractInformation')
             ->once()
             ->with($mockVideo)
@@ -203,27 +221,35 @@ final class VideoHandlerTest extends TestCase
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
         $mockVideo->shouldReceive('getContent')->andReturn('content');
 
-        $reader->shouldReceive('analyze')->once()->with(m::on(
-            static fn (string $path): bool => file_get_contents($path) === 'content',
-        ))->andReturn([
-            'audio' => [
-                'streams' => true,
-            ],
-            'video' => [
-                'var1' => 'val1',
-                'var2' => 'val2',
-            ],
-            'playtime_seconds' => 30,
-            'bitrate' => 123_456,
-        ]);
+        $reader->shouldReceive('analyze')
+            ->once()
+            ->with(m::on(
+                static fn (string $path): bool => file_get_contents($path) === 'content',
+            ))
+            ->andReturn([
+                'audio' => [
+                    'streams' => true,
+                ],
+                'video' => [
+                    'var1' => 'val1',
+                    'var2' => 'val2',
+                ],
+                'playtime_seconds' => 30,
+                'bitrate' => 123_456,
+            ]);
 
         $info = $this->invokeMethod($instance, 'extractInformation', [$mockVideo]);
 
         $this->assertFalse(isset($info[0]['streams']));
-        $this->assertEquals([
-            'var1' => 'val1',
-            'var2' => 'val2',
-        ], $info[1]);
+
+        $this->assertEquals(
+            [
+                'var1' => 'val1',
+                'var2' => 'val2',
+            ],
+            $info[1],
+        );
+
         $this->assertEquals(30, $info[2]);
         $this->assertEquals(123_456, $info[3]);
     }

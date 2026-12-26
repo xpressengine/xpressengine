@@ -80,7 +80,9 @@ final class SiteServiceProviderTest extends TestCase
             'standard HTTPS' => [
                 'https://example.test/',
                 '/index.php',
-                ['example.test'],
+                [
+                    'example.test',
+                ],
             ],
             'fallback to installed hostname' => [
                 'https://example.test:8443/',
@@ -93,7 +95,9 @@ final class SiteServiceProviderTest extends TestCase
             'keep explicit port registration' => [
                 'https://example.test:8443/',
                 '/index.php',
-                ['example.test:8443'],
+                [
+                    'example.test:8443',
+                ],
             ],
             'keep subdirectory during fallback' => [
                 'https://example.test:8443/xe/',
@@ -146,9 +150,11 @@ final class SiteServiceProviderTest extends TestCase
             ->setConstructorArgs([dirname(__DIR__, 3)])
             ->onlyMethods(['runningInConsole'])
             ->getMock();
+
         $app->expects(self::once())
             ->method('runningInConsole')
             ->willReturn(false);
+
         $app->instance('request', Request::create(
             $url,
             server: [
@@ -156,6 +162,7 @@ final class SiteServiceProviderTest extends TestCase
                 'SCRIPT_FILENAME' => '/var/www'.$scriptName,
             ],
         ));
+
         $app->instance(SiteHandler::class, $handler);
 
         return $app;

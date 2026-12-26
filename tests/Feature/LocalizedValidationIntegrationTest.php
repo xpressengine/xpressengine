@@ -37,7 +37,13 @@ final class LocalizedValidationIntegrationTest extends TestCase
         $translator = xe_trans();
         $translator->setLocales(['ko', 'en']);
         $translator->setLocale('en');
-        $fields = ['title' => ['required', 'string', 'max:5']];
+        $fields = [
+            'title' => [
+                'required',
+                'string',
+                'max:5',
+            ],
+        ];
         $make = static fn (array $data) => app('validator')->make(
             $data,
             TranslationRules::make($fields, $data),
@@ -45,25 +51,138 @@ final class LocalizedValidationIntegrationTest extends TestCase
         );
 
         foreach ([
-            ['title' => '0'],
-            ['title' => ['ko' => '0']],
-            ['translations' => ['ko' => ['title' => '0']]],
+            [
+                'title' => '0',
+            ],
+            [
+                'title' => [
+                    'ko' => '0',
+                ],
+            ],
+            [
+                'translations' => [
+                    'ko' => [
+                        'title' => '0',
+                    ],
+                ],
+            ],
         ] as $input) {
-            $this->assertSame(['title' => '0'], TranslationRules::normalize($make($input)->validated(), ['title']));
+            $this->assertSame(
+                ['title' => '0'],
+                TranslationRules::normalize($make($input)->validated(), ['title']),
+            );
         }
-        $this->assertSame('제목을 입력하세요.', $make(['title' => ['en' => 'ok']])->errors()->first('title.ko'));
+
+        $this->assertSame(
+            '제목을 입력하세요.',
+            $make([
+                'title' => [
+                    'en' => 'ok',
+                ],
+            ])
+                ->errors()
+                ->first('title.ko'),
+        );
 
         foreach ([
-            [['title' => ['ko' => '  ']], 'title.ko'],
-            [['title' => ['ko' => 'ok', 'en' => 12]], 'title.en'],
-            [['title' => 'ok', 'translations' => ['en' => ['title' => '123456']]], 'translations.en.title'],
-            [['title' => ['ko' => 'ok', 'fr' => 'x']], 'title'],
-            [['title' => 'ok', 'translations' => ['fr' => []]], 'translations'],
-            [['title' => 'ok', 'translations' => ' '], 'translations'],
-            [['title' => 'ok', 'translations' => ['en' => '']], 'translations.en'],
-            [['title' => 'ok', 'translations' => ['en' => ['other' => null]]], 'translations.en'],
-            [['title' => 'ok', 'translations' => ['ko' => ['title' => 'ok']]], 'translations.ko.title'],
-            [['title' => ['ko' => 'ok', 'en' => null], 'translations' => ['en' => ['title' => null]]], 'translations.en.title'],
+            [
+                [
+                    'title' => [
+                        'ko' => '  ',
+                    ],
+                ],
+                'title.ko',
+            ],
+            [
+                [
+                    'title' => [
+                        'ko' => 'ok',
+                        'en' => 12,
+                    ],
+                ],
+                'title.en',
+            ],
+            [
+                [
+                    'title' => 'ok',
+                    'translations' => [
+                        'en' => [
+                            'title' => '123456',
+                        ],
+                    ],
+                ],
+                'translations.en.title',
+            ],
+            [
+                [
+                    'title' => [
+                        'ko' => 'ok',
+                        'fr' => 'x',
+                    ],
+                ],
+                'title',
+            ],
+            [
+                [
+                    'title' => 'ok',
+                    'translations' => [
+                        'fr' => [],
+                    ],
+                ],
+                'translations',
+            ],
+            [
+                [
+                    'title' => 'ok',
+                    'translations' => ' ',
+                ],
+                'translations',
+            ],
+            [
+                [
+                    'title' => 'ok',
+                    'translations' => [
+                        'en' => '',
+                    ],
+                ],
+                'translations.en',
+            ],
+            [
+                [
+                    'title' => 'ok',
+                    'translations' => [
+                        'en' => [
+                            'other' => null,
+                        ],
+                    ],
+                ],
+                'translations.en',
+            ],
+            [
+                [
+                    'title' => 'ok',
+                    'translations' => [
+                        'ko' => [
+                            'title' => 'ok',
+                        ],
+                    ],
+                ],
+                'translations.ko.title',
+            ],
+            [
+                [
+                    'title' => [
+                        'ko' => 'ok',
+                        'en' => null,
+                    ],
+                    'translations' => [
+                        'en' => [
+                            'title' => null,
+                        ],
+                    ],
+                ],
+                'translations.en.title',
+            ],
         ] as [$input, $path]) {
             $this->assertTrue($make($input)->errors()->has($path), $path);
         }
@@ -73,17 +192,44 @@ final class LocalizedValidationIntegrationTest extends TestCase
     {
         xe_trans()->setLocales(['ko', 'en']);
         xe_trans()->setLocale('en');
-        $fields = ['title' => ['sometimes', 'required', 'string']];
+        $fields = [
+            'title' => [
+                'sometimes',
+                'required',
+                'string',
+            ],
+        ];
         $make = static fn (array $data) => app('validator')->make($data, TranslationRules::make($fields, $data));
 
         $this->assertSame([], $make([])->validated());
-        $this->assertSame(['translations' => ['en' => ['title' => null]]], TranslationRules::normalize(
-            $make(['title' => ['en' => null]])->validated(),
-            ['title'],
-        ));
+
+        $this->assertSame(
+            [
+                'translations' => [
+                    'en' => [
+                        'title' => null,
+                    ],
+                ],
+            ],
+            TranslationRules::normalize(
+                $make([
+                    'title' => [
+                        'en' => null,
+                    ],
+                ])->validated(),
+                ['title'],
+            ),
+        );
+
         $this->assertTrue($make(['title' => ''])->fails());
         $this->assertTrue($make(['title' => 'user::foreign'])->fails());
-        $this->assertTrue($make(['translations' => ['en' => ['title' => 'user::foreign']]])->fails());
+        $this->assertTrue($make([
+            'translations' => [
+                'en' => [
+                    'title' => 'user::foreign',
+                ],
+            ],
+        ])->fails());
     }
 
     public function test_read_only_validation_uses_active_ui_locale(): void
@@ -96,9 +242,11 @@ final class LocalizedValidationIntegrationTest extends TestCase
             "{$prefix}/locale/ko" => '제목',
             "{$prefix}/locale/en" => '',
         ]);
+
         $validate = static fn () => app('validator')->make(['title' => '제목'], ['title' => 'langRequired']);
 
         $this->assertTrue($validate()->fails());
+
         request()->merge(["{$prefix}/locale/en" => 'Title']);
 
         $this->assertTrue($validate()->passes());
@@ -107,14 +255,36 @@ final class LocalizedValidationIntegrationTest extends TestCase
         $connection->enableQueryLog();
 
         try {
-            $data = ['title' => ['ko' => '제목', 'en' => null]];
-            $rules = TranslationRules::make(['title' => ['required', 'string']], $data);
+            $data = [
+                'title' => [
+                    'ko' => '제목',
+                    'en' => null,
+                ],
+            ];
+            $rules = TranslationRules::make(
+                [
+                    'title' => [
+                        'required',
+                        'string',
+                    ],
+                ],
+                $data,
+            );
+
             $validated = app('validator')->make($data, $rules)->validated();
 
-            $this->assertSame([
-                'title' => '제목',
-                'translations' => ['en' => ['title' => null]],
-            ], TranslationRules::normalize($validated, ['title']));
+            $this->assertSame(
+                [
+                    'title' => '제목',
+                    'translations' => [
+                        'en' => [
+                            'title' => null,
+                        ],
+                    ],
+                ],
+                TranslationRules::normalize($validated, ['title']),
+            );
+
             $this->assertSame([], $connection->getQueryLog());
         } finally {
             $connection->disableQueryLog();

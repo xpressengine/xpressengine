@@ -187,6 +187,7 @@ final class PublicMetadataResolverTest extends TestCase
                 'php85_preserve_legacy_titles' => true,
             ],
         ]));
+
         Container::setInstance($app);
 
         try {
@@ -262,7 +263,14 @@ final class PublicMetadataResolverTest extends TestCase
         $menuItem = $this->createStub(MenuItem::class);
 
         $siteConfig->method('get')
-            ->willReturnMap([['site_title', null, 'XE3']]);
+            ->willReturnMap([
+                [
+                    'site_title',
+                    null,
+                    'XE3',
+                ],
+            ]);
+
         $siteHandler->method('getSiteConfig')->willReturn($siteConfig);
 
         $translator->method('trans')->willReturnArgument(0);

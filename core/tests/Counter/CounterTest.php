@@ -149,10 +149,13 @@ final class CounterTest extends TestCase
     {
         $this->expectException(InvalidOptionException::class);
 
-        $counter = $this->getCounter('test', [
-            'options1',
-            'option2',
-        ]);
+        $counter = $this->getCounter(
+            'test',
+            [
+                'options1',
+                'option2',
+            ],
+        );
 
         $targetId = 'targetId';
         $user = $this->getUser();
@@ -319,11 +322,14 @@ final class CounterTest extends TestCase
             'counter_option' => '',
         ];
 
-        $this->assertSame([
-            $userScope,
-            $guestScope,
-            $guestScope,
-        ], $deletions);
+        $this->assertSame(
+            [
+                $userScope,
+                $guestScope,
+                $guestScope,
+            ],
+            $deletions,
+        );
     }
 
     /**
@@ -393,11 +399,15 @@ final class CounterTest extends TestCase
     private function getCounter($name, array $options = [])
     {
         /** @var Counter&MockInterface $counter */
-        $counter = M::mock(Counter::class, [
-            $this->request,
-            $name,
-            $options,
-        ]);
+        $counter = M::mock(
+            Counter::class,
+            [
+                $this->request,
+                $name,
+                $options,
+            ],
+        );
+
         $counter->shouldAllowMockingProtectedMethods()->makePartial();
 
         return $counter;

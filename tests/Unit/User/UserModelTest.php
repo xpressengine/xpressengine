@@ -35,10 +35,14 @@ final class UserModelTest extends TestCase
     public function test_casts_date_attributes_to_carbon(): void
     {
         $user = $this->newUserWithoutDynamicFill();
-        $user->setRawAttributes([
-            'password_updated_at' => '2026-05-17 12:34:56',
-            'login_at' => '2026-05-17 13:45:01',
-        ], true);
+
+        $user->setRawAttributes(
+            [
+                'password_updated_at' => '2026-05-17 12:34:56',
+                'login_at' => '2026-05-17 13:45:01',
+            ],
+            true,
+        );
 
         self::assertInstanceOf(CarbonInterface::class, $user->password_updated_at);
         self::assertSame(
@@ -52,9 +56,13 @@ final class UserModelTest extends TestCase
     public function test_legacy_zero_login_date_becomes_null(): void
     {
         $user = $this->newUserWithoutDynamicFill();
-        $user->setRawAttributes([
-            'login_at' => '0000-00-00 00:00:00',
-        ], true);
+
+        $user->setRawAttributes(
+            [
+                'login_at' => '0000-00-00 00:00:00',
+            ],
+            true,
+        );
 
         self::assertNull($user->login_at);
     }
@@ -64,8 +72,7 @@ final class UserModelTest extends TestCase
         parent::setUp();
 
         $app = new Application(dirname(__DIR__, 3));
-        $app->instance(DynamicFieldHandler::class, new class()
-        {
+        $app->instance(DynamicFieldHandler::class, new class () {
             public function getDynamicAttributes(): array
             {
                 return [];

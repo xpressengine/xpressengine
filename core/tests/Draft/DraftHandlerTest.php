@@ -54,10 +54,12 @@ final class DraftHandlerTest extends TestCase
 
         $auth->shouldReceive('user')->andReturn($mockUser);
 
-        $repo->shouldReceive('fetch')->once()->with([
-            'user_id' => 'userId',
-            'key' => 'someKey',
-        ])
+        $repo->shouldReceive('fetch')
+            ->once()
+            ->with([
+                'user_id' => 'userId',
+                'key' => 'someKey',
+            ])
             ->andReturn([
                 $mockEntity1,
                 $mockEntity2,
@@ -100,14 +102,16 @@ final class DraftHandlerTest extends TestCase
         $auth->shouldReceive('guest')->andReturn(false);
         $auth->shouldReceive('user')->andReturn($mockUser);
 
-        $repo->shouldReceive('insert')->once()->with(m::on(function ($entity) {
-            return (
-                $entity->user_id == 'userId'
-                && $entity->key == 'someKey'
-                && $entity->val == 'foo'
-                && $entity->etc == serialize(['baz' => 'qux'])
-            );
-        }));
+        $repo->shouldReceive('insert')
+            ->once()
+            ->with(m::on(function ($entity) {
+                return (
+                    $entity->user_id == 'userId'
+                    && $entity->key == 'someKey'
+                    && $entity->val == 'foo'
+                    && $entity->etc == serialize(['baz' => 'qux'])
+                );
+            }));
 
         $instance->set('someKey', 'foo', ['baz' => 'qux']);
     }
@@ -155,7 +159,11 @@ final class DraftHandlerTest extends TestCase
             ->with($mockEntity)
             ->andReturn($mockEntity);
 
-        $instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo', ['baz' => 'qux']);
+        $instance->put(
+            'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+            'foo',
+            ['baz' => 'qux'],
+        );
     }
 
     public function test_remove_draft(): void
@@ -167,7 +175,9 @@ final class DraftHandlerTest extends TestCase
         /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
 
-        $repo->shouldReceive('delete')->once()->with($mockEntity);
+        $repo->shouldReceive('delete')
+            ->once()
+            ->with($mockEntity);
 
         $instance->remove($mockEntity);
     }
@@ -189,15 +199,18 @@ final class DraftHandlerTest extends TestCase
 
         $auth->shouldReceive('user')->andReturn($mockUser);
 
-        $repo->shouldReceive('fetch')->once()->with([
-            'user_id' => 'userId',
-            'key' => 'someKey',
-        ])->andReturn(
-            [
-                $mockEntity1,
-                $mockEntity2,
-            ],
-        );
+        $repo->shouldReceive('fetch')
+            ->once()
+            ->with([
+                'user_id' => 'userId',
+                'key' => 'someKey',
+            ])
+            ->andReturn(
+                [
+                    $mockEntity1,
+                    $mockEntity2,
+                ],
+            );
 
         $this->assertTrue($instance->exists('someKey'));
     }

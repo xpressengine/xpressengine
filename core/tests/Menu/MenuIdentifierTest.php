@@ -50,6 +50,7 @@ final class MenuIdentifierTest extends ModelTestCase
                 'title' => 'Menu',
                 'site_key' => 'default',
             ]);
+
             DB::table('menu_item')->insert([
                 'id' => $itemId,
                 'menu_id' => $menuId,
@@ -58,6 +59,7 @@ final class MenuIdentifierTest extends ModelTestCase
                 'type' => 'board@board',
                 'target' => '',
             ]);
+
             DB::table('instance_route')->insert([
                 'instance_id' => $itemId,
                 'menu_id' => $menuId,

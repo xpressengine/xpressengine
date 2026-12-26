@@ -37,8 +37,7 @@ final class FetchTagsActionTest extends TestCase
     public function test_tags_use_an_eloquent_collection(): void
     {
         $tag = new Tag();
-        $otherModel = new class() extends Model
-        {
+        $otherModel = new class () extends Model {
         };
 
         $action = new FetchTagsAction();

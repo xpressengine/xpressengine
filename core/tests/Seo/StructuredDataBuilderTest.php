@@ -48,13 +48,14 @@ final class StructuredDataBuilderTest extends TestCase
             pageTitle: $title,
         );
 
-        Container::setInstance(new class() extends Container
-        {
-            public function getLocale(): string
-            {
-                return 'en';
-            }
-        });
+        Container::setInstance(
+            new class () extends Container {
+                public function getLocale(): string
+                {
+                    return 'en';
+                }
+            },
+        );
 
         try {
             $content = (new StructuredDataBuilder(

@@ -94,11 +94,15 @@ final class DocumentHandlerTest extends TestCase
         $instanceId = 'instance-id';
         $group = 'document-group';
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('revision')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('instanceId')
             ->andReturn($instanceId);
-        $config->shouldReceive('get')->with('group')->andReturn($group);
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn($group);
 
         $this->configHandler->shouldReceive('getOrDefault')
             ->with($instanceId, 'site-a')
@@ -126,13 +130,20 @@ final class DocumentHandlerTest extends TestCase
             ->once()
             ->with($attributes)
             ->andReturn($attributes);
-        $docModel->shouldReceive('checkRequired')->once()->with($filled);
-        $docModel->shouldReceive('fill')->once()->with($filled);
-        $docModel->shouldReceive('setProxyOptions')->once()
+        $docModel->shouldReceive('checkRequired')
+            ->once()
+            ->with($filled);
+        $docModel->shouldReceive('fill')
+            ->once()
+            ->with($filled);
+
+        $docModel->shouldReceive('setProxyOptions')
+            ->once()
             ->with([
                 'table' => Document::TABLE_NAME,
                 'id' => $instanceId,
             ]);
+
         $docModel->shouldReceive('save')
             ->once()
             ->globally()
@@ -153,12 +164,15 @@ final class DocumentHandlerTest extends TestCase
         $revisionModel->shouldReceive('fill')
             ->once()
             ->with(['custom' => 'value'] + $filled);
-        $revisionModel->shouldReceive('setProxyOptions')->once()
+
+        $revisionModel->shouldReceive('setProxyOptions')
+            ->once()
             ->with([
                 'id' => $instanceId,
                 'group' => $group,
                 'revision' => true,
             ]);
+
         $revisionModel->shouldReceive('setAttribute')
             ->once()
             ->with('revision_no', 2);
@@ -188,11 +202,15 @@ final class DocumentHandlerTest extends TestCase
         $group = 'document-group';
         $content = '<p>content</p>';
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('revision')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('instanceId')
             ->andReturn($instanceId);
-        $config->shouldReceive('get')->with('group')->andReturn($group);
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn($group);
 
         $this->configHandler->shouldReceive('getOrDefault')
             ->with($instanceId, 'site-a')
@@ -235,11 +253,14 @@ final class DocumentHandlerTest extends TestCase
         $docModel->shouldReceive('checkRequired')
             ->once()
             ->with($attributes);
-        $docModel->shouldReceive('setProxyOptions')->once()
+
+        $docModel->shouldReceive('setProxyOptions')
+            ->once()
             ->with([
                 'table' => Document::TABLE_NAME,
                 'id' => $instanceId,
             ]);
+
         $docModel->shouldReceive('save')
             ->once()
             ->globally()
@@ -257,12 +278,15 @@ final class DocumentHandlerTest extends TestCase
         $revisionModel->shouldReceive('fill')
             ->once()
             ->with(['custom' => 'updated'] + $attributes);
-        $revisionModel->shouldReceive('setProxyOptions')->once()
+
+        $revisionModel->shouldReceive('setProxyOptions')
+            ->once()
             ->with([
                 'id' => $instanceId,
                 'group' => $group,
                 'revision' => true,
             ]);
+
         $revisionModel->shouldReceive('setAttribute')
             ->once()
             ->with('revision_no', 2);
@@ -281,18 +305,22 @@ final class DocumentHandlerTest extends TestCase
 
     public function test_refill_preserves_move_and_dynamic_edits(): void
     {
-        $this->conn->shouldReceive('getSchema')->with('documents')->andReturn([
-            'instance_id',
-            'title',
-        ]);
+        $this->conn->shouldReceive('getSchema')
+            ->with('documents')
+            ->andReturn([
+                'instance_id',
+                'title',
+            ]);
 
         $doc = $this->getDocModel();
         $doc->makePartial();
+
         $doc->fill([
             'instance_id' => 'old',
             'title' => 'title',
             'more_text' => 'original',
         ]);
+
         $doc->instance_id = 'new';
         $doc->more_text = 'edited';
 
@@ -323,7 +351,9 @@ final class DocumentHandlerTest extends TestCase
         $doc->shouldNotReceive('toArray');
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('division')
+            ->andReturn(true);
 
         $this->configHandler->shouldReceive('getOrDefault')
             ->with('target', 'site-a')
@@ -343,7 +373,9 @@ final class DocumentHandlerTest extends TestCase
             ->with('documents_target')
             ->andReturn($query);
 
-        $query->shouldReceive('insert')->once()->with($stored);
+        $query->shouldReceive('insert')
+            ->once()
+            ->with($stored);
 
         $this->assertTrue($this->getHandler()->addDivision($doc));
     }
@@ -531,7 +563,9 @@ final class DocumentHandlerTest extends TestCase
             ->once()
             ->with('id', '=', $docId)
             ->andReturnSelf();
-        $docModel->shouldReceive('first')->once()->andReturn($docModel);
+        $docModel->shouldReceive('first')
+            ->once()
+            ->andReturn($docModel);
 
         $handler->shouldReceive('newModel')
             ->once()
@@ -607,12 +641,16 @@ final class DocumentHandlerTest extends TestCase
         $request = $this->request;
 
         /** @var DocumentHandler&m\MockInterface $handler */
-        $handler = m::mock('Xpressengine\Document\DocumentHandler', [
-            $conn,
-            $configHandler,
-            $instanceManager,
-            $request,
-        ]);
+        $handler = m::mock(
+            'Xpressengine\Document\DocumentHandler',
+            [
+                $conn,
+                $configHandler,
+                $instanceManager,
+                $request,
+            ],
+        );
+
         $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         return $handler;

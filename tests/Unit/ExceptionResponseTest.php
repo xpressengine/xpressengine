@@ -52,7 +52,10 @@ final class ExceptionResponseTest extends TestCase
             headers: ['Retry-After' => '30'],
         );
 
-        $response = $handler->render($request, new RuntimeException('outer detail', 0, $error));
+        $response = $handler->render(
+            $request,
+            new RuntimeException('outer detail', 0, $error),
+        );
 
         $this->assertSame(503, $response->getStatusCode());
         $this->assertSame('30', $response->headers->get('Retry-After'));
@@ -96,16 +99,20 @@ final class ExceptionResponseTest extends TestCase
 
         $this->assertInstanceOf(HttpXpressengineException::class, $response->exception);
         $this->assertSame($error, $response->exception->getPrevious());
-        $this->assertSame([
+
+        $this->assertSame(
             [
-                'before',
-                $error,
+                [
+                    'before',
+                    $error,
+                ],
+                [
+                    'after',
+                    $response->exception,
+                ],
             ],
-            [
-                'after',
-                $response->exception,
-            ],
-        ], $seen);
+            $seen,
+        );
     }
 
     public function test_listener_errors_preserve_original_response(): void
@@ -143,10 +150,14 @@ final class ExceptionResponseTest extends TestCase
 
         $response = $handler->render($request, new HttpException(503, 'private detail'));
 
-        $this->assertSame([
-            'before',
-            'after',
-        ], $seen);
+        $this->assertSame(
+            [
+                'before',
+                'after',
+            ],
+            $seen,
+        );
+
         $this->assertSame(503, $response->getStatusCode());
         $this->assertJsonStringEqualsJsonString(
             '{"message":"Service Unavailable"}',

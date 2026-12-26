@@ -46,6 +46,7 @@ final class TrashManagerTest extends TestCase
         $container->shouldReceive('add');
         $container->shouldReceive('push');
         $container->shouldReceive('set');
+
         $container->shouldReceive('get')->andReturn([
             Bin::class,
         ]);

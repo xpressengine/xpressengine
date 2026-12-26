@@ -89,10 +89,14 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $fallbackId = hash('md5', $package.':new.php');
         $fixture = __DIR__.'/plugins/plugin_sample/plugin.php';
         $entry = '<?php require_once '.var_export($fixture, true).';';
+
         $manifest = [
             'name' => $package,
             'autoload' => [
-                'files' => ['helpers.php', 'new.php'],
+                'files' => [
+                    'helpers.php',
+                    'new.php',
+                ],
             ],
         ];
 
@@ -112,6 +116,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
                         $record,
                         true,
                     ).', FILE_APPEND);';
+
                     $files->put($directory.'/'.$file, $loader);
                 }
             }
@@ -127,6 +132,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
                 PluginSample::class,
                 [],
             ))->getObject();
+
             (new PluginEntity(
                 'sample',
                 $root.'/installed/plugin.php',
@@ -158,13 +164,16 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $entity = $this->makeEntity();
         $entity->setStatus(\Xpressengine\Plugin\PluginHandler::STATUS_ACTIVATED);
 
-        $this->assertSame([
-            'id' => 'plugin_sample',
-            'path' => __DIR__.'/plugins/plugin_sample/plugin.php',
-            'class' => '\Xpressengine\Tests\Plugin\Sample\PluginSample',
-            'status' => \Xpressengine\Plugin\PluginHandler::STATUS_ACTIVATED,
-            'metaData' => $this->getMetaData(),
-        ], $entity->toArray());
+        $this->assertSame(
+            [
+                'id' => 'plugin_sample',
+                'path' => __DIR__.'/plugins/plugin_sample/plugin.php',
+                'class' => '\Xpressengine\Tests\Plugin\Sample\PluginSample',
+                'status' => \Xpressengine\Plugin\PluginHandler::STATUS_ACTIVATED,
+                'metaData' => $this->getMetaData(),
+            ],
+            $entity->toArray(),
+        );
     }
 
     public function test_get_meta_data()
@@ -183,10 +192,14 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $expected = $this->getMetaData()['extra']['xpressengine']['component'];
 
         $this->assertSame($expected, $entity->getComponentList());
-        $this->assertSame([
-            'module/board' => $expected['module/board'],
-            'module/xe_forum' => $expected['module/xe_forum'],
-        ], $entity->getComponentList('module'));
+
+        $this->assertSame(
+            [
+                'module/board' => $expected['module/board'],
+                'module/xe_forum' => $expected['module/xe_forum'],
+            ],
+            $entity->getComponentList('module'),
+        );
     }
 
     public function test_getters()

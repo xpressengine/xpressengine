@@ -32,13 +32,18 @@ final class RouteTest extends TestCase
 {
     public function test_output_uses_hex_encoded_json(): void
     {
-        new Route('dangerous.route', [
-            'uri' => '/post/{id}',
-            'methods' => ['GET'],
-            'params' => [
-                'id' => '</script><script>alert(1)</script>',
+        new Route(
+            'dangerous.route',
+            [
+                'uri' => '/post/{id}',
+                'methods' => [
+                    'GET',
+                ],
+                'params' => [
+                    'id' => '</script><script>alert(1)</script>',
+                ],
             ],
-        ]);
+        );
 
         $output = Route::output();
 

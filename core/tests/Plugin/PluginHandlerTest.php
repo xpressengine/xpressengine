@@ -91,6 +91,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 foreach ($entries as $name => $contents) {
                     $zip->addFromString($name, $contents);
                 }
+
                 self::assertTrue($zip->close());
 
                 if ($case === 'linked root') {
@@ -105,7 +106,14 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 }
 
                 try {
-                    $handler->uploadPlugin(new UploadedFile($archive, 'plugin.zip', test: true));
+                    $handler->uploadPlugin(
+                        new UploadedFile(
+                            $archive,
+                            'plugin.zip',
+                            test: true,
+                        ),
+                    );
+
                     self::fail('Published invalid plugin: '.$case);
                 } catch (InvalidArgumentException|RuntimeException) {
                     self::assertDirectoryDoesNotExist($directory.'/privates/example', $case);
@@ -144,6 +152,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 'package/composer.json',
                 '{"name":"xpressengine-plugin/example","type":"xpressengine-plugin"}',
             );
+
             $zip->addFromString('package/plugin.php', '<?php');
             $zip->addFromString('package/vendor/example.txt', 'excluded');
 
@@ -194,7 +203,11 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 self::assertTrue($zip->open($archive, ZipArchive::OVERWRITE));
 
                 $zip->addFromString('plugin.php', 'replacement');
-                $zip->addFromString('composer.json', '{"name":"xpressengine-plugin/other","type":"xpressengine-plugin"}');
+                $zip->addFromString(
+                    'composer.json',
+                    '{"name":"xpressengine-plugin/other","type":"xpressengine-plugin"}',
+                );
+
                 $zip->addFromString($blockedPath, 'unsafe');
 
                 if ($blockedPath === 'link') {
@@ -213,11 +226,14 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 }
             }
 
-            self::assertSame([
-                '.',
-                '..',
-                'example',
-            ], scandir($directory.'/privates'));
+            self::assertSame(
+                [
+                    '.',
+                    '..',
+                    'example',
+                ],
+                scandir($directory.'/privates'),
+            );
 
             self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
         } finally {
@@ -232,7 +248,9 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $pluginId = 'plugin_sample';
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([]);
 
         $handler = $this->getHandler($repo);
 
@@ -258,7 +276,9 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $pluginId = 'plugin_sample';
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([]);
 
         $handler = $this->getHandler($repo);
 
@@ -299,6 +319,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 'xpressengine-plugin/banner' => '^3',
             ],
         ]);
+
         $board = $this->makeEntity(
             metaData: [
                 'require' => [
@@ -309,6 +330,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             ],
             id: 'board',
         );
+
         $comment = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,
             metaData: ['version' => '1.8.0'],
@@ -316,18 +338,24 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         );
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([
-            'plugin_sample' => $target,
-            'board' => $board,
-            'comment' => $comment,
-        ]);
+
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([
+                'plugin_sample' => $target,
+                'board' => $board,
+                'comment' => $comment,
+            ]);
+
         $handler = $this->getHandler($repo);
 
         try {
             $handler->activatePlugin('plugin_sample');
+
             self::fail('Dependencies must be checked before loading the plugin.');
         } catch (PluginDependencyException $e) {
             $message = $e->getMessage();
+
             self::assertStringContainsString('Install banner (^3)', $message);
             self::assertSame(1, substr_count($message, 'banner'));
             self::assertStringContainsString('Activate board', $message);
@@ -347,20 +375,31 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 'xpressengine-plugin/missing' => '*',
             ],
         ]);
+
         $board = $this->makeEntity(
             metaData: [
                 'name' => 'vendor/board',
-                'require' => ['xpressengine-plugin/comment' => '*'],
+                'require' => [
+                    'xpressengine-plugin/comment' => '*',
+                ],
             ],
             id: 'board',
         );
-        $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([
-            'board' => $board,
-            'comment' => $this->makeEntity(id: 'comment'),
-        ]);
 
-        self::assertSame(['board' => $board], $this->getHandler($repo)->getDependencies($target));
+        $repo = $this->makeRepository();
+
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([
+                'board' => $board,
+                'comment' => $this->makeEntity(id: 'comment'),
+            ]);
+
+        self::assertSame(
+            ['board' => $board],
+            $this->getHandler($repo)
+                ->getDependencies($target),
+        );
     }
 
     /**
@@ -374,15 +413,20 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             new PluginHandlerTestPlugin(),
             [
                 'version' => '1.0',
-                'require' => ['xpressengine-plugin/comment' => '^1.3 || ^2'],
+                'require' => [
+                    'xpressengine-plugin/comment' => '^1.3 || ^2',
+                ],
             ],
             '0.9',
         );
+
         $comment = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,
             metaData: [
                 'version' => '2.4.1',
-                'require' => ['xpressengine-plugin/plugin_sample' => '*'],
+                'require' => [
+                    'xpressengine-plugin/plugin_sample' => '*',
+                ],
             ],
             id: 'comment',
         );
@@ -399,12 +443,14 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         );
 
         $config = $this->setConfig($handler);
+
         $config->shouldReceive('getVal')
             ->with('plugin.list', [])
             ->once()
             ->andReturn([
                 $pluginId => [],
             ]);
+
         $config->shouldReceive('setVal')
             ->withAnyArgs()
             ->once()
@@ -443,42 +489,67 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $target = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,
-            metaData: ['require' => ['xpressengine-plugin/together' => '*']],
+            metaData: [
+                'require' => [
+                    'xpressengine-plugin/together' => '*',
+                ],
+            ],
         );
+
         $plugins = [
             'plugin_sample' => $target,
             'board' => $this->makeEntity(
                 PluginHandler::STATUS_ACTIVATED,
-                metaData: ['require' => ['xpressengine-plugin/plugin_sample' => '*']],
+                metaData: [
+                    'require' => [
+                        'xpressengine-plugin/plugin_sample' => '*',
+                    ],
+                ],
                 id: 'board',
             ),
             'inactive' => $this->makeEntity(
-                metaData: ['require' => ['xpressengine-plugin/plugin_sample' => '*']],
+                metaData: [
+                    'require' => [
+                        'xpressengine-plugin/plugin_sample' => '*',
+                    ],
+                ],
                 id: 'inactive',
             ),
             'together' => $this->makeEntity(
                 PluginHandler::STATUS_ACTIVATED,
-                metaData: ['require' => ['xpressengine-plugin/inactive' => '*']],
+                metaData: [
+                    'require' => [
+                        'xpressengine-plugin/inactive' => '*',
+                    ],
+                ],
                 id: 'together',
             ),
         ];
+
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn($plugins);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn($plugins);
+
         $handler = $this->getHandler($repo);
 
         try {
             $handler->deactivatePlugin('plugin_sample');
+
             self::fail('Direct and transitive active dependents must block deactivation.');
         } catch (PluginDependencyException $e) {
             self::assertStringContainsString('board', $e->getMessage());
             self::assertSame(1, substr_count($e->getMessage(), 'together'));
             self::assertStringNotContainsString('inactive', $e->getMessage());
         }
+
         self::assertTrue($target->isActivated());
 
         $guard = new PluginDependencyGuard(new PluginDependencyGraph($plugins));
+
         try {
             $guard->assertCanDeactivate('plugin_sample', ['board', 'inactive']);
+
             self::fail('Selected plugins must not hide unselected transitive dependents.');
         } catch (PluginDependencyException $e) {
             self::assertStringContainsString('together', $e->getMessage());
@@ -486,11 +557,16 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         }
 
         $target->setStatus(PluginHandler::STATUS_DEACTIVATED);
+
         try {
             $handler->uninstallPlugin('plugin_sample');
+
             self::fail('Uninstalling an inactive plugin must still protect active dependents.');
         } catch (PluginDependencyException $e) {
-            self::assertStringContainsString('Cannot uninstall plugin_sample', $e->getMessage());
+            self::assertStringContainsString(
+                'Cannot uninstall plugin_sample',
+                $e->getMessage(),
+            );
             self::assertStringContainsString('board', $e->getMessage());
             self::assertSame(1, substr_count($e->getMessage(), 'together'));
             self::assertStringNotContainsString('inactive', $e->getMessage());
@@ -505,23 +581,34 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             ['name' => 'xpressengine-plugin/plugin_sample'],
             '1.0',
         );
+
         $dependent = new PluginEntity(
             'board',
             __DIR__.'/plugins/board/plugin.php',
             PluginHandlerTestPlugin::class,
-            ['require' => ['xpressengine-plugin/plugin_sample' => '*']],
+            [
+                'require' => [
+                    'xpressengine-plugin/plugin_sample' => '*',
+                ],
+            ],
         );
+
         $dependent->setStatus(PluginHandler::STATUS_ACTIVATED);
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([
-            'plugin_sample' => $target,
-            'board' => $dependent,
-        ]);
+
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([
+                'plugin_sample' => $target,
+                'board' => $dependent,
+            ]);
+
         $handler = $this->getHandler($repo);
 
         try {
             $handler->deactivatePlugin('plugin_sample');
+
             self::fail('An active plugin still requires plugin_sample.');
         } catch (PluginDependencyException $e) {
             self::assertStringContainsString('plugin_sample', $e->getMessage());
@@ -532,10 +619,14 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $dependent->setStatus(PluginHandler::STATUS_DEACTIVATED);
         $config = $this->setConfig($handler);
+
         $config->shouldReceive('getVal')
             ->once()
             ->with('plugin.list', [])
-            ->andReturn(['plugin_sample' => []]);
+            ->andReturn([
+                'plugin_sample' => [],
+            ]);
+
         $config->shouldReceive('setVal')->once();
         $handler->deactivatePlugin('plugin_sample');
 
@@ -563,12 +654,14 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $handler = $this->getHandler($repo);
         $config = $this->setConfig($handler);
+
         $config->shouldReceive('getVal')
             ->with('plugin.list', [])
             ->once()
             ->andReturn([
                 $pluginId => [],
             ]);
+
         $config->shouldReceive('setVal')
             ->withAnyArgs()
             ->once()
@@ -594,9 +687,12 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
      */
     private function makeViewFactory()
     {
-        return Mockery::mock('\Illuminate\View\Factory', [
-            'addNamespace' => null,
-        ]);
+        return Mockery::mock(
+            '\Illuminate\View\Factory',
+            [
+                'addNamespace' => null,
+            ],
+        );
     }
 
     /**
@@ -606,9 +702,12 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
      */
     private function makeRegister()
     {
-        return Mockery::mock('\Xpressengine\Plugin\PluginRegister', [
-            'addByEntity' => null,
-        ]);
+        return Mockery::mock(
+            '\Xpressengine\Plugin\PluginRegister',
+            [
+                'addByEntity' => null,
+            ],
+        );
     }
 
     private function makeApp(): Application
@@ -633,6 +732,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             $metaData + ['name' => 'xpressengine-plugin/'.$id],
             $object,
         );
+
         $entity->setStatus($status);
         $entity->setInstalledVersion($installedVersion);
 

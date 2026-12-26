@@ -80,8 +80,7 @@ final class UserInfoTest extends TestCase
         $counts = $countsMethod->invoke($widget, $dates);
 
         $targetDate = $dates[0];
-        $user = new class(Carbon::createFromFormat('Y-m-d H:i:s', $targetDate.' 10:00:00'))
-        {
+        $user = new class (Carbon::createFromFormat('Y-m-d H:i:s', $targetDate.' 10:00:00')) {
             public function __construct(private Carbon $createdAt)
             {
             }
@@ -106,7 +105,12 @@ final class UserInfoTest extends TestCase
     {
         $widget = new UserInfo();
 
-        $dates = ['2026-06-01', '2026-06-02', '2026-06-03'];
+        $dates = [
+            '2026-06-01',
+            '2026-06-02',
+            '2026-06-03',
+        ];
+
         $counts = [
             '2026-06-01' => 2,
             '2026-06-02' => 4,

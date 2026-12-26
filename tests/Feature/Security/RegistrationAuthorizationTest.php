@@ -49,6 +49,7 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
         $config->set('use_display_name', true);
         $config->set('use_login_id', false);
         $configs->modify($config);
+
         config(['xe.user.registrationAutoLogin' => false]);
 
         $email = Str::random(16).'@example.org';
@@ -59,17 +60,26 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
         }
 
         try {
-            $this->post(route('auth.register.store'), [
-                'email' => $email,
-                'display_name' => 'Member'.Str::random(8),
-                'password' => 'Register!47Secure',
-                'rating' => Rating::SUPER,
-                'status' => User::STATUS_ACTIVATED,
-                'group_id' => ['unassigned'],
-                'account' => ['provider' => 'untrusted'],
-                'profile_image_id' => 'not-owned',
-                'introduction' => 'Hello',
-            ])->assertSessionHasNoErrors()->assertRedirect();
+            $this->post(
+                route('auth.register.store'),
+                [
+                    'email' => $email,
+                    'display_name' => 'Member'.Str::random(8),
+                    'password' => 'Register!47Secure',
+                    'rating' => Rating::SUPER,
+                    'status' => User::STATUS_ACTIVATED,
+                    'group_id' => [
+                        'unassigned',
+                    ],
+                    'account' => [
+                        'provider' => 'untrusted',
+                    ],
+                    'profile_image_id' => 'not-owned',
+                    'introduction' => 'Hello',
+                ],
+            )
+                ->assertSessionHasNoErrors()
+                ->assertRedirect();
         } finally {
             UserHandler::setRegisterParts($parts);
         }
@@ -87,7 +97,12 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
     public function test_mass_assignment_cannot_change_access(): void
     {
         $user = $this->user();
-        $changes = ['rating' => Rating::MANAGER, 'status' => User::STATUS_DENIED];
+
+        $changes = [
+            'rating' => Rating::MANAGER,
+            'status' => User::STATUS_DENIED,
+        ];
+
         $user->update($changes + ['introduction' => 'Updated']);
         $user->refresh();
 
@@ -106,9 +121,19 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
     {
         $this->actingAs($this->user(Rating::SUPER));
         $url = route('settings.lang.import.store');
+
         $this->postJson($url, ['name' => 'unknown-'.Str::random(12)])
             ->assertForbidden();
-        $this->postJson($url, ['name' => 'xe', 'path' => ['invalid']])
+
+        $this->postJson(
+            $url,
+            [
+                'name' => 'xe',
+                'path' => [
+                    'invalid',
+                ],
+            ],
+        )
             ->assertUnprocessable();
     }
 }

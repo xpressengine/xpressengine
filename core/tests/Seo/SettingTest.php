@@ -132,9 +132,15 @@ final class SettingTest extends TestCase
             ->once()
             ->with('uuid', m::pattern('/^[a-f0-9-]{36}$/'));
 
-        $configManager->shouldReceive('set')->once()->with('seo', [
-            'foo' => 'bar',
-        ])->andReturn($configEntity);
+        $configManager->shouldReceive('set')
+            ->once()
+            ->with(
+                'seo',
+                [
+                    'foo' => 'bar',
+                ],
+            )
+            ->andReturn($configEntity);
         $configManager->shouldReceive('modify')
             ->once()
             ->with($configEntity);
@@ -171,13 +177,18 @@ final class SettingTest extends TestCase
             ->with('seo')
             ->andReturn($configEntity);
 
-        $configEntity->shouldReceive('all')->once()->andReturn([
-            'mainTitle' => 'title',
-        ]);
+        $configEntity->shouldReceive('all')
+            ->once()
+            ->andReturn([
+                'mainTitle' => 'title',
+            ]);
 
-        self::assertSame([
-            'mainTitle' => 'title',
-        ], $instance->getAll());
+        self::assertSame(
+            [
+                'mainTitle' => 'title',
+            ],
+            $instance->getAll(),
+        );
     }
 
     public function test_site_image_uses_first_stored_file(): void

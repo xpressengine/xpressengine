@@ -52,6 +52,7 @@ final class TreeTest extends TestCase
     {
         $child = new SettingsMenu(['id' => 'settings.users']);
         $parent = new SettingsMenu(['id' => 'settings']);
+
         $tree = Tree::make([
             $child,
             $parent,
@@ -66,6 +67,9 @@ final class TreeTest extends TestCase
         );
 
         $this->assertSame(['settings'], array_keys($data));
-        $this->assertSame('settings.users', $data['settings']['items']['settings.users']['id']);
+        $this->assertSame(
+            'settings.users',
+            $data['settings']['items']['settings.users']['id'],
+        );
     }
 }

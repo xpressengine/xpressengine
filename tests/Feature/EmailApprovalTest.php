@@ -19,6 +19,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         [$user, $link] = $this->pendingRegistration();
 
         $this->get(route('auth.approve_email', $link))->assertOk();
+
         self::assertSame(User::STATUS_ACTIVATED, $user->fresh()->status);
         self::assertFalse(app(RegisterTokenRepository::class)->exists($link['token']));
 
@@ -31,6 +32,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
 
         $this->get(route('auth.approve_email', ['code' => 'wrong'] + $link))
             ->assertForbidden();
+
         self::assertSame(User::STATUS_PENDING_EMAIL, $user->fresh()->status);
         self::assertTrue(app(RegisterTokenRepository::class)->exists($link['token']));
     }
@@ -41,6 +43,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
 
         $this->get(route('auth.approve_email', ['token' => Str::random(32)] + $link))
             ->assertBadRequest();
+
         self::assertSame(User::STATUS_PENDING_EMAIL, $user->fresh()->status);
         self::assertTrue(app(RegisterTokenRepository::class)->exists($link['token']));
     }
@@ -51,6 +54,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         [$user, $link] = $this->travelTo($issuedAt, fn () => $this->pendingRegistration());
 
         $this->get(route('auth.approve_email', $link))->assertBadRequest();
+
         self::assertSame(User::STATUS_PENDING_EMAIL, $user->fresh()->status);
     }
 
@@ -101,8 +105,9 @@ class EmailApprovalTest extends ApplicationUserTestCase
         [$user, $link] = $this->pendingRegistration($address);
 
         $this->get(route('auth.approve_email', [
-            'code' => $old->getConfirmationCode()
+            'code' => $old->getConfirmationCode(),
         ] + $link))->assertForbidden();
+
         self::assertSame(User::STATUS_PENDING_EMAIL, $user->fresh()->status);
         self::assertTrue(app(RegisterTokenRepository::class)->exists($link['token']));
     }
@@ -111,13 +116,18 @@ class EmailApprovalTest extends ApplicationUserTestCase
     {
         [$user, $link] = $this->pendingRegistration();
         $tokens = app(RegisterTokenRepository::class);
-        $token = $tokens->create('register', [
-            'user_id' => $user->id,
-            'email' => 'other@example.org'
-        ]);
+
+        $token = $tokens->create(
+            'register',
+            [
+                'user_id' => $user->id,
+                'email' => 'other@example.org',
+            ],
+        );
 
         $this->get(route('auth.approve_email', ['token' => $token->id] + $link))
             ->assertForbidden();
+
         self::assertSame(User::STATUS_PENDING_EMAIL, $user->fresh()->status);
         self::assertTrue($tokens->exists($token->id));
     }
@@ -127,6 +137,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         $this->mock(EmailBroker::class)
             ->shouldReceive('sendEmailForRegisterApprove')
             ->once();
+
         $user = $this->user();
         $user->email = Str::random(12).'@example.org';
         $user->status = User::STATUS_PENDING_EMAIL;
@@ -138,6 +149,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         $this->post(route('auth.send_approve_email'), ['email' => $user->email])
             ->assertRedirect('/')
             ->assertSessionHas('alert.type', 'success');
+
         self::assertSame($user->email, $user->fresh()->getPendingEmail()->getAddress());
         self::assertNotNull($old->fresh());
     }
@@ -152,6 +164,7 @@ class EmailApprovalTest extends ApplicationUserTestCase
         $this->post(route('auth.send_approve_email'), ['email' => $user->email])
             ->assertRedirect('/')
             ->assertSessionHas('alert.type', 'danger');
+
         Notification::assertNothingSent();
     }
 
@@ -164,16 +177,23 @@ class EmailApprovalTest extends ApplicationUserTestCase
         $address ??= Str::random(12).'@example.org';
         $email = app(UserHandler::class)
             ->createEmail($user, ['address' => $address], false);
-        $token = app(RegisterTokenRepository::class)->create('register', [
-            'email' => $address,
-            'user_id' => $user->id,
-        ]);
+
+        $token = app(RegisterTokenRepository::class)->create(
+            'register',
+            [
+                'email' => $address,
+                'user_id' => $user->id,
+            ],
+        );
 
         $this->actingAs($user);
 
-        return [$user, [
-            'token' => $token->id,
-            'code' => $email->getConfirmationCode(),
-        ]];
+        return [
+            $user,
+            [
+                'token' => $token->id,
+                'code' => $email->getConfirmationCode(),
+            ],
+        ];
     }
 }

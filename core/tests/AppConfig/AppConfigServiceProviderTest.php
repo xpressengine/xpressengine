@@ -65,6 +65,7 @@ final class AppConfigServiceProviderTest extends TestCase
                     ],
                 ],
             ]);
+
             $app->instance('config', $config);
             $app->register(AppConfigServiceProvider::class);
             $smtp = $app->make(SmtpConfigService::class);

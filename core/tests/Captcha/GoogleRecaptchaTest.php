@@ -42,9 +42,18 @@ final class GoogleRecaptchaTest extends TestCase
     public static function requestTransports(): array
     {
         return [
-            'query' => ['GET', false],
-            'form' => ['POST', false],
-            'json' => ['POST', true],
+            'query' => [
+                'GET',
+                false,
+            ],
+            'form' => [
+                'POST',
+                false,
+            ],
+            'json' => [
+                'POST',
+                true,
+            ],
         ];
     }
 
@@ -104,10 +113,19 @@ final class GoogleRecaptchaTest extends TestCase
     {
         /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);
-        $client->shouldReceive('setExpectedHostname')->twice()->with('localhost')->andReturnSelf();
-        $client->shouldReceive('verify')->once()->ordered()->with('val', '0.0.0.0')
+        $client->shouldReceive('setExpectedHostname')
+            ->twice()
+            ->with('localhost')
+            ->andReturnSelf();
+        $client->shouldReceive('verify')
+            ->once()
+            ->ordered()
+            ->with('val', '0.0.0.0')
             ->andReturn(new Response(false, ['invalid-input-response']));
-        $client->shouldReceive('verify')->once()->ordered()->with('val', '0.0.0.0')
+        $client->shouldReceive('verify')
+            ->once()
+            ->ordered()
+            ->with('val', '0.0.0.0')
             ->andThrow(new RuntimeException('Transport failed: secret=recaptcha-fixture-secret'));
 
         $driver = new GoogleRecaptcha(
@@ -130,7 +148,12 @@ final class GoogleRecaptchaTest extends TestCase
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
         $frontend->shouldReceive('js->appendTo->load');
-        $driver = new GoogleRecaptcha('bad" onload="value', 'secret', new Request(), $frontend);
+        $driver = new GoogleRecaptcha(
+            'bad" onload="value',
+            'secret',
+            new Request(),
+            $frontend,
+        );
 
         self::assertStringContainsString(
             'data-sitekey="bad&quot; onload=&quot;value"',
@@ -141,6 +164,7 @@ final class GoogleRecaptchaTest extends TestCase
     private function makeRequest(string $method, bool $json, mixed $response): Request
     {
         $input = ['g-recaptcha-response' => $response];
+
         $server = [
             'HTTP_HOST' => 'localhost',
             'REMOTE_ADDR' => '0.0.0.0',

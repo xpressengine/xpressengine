@@ -123,7 +123,9 @@ abstract class RenderingTestCase extends TestCase
 
         foreach (
             [
-                Title::class => ['title'],
+                Title::class => [
+                    'title',
+                ],
                 CSSFile::class => [
                     'fileList',
                     'unloaded',
@@ -145,21 +147,36 @@ abstract class RenderingTestCase extends TestCase
                     'aliasSeq',
                     'sorted',
                 ],
-                BodyClass::class => ['classes'],
+                BodyClass::class => [
+                    'classes',
+                ],
                 Rule::class => [
                     'ruleList',
                     'loaded',
                 ],
-                IconFile::class => ['fileList'],
-                JSVariable::class => ['variables'],
-                TagsRoute::class => ['routes'],
-                Translation::class => ['keys'],
-                Preload::class => ['tags'],
-                AbstractUIObject::class => ['sequence'],
+                IconFile::class => [
+                    'fileList',
+                ],
+                JSVariable::class => [
+                    'variables',
+                ],
+                TagsRoute::class => [
+                    'routes',
+                ],
+                Translation::class => [
+                    'keys',
+                ],
+                Preload::class => [
+                    'tags',
+                ],
+                AbstractUIObject::class => [
+                    'sequence',
+                ],
             ] as $class => $properties
         ) {
             foreach ($properties as $property) {
                 $reflection = new ReflectionProperty($class, $property);
+
                 $this->previousTagState[] = [
                     $reflection,
                     $reflection->getValue(),
@@ -172,8 +189,7 @@ abstract class RenderingTestCase extends TestCase
 
         $root = dirname(__DIR__, 2);
 
-        $this->app = new class($root) extends Application
-        {
+        $this->app = new class ($root) extends Application {
             public function runningInConsole()
             {
                 return false;
@@ -187,7 +203,9 @@ abstract class RenderingTestCase extends TestCase
                 'locale' => 'en',
             ],
             'view' => [
-                'paths' => [$root.'/resources/views'],
+                'paths' => [
+                    $root.'/resources/views',
+                ],
                 'compiled' => $this->directory,
             ],
             'xe' => [
@@ -200,6 +218,7 @@ abstract class RenderingTestCase extends TestCase
                 ],
             ],
         ]));
+
         $this->app->instance('xe.register', new RegisterContainer());
         $this->app->register(AppConfigBindServiceProvider::class);
         $this->app->instance('files', new Filesystem());
@@ -217,8 +236,7 @@ abstract class RenderingTestCase extends TestCase
         $this->app->instance('session', $session);
         $this->app->instance(
             Translator::class,
-            new class()
-            {
+            new class () {
                 public function getLocale()
                 {
                     return 'en';
@@ -245,10 +263,10 @@ abstract class RenderingTestCase extends TestCase
                 }
             },
         );
+
         $this->app->instance(
             ConfigManager::class,
-            new class()
-            {
+            new class () {
                 public function getVal()
                 {
                     return '';
@@ -326,16 +344,18 @@ abstract class RenderingTestCase extends TestCase
 
         $this->file = new File();
 
-        $this->file->setRawAttributes([
-            'id' => 'file-one',
-            'clientname' => 'A&B "one".png',
-            'mime' => 'image/png',
-        ], true);
+        $this->file->setRawAttributes(
+            [
+                'id' => 'file-one',
+                'clientname' => 'A&B "one".png',
+                'mime' => 'image/png',
+            ],
+            true,
+        );
 
         $this->app->instance(
             Storage::class,
-            new readonly class($this->file)
-            {
+            new readonly class ($this->file) {
                 public function __construct(
                     private File $file,
                 ) {
@@ -350,8 +370,7 @@ abstract class RenderingTestCase extends TestCase
 
         $this->app->instance(
             MediaManager::class,
-            new class()
-            {
+            new class () {
                 public function is(File $file)
                 {
                     return $file->mime === 'image/png';
@@ -364,13 +383,13 @@ abstract class RenderingTestCase extends TestCase
 
                 public function make(File $file)
                 {
-                    $image = new class() extends Image
-                    {
+                    $image = new class () extends Image {
                         public function url(?Closure $callback = null): string
                         {
                             return '/media/'.$this->getKey();
                         }
                     };
+
                     $image->setRawAttributes($file->getAttributes(), true);
 
                     return $image;

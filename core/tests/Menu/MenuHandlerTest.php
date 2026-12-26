@@ -152,30 +152,39 @@ final class MenuHandlerTest extends TestCase
         $items->shouldReceive('createModel')
             ->with()
             ->andReturn($mockMenuItem);
-        $items->shouldReceive('create')->once()->with([
-            'parentId' => 'pid',
-            'title' => 'test title',
-            'url' => 'test_url',
-            'ordering' => 1,
-            'menuId' => 'menuKey',
-        ])->andReturn($mockMenuItem);
+        $items->shouldReceive('create')
+            ->once()
+            ->with([
+                'parentId' => 'pid',
+                'title' => 'test title',
+                'url' => 'test_url',
+                'ordering' => 1,
+                'menuId' => 'menuKey',
+            ])
+            ->andReturn($mockMenuItem);
 
         $instance->expects($this->once())
             ->method('setHierarchy')
             ->with($mockMenuItem);
+
         $instance->expects($this->once())
             ->method('setOrder')
             ->with($mockMenuItem);
+
         $instance->expects($this->once())
             ->method('storeMenuType')
             ->with($mockMenuItem, ['foo' => 'var']);
 
-        $item = $instance->createItem($mockMenu, [
-            'parentId' => 'pid',
-            'title' => 'test title',
-            'url' => 'test_url',
-            'ordering' => 1,
-        ], ['foo' => 'var']);
+        $item = $instance->createItem(
+            $mockMenu,
+            [
+                'parentId' => 'pid',
+                'title' => 'test title',
+                'url' => 'test_url',
+                'ordering' => 1,
+            ],
+            ['foo' => 'var'],
+        );
 
         self::assertInstanceOf('Xpressengine\Menu\Models\MenuItem', $item);
     }
@@ -205,11 +214,16 @@ final class MenuHandlerTest extends TestCase
             ->with('parentId')
             ->andReturn('parent_id');
 
-        $items->shouldReceive('update')->once()
-            ->with($mockMenuItem, [
-                'title' => 'test title',
-                'parentId' => 'parent_id',
-            ])->andReturn($mockMenuItem);
+        $items->shouldReceive('update')
+            ->once()
+            ->with(
+                $mockMenuItem,
+                [
+                    'title' => 'test title',
+                    'parentId' => 'parent_id',
+                ],
+            )
+            ->andReturn($mockMenuItem);
 
         $instance->expects($this->once())
             ->method('updateMenuType')
@@ -313,7 +327,9 @@ final class MenuHandlerTest extends TestCase
             ->getMock();
 
         $menu = m::mock('Xpressengine\Menu\Models\Menu');
-        $menu->shouldReceive('getKey')->once()->andReturn('menu-one');
+        $menu->shouldReceive('getKey')
+            ->once()
+            ->andReturn('menu-one');
 
         $parentMenu = m::mock('Xpressengine\Menu\Models\Menu');
         $parentMenu->shouldReceive('getKey')
@@ -332,7 +348,11 @@ final class MenuHandlerTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
 
-        $instance->moveItem($menu, m::mock('Xpressengine\Menu\Models\MenuItem'), $parent);
+        $instance->moveItem(
+            $menu,
+            m::mock('Xpressengine\Menu\Models\MenuItem'),
+            $parent,
+        );
     }
 
     /**
@@ -352,12 +372,15 @@ final class MenuHandlerTest extends TestCase
                 $routes,
             ])
             ->getMock();
+
         $instance->expects(self::once())->method('setHierarchy');
         $instance->expects(self::once())->method('setOrder');
 
         $menu = m::mock('Xpressengine\Menu\Models\Menu');
         $menu->shouldReceive('hasMacro')->andReturn(false);
-        $menu->shouldReceive('getKey')->once()->andReturn('menu-key');
+        $menu->shouldReceive('getKey')
+            ->once()
+            ->andReturn('menu-key');
         $menu->shouldReceive('getAttribute')
             ->once()
             ->with('site_key')
@@ -366,7 +389,9 @@ final class MenuHandlerTest extends TestCase
         $item = m::mock('Xpressengine\Menu\Models\MenuItem');
         $item->shouldReceive('hasMacro')->andReturn(false);
         $item->shouldReceive('getAggregatorKeyName')->andReturn('menu_id');
-        $item->shouldReceive('getKey')->twice()->andReturn('item-key');
+        $item->shouldReceive('getKey')
+            ->twice()
+            ->andReturn('item-key');
         $item->shouldReceive('getAttribute')
             ->once()
             ->with('type')
@@ -393,35 +418,49 @@ final class MenuHandlerTest extends TestCase
             ->with('routeable')
             ->andReturn($module);
 
-        $items->shouldReceive('createModel')->once()->andReturn($item);
-        $items->shouldReceive('create')->once()->with([
-            'type' => 'routeable',
-            'url' => '/item',
-            'menu_id' => 'menu-key',
-        ])->andReturn($item);
+        $items->shouldReceive('createModel')
+            ->once()
+            ->andReturn($item);
+        $items->shouldReceive('create')
+            ->once()
+            ->with([
+                'type' => 'routeable',
+                'url' => '/item',
+                'menu_id' => 'menu-key',
+            ])
+            ->andReturn($item);
 
-        $routes->shouldReceive('create')->once()->with([
-            'url' => '/item',
-            'module' => 'module/test-routeable',
-            'instance_id' => 'item-key',
-            'menu_id' => 'menu-key',
-            'site_key' => 'site-key',
-        ]);
+        $routes->shouldReceive('create')
+            ->once()
+            ->with([
+                'url' => '/item',
+                'module' => 'module/test-routeable',
+                'instance_id' => 'item-key',
+                'menu_id' => 'menu-key',
+                'site_key' => 'site-key',
+            ]);
 
-        $instance->createItem($menu, [
-            'type' => 'routeable',
-            'url' => '/item',
-        ], ['title' => 'item']);
-
-        self::assertSame([
-            'item-key',
-            [
-                'title' => 'item',
-            ],
+        $instance->createItem(
+            $menu,
             [
                 'type' => 'routeable',
+                'url' => '/item',
             ],
-        ], $module->storedMenu);
+            ['title' => 'item'],
+        );
+
+        self::assertSame(
+            [
+                'item-key',
+                [
+                    'title' => 'item',
+                ],
+                [
+                    'type' => 'routeable',
+                ],
+            ],
+            $module->storedMenu,
+        );
     }
 
     /**
@@ -441,18 +480,23 @@ final class MenuHandlerTest extends TestCase
                 $routes,
             ])
             ->getMock();
+
         $instance->expects(self::once())->method('setHierarchy');
         $instance->expects(self::once())->method('setOrder');
 
         $menu = m::mock('Xpressengine\Menu\Models\Menu');
-        $menu->shouldReceive('getKey')->once()->andReturn('menu-key');
+        $menu->shouldReceive('getKey')
+            ->once()
+            ->andReturn('menu-key');
 
         $item = m::mock('Xpressengine\Menu\Models\MenuItem');
         $item->shouldReceive('hasMacro')->andReturn(false);
         $item->shouldReceive('getAggregatorKeyName')
             ->once()
             ->andReturn('menu_id');
-        $item->shouldReceive('getKey')->once()->andReturn('item-key');
+        $item->shouldReceive('getKey')
+            ->once()
+            ->andReturn('item-key');
         $item->shouldReceive('getAttribute')
             ->once()
             ->with('type')
@@ -467,11 +511,16 @@ final class MenuHandlerTest extends TestCase
             ->with('non-routeable')
             ->andReturn($module);
 
-        $items->shouldReceive('createModel')->once()->andReturn($item);
-        $items->shouldReceive('create')->once()->with([
-            'type' => 'non-routeable',
-            'menu_id' => 'menu-key',
-        ])->andReturn($item);
+        $items->shouldReceive('createModel')
+            ->once()
+            ->andReturn($item);
+        $items->shouldReceive('create')
+            ->once()
+            ->with([
+                'type' => 'non-routeable',
+                'menu_id' => 'menu-key',
+            ])
+            ->andReturn($item);
 
         $routes->shouldReceive('create')->never();
 
@@ -481,15 +530,18 @@ final class MenuHandlerTest extends TestCase
             ['title' => 'item'],
         );
 
-        self::assertSame([
-            'item-key',
+        self::assertSame(
             [
-                'title' => 'item',
+                'item-key',
+                [
+                    'title' => 'item',
+                ],
+                [
+                    'type' => 'non-routeable',
+                ],
             ],
-            [
-                'type' => 'non-routeable',
-            ],
-        ], $module->storedMenu);
+            $module->storedMenu,
+        );
     }
 
     /**
@@ -518,11 +570,16 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with('url')
             ->andReturn('/updated');
-        $item->shouldReceive('getKey')->twice()->andReturn('item-key');
-        $item->shouldReceive('getAttributes')->once()->andReturn([
-            'type' => 'routeable',
-            'url' => '/updated',
-        ]);
+        $item->shouldReceive('getKey')
+            ->twice()
+            ->andReturn('item-key');
+
+        $item->shouldReceive('getAttributes')
+            ->once()
+            ->andReturn([
+                'type' => 'routeable',
+                'url' => '/updated',
+            ]);
 
         $module = new MenuHandlerTestRouteableModule();
         $route = new InstanceRoute();
@@ -535,29 +592,38 @@ final class MenuHandlerTest extends TestCase
 
         $items->shouldReceive('update')
             ->once()
-            ->with($item, [
-                'url' => '/updated',
-                'parent_id' => null,
-            ])
+            ->with(
+                $item,
+                [
+                    'url' => '/updated',
+                    'parent_id' => null,
+                ],
+            )
             ->andReturn($item);
 
         $routes->shouldReceive('findByInstanceId')
             ->once()
             ->with('item-key')
             ->andReturn($route);
-        $routes->shouldReceive('put')->once()->with($route);
+        $routes->shouldReceive('put')
+            ->once()
+            ->with($route);
 
         $instance->updateItem($item, ['url' => '/updated']);
 
         self::assertSame('/updated', $route->url);
-        self::assertSame([
-            'item-key',
-            [],
+
+        self::assertSame(
             [
-                'type' => 'routeable',
-                'url' => '/updated',
+                'item-key',
+                [],
+                [
+                    'type' => 'routeable',
+                    'url' => '/updated',
+                ],
             ],
-        ], $module->updatedMenu);
+            $module->updatedMenu,
+        );
     }
 
     /**
@@ -582,7 +648,9 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with('type')
             ->andReturn('non-routeable');
-        $item->shouldReceive('getKey')->once()->andReturn('item-key');
+        $item->shouldReceive('getKey')
+            ->once()
+            ->andReturn('item-key');
         $item->shouldReceive('getAttributes')
             ->once()
             ->andReturn(['type' => 'non-routeable']);
@@ -595,10 +663,13 @@ final class MenuHandlerTest extends TestCase
 
         $items->shouldReceive('update')
             ->once()
-            ->with($item, [
-                'title' => 'updated',
-                'parent_id' => null,
-            ])
+            ->with(
+                $item,
+                [
+                    'title' => 'updated',
+                    'parent_id' => null,
+                ],
+            )
             ->andReturn($item);
 
         $routes->shouldReceive('findByInstanceId')->never();
@@ -606,13 +677,16 @@ final class MenuHandlerTest extends TestCase
 
         $instance->updateItem($item, ['title' => 'updated']);
 
-        self::assertSame([
-            'item-key',
-            [],
+        self::assertSame(
             [
-                'type' => 'non-routeable',
+                'item-key',
+                [],
+                [
+                    'type' => 'non-routeable',
+                ],
             ],
-        ], $module->updatedMenu);
+            $module->updatedMenu,
+        );
     }
 
     /**
@@ -725,10 +799,15 @@ final class MenuHandlerTest extends TestCase
             ->with('menuKey')
             ->willReturn('configMenuKey');
 
-        $configs->shouldReceive('add')->once()->with('configMenuKey', [
-            'desktopTheme' => 'theme1',
-            'mobileTheme' => 'theme2',
-        ]);
+        $configs->shouldReceive('add')
+            ->once()
+            ->with(
+                'configMenuKey',
+                [
+                    'desktopTheme' => 'theme1',
+                    'mobileTheme' => 'theme2',
+                ],
+            );
 
         $instance->setMenuTheme($mockMenu, 'theme1', 'theme2');
     }
@@ -808,7 +887,9 @@ final class MenuHandlerTest extends TestCase
             ->with('configMenuKey')
             ->andReturn($mockConfig);
 
-        $configs->shouldReceive('modify')->once()->with($mockConfig);
+        $configs->shouldReceive('modify')
+            ->once()
+            ->with($mockConfig);
 
         $instance->updateMenuTheme($mockMenu, 'theme1', 'theme2');
     }
@@ -871,10 +952,15 @@ final class MenuHandlerTest extends TestCase
             ->with($mockMenuItem)
             ->willReturn('configMenuItemKey');
 
-        $configs->shouldReceive('add')->once()->with('configMenuItemKey', [
-            'desktopTheme' => 'theme1',
-            'mobileTheme' => 'theme2',
-        ]);
+        $configs->shouldReceive('add')
+            ->once()
+            ->with(
+                'configMenuItemKey',
+                [
+                    'desktopTheme' => 'theme1',
+                    'mobileTheme' => 'theme2',
+                ],
+            );
 
         $instance->setMenuItemTheme($mockMenuItem, 'theme1', 'theme2');
     }
@@ -952,7 +1038,9 @@ final class MenuHandlerTest extends TestCase
             ->with('configMenuItemKey')
             ->andReturn($mockConfig);
 
-        $configs->shouldReceive('modify')->once()->with($mockConfig);
+        $configs->shouldReceive('modify')
+            ->once()
+            ->with($mockConfig);
 
         $instance->updateMenuItemTheme($mockMenuItem, 'theme1', 'theme2');
     }
@@ -1011,8 +1099,14 @@ final class MenuHandlerTest extends TestCase
         $mockAfter = m::mock('Xpressengine\Menu\Models\MenuItem');
 
         $map = [
-            [$mockBefore, 'configBeforeKey'],
-            [$mockAfter, 'configAfter.Key'],
+            [
+                $mockBefore,
+                'configBeforeKey',
+            ],
+            [
+                $mockAfter,
+                'configAfter.Key',
+            ],
         ];
 
         $instance->expects(self::exactly(2))
@@ -1106,12 +1200,20 @@ final class MenuHandlerTestRouteableModule
 
     public function storeMenu($instanceId, $menuTypeParams, $itemParams): void
     {
-        $this->storedMenu = [$instanceId, $menuTypeParams, $itemParams];
+        $this->storedMenu = [
+            $instanceId,
+            $menuTypeParams,
+            $itemParams,
+        ];
     }
 
     public function updateMenu($instanceId, $menuTypeParams, $itemParams): void
     {
-        $this->updatedMenu = [$instanceId, $menuTypeParams, $itemParams];
+        $this->updatedMenu = [
+            $instanceId,
+            $menuTypeParams,
+            $itemParams,
+        ];
     }
 }
 
@@ -1138,11 +1240,19 @@ final class MenuHandlerTestNonRouteableModule
 
     public function storeMenu($instanceId, $menuTypeParams, $itemParams): void
     {
-        $this->storedMenu = [$instanceId, $menuTypeParams, $itemParams];
+        $this->storedMenu = [
+            $instanceId,
+            $menuTypeParams,
+            $itemParams,
+        ];
     }
 
     public function updateMenu($instanceId, $menuTypeParams, $itemParams): void
     {
-        $this->updatedMenu = [$instanceId, $menuTypeParams, $itemParams];
+        $this->updatedMenu = [
+            $instanceId,
+            $menuTypeParams,
+            $itemParams,
+        ];
     }
 }

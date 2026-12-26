@@ -36,9 +36,12 @@ final class GrantTest extends TestCase
 
         $grant->set('access', Grant::GROUP_TYPE, []);
 
-        self::assertSame([
-            Grant::GROUP_TYPE => [],
-        ], $grant->get('access'));
+        self::assertSame(
+            [
+                Grant::GROUP_TYPE => [],
+            ],
+            $grant->get('access'),
+        );
     }
 
     public function test_two_argument_set_replaces_whole_action(): void
@@ -57,9 +60,12 @@ final class GrantTest extends TestCase
             'edit' => Grant::GROUP_TYPE,
         ]);
 
-        self::assertSame([
-            'access' => Grant::RATING_TYPE,
-        ], $grant->except('edit'));
+        self::assertSame(
+            [
+                'access' => Grant::RATING_TYPE,
+            ],
+            $grant->except('edit'),
+        );
     }
 
     public function test_two_argument_except_adds_legacy_payload(): void
@@ -69,8 +75,14 @@ final class GrantTest extends TestCase
         $result = $grant->except('edit', [1]);
 
         self::assertSame($grant, $result);
-        self::assertSame([
-            Grant::EXCEPT_TYPE => [1],
-        ], $grant->get('edit'));
+
+        self::assertSame(
+            [
+                Grant::EXCEPT_TYPE => [
+                    1,
+                ],
+            ],
+            $grant->get('edit'),
+        );
     }
 }

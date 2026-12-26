@@ -55,11 +55,15 @@ final class RouteCacheTest extends TestCase
             'first',
             'second',
         ] as $module) {
-            $routes->add(new Route('GET', "{$module}/posts", [
-                'module' => $module,
-                'as' => 'posts',
-                'uses' => 'PostsController@index',
-            ]));
+            $routes->add(new Route(
+                'GET',
+                "{$module}/posts",
+                [
+                    'module' => $module,
+                    'as' => 'posts',
+                    'uses' => 'PostsController@index',
+                ],
+            ));
         }
 
         $routes->refreshNameLookups();

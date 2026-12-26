@@ -31,11 +31,10 @@ final class EntityTest extends TestCase
 {
     public function test_only_fill_applies_the_allowlist(): void
     {
-        $entity = new class([
+        $entity = new class ([
             'id' => 7,
             'title' => 'Old',
-        ]) extends Entity
-        {
+        ]) extends Entity {
             protected $fillable = ['title'];
 
             protected $hidden = ['id'];
@@ -46,19 +45,33 @@ final class EntityTest extends TestCase
             'title' => 'New',
             'extra' => 1,
         ])));
-        $this->assertSame([
-            'id' => 7,
-            'title' => 'Old',
-        ], $entity->getOriginal());
+
+        $this->assertSame(
+            [
+                'id' => 7,
+                'title' => 'Old',
+            ],
+            $entity->getOriginal(),
+        );
+
         $this->assertSame(['title' => 'New'], $entity->getDirty());
-        $this->assertSame([
-            'id' => 7,
-            'title' => 'New',
-        ], $entity->all());
-        $this->assertSame([
-            'title' => 'New',
-            'extra' => null,
-        ], $entity->all('title', 'extra'));
+
+        $this->assertSame(
+            [
+                'id' => 7,
+                'title' => 'New',
+            ],
+            $entity->all(),
+        );
+
+        $this->assertSame(
+            [
+                'title' => 'New',
+                'extra' => null,
+            ],
+            $entity->all('title', 'extra'),
+        );
+
         $this->assertSame(['title' => 'New'], $entity->jsonSerialize());
     }
 }

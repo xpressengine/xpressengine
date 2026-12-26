@@ -48,11 +48,15 @@ final class AudioHandlerTest extends TestCase
         list($repo, $reader, $temp) = $this->getMocks();
 
         /** @var AudioHandler&MockInterface $instance */
-        $instance = m::mock(AudioHandler::class, [
-            $repo,
-            $reader,
-            $temp,
-        ]);
+        $instance = m::mock(
+            AudioHandler::class,
+            [
+                $repo,
+                $reader,
+                $temp,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -73,7 +77,10 @@ final class AudioHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\NotAvailableException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\NotAvailableException',
+                $e,
+            );
         }
     }
 
@@ -82,11 +89,15 @@ final class AudioHandlerTest extends TestCase
         list($repo, $reader, $temp) = $this->getMocks();
 
         /** @var AudioHandler&MockInterface $instance */
-        $instance = m::mock(AudioHandler::class, [
-            $repo,
-            $reader,
-            $temp,
-        ]);
+        $instance = m::mock(
+            AudioHandler::class,
+            [
+                $repo,
+                $reader,
+                $temp,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -99,14 +110,17 @@ final class AudioHandlerTest extends TestCase
 
         /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
-        $mockRelate->shouldReceive('create')->once()->with([
-            'audio' => [
-                'streams' => 'some val',
-                'another' => 'another val',
-            ],
-            'playtime' => 100,
-            'bitrate' => 12_345,
-        ])->andReturnSelf();
+        $mockRelate->shouldReceive('create')
+            ->once()
+            ->with([
+                'audio' => [
+                    'streams' => 'some val',
+                    'another' => 'another val',
+                ],
+                'playtime' => 100,
+                'bitrate' => 12_345,
+            ])
+            ->andReturnSelf();
 
         /** @var Audio&MockInterface $mockAudio */
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
@@ -120,11 +134,14 @@ final class AudioHandlerTest extends TestCase
             ->with('meta', $mockRelate)
             ->andReturnSelf();
 
-        $instance->shouldReceive('isAvailable')->once()->andReturn(true);
+        $instance->shouldReceive('isAvailable')
+            ->once()
+            ->andReturn(true);
         $instance->shouldReceive('makeModel')
             ->once()
             ->with($mockFile)
             ->andReturn($mockAudio);
+
         $instance->shouldReceive('extractInformation')
             ->once()
             ->with($mockAudio)
@@ -152,16 +169,19 @@ final class AudioHandlerTest extends TestCase
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
         $mockAudio->shouldReceive('getContent')->andReturn('content');
 
-        $reader->shouldReceive('analyze')->once()->with(m::on(
-            static fn (string $path): bool => file_get_contents($path) === 'content',
-        ))->andReturn([
-            'audio' => [
-                'streams' => 'some val',
-                'another' => 'another val',
-            ],
-            'playtime_seconds' => 100,
-            'bitrate' => 12_345,
-        ]);
+        $reader->shouldReceive('analyze')
+            ->once()
+            ->with(m::on(
+                static fn (string $path): bool => file_get_contents($path) === 'content',
+            ))
+            ->andReturn([
+                'audio' => [
+                    'streams' => 'some val',
+                    'another' => 'another val',
+                ],
+                'playtime_seconds' => 100,
+                'bitrate' => 12_345,
+            ]);
 
         $info = $this->invokeMethod($instance, 'extractInformation', [$mockAudio]);
 

@@ -52,13 +52,14 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
     public function test_roots_use_null_parent_or_legacy_root(): void
     {
-        MediaLibraryFolder::setKeyGen(new readonly class() extends Keygen
-        {
-            public function generate(): string
-            {
-                return 'root';
-            }
-        });
+        MediaLibraryFolder::setKeyGen(
+            new readonly class () extends Keygen {
+                public function generate(): string
+                {
+                    return 'root';
+                }
+            },
+        );
 
         (new MediaLibraryMigration())->init();
 
@@ -72,16 +73,28 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
         (new MediaLibraryMigration())->init();
 
-        $this->assertSame('root', (new MediaLibraryFolderRepository())->getRootFolderItem()->id);
+        $this->assertSame(
+            'root',
+            (new MediaLibraryFolderRepository())->getRootFolderItem()->id,
+        );
         $this->assertSame(1, MediaLibraryFolder::query()->count());
     }
 
     public static function searchTransports(): array
     {
         return [
-            'query' => ['GET', false],
-            'form' => ['POST', false],
-            'json' => ['POST', true],
+            'query' => [
+                'GET',
+                false,
+            ],
+            'form' => [
+                'POST',
+                false,
+            ],
+            'json' => [
+                'POST',
+                true,
+            ],
         ];
     }
 

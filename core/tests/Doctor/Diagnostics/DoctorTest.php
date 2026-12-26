@@ -71,7 +71,8 @@ final class DoctorTest extends TestCase
                 checkDatabase: false,
                 checkDiskSpace: true,
                 additionalDiskPaths: [
-                    $root.'/workspace/not-created/archive', $root.'/workspace/another',
+                    $root.'/workspace/not-created/archive',
+                    $root.'/workspace/another',
                 ],
             );
 
@@ -86,10 +87,13 @@ final class DoctorTest extends TestCase
                 }
             }
 
-            $this->assertSame([
-                realpath($root),
-                realpath($root.'/workspace'),
-            ], $paths);
+            $this->assertSame(
+                [
+                    realpath($root),
+                    realpath($root.'/workspace'),
+                ],
+                $paths,
+            );
 
             $this->assertSame(DoctorStatus::Skipped, $checks['Database connection']->status);
             $this->assertSame(DoctorStatus::Warning, $checks['Application key']->status);

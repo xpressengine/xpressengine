@@ -81,7 +81,9 @@ final class SiteSelectionTest extends TestCase
         string $url,
         string $path,
     ): void {
-        DB::table('site')->where('site_key', 'default')->delete();
+        DB::table('site')
+            ->where('site_key', 'default')
+            ->delete();
 
         config(['app.url' => XeInstallCommand::normalizeSiteUrl($input)]);
 
@@ -90,6 +92,7 @@ final class SiteSelectionTest extends TestCase
         DB::table('site')
             ->where('site_key', 'default')
             ->update(['site_key' => 'other']);
+
         DB::table('site')->insert([
             'site_key' => 'default',
             'host' => 'fallback.test',
@@ -97,10 +100,17 @@ final class SiteSelectionTest extends TestCase
 
         $provider = new SiteServiceProvider($this->app);
 
-        $this->app->instance('request', Request::create($url.'/posts', 'GET', [], [], [], [
-            'SCRIPT_FILENAME' => '/var/www'.$path.'/index.php',
-            'SCRIPT_NAME' => $path.'/index.php',
-        ]));
+        $this->app->instance('request', Request::create(
+            $url.'/posts',
+            'GET',
+            [],
+            [],
+            [],
+            [
+                'SCRIPT_FILENAME' => '/var/www'.$path.'/index.php',
+                'SCRIPT_NAME' => $path.'/index.php',
+            ],
+        ));
 
         $provider->boot();
 
@@ -142,7 +152,9 @@ final class SiteSelectionTest extends TestCase
 
     public function test_unknown_host_requires_default_site(): void
     {
-        DB::table('site')->where('site_key', 'default')->delete();
+        DB::table('site')
+            ->where('site_key', 'default')
+            ->delete();
 
         $this->app->instance('request', Request::create('https://unregistered.test/'));
 

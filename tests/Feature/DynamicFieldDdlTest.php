@@ -61,15 +61,22 @@ final class DynamicFieldDdlTest extends TestCase
     public static function transactionOutcomes(): array
     {
         return [
-            'commit' => [true],
-            'rollback' => [false],
+            'commit' => [
+                true,
+            ],
+            'rollback' => [
+                false,
+            ],
         ];
     }
 
     #[DataProvider('transactionOutcomes')]
     public function test_field_ddl_preserves_pending_writes(bool $commit): void
     {
-        $this->assertCallerOutcome(fn () => $this->handler->create($this->field('first')), $commit);
+        $this->assertCallerOutcome(
+            fn () => $this->handler->create($this->field('first')),
+            $commit,
+        );
 
         if (! $commit) {
             $this->handler->create($this->field('first'));
@@ -81,8 +88,12 @@ final class DynamicFieldDdlTest extends TestCase
     public static function missingTables(): array
     {
         return [
-            'type missing' => [false],
-            'revision missing' => [true],
+            'type missing' => [
+                false,
+            ],
+            'revision missing' => [
+                true,
+            ],
         ];
     }
 
@@ -94,6 +105,7 @@ final class DynamicFieldDdlTest extends TestCase
         $missing = $keepType
             ? $this->type->getRevisionTableName()
             : $this->type->getTableName();
+
         $row = $this->valueRow(! $keepType);
         $this->db->table($kept)->insert($row);
         $before = (array) $this->db->table($kept)->first();
@@ -115,6 +127,7 @@ final class DynamicFieldDdlTest extends TestCase
         /** @noinspection PhpParamsInspection */
         $this->handler->getRegisterHandler()
             ->add(RevisionFailureText::class);
+
         $type = new RevisionFailureText($this->handler);
 
         RevisionFailureText::$failRevision = true;
@@ -189,11 +202,14 @@ final class DynamicFieldDdlTest extends TestCase
             $this->assertStringContainsString('reject field config', $e->getMessage());
         }
 
-        $this->assertSame(0, $this->db->table('config')->where(
-            'name',
-            '<>',
-            'dynamicField',
-        )->count());
+        $this->assertSame(0, $this->db
+            ->table('config')
+            ->where(
+                'name',
+                '<>',
+                'dynamicField',
+            )
+            ->count());
 
         $this->assertSame(
             1,
@@ -228,6 +244,7 @@ final class DynamicFieldDdlTest extends TestCase
 
         try {
             $this->handler->drop($this->handler->getConfigHandler()->get('user', 'first'));
+
             $this->fail('Removing data from a missing table must fail.');
         } catch (QueryException $error) {
             $this->assertSame('42S02', $error->getCode());
@@ -236,6 +253,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame(1, $this->db->transactionLevel());
 
         $this->assertNotNull($this->handler->getConfigHandler()->get('user', 'first'));
+
         $this->db->rollBack();
 
         $this->assertSame(0, $this->db->table('caller_writes')->count());
@@ -259,6 +277,7 @@ final class DynamicFieldDdlTest extends TestCase
 
         $fieldConfig = $this->handler->getConfigHandler()
             ->get('user', 'legacy');
+
         $fieldConfig->set('revision', true);
         $fieldConfig->set('migration', false);
         $this->handler->getConfigHandler()->put($fieldConfig);
@@ -268,6 +287,7 @@ final class DynamicFieldDdlTest extends TestCase
             $table->string('dynamic_field_target_id');
             $table->string('legacy_text');
         });
+
         $schema->create('field_revision_user_legacy', function (Blueprint $table) {
             $table->string('dynamic_field_target_id');
             $table->string('legacy_text');
@@ -279,6 +299,7 @@ final class DynamicFieldDdlTest extends TestCase
             'dynamic_field_target_id' => 'target',
             'legacy_text' => 'original',
         ]);
+
         $this->db->table('field_revision_user_legacy')->insert([
             'dynamic_field_target_id' => 'target',
             'legacy_text' => 'historical',
@@ -300,6 +321,7 @@ final class DynamicFieldDdlTest extends TestCase
 
             $values = $this->db->table($this->type->getTableName())
                 ->where('field_id', 'legacy');
+
             $revisions = $this->db->table($this->type->getRevisionTableName())
                 ->where(
                     'field_id',
@@ -312,10 +334,13 @@ final class DynamicFieldDdlTest extends TestCase
             $this->assertSame('historical', $revisions->value('text'));
             $this->assertSame('revision', $revisions->value('revision_id'));
             $this->assertSame(3, (int) $revisions->value('revision_no'));
-            $this->assertTrue($this->handler->getConfigHandler()->get(
-                'user',
-                'legacy',
-            )->get('migration'));
+            $this->assertTrue($this->handler
+                ->getConfigHandler()
+                ->get(
+                    'user',
+                    'legacy',
+                )
+                ->get('migration'));
             $this->assertSame(
                 'original',
                 $this->db->table('field_user_legacy')->value('legacy_text'),
@@ -346,6 +371,7 @@ final class DynamicFieldDdlTest extends TestCase
         unset($config['name']);
 
         $config['prefix'] = 'xe_ddl_'.bin2hex(random_bytes(6)).'_';
+
         config(['database.connections.dynamic_field_test' => $config]);
 
         $this->db = app(DatabaseHandler::class)->connection('dynamic_field_test');
@@ -354,17 +380,25 @@ final class DynamicFieldDdlTest extends TestCase
             $table->string('site_key', 50)->default('default');
             $table->string('name');
             $table->longText('vars');
+
             $table->primary([
                 'site_key',
                 'name',
             ]);
         });
-        $schema->create('caller_writes', fn (Blueprint $table) => $table->integer('id')->primary());
+
+        $schema->create(
+            'caller_writes',
+            fn (Blueprint $table) => $table
+                ->integer('id')
+                ->primary(),
+        );
 
         $manager = new ConfigManager(new CacheDecorator(
             new DatabaseRepository($this->db),
             new Repository(new ArrayStore()),
         ));
+
         $manager->add('dynamicField', []);
         $this->configManager = $manager;
         $register = app(PluginRegister::class);
@@ -393,12 +427,19 @@ final class DynamicFieldDdlTest extends TestCase
             $schema = $this->db->getSchemaBuilder();
             $failureType = new RevisionFailureText($this->handler);
 
-            foreach ([$this->type->getTableName(), $this->type->getRevisionTableName(),
-                $failureType->getTableName(), $failureType->getRevisionTableName(),
-                'field_user_legacy', 'field_revision_user_legacy',
-                'config', 'caller_writes'] as $table) {
+            foreach ([
+                $this->type->getTableName(),
+                $this->type->getRevisionTableName(),
+                $failureType->getTableName(),
+                $failureType->getRevisionTableName(),
+                'field_user_legacy',
+                'field_revision_user_legacy',
+                'config',
+                'caller_writes',
+            ] as $table) {
                 $schema->dropIfExists($table);
             }
+
             DB::purge('dynamic_field_test');
         }
 
@@ -431,7 +472,9 @@ final class DynamicFieldDdlTest extends TestCase
             $commit,
             $this->handler->getConfigHandler()->get('user', 'first') !== null,
         );
-        $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getTableName()));
+        $this->assertTrue($this->db
+            ->getSchemaBuilder()
+            ->hasTable($this->type->getTableName()));
         $this->assertTrue(
             $this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName()),
         );
@@ -480,6 +523,7 @@ final class DynamicFieldDdlTest extends TestCase
         ] as $revision => $table) {
             $this->db->table($table)
                 ->insert($this->valueRow((bool) $revision));
+
             $before[$table] = (array) $this->db->table($table)->first();
         }
 

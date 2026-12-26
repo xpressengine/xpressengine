@@ -64,10 +64,15 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $registered = $instance->findByName('default', 'board.notice');
 
         $this->assertInstanceOf('Xpressengine\Permission\Permission', $registered);
-        $this->assertEquals([
-            'type' => 'power',
-            'value' => 'guest',
-        ], $registered['access']);
+
+        $this->assertEquals(
+            [
+                'type' => 'power',
+                'value' => 'guest',
+            ],
+            $registered['access'],
+        );
+
         $this->assertEquals('board.notice', $registered->name);
         $this->assertTrue(isset($registered['create']));
 
@@ -94,20 +99,28 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $conn->shouldReceive('table')->andReturn($query);
 
-        $query->shouldReceive('insertGetId')->once()->with(m::on(function ($array) {
-            return $array['name'] === 'board.notice'
-            && $array['grants'] === '{"access":{"type":"power","value":"guest"},'
-                .'"create":{"type":"power","value":"user"}}';
-        }))->andReturn(1);
+        $query->shouldReceive('insertGetId')
+            ->once()
+            ->with(m::on(function ($array) {
+                return $array['name'] === 'board.notice'
+                && $array['grants'] === '{"access":{"type":"power","value":"guest"},'
+                    .'"create":{"type":"power","value":"user"}}';
+            }))
+            ->andReturn(1);
 
         $instance = new DatabaseRepository($conn);
         $registered = $instance->insert($permission);
 
         $this->assertEquals(1, $registered->id);
-        $this->assertEquals([
-            'type' => 'power',
-            'value' => 'guest',
-        ], $registered['access']);
+
+        $this->assertEquals(
+            [
+                'type' => 'power',
+                'value' => 'guest',
+            ],
+            $registered['access'],
+        );
+
         $this->assertEquals('board.notice', $registered->name);
     }
 
@@ -121,6 +134,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             'name' => 'board.notice',
             'grants' => '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"super"}}',
         ]);
+
         $permission->setGrant(new Grant([
             'access' => [
                 'type' => 'power',
@@ -139,19 +153,27 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->with('id', '=', 1)
             ->andReturn($query);
 
-        $query->shouldReceive('update')->once()->with(m::on(function ($array) {
-            return $array['grants'] === '{"access":{"type":"power","value":"guest"},'
-                .'"create":{"type":"power","value":"user"}}';
-        }))->andReturnNull();
+        $query->shouldReceive('update')
+            ->once()
+            ->with(m::on(function ($array) {
+                return $array['grants'] === '{"access":{"type":"power","value":"guest"},'
+                    .'"create":{"type":"power","value":"user"}}';
+            }))
+            ->andReturnNull();
 
         $instance = new DatabaseRepository($conn);
         $registered = $instance->update($permission);
 
         $this->assertEquals(1, $registered->id);
-        $this->assertEquals([
-            'type' => 'power',
-            'value' => 'user',
-        ], $registered['create']);
+
+        $this->assertEquals(
+            [
+                'type' => 'power',
+                'value' => 'user',
+            ],
+            $registered['create'],
+        );
+
         $this->assertEquals('board.notice', $registered->name);
         $this->assertEquals('instance', $registered->type);
     }
@@ -215,16 +237,24 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(2, count($registereds));
 
-        $this->assertEquals([
-            'type' => 'power',
-            'value' => 'user',
-        ], $registereds[0]['create']);
+        $this->assertEquals(
+            [
+                'type' => 'power',
+                'value' => 'user',
+            ],
+            $registereds[0]['create'],
+        );
+
         $this->assertEquals('board', $registereds[0]->name);
 
-        $this->assertEquals([
-            'type' => 'power',
-            'value' => 'super',
-        ], $registereds[1]['create']);
+        $this->assertEquals(
+            [
+                'type' => 'power',
+                'value' => 'super',
+            ],
+            $registereds[1]['create'],
+        );
+
         $this->assertEquals('board.notice', $registereds[1]->name);
     }
 
@@ -245,20 +275,23 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->twice()
             ->with('site_key', '=', 'default')
             ->andReturnSelf();
-        $query->shouldReceive('where')->twice()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')
-                ->once()
-                ->with('name', '=', 'prev.from')
-                ->andReturnSelf();
-            $query->shouldReceive('orWhere')
-                ->once()
-                ->with('name', 'like', 'prev.from.%')
-                ->andReturnSelf();
+        $query->shouldReceive('where')
+            ->twice()
+            ->with(m::on(function ($closure) use ($query) {
+                $query->shouldReceive('where')
+                    ->once()
+                    ->with('name', '=', 'prev.from')
+                    ->andReturnSelf();
+                $query->shouldReceive('orWhere')
+                    ->once()
+                    ->with('name', 'like', 'prev.from.%')
+                    ->andReturnSelf();
 
-            call_user_func($closure, $query);
+                call_user_func($closure, $query);
 
-            return true;
-        }))->andReturnSelf();
+                return true;
+            }))
+            ->andReturnSelf();
 
         $conn->shouldReceive('raw')
             ->once()
@@ -298,20 +331,23 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('site_key', '=', 'default')
             ->andReturnSelf();
-        $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')
-                ->once()
-                ->with('name', '=', 'prev.from')
-                ->andReturnSelf();
-            $query->shouldReceive('orWhere')
-                ->once()
-                ->with('name', 'like', 'prev.from.%')
-                ->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with(m::on(function ($closure) use ($query) {
+                $query->shouldReceive('where')
+                    ->once()
+                    ->with('name', '=', 'prev.from')
+                    ->andReturnSelf();
+                $query->shouldReceive('orWhere')
+                    ->once()
+                    ->with('name', 'like', 'prev.from.%')
+                    ->andReturnSelf();
 
-            call_user_func($closure, $query);
+                call_user_func($closure, $query);
 
-            return true;
-        }))->andReturnSelf();
+                return true;
+            }))
+            ->andReturnSelf();
 
         $conn->shouldReceive('raw')
             ->once()
@@ -342,24 +378,30 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('site_key', '=', 'default')
             ->andReturnSelf();
-        $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')
-                ->once()
-                ->with('name', '=', "prev'parent.from")
-                ->andReturnSelf();
-            $query->shouldReceive('orWhere')
-                ->once()
-                ->with('name', 'like', "prev'parent.from.%")
-                ->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with(m::on(function ($closure) use ($query) {
+                $query->shouldReceive('where')
+                    ->once()
+                    ->with('name', '=', "prev'parent.from")
+                    ->andReturnSelf();
+                $query->shouldReceive('orWhere')
+                    ->once()
+                    ->with('name', 'like', "prev'parent.from.%")
+                    ->andReturnSelf();
 
-            call_user_func($closure, $query);
+                call_user_func($closure, $query);
 
-            return true;
-        }))->andReturnSelf();
+                return true;
+            }))
+            ->andReturnSelf();
 
-        $conn->shouldReceive('raw')->once()->with(
-            "concat('target''parent', substr(`name`, length('prev''parent') + 1))",
-        )->andReturn('newName');
+        $conn->shouldReceive('raw')
+            ->once()
+            ->with(
+                "concat('target''parent', substr(`name`, length('prev''parent') + 1))",
+            )
+            ->andReturn('newName');
 
         $query->shouldReceive('update')->once();
 

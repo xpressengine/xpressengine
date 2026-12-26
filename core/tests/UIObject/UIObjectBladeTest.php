@@ -69,10 +69,13 @@ final class UIObjectBladeTest extends TestCase
             $app = new Application(dirname(__DIR__, 3));
             $app->instance('config', new Repository([
                 'view' => [
-                    'paths' => [$directory],
+                    'paths' => [
+                        $directory,
+                    ],
                     'compiled' => $directory,
                 ],
             ]));
+
             $app->instance('files', $files);
             $app->register(ViewServiceProvider::class);
             Container::setInstance($app);
@@ -94,6 +97,7 @@ final class UIObjectBladeTest extends TestCase
                 new UIObjectFactory($aliases, $components, $app),
                 $events,
             );
+
             $app->instance(UIObjectHandler::class, $handler);
 
             $bridge = new UIObjectBladeBridge();
@@ -124,10 +128,13 @@ final class UIObjectBladeTest extends TestCase
             );
             $this->assertSame(
                 '<button name="{{ 2 + 2 }}">{{ 3 + 3 }}</button>',
-                trim(Blade::render('<x-uio-form-button :name="$name">{{ $text }}</x-uio-form-button>', [
-                    'name' => '{{ 2 + 2 }}',
-                    'text' => '{{ 3 + 3 }}',
-                ])),
+                trim(Blade::render(
+                    '<x-uio-form-button :name="$name">{{ $text }}</x-uio-form-button>',
+                    [
+                        'name' => '{{ 2 + 2 }}',
+                        'text' => '{{ 3 + 3 }}',
+                    ],
+                )),
             );
         } finally {
             $files->deleteDirectory($directory);

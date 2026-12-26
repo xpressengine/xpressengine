@@ -51,9 +51,14 @@ final class UserProviderTest extends TestCase
             ->once()
             ->with('id', 1)
             ->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn($user);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn($user);
 
-        $user->shouldReceive('newQuery')->once()->andReturn($query);
+        $user->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
+
         $user->id = 1;
 
         $credentials = [
@@ -91,9 +96,14 @@ final class UserProviderTest extends TestCase
             ->once()
             ->with('emails', m::on($validator))
             ->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn($user);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn($user);
 
-        $user->shouldReceive('newQuery')->once()->andReturn($query);
+        $user->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
+
         $user->id = 1;
 
         $credentials = [
@@ -117,7 +127,10 @@ final class UserProviderTest extends TestCase
         $user = $this->getUser();
         $query = $this->makeQuery();
 
-        $user->shouldReceive('newQuery')->once()->andReturn($query);
+        $user->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
+
         $user->id = 1;
 
         $credentials = [
@@ -137,11 +150,15 @@ final class UserProviderTest extends TestCase
             ->once()
             ->with('login_id', $credentials['email'])
             ->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn($user);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn($user);
 
         /** @var UserHandler&MockInterface $handler */
         $handler = m::mock(UserHandler::class);
-        $handler->shouldReceive('isUseLoginId')->once()->andReturn(true);
+        $handler->shouldReceive('isUseLoginId')
+            ->once()
+            ->andReturn(true);
 
         $container = new Container();
         $container->instance(UserHandler::class, $handler);
@@ -171,23 +188,31 @@ final class UserProviderTest extends TestCase
 
         $replacement = $this->getUser();
         $query = $this->makeQuery();
-        $query->shouldReceive('whereHas')->once()->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn($candidate);
-        $candidate->shouldReceive('newQuery')->once()->andReturn($query);
+        $query->shouldReceive('whereHas')
+            ->once()
+            ->andReturnSelf();
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn($candidate);
+        $candidate->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
 
         $provider = $this->getProvider();
         $provider->shouldReceive('createModel')->andReturn($candidate);
 
         /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = $provider->dispatcher;
-        $dispatcher->shouldReceive('dispatch')->once()->andReturnUsing(
-            function (UserRetrievedEvent $event) use ($credentials, $replacement) {
-                $this->assertNull($event->user);
-                $this->assertSame($credentials, $event->credentials);
+        $dispatcher->shouldReceive('dispatch')
+            ->once()
+            ->andReturnUsing(
+                function (UserRetrievedEvent $event) use ($credentials, $replacement) {
+                    $this->assertNull($event->user);
+                    $this->assertSame($credentials, $event->credentials);
 
-                $event->user = $replacement;
-            },
-        );
+                    $event->user = $replacement;
+                },
+            );
 
         $this->assertSame($replacement, $provider->retrieveByCredentials($credentials));
     }
@@ -200,8 +225,12 @@ final class UserProviderTest extends TestCase
             ->once()
             ->with('status', ['activated'])
             ->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn($user);
-        $user->shouldReceive('newQuery')->once()->andReturn($query);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn($user);
+        $user->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
 
         $provider = $this->getProvider();
         $provider->shouldReceive('createModel')->andReturn($user);
@@ -230,11 +259,15 @@ final class UserProviderTest extends TestCase
         }
 
         /** @var UserProvider&MockInterface $provider */
-        $provider = m::mock(UserProvider::class, [
-            $hasher,
-            $model,
-            $dispatcher,
-        ]);
+        $provider = m::mock(
+            UserProvider::class,
+            [
+                $hasher,
+                $model,
+                $dispatcher,
+            ],
+        );
+
         $provider->makePartial();
 
         return $provider;

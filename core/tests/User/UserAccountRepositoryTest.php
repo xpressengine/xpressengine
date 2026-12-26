@@ -55,7 +55,9 @@ final class UserAccountRepositoryTest extends TestCase
             ->with($account)
             ->andReturn($user);
 
-        $user->shouldReceive('accounts')->once()->andReturn($accounts);
+        $user->shouldReceive('accounts')
+            ->once()
+            ->andReturn($accounts);
 
         $repo->shouldReceive('createModel')->andReturn($account);
 
@@ -71,7 +73,9 @@ final class UserAccountRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $account = $this->makeAccount();
-        $account->shouldReceive('newQuery')->once()->andReturnSelf();
+        $account->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $account->shouldReceive('where')
             ->once()
             ->with('user_id', $userId)
@@ -94,7 +98,9 @@ final class UserAccountRepositoryTest extends TestCase
         $repo = $this->makeRepository();
 
         $account = $this->makeAccount();
-        $account->shouldReceive('newQuery')->once()->andReturnSelf();
+        $account->shouldReceive('newQuery')
+            ->once()
+            ->andReturnSelf();
         $account->shouldReceive('whereIn')
             ->once()
             ->with('user_id', ['123'])

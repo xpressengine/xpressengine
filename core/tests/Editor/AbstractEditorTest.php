@@ -75,12 +75,14 @@ final class AbstractEditorTest extends TestCase
             ->setConstructorArgs([$instanceId])
             ->onlyMethods(['initAssets', 'compile', 'getIcon'])
             ->getMock();
+
         $mockTool1->expects($this->once())->method('initAssets');
 
         $mockTool2 = $this->getMockBuilder(AbstractTool::class)
             ->setConstructorArgs([$instanceId])
             ->onlyMethods(['initAssets', 'compile', 'getIcon'])
             ->getMock();
+
         $mockTool2->expects($this->once())->method('initAssets');
 
         $instance->expects($this->once())
@@ -125,10 +127,20 @@ final class AbstractEditorTest extends TestCase
 
         $mockTool = $this->createStub(AbstractTool::class);
 
-        $editors->expects($this->exactly(2))->method('getTool')->willReturnMap([
-            ['editortool/foo@bar', $instanceId, $mockTool],
-            ['editortool/baz@qux', $instanceId, null],
-        ]);
+        $editors->expects($this->exactly(2))
+            ->method('getTool')
+            ->willReturnMap([
+                [
+                    'editortool/foo@bar',
+                    $instanceId,
+                    $mockTool,
+                ],
+                [
+                    'editortool/baz@qux',
+                    $instanceId,
+                    null,
+                ],
+            ]);
 
         $tools = $instance->getTools();
 
@@ -167,19 +179,25 @@ final class AbstractEditorTest extends TestCase
             ->getMock();
 
         $instance->expects($this->once())->method('loadTools');
-        $instance->expects($this->once())->method('getOptions')
+
+        $instance->expects($this->once())
+            ->method('getOptions')
             ->willReturn([
                 'content' => 'content body',
                 'var' => 'foo',
             ]);
+
         $instance->expects($this->once())
             ->method('getContentHtml')
             ->willReturn('<div>content body</div>');
-        $instance->expects($this->once())->method('getEditorScript')
+
+        $instance->expects($this->once())
+            ->method('getEditorScript')
             ->with([
                 'content' => 'content body',
                 'var' => 'foo',
-            ])->willReturn('<script></script>');
+            ])
+            ->willReturn('<script></script>');
 
         $events->expects($this->once())->method('dispatch');
 
@@ -221,7 +239,15 @@ final class AbstractEditorTest extends TestCase
             $instanceId,
         ] = $this->getMocks();
 
-        $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
+        $dummy = new Dummy(
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId,
+        );
 
         $this->assertFalse($dummy->isPrivileged());
     }
@@ -238,7 +264,16 @@ final class AbstractEditorTest extends TestCase
             $instanceId,
         ] = $this->getMocks();
 
-        $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
+        $dummy = new Dummy(
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId,
+        );
+
         $configEntity = new ConfigEntity();
         $configEntity->set('fileMaxSize', '2');
         $configEntity->set('extensions', 'JPG, png');
@@ -269,7 +304,15 @@ final class AbstractEditorTest extends TestCase
             $instanceId,
         ] = $this->getMocks();
 
-        $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
+        $dummy = new Dummy(
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId,
+        );
 
         $globalConfig = new ConfigEntity(['name' => 'editor']);
         $globalConfig->set('fileMaxSize', '2');
@@ -281,12 +324,16 @@ final class AbstractEditorTest extends TestCase
 
         AbstractEditor::setPrivilegedDeterminer(static fn (): bool => true);
 
-        $options = $this->invokedMethod($dummy, 'addPrivilegedLimits', [
+        $options = $this->invokedMethod(
+            $dummy,
+            'addPrivilegedLimits',
             [
-                'fileMaxSize' => null,
-                'attachMaxSize' => null,
+                [
+                    'fileMaxSize' => null,
+                    'attachMaxSize' => null,
+                ],
             ],
-        ]);
+        );
 
         $this->assertSame(2.0, $dummy->uploadedFileMaxSize());
         $this->assertSame(2.0, $options['fileMaxSize']);
@@ -304,7 +351,16 @@ final class AbstractEditorTest extends TestCase
             $instanceId,
         ] = $this->getMocks();
 
-        $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
+        $dummy = new Dummy(
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId,
+        );
+
         $configEntity = new ConfigEntity();
         $configEntity->set('fileMaxSize', 1);
         $configEntity->set('extensions', '*');
@@ -320,12 +376,15 @@ final class AbstractEditorTest extends TestCase
         Container::setInstance($container);
 
         $editorFileUploadRule = EditorFileUploadRule::make($dummy);
+
         $validator = (new Factory(
             new IlluminateTranslator(new ArrayLoader(), 'en'),
         ))->make(
             ['file' => $uploadedFile],
             [
-                'file' => [$editorFileUploadRule],
+                'file' => [
+                    $editorFileUploadRule,
+                ],
             ],
         );
 
@@ -335,6 +394,7 @@ final class AbstractEditorTest extends TestCase
         $extensionlessUploadedFile->method('getSize')->willReturn(512);
         $extensionlessUploadedFile->method('getClientOriginalExtension')
             ->willReturn('');
+
         $extensionlessUploadedFile->method('guessExtension')
             ->willReturn(null);
 
@@ -343,7 +403,9 @@ final class AbstractEditorTest extends TestCase
         ))->make(
             ['file' => $extensionlessUploadedFile],
             [
-                'file' => [$editorFileUploadRule],
+                'file' => [
+                    $editorFileUploadRule,
+                ],
             ],
         );
 
@@ -390,6 +452,7 @@ final class AbstractEditorTest extends TestCase
             'name' => 'editor.board',
             'vars' => '{"tools":[]}',
         ]));
+
         $editor->setArguments(['contentDomId' => '\'</script><script>alert(1)</script>']);
 
         $script = $this->invokedMethod(
@@ -418,6 +481,7 @@ final class AbstractEditorTest extends TestCase
             'name' => 'editor.board',
             'vars' => '{"fileMaxSize":0,"attachMaxSize":"invalid","extensions":" JPG, png, "}',
         ]);
+
         $child->setParent($parent);
 
         $editor = new Dummy(...$this->getMocks());
@@ -428,10 +492,14 @@ final class AbstractEditorTest extends TestCase
         $this->assertTrue($editor->isOverUploadedFileMaxSize(4 * 1_024 * 1_024));
         $this->assertTrue($editor->isAllowedFileExtension('JPG'));
         $this->assertFalse($editor->isAllowedFileExtension('php'));
-        $this->assertSame([
-            'jpg',
-            'png',
-        ], $editor->extensions());
+
+        $this->assertSame(
+            [
+                'jpg',
+                'png',
+            ],
+            $editor->extensions(),
+        );
     }
 
     protected function setUp(): void

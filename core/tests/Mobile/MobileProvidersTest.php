@@ -79,6 +79,7 @@ final class MobileProvidersTest extends TestCase
             $files->put($template, $blade->compileString(
                 '@mobileonly mobile @endmobileonly @desktoponly desktop @enddesktoponly',
             ));
+
             $engine = new PhpEngine($files);
 
             self::assertSame('mobile', trim($engine->get($template)));
@@ -106,10 +107,22 @@ final class MobileProvidersTest extends TestCase
         $store = new MobileModeCookieStore($cookies);
 
         foreach ([
-            ['1', true],
-            ['0', false],
-            ['yes', null],
-            ['', null],
+            [
+                '1',
+                true,
+            ],
+            [
+                '0',
+                false,
+            ],
+            [
+                'yes',
+                null,
+            ],
+            [
+                '',
+                null,
+            ],
         ] as [$cookie, $expected]) {
             self::assertSame($expected, $store->resolve(Request::create(
                 '/',

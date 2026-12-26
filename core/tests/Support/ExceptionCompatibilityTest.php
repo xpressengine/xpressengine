@@ -34,10 +34,10 @@ final class ExceptionCompatibilityTest extends TestCase
     public function test_interpolates_http_message_and_keeps_cause(): void
     {
         $cause = new RuntimeException('offline');
-        $error = new class([
+
+        $error = new class ([
             'plugin' => 'news',
-        ], 503, $cause, ['Retry-After' => '30'], 42) extends HttpXpressengineException
-        {
+        ], 503, $cause, ['Retry-After' => '30'], 42) extends HttpXpressengineException {
             protected $message = 'Unavailable: :plugin';
         };
 
@@ -51,6 +51,7 @@ final class ExceptionCompatibilityTest extends TestCase
     public function test_custom_message_preserves_cause_and_headers(): void
     {
         $cause = new Error('offline');
+
         $error = HttpXpressengineException::withMessage(
             ':pluginName (:plugin)',
             [

@@ -42,6 +42,7 @@ final class ColumnEntityTest extends TestCase
         $connection->shouldReceive('getSchemaGrammar')->andReturn(
             m::mock(\Illuminate\Database\Schema\Grammars\Grammar::class),
         );
+
         $table = new \Illuminate\Database\Schema\Blueprint($connection, 'fields');
         $column = (new ColumnEntity('data', ColumnDataType::STRING))->setParams([255]);
         $column->setUnsigned();

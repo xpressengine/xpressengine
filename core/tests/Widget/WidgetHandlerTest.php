@@ -178,8 +178,7 @@ namespace Xpressengine\Tests\Widget {
 
         public function test_disabled_skin_does_not_break_other_widgets(): void
         {
-            $widget = new class() extends FakeWidget
-            {
+            $widget = new class () extends FakeWidget {
                 public function render()
                 {
                     return $this->renderSkin([]);
@@ -220,7 +219,9 @@ namespace Xpressengine\Tests\Widget {
                     ),
                 );
                 $this->assertSame('', $handler->render('missing'));
-                $this->assertSame('fake Render String', $handler->render('second')->render());
+                $this->assertSame('fake Render String', $handler
+                    ->render('second')
+                    ->render());
             } finally {
                 Container::setInstance($previous);
             }
@@ -319,26 +320,31 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->with('widget')->andReturn([
-                'sample' => ' \\'.FakeWidget::class,
-                'widget/invalid' => Container::class,
-                'widget/missing' => 'MissingWidget',
-                'widget' => FakeWidget::class,
-                FakeWidget::class,
-            ]);
+            $register->shouldReceive('get')
+                ->with('widget')
+                ->andReturn([
+                    'sample' => ' \\'.FakeWidget::class,
+                    'widget/invalid' => Container::class,
+                    'widget/missing' => 'MissingWidget',
+                    'widget' => FakeWidget::class,
+                    FakeWidget::class,
+                ]);
 
-            $this->assertSame(['widget/sample' => FakeWidget::class], $widgetHandler->getAll());
+            $this->assertSame(
+                ['widget/sample' => FakeWidget::class],
+                $widgetHandler->getAll(),
+            );
         }
 
         public function test_reports_type_errors_and_keeps_rendering(): void
         {
-            $broken = new class() extends FakeWidget
-            {
+            $broken = new class () extends FakeWidget {
                 public function render()
                 {
                     throw new TypeError('broken widget');
                 }
             };
+
             $this->register->shouldReceive('get')
                 ->andReturn($broken::class, FakeWidget::class);
 
@@ -349,10 +355,12 @@ namespace Xpressengine\Tests\Widget {
             $view->shouldReceive('render')
                 ->andReturn('<p>widget error</p>');
 
-            $this->factory->shouldReceive('make')->with(
-                'widget.error',
-                ['message' => 'broken widget'],
-            )->andReturn($view);
+            $this->factory->shouldReceive('make')
+                ->with(
+                    'widget.error',
+                    ['message' => 'broken widget'],
+                )
+                ->andReturn($view);
 
             $this->reporter->shouldReceive('report')
                 ->once()
@@ -385,7 +393,9 @@ namespace Xpressengine\Tests\Widget {
 
             $id = 'fakeWidgetId';
 
-            $this->guard->shouldReceive('user')->once()->andReturnNull();
+            $this->guard->shouldReceive('user')
+                ->once()
+                ->andReturnNull();
 
             $inputs = [
                 'args1' => 'value1',
@@ -417,8 +427,7 @@ namespace Xpressengine\Tests\Widget {
 
         public function test_serialization_failure_is_reported_once(): void
         {
-            $widget = new class() extends FakeWidget
-            {
+            $widget = new class () extends FakeWidget {
                 public function resolveSetting(array $inputs = []): array
                 {
                     throw new TypeError('invalid settings');
@@ -470,6 +479,7 @@ namespace Xpressengine\Tests\Widget {
                 new WidgetComponentStore($this->register),
                 new Container(),
             );
+
             $serializer = new WidgetXmlSerializer();
 
             return new WidgetHandler(

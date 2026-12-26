@@ -72,10 +72,14 @@ final class ThemeInstanceTest extends TestCase
             $handler->hasThemeInstance('theme/test@first'),
         );
 
-        $request = CreateThemeSettingRequest::createFrom(Request::create('/settings/theme', 'POST', [
-            'theme' => 'theme/test@first',
-            'title' => 'First instance',
-        ]));
+        $request = CreateThemeSettingRequest::createFrom(Request::create(
+            '/settings/theme',
+            'POST',
+            [
+                'theme' => 'theme/test@first',
+                'title' => 'First instance',
+            ],
+        ));
 
         $request->setContainer(app())->validateResolved();
 
@@ -95,26 +99,36 @@ final class ThemeInstanceTest extends TestCase
             $configs['theme/test@first.0']->getParent()->name,
         );
 
-        $html = view('uiobjects.theme.themeSelect', [
-            'prefix' => '',
-            'selectedThemeId' => [
-                'desktop' => 'theme/test@first.0',
-                'mobile' => '',
+        $html = view(
+            'uiobjects.theme.themeSelect',
+            [
+                'prefix' => '',
+                'selectedThemeId' => [
+                    'desktop' => 'theme/test@first.0',
+                    'mobile' => '',
+                ],
+                'blankTheme' => null,
+                'themes' => [
+                    $handler->getTheme('theme/test@first.0'),
+                ],
             ],
-            'blankTheme' => null,
-            'themes' => [$handler->getTheme('theme/test@first.0')],
-        ])->render();
+        )->render();
 
         $this->assertStringContainsString('data-config-id="theme/test@first.0"', $html);
         $this->assertStringContainsString('First instance', $html);
 
-        $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'PUT', [
-            'theme' => 'theme/test@first.0',
-            '_configId' => 'theme/test@other.1',
-            '_configTitle' => 'Updated',
-            'description' => null,
-            '_token' => 'not-a-setting',
-        ]));
+        $request = ThemeRequest::createFrom(Request::create(
+            '/settings/theme',
+            'PUT',
+            [
+                'theme' => 'theme/test@first.0',
+                '_configId' => 'theme/test@other.1',
+                '_configTitle' => 'Updated',
+                'description' => null,
+                '_token' => 'not-a-setting',
+            ],
+        ));
+
         $request->setContainer(app())->validateResolved();
         app()->call([$controller, 'updateConfig'], ['request' => $request]);
 
@@ -125,9 +139,14 @@ final class ThemeInstanceTest extends TestCase
         $this->assertSame('', $saved->get('description'));
         $this->assertArrayNotHasKey('_token', $saved->getPureAll());
 
-        $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'DELETE', [
-            'theme' => 'theme/test@first.0',
-        ]));
+        $request = ThemeRequest::createFrom(Request::create(
+            '/settings/theme',
+            'DELETE',
+            [
+                'theme' => 'theme/test@first.0',
+            ],
+        ));
+
         $request->setContainer(app())->validateResolved();
         app()->call([$controller, 'deleteConfig'], ['request' => $request]);
 
@@ -151,9 +170,12 @@ final class ThemeInstanceTest extends TestCase
         $config = new ConfigEntity();
         $config->set('_configId', $instance);
 
-        $payload = app(ThemeSettingFileAction::class)->resolveFileReferences($config, [
-            'banner' => UploadedFile::fake()->image('header.png', 8, 8),
-        ]);
+        $payload = app(ThemeSettingFileAction::class)->resolveFileReferences(
+            $config,
+            [
+                'banner' => UploadedFile::fake()->image('header.png', 8, 8),
+            ],
+        );
 
         $storage = app(FileStorage::class);
         $file = $storage->find($payload['banner']['id']);
@@ -163,13 +185,13 @@ final class ThemeInstanceTest extends TestCase
         $this->assertSame('theme-uploads', $file->disk);
         $this->assertStringStartsWith('custom/'.$instance.'/', $file->getPathname());
         $this->assertTrue($storage->isAttached($instance, $file));
+
         $disk->assertExists($file->getPathname());
     }
 
     public function test_schema_can_override_stored_settings(): void
     {
-        $theme = new class() extends GenericTheme
-        {
+        $theme = new class () extends GenericTheme {
             protected static $id = 'theme/test@schema';
 
             protected static $info = [
@@ -180,6 +202,7 @@ final class ThemeInstanceTest extends TestCase
                 ],
             ];
         };
+
         $theme->setSetting(new ConfigEntity(['vars' => '{"caption":"Original"}']));
         $entity = new ThemeEntity($theme);
 
@@ -203,14 +226,19 @@ final class ThemeInstanceTest extends TestCase
         (new ThemeMigration())->installed($siteKey);
 
         $handler = app(ThemeHandler::class);
+
         $selector = new ThemeSelectUIObject(
             $handler,
-            ['themes' => []],
+            [
+                'themes' => [],
+            ],
         );
 
         $this->assertSame(
             '',
-            (new Crawler($selector->render()))->filter('input[name="theme_mobile"]')->attr('value'),
+            (new Crawler($selector->render()))
+                ->filter('input[name="theme_mobile"]')
+                ->attr('value'),
         );
 
         $handler->setSiteTheme('theme/test@desktop.0');
@@ -226,8 +254,7 @@ final class ThemeInstanceTest extends TestCase
     public function test_selector_lists_creation_and_unset_themes(): void
     {
         $configurable = new ThemeEntity(
-            new class() extends FirstThemeFixture
-            {
+            new class () extends FirstThemeFixture {
                 protected static $id = 'theme/test@configurable';
 
                 public static function hasSetting()
@@ -238,15 +265,13 @@ final class ThemeInstanceTest extends TestCase
         );
 
         $plain = new ThemeEntity(
-            new class() extends PlainThemeFixture
-            {
+            new class () extends PlainThemeFixture {
                 protected static $id = 'theme/test@plain';
             },
         );
 
         $blank = new ThemeEntity(
-            new class() extends PlainThemeFixture
-            {
+            new class () extends PlainThemeFixture {
                 protected static $id = 'theme/test@blank';
             },
         );
@@ -256,18 +281,21 @@ final class ThemeInstanceTest extends TestCase
         $handler->shouldReceive('getThemeInstanceList')->andReturn([]);
         $this->app->instance(ThemeHandler::class, $handler);
 
-        $html = view('uiobjects.theme.themeSelect', [
-            'prefix' => '',
-            'selectedThemeId' => [
-                'desktop' => '',
-                'mobile' => '',
+        $html = view(
+            'uiobjects.theme.themeSelect',
+            [
+                'prefix' => '',
+                'selectedThemeId' => [
+                    'desktop' => '',
+                    'mobile' => '',
+                ],
+                'blankTheme' => $blank,
+                'themes' => [
+                    $configurable,
+                    $plain,
+                ],
             ],
-            'blankTheme' => $blank,
-            'themes' => [
-                $configurable,
-                $plain,
-            ],
-        ])->render();
+        )->render();
 
         $this->assertStringContainsString('data-theme-id="theme/test@configurable"', $html);
         $this->assertStringContainsString('data-config-id="theme/test@blank"', $html);

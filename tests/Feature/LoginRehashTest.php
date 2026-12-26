@@ -98,12 +98,15 @@ final class LoginRehashTest extends TestCase
         $oldToken = $broker->createToken($user);
         $newToken = $broker->createToken($user);
 
-        $this->post('/auth/password', [
-            'email' => $email,
-            'token' => $oldToken,
-            'password' => 'Reset!42Secure',
-            'password_confirmation' => 'Reset!42Secure',
-        ])
+        $this->post(
+            '/auth/password',
+            [
+                'email' => $email,
+                'token' => $oldToken,
+                'password' => 'Reset!42Secure',
+                'password_confirmation' => 'Reset!42Secure',
+            ],
+        )
             ->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'))
             ->assertSessionHas('_old_input', ['email' => $email]);
 
@@ -123,6 +126,7 @@ final class LoginRehashTest extends TestCase
 
         $expiresAt = $issuedAt->copy()
             ->addMinutes(config('auth.passwords.users.expire'));
+
         $this->travelTo($expiresAt->copy()->subSecond());
 
         $this->assertTrue($broker->tokenExists($user, $token));
@@ -134,12 +138,16 @@ final class LoginRehashTest extends TestCase
         Event::listen(PasswordReset::class, function (): void {
             $this->fail('An expired token must not dispatch PasswordReset.');
         });
-        $this->post('/auth/password', [
-            'email' => $this->credentials['email'],
-            'token' => $token,
-            'password' => 'Reset!42Secure',
-            'password_confirmation' => 'Reset!42Secure',
-        ])->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'));
+
+        $this->post(
+            '/auth/password',
+            [
+                'email' => $this->credentials['email'],
+                'token' => $token,
+                'password' => 'Reset!42Secure',
+                'password_confirmation' => 'Reset!42Secure',
+            ],
+        )->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'));
 
         $this->assertSame($this->originalHash, $user->fresh()->password);
     }
@@ -169,7 +177,12 @@ final class LoginRehashTest extends TestCase
 
         $events = [];
         Event::listen(
-            [UserPasswordResettingEvent::class, PasswordReset::class, Login::class, Authenticated::class],
+            [
+                UserPasswordResettingEvent::class,
+                PasswordReset::class,
+                Login::class,
+                Authenticated::class,
+            ],
             function ($event) use (&$events, $password): void {
                 $events[] = $event::class;
 
@@ -186,12 +199,16 @@ final class LoginRehashTest extends TestCase
                 PasswordBroker::PASSWORD_RESET,
             );
 
-        $expected = [UserPasswordResettingEvent::class, PasswordReset::class];
+        $expected = [
+            UserPasswordResettingEvent::class,
+            PasswordReset::class,
+        ];
 
         if ($autoLogin) {
             $expected[] = Login::class;
             $expected[] = Authenticated::class;
         }
+
         $this->assertSame($expected, $events);
 
         $saved = User::findOrFail($this->id);
@@ -206,6 +223,7 @@ final class LoginRehashTest extends TestCase
         } else {
             $this->assertGuest();
         }
+
         $this->assertSame($autoLogin ? 1 : 0, $this->loginCount());
 
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
@@ -236,7 +254,9 @@ final class LoginRehashTest extends TestCase
         $this->credentials = [
             'email' => $this->id.'@example.org',
             'password' => 'Original!73X',
-            'status' => [User::STATUS_ACTIVATED],
+            'status' => [
+                User::STATUS_ACTIVATED,
+            ],
         ];
 
         $this->originalHash = Hash::make($this->credentials['password'], ['rounds' => 4]);
@@ -249,6 +269,7 @@ final class LoginRehashTest extends TestCase
             'password' => $this->originalHash,
             'password_updated_at' => '2024-03-14 09:26:53',
         ]);
+
         DB::table('user_email')->insert([
             'user_id' => $this->id,
             'address' => $this->credentials['email'],

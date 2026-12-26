@@ -78,6 +78,7 @@ final class TagPersistenceTest extends TestCase
                 'count' => 1,
             ],
         ]);
+
         $this->database->table('taggables')->insert([
             [
                 'tag_id' => 1,
@@ -113,6 +114,7 @@ final class TagPersistenceTest extends TestCase
                 'instance_id' => 'B',
             ],
         ]);
+
         $this->database->table('taggables')->insert([
             [
                 'tag_id' => 1,
@@ -128,10 +130,14 @@ final class TagPersistenceTest extends TestCase
             ],
         ]);
 
-        self::assertEqualsCanonicalizing([
-            1,
-            2,
-        ], $this->handler->fetchAttachedTags('shared')->modelKeys());
+        self::assertEqualsCanonicalizing(
+            [
+                1,
+                2,
+            ],
+            $this->handler->fetchAttachedTags('shared')->modelKeys(),
+        );
+
         self::assertSame([2], $this->handler->fetchAttachedTags('shared', 'B')->modelKeys());
     }
 
@@ -143,6 +149,7 @@ final class TagPersistenceTest extends TestCase
             'site_key' => 'other',
             'count' => 1,
         ]);
+
         $this->database->table('taggables')->insert([
             'tag_id' => 1,
             'taggable_id' => 'shared',
@@ -178,15 +185,23 @@ final class TagPersistenceTest extends TestCase
 
         self::assertSame(
             [1],
-            $this->handler->fetchByWords([
-                'Laravel',
-                "missing'word",
-            ], 'A')->modelKeys(),
+            $this->handler->fetchByWords(
+                [
+                    'Laravel',
+                    "missing'word",
+                ],
+                'A',
+            )->modelKeys(),
         );
-        self::assertEqualsCanonicalizing([
-            1,
-            3,
-        ], $this->handler->fetchByWords(['Laravel'])->modelKeys());
+
+        self::assertEqualsCanonicalizing(
+            [
+                1,
+                3,
+            ],
+            $this->handler->fetchByWords(['Laravel'])->modelKeys(),
+        );
+
         self::assertSame([], $this->handler->fetchByWords([], 'A')->modelKeys());
     }
 
@@ -213,14 +228,21 @@ final class TagPersistenceTest extends TestCase
             ],
         ]);
 
-        self::assertSame([
-            3,
-            2,
-        ], $this->handler->fetchPopularWhole(2)->modelKeys());
-        self::assertSame([
-            3,
-            2,
-        ], $this->handler->fetchPopular(take: 2)->modelKeys());
+        self::assertSame(
+            [
+                3,
+                2,
+            ],
+            $this->handler->fetchPopularWhole(2)->modelKeys(),
+        );
+
+        self::assertSame(
+            [
+                3,
+                2,
+            ],
+            $this->handler->fetchPopular(take: 2)->modelKeys(),
+        );
     }
 
     public function test_reattach_keeps_counts_and_mixed_order(): void
@@ -240,7 +262,11 @@ final class TagPersistenceTest extends TestCase
             ],
         ]);
 
-        $tags = $this->fetch->query()->orderBy('id')->get();
+        $tags = $this->fetch
+            ->query()
+            ->orderBy('id')
+            ->get();
+
         $this->handler->attach('target', $tags->take(2));
         $this->handler->attach(
             'target',
@@ -252,11 +278,15 @@ final class TagPersistenceTest extends TestCase
             })(),
         );
 
-        self::assertSame([
-            2,
-            3,
-            1,
-        ], $this->handler->fetchByTaggable('target')->modelKeys());
+        self::assertSame(
+            [
+                2,
+                3,
+                1,
+            ],
+            $this->handler->fetchByTaggable('target')->modelKeys(),
+        );
+
         self::assertSame(
             [1, 1, 1],
             $this->database->table('tags')->orderBy('id')->pluck('count')->all(),
@@ -277,6 +307,7 @@ final class TagPersistenceTest extends TestCase
                 'instance_id' => 'A',
             ],
         ]);
+
         $this->database
             ->unprepared(
                 'CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables '
@@ -295,13 +326,17 @@ final class TagPersistenceTest extends TestCase
 
         self::assertSame(0, $this->database->table('taggables')->count());
 
-        self::assertSame([
-            0,
-            0,
-        ], $this->database->table('tags')
-            ->orderBy('id')
-            ->pluck('count')
-            ->all());
+        self::assertSame(
+            [
+                0,
+                0,
+            ],
+            $this->database
+                ->table('tags')
+                ->orderBy('id')
+                ->pluck('count')
+                ->all(),
+        );
     }
 
     public function test_jamo_prefix_matches_final_consonant_tag(): void
@@ -375,8 +410,7 @@ final class TagPersistenceTest extends TestCase
             Mockery::mock(ProxyManager::class),
         );
 
-        $this->fetch = new readonly class() extends FetchTagsAction
-        {
+        $this->fetch = new readonly class () extends FetchTagsAction {
             public function query(): TagBuilder
             {
                 return TagPersistenceTestTag::query();

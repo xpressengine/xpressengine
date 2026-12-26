@@ -34,7 +34,8 @@ final class LoginTest extends DuskTestCase
     public function test_dashboard_access_across_logout(): void
     {
         $this->browse(function (Browser $browser) {
-            $browser->visit(new Login())
+            $browser
+                ->visit(new Login())
                 ->waitFor('input[name="email"]')
                 ->type('email', self::$browserSettings['admin_email'])
                 ->type('password', self::$browserSettings['admin_password'])

@@ -36,11 +36,22 @@ final class MetaTest extends TestCase
     public function test_duplicate_alias(): void
     {
         $meta = new Meta('a');
-        $meta->httpEquiv('httpEquiv')->content('aa')->load();
+        $meta
+            ->httpEquiv('httpEquiv')
+            ->content('aa')
+            ->load();
+
         $meta = new Meta('b');
-        $meta->httpEquiv('httpEquiv')->content('bb')->load();
+        $meta
+            ->httpEquiv('httpEquiv')
+            ->content('bb')
+            ->load();
+
         $meta = new Meta('a');
-        $meta->httpEquiv('httpEquiv')->content('cc')->load();
+        $meta
+            ->httpEquiv('httpEquiv')
+            ->content('cc')
+            ->load();
 
         $output = Meta::output();
 
@@ -61,11 +72,22 @@ final class MetaTest extends TestCase
     public function test_unload(): void
     {
         $meta = new Meta('a');
-        $meta->httpEquiv('httpEquiv')->content('aa')->load();
+        $meta
+            ->httpEquiv('httpEquiv')
+            ->content('aa')
+            ->load();
+
         $meta = new Meta('b');
-        $meta->httpEquiv('httpEquiv')->content('bb')->load();
+        $meta
+            ->httpEquiv('httpEquiv')
+            ->content('bb')
+            ->load();
+
         $meta = new Meta('c');
-        $meta->httpEquiv('httpEquiv')->content('cc')->load();
+        $meta
+            ->httpEquiv('httpEquiv')
+            ->content('cc')
+            ->load();
 
         $meta = new Meta('a');
         $meta->unload();
@@ -89,9 +111,15 @@ final class MetaTest extends TestCase
     public function test_output(): void
     {
         $meta = new Meta();
-        $meta->name('keyword')->content('key, word')->load();
+        $meta
+            ->name('keyword')
+            ->content('key, word')
+            ->load();
 
-        $this->assertEquals('<meta name="keyword" content="key, word">', trim(Meta::output()));
+        $this->assertEquals(
+            '<meta name="keyword" content="key, word">',
+            trim(Meta::output()),
+        );
     }
 
     public function test_charset(): void
@@ -117,11 +145,22 @@ final class MetaTest extends TestCase
     public function test_output_multi(): void
     {
         $meta = new Meta();
-        $meta->name('keyword')->content('k,e,y')->load();
+        $meta
+            ->name('keyword')
+            ->content('k,e,y')
+            ->load();
+
         $meta = new Meta();
-        $meta->name('description')->content('d,e,s,c')->load();
+        $meta
+            ->name('description')
+            ->content('d,e,s,c')
+            ->load();
+
         $meta = new Meta();
-        $meta->httpEquiv('a')->content('b')->load();
+        $meta
+            ->httpEquiv('a')
+            ->content('b')
+            ->load();
 
         $output = Meta::output();
 

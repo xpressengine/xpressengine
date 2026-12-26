@@ -95,10 +95,13 @@ final class DatabaseProxyTest extends TestCase
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
 
-        $proxy->set($conn, [
-            'id' => 'id',
-            'group' => 'group',
-        ]);
+        $proxy->set(
+            $conn,
+            [
+                'id' => 'id',
+                'group' => 'group',
+            ],
+        );
     }
 
     /**
@@ -113,8 +116,12 @@ final class DatabaseProxyTest extends TestCase
         $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('use')
+            ->andReturn(true);
 
         /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
@@ -154,8 +161,12 @@ final class DatabaseProxyTest extends TestCase
         $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('use')
+            ->andReturn(true);
 
         /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
@@ -198,8 +209,12 @@ final class DatabaseProxyTest extends TestCase
         $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('use')
+            ->andReturn(true);
 
         /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
@@ -241,8 +256,12 @@ final class DatabaseProxyTest extends TestCase
         $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('use')
+            ->andReturn(true);
 
         /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');

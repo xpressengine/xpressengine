@@ -52,7 +52,10 @@ final class SkinSelectTest extends TestCase
             '<option value="desktop">Desktop Skin</option>',
             $html,
         );
-        $this->assertStringContainsString('<option value="mobile">Mobile Skin</option>', $html);
+        $this->assertStringContainsString(
+            '<option value="mobile">Mobile Skin</option>',
+            $html,
+        );
     }
 
     public function test_render_prefers_selected_over_value(): void
@@ -62,8 +65,12 @@ final class SkinSelectTest extends TestCase
             new SkinEntityFactory(new SkinFactory(new Container())),
             [
                 'target' => 'board',
-                'selected' => ['mobile'],
-                'value' => ['desktop'],
+                'selected' => [
+                    'mobile',
+                ],
+                'value' => [
+                    'desktop',
+                ],
             ],
         );
 
@@ -82,6 +89,7 @@ final class SkinSelectTest extends TestCase
     private function makeSkinHandler(): SkinHandler
     {
         $skinHandler = $this->createStub(SkinHandler::class);
+
         $skinHandler
             ->method('getClassList')
             ->willReturn([

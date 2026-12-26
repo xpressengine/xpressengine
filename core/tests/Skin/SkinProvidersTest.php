@@ -78,12 +78,20 @@ final class SkinProvidersTest extends TestCase
             SkinComponentStore::class,
             new SkinComponentStore(new PluginRegister(new RegisterContainer())),
         );
-        $app->instance(SkinEntityFactory::class, new SkinEntityFactory(new SkinFactory($app)));
+
+        $app->instance(
+            SkinEntityFactory::class,
+            new SkinEntityFactory(new SkinFactory($app)),
+        );
 
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = m::mock(ConfigRepository::class);
+
         $configRepository->shouldReceive('get')
-            ->withArgs(['skin', []])
+            ->withArgs([
+                'skin',
+                [],
+            ])
             ->andReturn([
                 'defaultSkins' => [
                     'user/auth' => 'user/auth/skin/xpressengine@default',
@@ -96,8 +104,12 @@ final class SkinProvidersTest extends TestCase
                     'path' => 'public/skin/',
                 ],
             ]);
+
         $configRepository->shouldReceive('get')
-            ->withArgs(['xe.skin.error.display_ratings', []])
+            ->withArgs([
+                'xe.skin.error.display_ratings',
+                [],
+            ])
             ->andReturn([]);
         $app->instance(ConfigRepository::class, $configRepository);
         $app->instance(ConfigManager::class, m::mock(ConfigManager::class));
@@ -158,14 +170,22 @@ final class SkinProvidersTest extends TestCase
 
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = m::mock(ConfigRepository::class);
+
         $configRepository->shouldReceive('get')
-            ->withArgs(['skin', []])
+            ->withArgs([
+                'skin',
+                [],
+            ])
             ->andReturn([
                 'defaultSkins' => [],
                 'defaultSettingsSkins' => [],
             ]);
+
         $configRepository->shouldReceive('get')
-            ->withArgs(['xe.skin.error.display_ratings', []])
+            ->withArgs([
+                'xe.skin.error.display_ratings',
+                [],
+            ])
             ->andReturn(['user']);
 
         /** @var AuthFactory&MockInterface $auth */
@@ -179,7 +199,10 @@ final class SkinProvidersTest extends TestCase
         $app->instance('auth', $auth);
         $app->instance(ExceptionHandler::class, m::mock(ExceptionHandler::class));
         $app->instance('view', m::mock(ViewFactory::class));
-        $app->instance(SkinEntityFactory::class, new SkinEntityFactory(new SkinFactory($app)));
+        $app->instance(
+            SkinEntityFactory::class,
+            new SkinEntityFactory(new SkinFactory($app)),
+        );
 
         $provider = new SkinBindServiceProvider($app);
         $provider->register();

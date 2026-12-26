@@ -32,16 +32,21 @@ final class ContainerTest extends TestCase
     public function test_bulk_and_nested_updates_share_items(): void
     {
         $container = new Container();
+
         $container->set([
             'plugins.board' => 'board',
             'plugins.comment' => 'comment',
         ]);
+
         $container->add('plugins.board', 'other');
 
-        $this->assertSame([
-            'board' => 'board',
-            'comment' => 'comment',
-        ], $container['plugins']);
+        $this->assertSame(
+            [
+                'board' => 'board',
+                'comment' => 'comment',
+            ],
+            $container['plugins'],
+        );
     }
 
     public function test_push_groups_entries_by_key()
@@ -80,20 +85,28 @@ final class ContainerTest extends TestCase
 
         $items = $container->all();
 
-        $this->assertEquals([
-            'a/b' => ['B'],
-        ], $items);
+        $this->assertEquals(
+            [
+                'a/b' => [
+                    'B',
+                ],
+            ],
+            $items,
+        );
 
         $container->prepend('a/b', 'C');
 
         $items = $container->all();
 
-        $this->assertEquals([
-            'a/b' => [
-                'C',
-                'B',
+        $this->assertEquals(
+            [
+                'a/b' => [
+                    'C',
+                    'B',
+                ],
             ],
-        ], $items);
+            $items,
+        );
     }
 
     public function test_set_registry_entry(): void

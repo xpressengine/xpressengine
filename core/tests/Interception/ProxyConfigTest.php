@@ -51,7 +51,10 @@ final class ProxyConfigTest extends TestCase
     {
         $config = new ProxyConfig('\\'.TestTargetClass::class);
 
-        self::assertSame('Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass', $config->getProxyName());
+        self::assertSame(
+            'Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass',
+            $config->getProxyName(),
+        );
     }
 
     public function test_get_target_path(): void

@@ -67,7 +67,12 @@ final class SeoHandlerTest extends TestCase
         $seoRendererExecutor = new SeoRendererExecutor();
         $seoRendererExecutor->add($renderer);
 
-        $handler = new SeoHandler($metadataResolver, $seoRendererExecutor, $this->seoSetting);
+        $handler = new SeoHandler(
+            $metadataResolver,
+            $seoRendererExecutor,
+            $this->seoSetting,
+        );
+
         $handler->import([$seoUsable, new stdClass()]);
 
         $this->addToAssertionCount(1);
@@ -88,7 +93,12 @@ final class SeoHandlerTest extends TestCase
         $seoRendererExecutor = new SeoRendererExecutor();
         $seoRendererExecutor->add($renderer);
 
-        $handler = new SeoHandler($metadataResolver, $seoRendererExecutor, $this->seoSetting);
+        $handler = new SeoHandler(
+            $metadataResolver,
+            $seoRendererExecutor,
+            $this->seoSetting,
+        );
+
         $handler->notExec();
         $handler->import(m::mock(SeoUsable::class));
 
@@ -104,7 +114,12 @@ final class SeoHandlerTest extends TestCase
         $seoRendererExecutor = new SeoRendererExecutor();
         $seoMetadata = new SeoMetadata(browserTitle: 'SEO title');
 
-        $handler = new SeoHandler($metadataResolver, $seoRendererExecutor, $this->seoSetting);
+        $handler = new SeoHandler(
+            $metadataResolver,
+            $seoRendererExecutor,
+            $this->seoSetting,
+        );
+
         $handler->addRenderer($renderer);
 
         $renderer->shouldReceive('exec')

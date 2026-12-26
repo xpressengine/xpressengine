@@ -45,7 +45,12 @@ final class MobileDetectorTest extends TestCase
         $cookies->shouldReceive('queue')
             ->once()
             ->with('mobile', '0', 120);
-        $detector = new MobileDetector(new MobileDetect(), new MobileModeCookieStore($cookies));
+
+        $detector = new MobileDetector(
+            new MobileDetect(),
+            new MobileModeCookieStore($cookies),
+        );
+
         $request = Request::create(
             '/',
             'GET',
@@ -61,13 +66,18 @@ final class MobileDetectorTest extends TestCase
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
-        $detector = new MobileDetector(new MobileDetect(), new MobileModeCookieStore($cookies));
+        $detector = new MobileDetector(
+            new MobileDetect(),
+            new MobileModeCookieStore($cookies),
+        );
 
         self::assertTrue($detector->detect(Request::create(
             '/',
             'GET',
             [
-                '_m' => ['1'],
+                '_m' => [
+                    '1',
+                ],
             ],
             ['mobile' => '1'],
         )));
@@ -79,7 +89,11 @@ final class MobileDetectorTest extends TestCase
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
-        $detector = new MobileDetector(new MobileDetect(), new MobileModeCookieStore($cookies));
+        $detector = new MobileDetector(
+            new MobileDetect(),
+            new MobileModeCookieStore($cookies),
+        );
+
         $mobile = Request::create('/', 'GET', ['_m' => '0']);
         $mobile->headers->set(
             'User-Agent',

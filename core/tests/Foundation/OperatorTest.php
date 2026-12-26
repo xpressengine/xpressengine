@@ -214,10 +214,12 @@ final class OperatorTest extends TestCase
         file_put_contents(dirname($this->path).'/logs/current.log', $log);
 
         $operator = new Operator($this->path);
-        $operator->setCoreMode()
+        $operator
+            ->setCoreMode()
             ->version('3.1.3')
             ->log('logs/current.log')
             ->expiresAt('2000-01-01 00:00:00');
+
         $lease = $operator->startProcess();
 
         $operator->lock();
@@ -327,17 +329,21 @@ final class OperatorTest extends TestCase
 
     public function test_status_masks_saved_errors_without_writes(): void
     {
-        $snapshot = json_encode([
-            'type' => 'plugin',
-            'operations' => [
-                'plugin' => [
-                    'status' => 'failed',
-                    'last_error' => 'Download failed: token=operation-fixture-token',
-                    'error_message' => 'https://worker:operation-fixture-password@example.test/package',
-                    'error_code' => 27,
+        $snapshot = json_encode(
+            [
+                'type' => 'plugin',
+                'operations' => [
+                    'plugin' => [
+                        'status' => 'failed',
+                        'last_error' => 'Download failed: token=operation-fixture-token',
+                        'error_message' => 'https://worker:operation-fixture-password@example.test/package',
+                        'error_code' => 27,
+                    ],
                 ],
             ],
-        ], JSON_THROW_ON_ERROR);
+            JSON_THROW_ON_ERROR,
+        );
+
         file_put_contents($this->path, $snapshot);
 
         $status = (new Operator($this->path))->status();
@@ -397,6 +403,7 @@ final class OperatorTest extends TestCase
         $original = "<img src=x onerror=alert(1)>\nDB_PASSWORD=secret-one\n{\"token\":\"secret-two\"}\n"
             ."Authorization: Bearer secret-three\nhttps://user:secret-four@example.org/\n"
             ."APP_KEY=secret-five\n--password secret-six\n{\"password\":\"escaped\\\"secret-seven\"}\n";
+
         file_put_contents(dirname($this->path).'/logs/current.log', $original);
 
         $read = $operator->readLog($operator->getId());
@@ -523,7 +530,11 @@ final class OperatorTest extends TestCase
         $saved = file_get_contents($this->path);
 
         try {
-            $first->assertOwner($id, fn() => $this->fail('The former owner entered recovery.'));
+            $first->assertOwner(
+                $id,
+                fn () => $this->fail('The former owner entered recovery.'),
+            );
+
             $this->fail('The former owner retained access.');
         } catch (RuntimeException) {
             $this->assertSame($saved, file_get_contents($this->path));
@@ -667,7 +678,11 @@ final class OperatorTest extends TestCase
             $this->assertSame($original, file_get_contents($this->path));
             $this->assertTrue($operator->isLocked());
         } finally {
-            posix_setrlimit(POSIX_RLIMIT_FSIZE, POSIX_RLIMIT_INFINITY, POSIX_RLIMIT_INFINITY);
+            posix_setrlimit(
+                POSIX_RLIMIT_FSIZE,
+                POSIX_RLIMIT_INFINITY,
+                POSIX_RLIMIT_INFINITY,
+            );
         }
 
         $operator->save();
@@ -699,7 +714,9 @@ final class OperatorTest extends TestCase
                         ],
                     ],
                     'failed' => [
-                        'install' => ['old'],
+                        'install' => [
+                            'old',
+                        ],
                     ],
                 ],
             ],
@@ -716,9 +733,11 @@ final class OperatorTest extends TestCase
         $this->assertSame([], $operator->getInstall());
         $this->assertSame([], $operator->getFailed());
 
-        $operator->running()
+        $operator
+            ->running()
             ->log('logs/plugin.log')
             ->install('new', '2.0');
+
         $operator->lock();
 
         $running = new Operator($this->path);

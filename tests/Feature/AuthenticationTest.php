@@ -38,10 +38,14 @@ final class AuthenticationTest extends TestCase
     {
         $registered = [];
         Event::listen(Registered::class, function (Registered $event) use (&$registered): void {
-            $this->assertDatabaseHas('user_email', [
-                'user_id' => $event->user->id,
-                'address' => $event->user->email,
-            ]);
+            $this->assertDatabaseHas(
+                'user_email',
+                [
+                    'user_id' => $event->user->id,
+                    'address' => $event->user->email,
+                ],
+            );
+
             $registered[] = $event->user;
         });
 
@@ -76,10 +80,13 @@ final class AuthenticationTest extends TestCase
         $this->get('/settings/dashboard')
             ->assertRedirect(route('login'))
             ->assertSessionHas('url.intended', url('/settings/dashboard'))
-            ->assertSessionHas('alert', [
-                'type' => 'warning',
-                'message' => xe_trans('xe::tryAfterLogin'),
-            ]);
+            ->assertSessionHas(
+                'alert',
+                [
+                    'type' => 'warning',
+                    'message' => xe_trans('xe::tryAfterLogin'),
+                ],
+            );
 
         $this->getJson('/settings/dashboard')->assertUnauthorized();
     }

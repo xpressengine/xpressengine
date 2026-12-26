@@ -143,15 +143,21 @@ final class AbstractTypeTest extends TestCase
 
         /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('id')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('revision')
+            ->andReturn(true);
 
         $typeInstance->setConfig($config);
 
         /** @var ColumnEntity&m\MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('add');
-        $column->shouldReceive('value')->with('name')->andReturn('id');
+        $column->shouldReceive('value')
+            ->with('name')
+            ->andReturn('id');
 
         /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
@@ -214,8 +220,12 @@ final class AbstractTypeTest extends TestCase
 
         /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('id')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('revision')
+            ->andReturn(true);
 
         $typeInstance->setConfig($config);
 
@@ -290,8 +300,12 @@ final class AbstractTypeTest extends TestCase
 
         /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('id')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('revision')
+            ->andReturn(true);
 
         $typeInstance->setConfig($config);
 
@@ -340,8 +354,12 @@ final class AbstractTypeTest extends TestCase
 
         /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('id')
+            ->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('revision')
+            ->andReturn(true);
 
         $typeInstance->setConfig($config);
 
@@ -419,8 +437,12 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group');
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
@@ -456,12 +478,15 @@ final class AbstractTypeTest extends TestCase
 
         $typeInstance->insert($args);
 
-        $this->assertSame([
-            'field_id' => 'instance_id',
-            'target_id' => 'id',
-            'group' => 'group',
-            'id' => 'value',
-        ], $inserted);
+        $this->assertSame(
+            [
+                'field_id' => 'instance_id',
+                'target_id' => 'id',
+                'group' => 'group',
+                'id' => 'value',
+            ],
+            $inserted,
+        );
     }
 
     /**
@@ -480,8 +505,12 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group');
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
@@ -491,7 +520,9 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('group', null)
             ->andReturn('group');
-        $config->shouldReceive('get')->with('id', null)->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('id', null)
+            ->andReturn('id');
 
         $registerHandler->shouldReceive('getType')
             ->andReturn($typeInstance);
@@ -520,24 +551,32 @@ final class AbstractTypeTest extends TestCase
             'instance_id_id' => 'value',
         ];
 
-        $typeInstance->update($args, [
+        $typeInstance->update(
+            $args,
             [
-                'column' => 'id',
-                'operator' => '=',
-                'value' => 'id',
+                [
+                    'column' => 'id',
+                    'operator' => '=',
+                    'value' => 'id',
+                ],
             ],
-        ]);
+        );
 
         // use insert query
-        $query->shouldReceive('first')->once()->andReturn(null);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn(null);
 
-        $typeInstance->update($args, [
+        $typeInstance->update(
+            $args,
             [
-                'column' => 'id',
-                'operator' => '=',
-                'value' => 'id',
+                [
+                    'column' => 'id',
+                    'operator' => '=',
+                    'value' => 'id',
+                ],
             ],
-        ]);
+        );
     }
 
     /**
@@ -554,8 +593,12 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group');
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
@@ -565,7 +608,9 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('group', null)
             ->andReturn('group');
-        $config->shouldReceive('get')->with('id', null)->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('id', null)
+            ->andReturn('id');
 
         $typeInstance->setConfig($config);
 
@@ -610,11 +655,14 @@ final class AbstractTypeTest extends TestCase
             ],
         ]);
 
-        $this->assertSame([
-            'target_id' => 'id',
-            'group' => 'group',
-            'field_id' => 'id',
-        ], $deletedWhere);
+        $this->assertSame(
+            [
+                'target_id' => 'id',
+                'group' => 'group',
+                'field_id' => 'id',
+            ],
+            $deletedWhere,
+        );
     }
 
     /**
@@ -647,20 +695,30 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
-        $config->shouldReceive('get')->with('required')->andReturn(true);
-        $config->shouldReceive('get')->with('sortable')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('use')
+            ->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('sortable')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group');
         $config->shouldReceive('get')
             ->with('typeId')
             ->andReturn('typeId');
         $config->shouldReceive('get')
             ->with('group', null)
             ->andReturn('group');
-        $config->shouldReceive('get')->with('id', null)->andReturn('id');
+        $config->shouldReceive('get')
+            ->with('id', null)
+            ->andReturn('id');
 
         $typeInstance->setConfig($config);
 
@@ -696,7 +754,8 @@ final class AbstractTypeTest extends TestCase
             ->with('instance_id.field_id', 'instance_id')
             ->andReturnSelf();
 
-        $query->shouldReceive('leftJoin')->twice()
+        $query->shouldReceive('leftJoin')
+            ->twice()
             ->with($typeInstance
                 ->getTableName().' as instance_id', m::type(Closure::class))
             ->andReturnUsing(function ($table, Closure $callback) use ($query, $join) {
@@ -704,7 +763,8 @@ final class AbstractTypeTest extends TestCase
 
                 return $query;
             });
-        $query->shouldReceive('selectRaw')->twice()
+        $query->shouldReceive('selectRaw')
+            ->twice()
             ->with('tablePrefixusers.*, tablePrefixinstance_id.id as instance_id_id')
             ->andReturnSelf();
 
@@ -720,6 +780,7 @@ final class AbstractTypeTest extends TestCase
             ->andReturn($connection);
         $this->handler->shouldReceive('hasExistsTableName')
             ->andReturn(true);
+
         $type = new Text($this->handler);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
@@ -744,7 +805,9 @@ final class AbstractTypeTest extends TestCase
         $db->statement(
             'create table '.$type->getTableName().' (field_id text, target_id integer, text text)',
         );
+
         $db->table('users')->insert(['id' => 1]);
+
         $db->table($type->getTableName())->insert([
             'field_id' => 'nickname',
             'target_id' => 1,
@@ -776,7 +839,9 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
@@ -811,7 +876,9 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
@@ -845,8 +912,12 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
-        $config->shouldReceive('get')->with('group')->andReturn('group');
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group');
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
@@ -884,14 +955,17 @@ final class AbstractTypeTest extends TestCase
 
         $typeInstance->insertRevision($args);
 
-        $this->assertSame([
-            'target_id' => 'id',
-            'group' => 'group',
-            'field_id' => 'instance_id',
-            'revision_id' => 'revisionId',
-            'revision_no' => 'revisionNo',
-            'id' => 'value',
-        ], $inserted);
+        $this->assertSame(
+            [
+                'target_id' => 'id',
+                'group' => 'group',
+                'field_id' => 'instance_id',
+                'revision_id' => 'revisionId',
+                'revision_no' => 'revisionNo',
+                'id' => 'value',
+            ],
+            $inserted,
+        );
     }
 
     /**
@@ -907,12 +981,18 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('id')
             ->andReturn('instance_id');
-        $config->shouldReceive('get')->with('required')->andReturn(true);
-        $config->shouldReceive('get')->with('sortable')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('sortable')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group');
 
         $typeInstance->setConfig($config);
 
@@ -938,18 +1018,29 @@ final class AbstractTypeTest extends TestCase
         $table = $typeInstance->getRevisionTableName();
         /** @var JoinClause&m\MockInterface $join */
         $join = m::mock('Illuminate\Database\Query\JoinClause');
-        $join->shouldReceive('on')->once()->with('documents.id', '=', $table.'.target_id')
-            ->ordered()->andReturnSelf();
-        $join->shouldReceive('on')->once()->with(
-            'documents.revision_id',
-            '=',
-            $table.'.revision_id',
-        )
-            ->ordered()->andReturnSelf();
-        $join->shouldReceive('on')->once()->with($table.'.group', '=', 'group')
-            ->ordered()->andReturnSelf();
+        $join->shouldReceive('on')
+            ->once()
+            ->with('documents.id', '=', $table.'.target_id')
+            ->ordered()
+            ->andReturnSelf();
+        $join->shouldReceive('on')
+            ->once()
+            ->with(
+                'documents.revision_id',
+                '=',
+                $table.'.revision_id',
+            )
+            ->ordered()
+            ->andReturnSelf();
+        $join->shouldReceive('on')
+            ->once()
+            ->with($table.'.group', '=', 'group')
+            ->ordered()
+            ->andReturnSelf();
 
-        $query->shouldReceive('leftJoin')->once()->with($table, m::type(Closure::class))
+        $query->shouldReceive('leftJoin')
+            ->once()
+            ->with($table, m::type(Closure::class))
             ->andReturnUsing(function ($table, Closure $callback) use ($query, $join) {
                 $callback($join);
 
@@ -1015,7 +1106,9 @@ class TestType extends AbstractType
         /** @var ColumnEntity&m\MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('add');
-        $column->shouldReceive('value')->with('name')->andReturn('id');
+        $column->shouldReceive('value')
+            ->with('name')
+            ->andReturn('id');
         $column->shouldReceive('drop');
 
         return [$column];

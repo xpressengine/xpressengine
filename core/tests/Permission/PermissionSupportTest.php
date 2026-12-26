@@ -35,34 +35,56 @@ final class PermissionSupportTest extends TestCase
     {
         $support = new PermissionSupportTestStub();
 
-        $grantData = $support->makeGrantDataForTest([
-            'accessMode' => 'manual',
-            'accessRating' => 'guest',
-            'accessGroup' => 'group-a,group-b',
-            'accessUser' => 'user-a',
-            'accessExcept' => 'user-b',
-            'accessExceptGroup' => 'group-c',
-            'accessVGroup' => ['virtual-a'],
-        ], 'access');
+        $grantData = $support->makeGrantDataForTest(
+            [
+                'accessMode' => 'manual',
+                'accessRating' => 'guest',
+                'accessGroup' => 'group-a,group-b',
+                'accessUser' => 'user-a',
+                'accessExcept' => 'user-b',
+                'accessExceptGroup' => 'group-c',
+                'accessVGroup' => [
+                    'virtual-a',
+                ],
+            ],
+            'access',
+        );
 
-        self::assertSame([
-            Grant::RATING_TYPE => 'guest',
-            Grant::GROUP_TYPE => ['group-a', 'group-b'],
-            Grant::USER_TYPE => ['user-a'],
-            Grant::EXCEPT_TYPE => ['user-b'],
-            Grant::EXCEPT_GROUP_TYPE => ['group-c'],
-            Grant::VGROUP_TYPE => ['virtual-a'],
-        ], $grantData);
+        self::assertSame(
+            [
+                Grant::RATING_TYPE => 'guest',
+                Grant::GROUP_TYPE => [
+                    'group-a',
+                    'group-b',
+                ],
+                Grant::USER_TYPE => [
+                    'user-a',
+                ],
+                Grant::EXCEPT_TYPE => [
+                    'user-b',
+                ],
+                Grant::EXCEPT_GROUP_TYPE => [
+                    'group-c',
+                ],
+                Grant::VGROUP_TYPE => [
+                    'virtual-a',
+                ],
+            ],
+            $grantData,
+        );
     }
 
     public function test_inherited_ability_yields_null_grant_data(): void
     {
         $support = new PermissionSupportTestStub();
 
-        self::assertNull($support->makeGrantDataForTest([
-            'accessMode' => 'inherit',
-            'accessRating' => 'guest',
-        ], 'access'));
+        self::assertNull($support->makeGrantDataForTest(
+            [
+                'accessMode' => 'inherit',
+                'accessRating' => 'guest',
+            ],
+            'access',
+        ));
     }
 }
 

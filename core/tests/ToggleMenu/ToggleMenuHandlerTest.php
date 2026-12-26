@@ -55,12 +55,16 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 
         $handler = new ToggleMenuHandler($config, $components, $factory);
 
-        $manager->shouldReceive('put')->once()->with('toggleMenu@target.0', [])
+        $manager->shouldReceive('put')
+            ->once()
+            ->with('toggleMenu@target.0', [])
             ->andReturn(new \Xpressengine\Config\ConfigEntity());
 
         $config->clearInstanceScopedActivation('target', '0');
 
-        $manager->shouldReceive('getOrNew')->once()->with('toggleMenu@target.0')
+        $manager->shouldReceive('getOrNew')
+            ->once()
+            ->with('toggleMenu@target.0')
             ->andReturn(new \Xpressengine\Config\ConfigEntity());
 
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
@@ -78,9 +82,18 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $handler = new ToggleMenuHandler($config, $components, $factory);
         $stored = new \Xpressengine\Config\ConfigEntity();
 
-        $manager->shouldReceive('put')->once()->with('toggleMenu@target', [
-            'activate' => ['2', 'first', '0'],
-        ])
+        $manager->shouldReceive('put')
+            ->once()
+            ->with(
+                'toggleMenu@target',
+                [
+                    'activate' => [
+                        '2',
+                        'first',
+                        '0',
+                    ],
+                ],
+            )
             ->andReturn($stored);
 
         self::assertSame($stored, $handler->saveActivatedItems(

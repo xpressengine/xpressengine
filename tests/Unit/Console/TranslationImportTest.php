@@ -102,7 +102,10 @@ final class TranslationImportTest extends TestCase
         $this->files->put($this->root.'/plugins/other/langs/en.php', '<?php return [];');
         symlink($this->root.'/plugins/other', $this->root.'/plugins/alias');
         $this->files->makeDirectory($this->root.'/plugins/linked');
-        symlink($this->root.'/plugins/other/langs', $this->root.'/plugins/linked/langs');
+        symlink(
+            $this->root.'/plugins/other/langs',
+            $this->root.'/plugins/linked/langs',
+        );
 
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
@@ -110,7 +113,11 @@ final class TranslationImportTest extends TestCase
         $translator->shouldNotReceive('importLaravel');
 
         foreach (['fixture/../other', 'alias', 'linked'] as $name) {
-            $this->assertSame(Command::FAILURE, $this->tester($translator)->execute(['name' => $name]));
+            $this->assertSame(
+                Command::FAILURE,
+                $this->tester($translator)
+                    ->execute(['name' => $name]),
+            );
         }
     }
 
@@ -127,13 +134,19 @@ final class TranslationImportTest extends TestCase
             ->once()
             ->with('fixture', $this->root.'/'.$source, false);
 
-        foreach (['plugins/fixture/langs/notes.txt', 'plugins/fixture/langs/../plugin.php'] as $path) {
+        foreach ([
+            'plugins/fixture/langs/notes.txt',
+            'plugins/fixture/langs/../plugin.php',
+        ] as $path) {
             $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
-                'name' => 'fixture', '--path' => $path,
+                'name' => 'fixture',
+                '--path' => $path,
             ]));
         }
+
         $this->assertSame(Command::SUCCESS, $this->tester($translator)->execute([
-            'name' => 'fixture', '--path' => $source,
+            'name' => 'fixture',
+            '--path' => $source,
         ]));
     }
 
@@ -145,12 +158,24 @@ final class TranslationImportTest extends TestCase
         $translator->shouldNotReceive('catalog', 'putFromLangDataSource');
 
         foreach ([
-            ['--force' => true],
-            ['--path' => 'plugins/fixture/langs/text.php'],
-            ['--path' => 'plugins/fixture/langs/subdirectory'],
-            ['name' => '../fixture'],
-            ['name' => 'xe'],
-            ['name' => 'user'],
+            [
+                '--force' => true,
+            ],
+            [
+                '--path' => 'plugins/fixture/langs/text.php',
+            ],
+            [
+                '--path' => 'plugins/fixture/langs/subdirectory',
+            ],
+            [
+                'name' => '../fixture',
+            ],
+            [
+                'name' => 'xe',
+            ],
+            [
+                'name' => 'user',
+            ],
         ] as $options) {
             $this->assertSame(Command::FAILURE, $this->tester($translator)->execute(
                 $options + ['name' => 'fixture', '--sync' => true],
@@ -158,10 +183,14 @@ final class TranslationImportTest extends TestCase
         }
 
         $this->files->put($this->root.'/outside.php', '<?php return [];');
-        symlink($this->root.'/outside.php', $this->root.'/plugins/fixture/langs/link.php');
+        symlink(
+            $this->root.'/outside.php',
+            $this->root.'/plugins/fixture/langs/link.php',
+        );
 
         $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
-            'name' => 'fixture', '--sync' => true,
+            'name' => 'fixture',
+            '--sync' => true,
         ]));
     }
 

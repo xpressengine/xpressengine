@@ -44,15 +44,21 @@ final class RequestValidationTest extends TestCase
         $request->merge(['title' => '']);
 
         self::assertSame(['title' => $title], $request->validate([
-            'title' => ['required'],
+            'title' => [
+                'required',
+            ],
         ]));
     }
 
     public static function validOriginTitles(): array
     {
         return [
-            'text' => ['initial'],
-            'zero is a valid required value' => ['0'],
+            'text' => [
+                'initial',
+            ],
+            'zero is a valid required value' => [
+                '0',
+            ],
         ];
     }
 
@@ -65,14 +71,18 @@ final class RequestValidationTest extends TestCase
         $this->expectException(ValidationException::class);
 
         $request->validate([
-            'title' => ['required'],
+            'title' => [
+                'required',
+            ],
         ]);
     }
 
     public static function invalidOriginInputs(): array
     {
         return [
-            'missing title' => [[]],
+            'missing title' => [
+                [],
+            ],
             'null title' => [
                 [
                     'title' => null,
@@ -91,9 +101,14 @@ final class RequestValidationTest extends TestCase
         $request = $this->newRequest(['title' => '']);
 
         try {
-            $request->validateWithBag('settings', [
-                'title' => ['required'],
-            ]);
+            $request->validateWithBag(
+                'settings',
+                [
+                    'title' => [
+                        'required',
+                    ],
+                ],
+            );
 
             self::fail('ValidationException was not thrown.');
         } catch (ValidationException $exception) {

@@ -53,7 +53,9 @@ final class UriValidatorTest extends TestCase
         $route = $this->route;
 
         $request = $this->request;
-        $request->shouldReceive('is')->with('/')->andReturn(true);
+        $request->shouldReceive('is')
+            ->with('/')
+            ->andReturn(true);
 
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
         $route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
@@ -72,7 +74,9 @@ final class UriValidatorTest extends TestCase
      */
     public function test_root_skips_nested_instance_routes()
     {
-        $this->request->shouldReceive('is')->with('/')->andReturn(true);
+        $this->request->shouldReceive('is')
+            ->with('/')
+            ->andReturn(true);
 
         $this->route->shouldReceive('uri')
             ->andReturn('{instanceGroup}/preview');
@@ -98,7 +102,9 @@ final class UriValidatorTest extends TestCase
 
         $request = $this->request;
         $request->shouldReceive('decodedPath')->andReturn('home');
-        $request->shouldReceive('is')->with('/')->andReturn(false);
+        $request->shouldReceive('is')
+            ->with('/')
+            ->andReturn(false);
 
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
 

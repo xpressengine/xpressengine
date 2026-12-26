@@ -89,22 +89,26 @@ final class ThumbnailerTest extends TestCase
         ] as [$command, $width, $height]) {
             $command->setDimension(new Dimension(60, 40));
 
-            $output = (new Thumbnailer())->setOrigin($source)
+            $output = (new Thumbnailer())
+                ->setOrigin($source)
                 ->addCommand($resize)
                 ->addCommand($command)
                 ->generate();
 
             $info = getimagesizefromstring($output);
 
-            $this->assertSame([
-                $width,
-                $height,
-                'image/png',
-            ], [
-                $info[0],
-                $info[1],
-                $info['mime'],
-            ]);
+            $this->assertSame(
+                [
+                    $width,
+                    $height,
+                    'image/png',
+                ],
+                [
+                    $info[0],
+                    $info[1],
+                    $info['mime'],
+                ],
+            );
         }
     }
 }

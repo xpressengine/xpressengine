@@ -13,11 +13,11 @@
 
 namespace Tests\Feature;
 
-use function Illuminate\Support\defer;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
-
 use Tests\TestCase;
+
+use function Illuminate\Support\defer;
 
 /**
  * Class CommonHttpMiddlewareTest
@@ -34,27 +34,48 @@ final class CommonHttpMiddlewareTest extends TestCase
     public function test_cors_preflight_allows_only_configured_origin(): void
     {
         config([
-            'cors.paths' => ['api/*'],
-            'cors.allowed_origins' => ['https://allowed.example.test'],
-            'cors.allowed_methods' => ['GET'],
-            'cors.allowed_headers' => ['X-Requested-With'],
+            'cors.paths' => [
+                'api/*',
+            ],
+            'cors.allowed_origins' => [
+                'https://allowed.example.test',
+            ],
+            'cors.allowed_methods' => [
+                'GET',
+            ],
+            'cors.allowed_headers' => [
+                'X-Requested-With',
+            ],
             'cors.supports_credentials' => false,
         ]);
 
-        $this->options('/api/common-cors', [], [
-            'Origin' => 'https://allowed.example.test',
-            'Access-Control-Request-Method' => 'GET',
-        ])->assertStatus(204)
+        $this->options(
+            '/api/common-cors',
+            [],
+            [
+                'Origin' => 'https://allowed.example.test',
+                'Access-Control-Request-Method' => 'GET',
+            ],
+        )
+            ->assertStatus(204)
             ->assertHeader('Access-Control-Allow-Origin', 'https://allowed.example.test');
 
-        $denied = $this->options('/api/common-cors', [], [
-            'Origin' => 'https://other.example.test',
-            'Access-Control-Request-Method' => 'GET',
-        ]);
+        $denied = $this->options(
+            '/api/common-cors',
+            [],
+            [
+                'Origin' => 'https://other.example.test',
+                'Access-Control-Request-Method' => 'GET',
+            ],
+        );
 
-        $this->assertNotContains($denied->headers->get('Access-Control-Allow-Origin'), [
-            'https://other.example.test', '*',
-        ]);
+        $this->assertNotContains(
+            $denied->headers->get('Access-Control-Allow-Origin'),
+            [
+                'https://other.example.test',
+                '*',
+            ],
+        );
     }
 
     public static function deferredResponses(): array
@@ -63,7 +84,9 @@ final class CommonHttpMiddlewareTest extends TestCase
             'successful response' => [
                 200,
                 false,
-                ['executed'],
+                [
+                    'executed',
+                ],
             ],
             'failed response' => [
                 500,
@@ -73,7 +96,9 @@ final class CommonHttpMiddlewareTest extends TestCase
             'explicit always callback' => [
                 500,
                 true,
-                ['executed'],
+                [
+                    'executed',
+                ],
             ],
         ];
     }

@@ -57,7 +57,11 @@ final class CoreUpdateStatusTest extends TestCase
                 [],
             ],
             'only newer releases offered' => [
-                '3.1.3', "3.1.10.zip\n3.1.3.zip\n3.1.4-rc.1.zip", 'updatable', '3.1.10', [
+                '3.1.3',
+                "3.1.10.zip\n3.1.3.zip\n3.1.4-rc.1.zip",
+                'updatable',
+                '3.1.10',
+                [
                     '3.1.4-rc.1',
                     '3.1.10',
                 ],
@@ -110,11 +114,14 @@ final class CoreUpdateStatusTest extends TestCase
     ): void {
         $provider = $this->provider(new Response(200, [], $index));
 
-        $this->assertSame([
-            'coreStatus' => $status,
-            'latest' => $latest,
-            'updatables' => $updates,
-        ], $provider->getCoreUpdateStatus($installed));
+        $this->assertSame(
+            [
+                'coreStatus' => $status,
+                'latest' => $latest,
+                'updatables' => $updates,
+            ],
+            $provider->getCoreUpdateStatus($installed),
+        );
     }
 
     public function test_network_error_means_unavailable(): void
@@ -124,18 +131,24 @@ final class CoreUpdateStatusTest extends TestCase
             new Request('GET', 'https://example.test'),
         ));
 
-        $this->assertSame([
-            'coreStatus' => 'unavailable',
-            'latest' => null,
-            'updatables' => [],
-        ], $provider->getCoreUpdateStatus('3.1.3'));
+        $this->assertSame(
+            [
+                'coreStatus' => 'unavailable',
+                'latest' => null,
+                'updatables' => [],
+            ],
+            $provider->getCoreUpdateStatus('3.1.3'),
+        );
     }
 
     public function test_unsuccessful_response_rejects_listed_updates(): void
     {
         $provider = $this->provider(new Response(206, [], '3.1.4.zip'));
 
-        $this->assertSame('unavailable', $provider->getCoreUpdateStatus('3.1.3')['coreStatus']);
+        $this->assertSame(
+            'unavailable',
+            $provider->getCoreUpdateStatus('3.1.3')['coreStatus'],
+        );
     }
 
     public function test_local_conflict_remains_visible_during_outage(): void

@@ -96,8 +96,12 @@ final class SwapImageTest extends ModelTestCase
     public static function placements(): array
     {
         return [
-            ['media'],
-            ['other'],
+            [
+                'media',
+            ],
+            [
+                'other',
+            ],
         ];
     }
 
@@ -117,7 +121,10 @@ final class SwapImageTest extends ModelTestCase
             $this->disks->disk($replacementDisk)->get('images/replacement.png'),
         );
         $this->assertSame('replacement', $entry->fresh()->origin_file_id);
-        $this->assertSame(strlen($this->replacementBytes), (int) File::find('original')->size);
+        $this->assertSame(
+            strlen($this->replacementBytes),
+            (int) File::find('original')->size,
+        );
         $this->assertSame(31, (int) Image::find('original')->meta->width);
         $this->assertSame('image/jpeg', File::find('original')->mime);
         $this->assertSame(
@@ -185,6 +192,7 @@ final class SwapImageTest extends ModelTestCase
             'file_id' => 'latest',
             'fileable_id' => 'entry',
         ]);
+
         DB::beginTransaction();
 
         $handler->swapImageFile($entry->fresh(), File::find('latest'));
@@ -327,8 +335,7 @@ final class SwapImageTest extends ModelTestCase
             }
         }
 
-        $app->instance(Keygen::class, new readonly class() extends Keygen
-        {
+        $app->instance(Keygen::class, new readonly class () extends Keygen {
             public function generate(): string
             {
                 return 'swap-temporary';
@@ -345,6 +352,7 @@ final class SwapImageTest extends ModelTestCase
                 ],
             ),
         );
+
         $app->instance(InterceptionHandler::class, $interception);
 
         $storageClass = $interception->proxy(Storage::class, 'XeStorage');
@@ -356,12 +364,23 @@ final class SwapImageTest extends ModelTestCase
             FilesystemConfigStore::class,
             new FilesystemConfigStore(new \Illuminate\Config\Repository()),
         );
+
         $storage = $app->make($storageClass);
-        $media = new MediaManager($storage, new CommandFactory(), [
-            'type' => 'fit',
-            'dimensions' => [],
-        ]);
-        $media->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository(), $storage));
+
+        $media = new MediaManager(
+            $storage,
+            new CommandFactory(),
+            [
+                'type' => 'fit',
+                'dimensions' => [],
+            ],
+        );
+
+        $media->extend(
+            Media::TYPE_IMAGE,
+            new ImageHandler(new ImageRepository(), $storage),
+        );
+
         XeMedia::swap($media);
         XeStorage::swap($storage);
 
@@ -369,7 +388,10 @@ final class SwapImageTest extends ModelTestCase
         (new MediaServiceProvider($app))->boot();
 
         $app->instance(MediaLibraryFileRepository::class, new MediaLibraryFileRepository());
-        $app->instance(MediaLibraryFolderRepository::class, new MediaLibraryFolderRepository());
+        $app->instance(
+            MediaLibraryFolderRepository::class,
+            new MediaLibraryFolderRepository(),
+        );
 
         $this->originalBytes = $this->imageBytes(21, false);
         $this->replacementBytes = $this->imageBytes(31, true);
@@ -392,7 +414,14 @@ final class SwapImageTest extends ModelTestCase
 
     private function files(string $replacementDisk): array
     {
-        $this->storeImage('original', 'media', $this->originalBytes, 21, 'image/png');
+        $this->storeImage(
+            'original',
+            'media',
+            $this->originalBytes,
+            21,
+            'image/png',
+        );
+
         $this->storeImage(
             'replacement',
             $replacementDisk,
@@ -400,6 +429,7 @@ final class SwapImageTest extends ModelTestCase
             31,
             'image/jpeg',
         );
+
         $this->storeImage(
             'original-thumb',
             'media',
@@ -408,6 +438,7 @@ final class SwapImageTest extends ModelTestCase
             'image/png',
             'original',
         );
+
         $this->storeImage(
             'replacement-thumb',
             $replacementDisk,
@@ -424,6 +455,7 @@ final class SwapImageTest extends ModelTestCase
             'site_key' => 'default',
             'user_id' => 'owner',
         ]);
+
         DB::table('fileables')->insert([
             'file_id' => 'replacement',
             'fileable_id' => 'entry',
@@ -457,6 +489,7 @@ final class SwapImageTest extends ModelTestCase
             'use_count' => 1,
             'site_key' => 'default',
         ]);
+
         DB::table('files_image')->insert([
             'file_id' => $id,
             'width' => $width,

@@ -103,8 +103,12 @@ final class HttpExceptionRenderingTest extends TestCase
     public static function jsonDebugModes(): array
     {
         return [
-            'debug' => [true],
-            'production' => [false],
+            'debug' => [
+                true,
+            ],
+            'production' => [
+                false,
+            ],
         ];
     }
 
@@ -123,7 +127,8 @@ final class HttpExceptionRenderingTest extends TestCase
 
         $response = $this->getJson('/common-json-exception');
 
-        $response->assertStatus(500)
+        $response
+            ->assertStatus(500)
             ->assertHeader('X-Exception-Test', 'preserved')
             ->assertJsonStructure(['message']);
 
@@ -173,6 +178,7 @@ final class HttpExceptionRenderingTest extends TestCase
             $previous,
             '/',
         ) ? $origin.$previous : $previous;
+
         $headers = $referer === null ? [] : ['Referer' => $referer];
         $response = $this->get($origin.'/common-error-back?attempt=2', $headers);
         $expected = $goHome ? url('/') : $referer;
@@ -181,6 +187,7 @@ final class HttpExceptionRenderingTest extends TestCase
             'href="'.e($expected).'"',
             escape: false,
         );
+
         $response->assertSee(xe_trans($goHome ? 'xe::goToHome' : 'xe::back'));
     }
 }

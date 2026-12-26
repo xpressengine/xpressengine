@@ -35,7 +35,7 @@ final class LogoutRedirectTest extends TestCase
                 'display_name' => $name,
                 'rating' => Rating::SUPER,
                 'status' => User::STATUS_ACTIVATED,
-            ]
+            ],
         );
 
         $dashboard = route('settings.dashboard');
@@ -56,6 +56,7 @@ final class LogoutRedirectTest extends TestCase
         XePresenter::clearResolvedInstance(Presenter::class);
 
         $this->get($dashboard)->assertOk();
+
         $this->assertAuthenticatedAs($user);
     }
 }

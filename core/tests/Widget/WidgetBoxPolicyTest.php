@@ -80,7 +80,16 @@ final class WidgetBoxPolicyTest extends TestCase
                 $this->makeWidgetBox('main', 'default'),
             ),
         );
-        self::assertSame([['widgetbox.main', 'default']], $calls);
+
+        self::assertSame(
+            [
+                [
+                    'widgetbox.main',
+                    'default',
+                ],
+            ],
+            $calls,
+        );
     }
 
     public function test_update_requires_permission(): void

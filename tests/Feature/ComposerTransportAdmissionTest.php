@@ -13,11 +13,11 @@
 
 namespace App\Console\Commands\Operation\Concerns;
 
-use function config_file_generate as Globalconfig_file_generate;
+use Tests\Feature\ComposerTransportAdmissionTest;
 
+use function config_file_generate as Globalconfig_file_generate;
 use function extension_loaded as Globalextension_loaded;
 use function ini_get as Globalini_get;
-use Tests\Feature\ComposerTransportAdmissionTest;
 
 function extension_loaded($extension)
 {
@@ -164,7 +164,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         $this->app->useStoragePath($root.'/storage');
         $this->app->useConfigPath($root.'/config');
 
-        $runner = new class() extends Command {
+        $runner = new class () extends Command {
             use RunsComposer;
 
             protected $signature = 'test:composer-transport';
@@ -183,6 +183,7 @@ final class ComposerTransportAdmissionTest extends TestCase
                 $this->checkedHome = true;
             }
         };
+
         $runner->setLaravel($this->app);
         $tester = new CommandTester($runner);
 
@@ -258,25 +259,28 @@ final class ComposerTransportAdmissionTest extends TestCase
 
         /** @var PluginProvider&MockInterface $provider */
         $provider = Mockery::mock(PluginProvider::class);
-        $provider->shouldReceive('search')->once()->with(
-            ['collection' => 'extension'],
-            1,
-            6,
-        )->andReturn(
-            (object)[
-                'items' => (object)[
-                    'data' => [],
-                    'total' => 0,
-                    'per_page' => 6,
-                    'current_page' => 1,
+        $provider->shouldReceive('search')
+            ->once()
+            ->with(
+                ['collection' => 'extension'],
+                1,
+                6,
+            )
+            ->andReturn(
+                (object)[
+                    'items' => (object)[
+                        'data' => [],
+                        'total' => 0,
+                        'per_page' => 6,
+                        'current_page' => 1,
+                    ],
+                    'counts' => (object)[
+                        'free' => 0,
+                        'charge' => 0,
+                        'mySite' => 0,
+                    ],
                 ],
-                'counts' => (object)[
-                    'free' => 0,
-                    'charge' => 0,
-                    'mySite' => 0,
-                ],
-            ]
-        );
+            );
         $provider->shouldNotReceive('sync');
 
         $presentable = Mockery::mock(Presentable::class);
@@ -312,15 +316,18 @@ final class ComposerTransportAdmissionTest extends TestCase
         $this->app->instance(Translator::class, $translator);
 
         foreach (['install.index', 'update.show'] as $view) {
-            XePresenter::shouldReceive('make')->once()->withArgs(
-                function ($actualView, $data) use ($view, $available, $componentTypes) {
-                    return $actualView === $view
-                        && $data['available'] === $available
-                        && (
-                            $view !== 'install.index' || $data['componentTypes'] === $componentTypes
-                        );
-                },
-            )->andReturn($presentable);
+            XePresenter::shouldReceive('make')
+                ->once()
+                ->withArgs(
+                    function ($actualView, $data) use ($view, $available, $componentTypes) {
+                        return $actualView === $view
+                            && $data['available'] === $available
+                            && (
+                                $view !== 'install.index' || $data['componentTypes'] === $componentTypes
+                            );
+                    },
+                )
+                ->andReturn($presentable);
         }
 
         $controller = new PluginInstallController();
@@ -330,6 +337,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         $operator = new Operator(
             sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8)).'.json',
         );
+
         $release = new ReleaseProvider(new Filesystem(), new Client([
             'handler' => new MockHandler([new Response(200, [], '3.0.0.zip')]),
         ]));
@@ -394,7 +402,7 @@ final class ComposerTransportAdmissionTest extends TestCase
                 'GET',
                 '/plugins/install',
                 [],
-            ))->name('settings.plugins.install.items')
+            ))->name('settings.plugins.install.items'),
         );
 
         $this->app->instance(

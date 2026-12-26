@@ -38,13 +38,13 @@ final class RequestTest extends TestCase
 {
     public function test_locale_requires_a_full_segment(): void
     {
-        $request = new class() extends Request
-        {
+        $request = new class () extends Request {
             public function getLocale(): string
             {
                 return 'en';
             }
         };
+
         $request->enableLocaleSegment();
 
         foreach ([
@@ -81,6 +81,7 @@ final class RequestTest extends TestCase
             ->method('get')
             ->with('xe::quantity')
             ->willReturn('Quantity');
+
         $container->instance(TranslationTranslator::class, $translator);
         Container::setInstance($container);
 
@@ -90,6 +91,7 @@ final class RequestTest extends TestCase
                 'POST',
                 ['quantity' => '12'],
             ));
+
             $request->merge(['quantity' => 'changed']);
 
             $this->assertSame(

@@ -37,6 +37,7 @@ final class SkinConfigStoreTest extends \PHPUnit\Framework\TestCase
     public function test_all_returns_skin_config_block(): void
     {
         $configRepository = $this->configRepository();
+
         $configRepository->shouldReceive('get')
             ->with('skin', [])
             ->once()
@@ -53,21 +54,25 @@ final class SkinConfigStoreTest extends \PHPUnit\Framework\TestCase
 
         $store = new SkinConfigStore($configRepository);
 
-        $this->assertSame([
-            'defaultSkins' => [
-                'user/auth' => 'user/auth/skin/xpressengine@default',
+        $this->assertSame(
+            [
+                'defaultSkins' => [
+                    'user/auth' => 'user/auth/skin/xpressengine@default',
+                ],
+                'defaultSettingsSkins' => [],
+                'storage' => [
+                    'disk' => 'local',
+                    'path' => 'public/skin/',
+                ],
             ],
-            'defaultSettingsSkins' => [],
-            'storage' => [
-                'disk' => 'local',
-                'path' => 'public/skin/',
-            ],
-        ], $store->all());
+            $store->all(),
+        );
     }
 
     public function test_default_skins_are_read_from_skin_config(): void
     {
         $configRepository = $this->configRepository();
+
         $configRepository->shouldReceive('get')
             ->with('skin', [])
             ->twice()
@@ -87,19 +92,26 @@ final class SkinConfigStoreTest extends \PHPUnit\Framework\TestCase
 
         $store = new SkinConfigStore($configRepository);
 
-        $this->assertSame([
-            'user/auth' => 'user/auth/skin/xpressengine@default',
-            'user/profile' => 'user/profile/skin/xpressengine@default',
-        ], $store->defaultSkins());
+        $this->assertSame(
+            [
+                'user/auth' => 'user/auth/skin/xpressengine@default',
+                'user/profile' => 'user/profile/skin/xpressengine@default',
+            ],
+            $store->defaultSkins(),
+        );
 
-        $this->assertSame([
-            'user/settings' => 'user/settings/skin/xpressengine@default',
-        ], $store->defaultSettingsSkins());
+        $this->assertSame(
+            [
+                'user/settings' => 'user/settings/skin/xpressengine@default',
+            ],
+            $store->defaultSettingsSkins(),
+        );
     }
 
     public function test_storage_settings_are_read_from_skin_config(): void
     {
         $configRepository = $this->configRepository();
+
         $configRepository->shouldReceive('get')
             ->with('skin', [])
             ->twice()

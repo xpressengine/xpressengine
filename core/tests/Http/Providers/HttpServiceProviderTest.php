@@ -50,10 +50,14 @@ final class HttpServiceProviderTest extends TestCase
             $app->instance('config', new Repository([
                 'xe' => [
                     'lang' => [
-                        'locales' => ['en', 'ko'],
+                        'locales' => [
+                            'en',
+                            'ko',
+                        ],
                     ],
                 ],
             ]));
+
             $app->instance('translator', new Translator(new ArrayLoader(), 'en'));
             $app->instance('request', Request::create('/'));
             $app->register(HttpServiceProvider::class);

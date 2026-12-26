@@ -45,12 +45,15 @@ final class DraftRepositoryTest extends TestCase
             ->once()
             ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
             ->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn([
-            'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-            'key' => 'someKey',
-            'val' => 'baz',
-            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
-        ]);
+
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn([
+                'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+                'key' => 'someKey',
+                'val' => 'baz',
+                'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
+            ]);
 
         $draft = $instance->find('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
@@ -76,20 +79,23 @@ final class DraftRepositoryTest extends TestCase
             ->once()
             ->with('key', 'someKey')
             ->andReturnSelf();
-        $query->shouldReceive('get')->once()->andReturn([
-            [
-                'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-                'key' => 'someKey',
-                'val' => 'qux',
-                'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
-            ],
-            [
-                'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxy',
-                'key' => 'someKey',
-                'val' => 'qux1',
-                'etc' => 'a:1:{s:3:"foo";s:3:"baz";}',
-            ],
-        ]);
+
+        $query->shouldReceive('get')
+            ->once()
+            ->andReturn([
+                [
+                    'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+                    'key' => 'someKey',
+                    'val' => 'qux',
+                    'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
+                ],
+                [
+                    'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxy',
+                    'key' => 'someKey',
+                    'val' => 'qux1',
+                    'etc' => 'a:1:{s:3:"foo";s:3:"baz";}',
+                ],
+            ]);
 
         $drafts = $instance->fetch([
             'userId' => 'userId',
@@ -106,6 +112,7 @@ final class DraftRepositoryTest extends TestCase
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
+
         $mockEntity->shouldReceive('getAttributes')->andReturn([
             'key' => 'someKey',
             'val' => 'baz',
@@ -138,16 +145,19 @@ final class DraftRepositoryTest extends TestCase
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
+
         $mockEntity->shouldReceive('getDirty')->andReturn([
             'val' => 'qux',
             'etc' => 'a:1:{s:3:"foo";s:3:"baz";}',
         ]);
+
         $mockEntity->shouldReceive('getOriginal')->andReturn([
             'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
             'key' => 'someKey',
             'val' => 'baz',
             'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
+
         $mockEntity->shouldReceive('value')
             ->with('id')
             ->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
@@ -159,9 +169,11 @@ final class DraftRepositoryTest extends TestCase
             ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
             ->andReturnSelf();
 
-        $query->shouldReceive('update')->once()->with(m::on(function ($array) {
-            return $array['val'] === 'qux' && $array['etc'] === 'a:1:{s:3:"foo";s:3:"baz";}';
-        }));
+        $query->shouldReceive('update')
+            ->once()
+            ->with(m::on(function ($array) {
+                return $array['val'] === 'qux' && $array['etc'] === 'a:1:{s:3:"foo";s:3:"baz";}';
+            }));
 
         $draft = $instance->update($mockEntity);
 
@@ -186,7 +198,9 @@ final class DraftRepositoryTest extends TestCase
             ->once()
             ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
             ->andReturnSelf();
-        $query->shouldReceive('delete')->once()->andReturn(1);
+        $query->shouldReceive('delete')
+            ->once()
+            ->andReturn(1);
 
         $instance->delete($mockEntity);
     }

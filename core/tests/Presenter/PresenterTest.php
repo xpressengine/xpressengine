@@ -143,10 +143,13 @@ final class PresenterTest extends TestCase
 
         $presenter->share(['key1' => 'value1']);
 
-        self::assertSame([
-            'key' => 'value',
-            'key1' => 'value1',
-        ], $presenter->getShared());
+        self::assertSame(
+            [
+                'key' => 'value',
+                'key1' => 'value1',
+            ],
+            $presenter->getShared(),
+        );
     }
 
     public function test_make_selects_presenter_and_sets_view_state(): void
@@ -156,6 +159,7 @@ final class PresenterTest extends TestCase
             'html',
             static fn (Presenter $unusedPresenter): Presentable => new FakePresentable('html'),
         );
+
         $presenter->register(
             'json',
             static fn (Presenter $unusedPresenter): Presentable => new FakePresentable('json'),
@@ -171,10 +175,14 @@ final class PresenterTest extends TestCase
 
         self::assertSame('html', $renderedHtml->render());
         self::assertSame('plugins.board.index', $presenter->getId());
-        self::assertSame([
-            'alpha' => 'one',
-            'beta' => 'two',
-        ], $presenter->getData());
+
+        self::assertSame(
+            [
+                'alpha' => 'one',
+                'beta' => 'two',
+            ],
+            $presenter->getData(),
+        );
 
         $renderedJson = $presenter->makeApi([
             'message' => 'saved',
@@ -182,9 +190,13 @@ final class PresenterTest extends TestCase
 
         self::assertSame('json', $renderedJson->render());
         self::assertNull($presenter->getId());
-        self::assertSame([
-            'message' => 'saved',
-        ], $presenter->getData());
+
+        self::assertSame(
+            [
+                'message' => 'saved',
+            ],
+            $presenter->getData(),
+        );
 
         $renderedAll = $presenter->makeAll('plugins.board.index');
 

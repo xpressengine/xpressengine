@@ -43,10 +43,16 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
 
         $disk = Storage::fake('local');
         $session = app('session')->driver();
-        $request = Request::create('/', 'POST', [
-            'itemUrl' => '',
-            'itemTitle' => '',
-        ]);
+
+        $request = Request::create(
+            '/',
+            'POST',
+            [
+                'itemUrl' => '',
+                'itemTitle' => '',
+            ],
+        );
+
         $this->app->instance('request', $request);
         $request->setLaravelSession($session);
         $request->files->set('menuImage', UploadedFile::fake()->create(
@@ -65,10 +71,15 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
 
         $this->assertSame([], $disk->allFiles());
 
-        $request = Request::create('/', 'POST', [
-            'itemUrl' => '',
-            'itemTitle' => '',
-        ]);
+        $request = Request::create(
+            '/',
+            'POST',
+            [
+                'itemUrl' => '',
+                'itemTitle' => '',
+            ],
+        );
+
         $this->app->instance('request', $request);
         $request->setLaravelSession($session);
         $request->files->set('menuImage', UploadedFile::fake()->image('menu.png', 8, 8));
@@ -100,10 +111,15 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         $session = app('session')->driver();
         $session->forget('settings.menu.pendingItemImages');
 
-        $request = Request::create('/', 'POST', [
-            'itemUrl' => '',
-            'itemTitle' => '',
-        ]);
+        $request = Request::create(
+            '/',
+            'POST',
+            [
+                'itemUrl' => '',
+                'itemTitle' => '',
+            ],
+        );
+
         $this->app->instance('request', $request);
         $request->setLaravelSession($session);
 
@@ -111,6 +127,7 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         $request->files->set('menuImage', $upload);
 
         $storage = app(StorageStorage::class);
+
         $error = new InvalidFileException([
             'name' => 'menu.png',
             'detail' => 'storage policy denied',
@@ -129,9 +146,14 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
 
                 $this->fail('Storage rejection must become an image validation error.');
             } catch (ValidationException $exception) {
-                $this->assertSame([
-                    'menuImage' => [$error->getMessage()],
-                ], $exception->errors());
+                $this->assertSame(
+                    [
+                        'menuImage' => [
+                            $error->getMessage(),
+                        ],
+                    ],
+                    $exception->errors(),
+                );
             }
         } finally {
             XeStorage::swap($storage);

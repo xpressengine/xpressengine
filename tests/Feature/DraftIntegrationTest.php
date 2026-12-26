@@ -34,7 +34,10 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
     {
         XeDraft::shouldReceive('set', 'getAuto', 'put')->never();
 
-        $this->postJson(route('draft.store', [], false))->assertOk()->assertJsonFragment(['draftId' => null]);
+        $this->postJson(route('draft.store', [], false))
+            ->assertOk()
+            ->assertJsonFragment(['draftId' => null]);
+
         $this->postJson(route('draft.setAuto', [], false))->assertOk();
     }
 
@@ -51,14 +54,23 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
     public function test_autosave_omits_control_fields_on_update(): void
     {
         $this->actingAs($this->user());
-        XeDraft::shouldReceive('getAuto')->once()->with('article')->andReturn(new DraftEntity(['id' => 'draft']));
-        XeDraft::shouldReceive('put')->once()->with('draft', 'Example', ['title' => 'Example']);
+        XeDraft::shouldReceive('getAuto')
+            ->once()
+            ->with('article')
+            ->andReturn(new DraftEntity(['id' => 'draft']));
 
-        $this->postJson(route('draft.setAuto', [], false), [
-            'key' => 'article',
-            'rep' => 'title',
-            'title' => 'Example',
-        ])->assertOk();
+        XeDraft::shouldReceive('put')
+            ->once()
+            ->with('draft', 'Example', ['title' => 'Example']);
+
+        $this->postJson(
+            route('draft.setAuto', [], false),
+            [
+                'key' => 'article',
+                'rep' => 'title',
+                'title' => 'Example',
+            ],
+        )->assertOk();
     }
 
     public function test_draft_failures_hide_exception_details(): void
@@ -74,11 +86,14 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
         ob_start();
 
         try {
-            $this->postJson(route('draft.store', [], false), [
-                'key' => 'draft',
-                'rep' => 'title',
-                'title' => 'Example',
-            ]);
+            $this->postJson(
+                route('draft.store', [], false),
+                [
+                    'key' => 'draft',
+                    'rep' => 'title',
+                    'title' => 'Example',
+                ],
+            );
 
             $this->fail('The storage failure must propagate to the exception handler.');
         } catch (RuntimeException $exception) {

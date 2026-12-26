@@ -43,18 +43,24 @@ final class WidgetboxMigrationTest extends TestCase
 
         self::assertSame(
             [12, 4, 4, 4],
-            array_map(static fn (array $column): int => (int) $column['grid']['md'], $columns),
+            array_map(
+                static fn (array $column): int => (int) $column['grid']['md'],
+                $columns,
+            ),
         );
 
         $widgets = array_merge(...array_column($columns, 'widgets'));
         $attributes = array_column($widgets, '@attributes');
 
-        self::assertSame([
-            'widget/xpressengine@welcomeMessage',
-            'widget/xpressengine@userInfo',
-            'widget/xpressengine@boardTrend',
-            'widget/xpressengine@storageSpace',
-        ], array_column($attributes, 'id'));
+        self::assertSame(
+            [
+                'widget/xpressengine@welcomeMessage',
+                'widget/xpressengine@userInfo',
+                'widget/xpressengine@boardTrend',
+                'widget/xpressengine@storageSpace',
+            ],
+            array_column($attributes, 'id'),
+        );
 
         foreach ($attributes as $widget) {
             self::assertSame($widget['id'].'/skin/xpressengine@default', $widget['skin-id']);

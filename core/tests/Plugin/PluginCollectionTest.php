@@ -39,6 +39,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     {
         /** @var ConfigManager&MockInterface $configs */
         $configs = Mockery::mock('Xpressengine\Config\ConfigManager');
+
         $configs->shouldReceive('getVal')
             ->once()
             ->with('plugin.list', [])
@@ -52,6 +53,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
                     'version' => '1.0.0',
                 ],
             ]);
+
         PluginCollection::setConfig($configs);
 
         $plugins = [
@@ -64,7 +66,10 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($plugins, $collection->getList());
         $this->assertSame(Plugin::STATUS_ACTIVATED, $plugins['plugin_sample']->getStatus());
         $this->assertSame('2.0.0', $plugins['plugin_sample']->getInstalledVersion());
-        $this->assertSame(Plugin::STATUS_DEACTIVATED, $plugins['plugin_sample2']->getStatus());
+        $this->assertSame(
+            Plugin::STATUS_DEACTIVATED,
+            $plugins['plugin_sample2']->getStatus(),
+        );
         $this->assertNull($plugins['plugin_sample2']->getInstalledVersion());
 
         $plugins['plugin_sample']->setStatus(Plugin::STATUS_DEACTIVATED);
@@ -88,13 +93,16 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
             ])
             ->onlyMethods(['getStatus', 'getComponentList'])
             ->getMock();
+
         $inactive->expects($this->atLeastOnce())
             ->method('getStatus')
             ->willReturn(Plugin::STATUS_DEACTIVATED);
+
         $inactive->expects($this->once())
             ->method('getComponentList')
             ->with('menu')
             ->willReturn([]);
+
         $plugins['plugin_sample2'] = $inactive;
         $collection = $this->makeCollection($plugins);
 
@@ -102,7 +110,10 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $inactivePlugins = ['plugin_sample2' => $inactive];
 
         $this->assertSame($active, $collection->fetch(['component' => 'menu']));
-        $this->assertSame($active, $collection->fetch(['status' => Plugin::STATUS_ACTIVATED]));
+        $this->assertSame(
+            $active,
+            $collection->fetch(['status' => Plugin::STATUS_ACTIVATED]),
+        );
         $this->assertSame(
             $inactivePlugins,
             $collection->fetch(['status' => Plugin::STATUS_DEACTIVATED]),
@@ -145,7 +156,10 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
             ['plugin_sample' => $plugins['plugin_sample']],
             $collection->getList('plugin_sample'),
         );
-        $this->assertSame($plugins, $collection->getList(['plugin_sample', 'plugin_sample2']));
+        $this->assertSame(
+            $plugins,
+            $collection->getList(['plugin_sample', 'plugin_sample2']),
+        );
         $this->assertSame(
             ['plugin_sample' => $plugins['plugin_sample']],
             $collection->getList(['plugin_sample', 'plugin_sample3']),

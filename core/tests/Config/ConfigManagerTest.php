@@ -61,10 +61,14 @@ final class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->add('board', [
-            'commentable' => false,
-            'downloadable' => true,
-        ], 'default');
+        $config = $instance->add(
+            'board',
+            [
+                'commentable' => false,
+                'downloadable' => true,
+            ],
+            'default',
+        );
 
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
@@ -84,10 +88,14 @@ final class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $instance->add('board.notice', [
-                'commentable' => false,
-                'downloadable' => true,
-            ], 'default');
+            $instance->add(
+                'board.notice',
+                [
+                    'commentable' => false,
+                    'downloadable' => true,
+                ],
+                'default',
+            );
 
             $this->assertTrue(false);
         } catch (Exception $e) {
@@ -103,6 +111,7 @@ final class ConfigManagerTest extends TestCase
             ->once()
             ->with('default', 'board.notice')
             ->andReturnNull();
+
         $instance = new ConfigManager($repo);
 
         $val = $instance->getVal('board.notice.listCount', 10, false, 'default');
@@ -480,10 +489,16 @@ final class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->set('board', [
-            'listCount' => 20,
-            'downloadable' => true,
-        ], true, null, 'default');
+        $config = $instance->set(
+            'board',
+            [
+                'listCount' => 20,
+                'downloadable' => true,
+            ],
+            true,
+            null,
+            'default',
+        );
 
         $this->assertEquals(20, $config->get('listCount'));
         $this->assertEquals(true, $config->get('downloadable'));
@@ -501,10 +516,16 @@ final class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $instance->put('board.notice', [
-                'listCount' => 20,
-                'downloadable' => true,
-            ], false, null, 'default');
+            $instance->put(
+                'board.notice',
+                [
+                    'listCount' => 20,
+                    'downloadable' => true,
+                ],
+                false,
+                null,
+                'default',
+            );
 
             $this->assertTrue(false);
         } catch (Exception $e) {
@@ -546,10 +567,16 @@ final class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->put('board.notice', [
-            'listCount' => 20,
-            'downloadable' => true,
-        ], true, null, 'default');
+        $config = $instance->put(
+            'board.notice',
+            [
+                'listCount' => 20,
+                'downloadable' => true,
+            ],
+            true,
+            null,
+            'default',
+        );
 
         $this->assertEquals(20, $config->listCount);
         $this->assertEquals(true, $config->downloadable);
@@ -636,15 +663,20 @@ final class ConfigManagerTest extends TestCase
                     $mockDesc2,
                 ],
             );
+
         $repo->shouldReceive('save')->twice();
 
-        $this->invokeMethod($instance, 'convey', [
-            $mockConfig,
-            function () {
-                return true;
-            },
-            null,
-        ]);
+        $this->invokeMethod(
+            $instance,
+            'convey',
+            [
+                $mockConfig,
+                function () {
+                    return true;
+                },
+                null,
+            ],
+        );
     }
 
     public function test_convey_changes_only_selected_descendants(): void
@@ -666,7 +698,9 @@ final class ConfigManagerTest extends TestCase
 
         /** @var ConfigEntity&MockInterface $selected */
         $selected = m::mock('Xpressengine\Config\ConfigEntity');
-        $selected->shouldReceive('set')->once()->with('limit', 0);
+        $selected->shouldReceive('set')
+            ->once()
+            ->with('limit', 0);
 
         /** @var ConfigEntity&MockInterface $excluded */
         $excluded = m::mock('Xpressengine\Config\ConfigEntity');
@@ -677,17 +711,25 @@ final class ConfigManagerTest extends TestCase
                 $excluded,
                 $selected,
             ]);
-        $repo->shouldReceive('save')->once()->with($selected);
+
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($selected);
 
         $manager = new ConfigManager($repo);
-        $this->invokeMethod($manager, 'convey', [
-            $parent,
-            static fn ($child) => $child === $selected ? true : 1,
+
+        $this->invokeMethod(
+            $manager,
+            'convey',
             [
-                'limit',
-                'callback',
+                $parent,
+                static fn ($child) => $child === $selected ? true : 1,
+                [
+                    'limit',
+                    'callback',
+                ],
             ],
-        ]);
+        );
     }
 
     public function test_remove_config(): void
@@ -769,6 +811,7 @@ final class ConfigManagerTest extends TestCase
                     $mockBD3,
                 ],
             );
+
         $repo->shouldReceive('fetchAncestor')->andReturn([]);
 
         $instance = new ConfigManager($repo);
@@ -939,7 +982,9 @@ final class ConfigManagerTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.notice';
 
-        $repo->shouldReceive('foster')->once()->with($mockConfig, null);
+        $repo->shouldReceive('foster')
+            ->once()
+            ->with($mockConfig, null);
 
         $repo->shouldReceive('find')
             ->once()

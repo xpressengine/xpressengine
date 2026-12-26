@@ -84,47 +84,60 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             new CacheDecorator(
                 new ConfigRepository($this->connection),
                 new CacheRepository(new ArrayStore()),
-            )
+            ),
         );
 
         $this->app->instance(ConfigManager::class, $manager);
 
-        $manager->add('captcha', [
-            'driver' => 'google',
-            'note' => 'keep',
-            'apis' => [
+        $manager->add(
+            'captcha',
+            [
+                'driver' => 'google',
+                'note' => 'keep',
+                'apis' => [
+                    'google' => [
+                        'siteKey' => 'canonical-site',
+                        'secretKey' => 'canonical-secret',
+                    ],
+                ],
                 'google' => [
-                    'siteKey' => 'canonical-site',
-                    'secretKey' => 'canonical-secret',
+                    'secret' => 'active-legacy-secret',
                 ],
             ],
-            'google' => [
-                'secret' => 'active-legacy-secret',
-            ],
-        ], 'default');
+            'default',
+        );
 
-        $manager->add('captcha', [
-            'driver' => 'custom',
-            'custom' => [
-                'siteKey' => 'tenant-site',
-                'apiSecret' => 'tenant-secret',
+        $manager->add(
+            'captcha',
+            [
+                'driver' => 'custom',
+                'custom' => [
+                    'siteKey' => 'tenant-site',
+                    'apiSecret' => 'tenant-secret',
+                ],
+                'plugin' => [
+                    'siteKey' => 'plugin-site',
+                    'secret' => 'plugin-secret',
+                ],
             ],
-            'plugin' => [
-                'siteKey' => 'plugin-site',
-                'secret' => 'plugin-secret',
-            ],
-        ], 'tenant');
+            'tenant',
+        );
 
-        $manager->add('unrelated', [
-            'google' => [
-                'secret' => 'unrelated',
+        $manager->add(
+            'unrelated',
+            [
+                'google' => [
+                    'secret' => 'unrelated',
+                ],
             ],
-        ], 'tenant');
+            'tenant',
+        );
 
         $manager->get(
             'captcha',
             siteKey: 'default',
         );
+
         $manager->get(
             'captcha',
             siteKey: 'tenant',
@@ -147,18 +160,24 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
         $this->assertSame('google', $default['driver']);
         $this->assertSame('keep', $default['note']);
 
-        $this->assertSame([
-            'siteKey' => 'canonical-site',
-            'secretKey' => 'active-legacy-secret',
-        ], $default['apis']['google']);
+        $this->assertSame(
+            [
+                'siteKey' => 'canonical-site',
+                'secretKey' => 'active-legacy-secret',
+            ],
+            $default['apis']['google'],
+        );
 
         $this->assertArrayNotHasKey('google', $default);
         $this->assertSame('tenant-secret', $tenant['apis']['custom']['apiSecret']);
 
-        $this->assertSame([
-            'siteKey' => 'plugin-site',
-            'secret' => 'plugin-secret',
-        ], $tenant['apis']['plugin']);
+        $this->assertSame(
+            [
+                'siteKey' => 'plugin-site',
+                'secret' => 'plugin-secret',
+            ],
+            $tenant['apis']['plugin'],
+        );
 
         foreach (['custom', 'plugin'] as $name) {
             $this->assertArrayNotHasKey($name, $tenant);
@@ -169,7 +188,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             $manager->getVal(
                 'unrelated.google',
                 siteKey: 'tenant',
-            )['secret']
+            )['secret'],
         );
 
         $this->assertTrue($migration->checkUpdated());
@@ -193,17 +212,22 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             new CacheDecorator(
                 new ConfigRepository($this->connection),
                 new CacheRepository(new ArrayStore()),
-            )
+            ),
         );
+
         $this->app->instance(ConfigManager::class, $manager);
 
-        $manager->add('captcha', [
-            'driver' => 'google',
-            'google' => [
-                'siteKey' => 'old-site',
-                'secret' => 'old-secret',
+        $manager->add(
+            'captcha',
+            [
+                'driver' => 'google',
+                'google' => [
+                    'siteKey' => 'old-site',
+                    'secret' => 'old-secret',
+                ],
             ],
-        ], 'default');
+            'default',
+        );
 
         DB::table('config')->insert([
             'site_key' => 'tenant',
@@ -224,7 +248,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
                 $manager->getVal(
                     'captcha.google',
                     siteKey: 'default',
-                )['secret']
+                )['secret'],
             );
         }
     }
@@ -256,13 +280,19 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             }
         }
 
-        DB::table('config')->where('site_key', 'tenant')->where('name', 'user.register')
+        DB::table('config')
+            ->where('site_key', 'tenant')
+            ->where('name', 'user.register')
             ->update(['vars' => '{"joinable":false,"password_rules":"min:20"}']);
 
-        DB::table('config')->where('site_key', 'default')->where('name', 'media_library')
+        DB::table('config')
+            ->where('site_key', 'default')
+            ->where('name', 'media_library')
             ->update(['vars' => '{"file":{"dimensions":{"MAX":{"width":123}}}}']);
 
-        DB::table('permissions')->where('site_key', 'tenant')->where('name', 'settings')
+        DB::table('permissions')
+            ->where('site_key', 'tenant')
+            ->where('name', 'settings')
             ->update(['grants' => '{"edit":{"user":["owner"]}}']);
 
         $before = $this->rows(['config', 'permissions']);

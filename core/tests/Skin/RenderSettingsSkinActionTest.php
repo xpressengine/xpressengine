@@ -182,7 +182,10 @@ final class RenderSettingsSkinActionTest extends TestCase
         /** @var ConfigManager&MockInterface $configStore */
         $configStore = Mockery::mock(ConfigManager::class);
         $configStore->shouldReceive('getPureVal')
-            ->withArgs(["skins.configs.{$skinInstanceId}.{$skinId}", []])
+            ->withArgs([
+                "skins.configs.{$skinInstanceId}.{$skinId}",
+                [],
+            ])
             ->andReturn($skinConfig);
 
         return new RenderSettingsSkinAction(

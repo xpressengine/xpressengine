@@ -59,9 +59,12 @@ final class StretchCommandTest extends TestCase
 
         $instance->setDimension($dimension);
 
-        $this->assertEquals([
-            150,
-            150,
-        ], $instance->getExecArgs());
+        $this->assertEquals(
+            [
+                150,
+                150,
+            ],
+            $instance->getExecArgs(),
+        );
     }
 }

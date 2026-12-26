@@ -58,11 +58,18 @@ final class PluginAuthorizationTest extends TestCase
         $grant = match ($state) {
             'empty' => new Grant(),
             'undefined' => (new Grant())->set('visible', Grant::RATING_TYPE, Rating::GUEST),
-            'explicit-empty' => new Grant(['access' => []]),
-            'except' => (new Grant())->set('access', [
-                'rating' => Rating::GUEST,
-                'except' => ['member'],
+            'explicit-empty' => new Grant([
+                'access' => [],
             ]),
+            'except' => (new Grant())->set(
+                'access',
+                [
+                    'rating' => Rating::GUEST,
+                    'except' => [
+                        'member',
+                    ],
+                ],
+            ),
             default => null,
         };
 
@@ -87,6 +94,7 @@ final class PluginAuthorizationTest extends TestCase
         $configuration = app(ConfigManager::class)
             ->get('plugin')
             ->getPureAll();
+
         $before = $permissions->get('settings.plugin')?->getAttributes();
 
         foreach ([
@@ -102,7 +110,9 @@ final class PluginAuthorizationTest extends TestCase
                     'application/zip',
                 )]
                 : [
-                    'pluginId' => ['authorization-fixture'],
+                    'pluginId' => [
+                        'authorization-fixture',
+                    ],
                     'force' => true,
                 ];
 
@@ -124,23 +134,37 @@ final class PluginAuthorizationTest extends TestCase
                 $configuration,
                 app(ConfigManager::class)->get('plugin')->getPureAll(),
             );
-            $this->assertSame($before, $permissions->get('settings.plugin')?->getAttributes());
+            $this->assertSame(
+                $before,
+                $permissions
+                    ->get('settings.plugin')
+                    ?->getAttributes(),
+            );
             $this->assertSame(
                 'installed plugin files must not change',
                 file_get_contents(plugins_path('sentinel.txt')),
             );
-            $this->assertSame(['sentinel.txt'], array_values(array_diff(scandir(plugins_path()), [
-                '.',
-                '..',
-            ])));
-            $this->assertSame([], array_values(array_diff(scandir($this->directory.'/privates'), [
-                '.',
-                '..',
-            ])));
-            $this->assertSame([], array_values(array_diff(scandir($this->directory.'/app/plugin'), [
-                '.',
-                '..',
-            ])));
+            $this->assertSame(['sentinel.txt'], array_values(array_diff(
+                scandir(plugins_path()),
+                [
+                    '.',
+                    '..',
+                ],
+            )));
+            $this->assertSame([], array_values(array_diff(
+                scandir($this->directory.'/privates'),
+                [
+                    '.',
+                    '..',
+                ],
+            )));
+            $this->assertSame([], array_values(array_diff(
+                scandir($this->directory.'/app/plugin'),
+                [
+                    '.',
+                    '..',
+                ],
+            )));
             $this->assertFileDoesNotExist($this->directory.'/operations.json');
             $this->assertFileDoesNotExist($this->directory.'/plugins.php');
         }
@@ -175,9 +199,15 @@ final class PluginAuthorizationTest extends TestCase
                 'settings.plugins.install',
             ],
         ] as [$method, $route]) {
-            $this->json($method, route($route, [], false), [
-                'pluginId' => ['unauthorized'],
-            ])
+            $this->json(
+                $method,
+                route($route, [], false),
+                [
+                    'pluginId' => [
+                        'unauthorized',
+                    ],
+                ],
+            )
                 ->assertStatus(401);
         }
 
@@ -198,6 +228,7 @@ final class PluginAuthorizationTest extends TestCase
                 $state,
                 false,
             ];
+
             yield $state.' / member' => [
                 $state,
                 true,
@@ -215,9 +246,14 @@ final class PluginAuthorizationTest extends TestCase
 
         $url = route('settings.plugins.manage.activate.store', [], false);
 
-        $this->postJson($url, [
-            'pluginId' => ['authorization-fixture'],
-        ])->assertStatus(401);
+        $this->postJson(
+            $url,
+            [
+                'pluginId' => [
+                    'authorization-fixture',
+                ],
+            ],
+        )->assertStatus(401);
 
         $this->loginAs('admin');
 
@@ -229,15 +265,25 @@ final class PluginAuthorizationTest extends TestCase
 
         $this->loginAs('member');
 
-        $this->postJson($url, [
-            'pluginId' => ['authorization-fixture'],
-        ])->assertStatus(401);
+        $this->postJson(
+            $url,
+            [
+                'pluginId' => [
+                    'authorization-fixture',
+                ],
+            ],
+        )->assertStatus(401);
 
         app('auth')->forgetGuards();
 
-        $this->postJson($url, [
-            'pluginId' => ['authorization-fixture'],
-        ])->assertStatus(401);
+        $this->postJson(
+            $url,
+            [
+                'pluginId' => [
+                    'authorization-fixture',
+                ],
+            ],
+        )->assertStatus(401);
 
         $this->assertFileDoesNotExist($this->directory.'/operations.json');
         $this->assertFileDoesNotExist($this->directory.'/plugins.php');
@@ -264,6 +310,7 @@ final class PluginAuthorizationTest extends TestCase
                 Grant::USER_TYPE,
                 ['member'],
             ));
+
             $permissions->register('settings.plugin', new Grant());
         }
 
@@ -277,28 +324,53 @@ final class PluginAuthorizationTest extends TestCase
 
         if ($actor === 'admin') {
             $actions[] = 'activate';
+
             $this->postJson(route('settings.plugins.manage.upload.store', [], false), [])
                 ->assertRedirect();
+
             $this->postJson(route('settings.plugins.install', [], false), [])
                 ->assertStatus(422);
         } else {
             $this->mock(PluginProvider::class)->shouldNotReceive('findAll');
+
             $this->getJson(route('settings.plugins.manage.upload', [], false))
                 ->assertStatus(401);
-            $this->postJson(route('settings.plugins.manage.upload.store', [], false), [
-                'plugin' => UploadedFile::fake()->create('plugin.zip'),
-            ])->assertStatus(401);
 
-            foreach (['install', 'manage.update', 'manage.activate.store'] as $action) {
-                $this->postJson(route('settings.plugins.'.$action, [], false), [
-                    'pluginId' => ['authorization-fixture'],
-                ])->assertStatus(401);
+            $this->postJson(
+                route('settings.plugins.manage.upload.store', [], false),
+                [
+                    'plugin' => UploadedFile::fake()->create('plugin.zip'),
+                ],
+            )->assertStatus(401);
+
+            foreach ([
+                'install',
+                'manage.update',
+                'manage.activate.store',
+            ] as $action) {
+                $this->postJson(
+                    route('settings.plugins.'.$action, [], false),
+                    [
+                        'pluginId' => [
+                            'authorization-fixture',
+                        ],
+                    ],
+                )->assertStatus(401);
             }
 
             foreach (['activate', 'update', 'renew'] as $action) {
-                $this->putJson(route('settings.plugins.'.$action, ['pluginId' => 'authorization-fixture'], false))
-                    ->assertStatus(401);
+                $this->putJson(
+                    route(
+                        'settings.plugins.'.$action,
+                        ['pluginId' => 'authorization-fixture'],
+                        false,
+                    ),
+                )
+                    ->assertStatus(
+                        401,
+                    );
             }
+
             $this->assertSame(['.', '..'], scandir($this->directory.'/privates'));
         }
 
@@ -310,13 +382,18 @@ final class PluginAuthorizationTest extends TestCase
             $this->postJson(route($name, [], false), [])
                 ->assertStatus(422);
 
-            $this->postJson(route(
-                $name,
-                [],
-                false,
-            ), [
-                'pluginId' => ['unknown-plugin'],
-            ])->assertStatus(422);
+            $this->postJson(
+                route(
+                    $name,
+                    [],
+                    false,
+                ),
+                [
+                    'pluginId' => [
+                        'unknown-plugin',
+                    ],
+                ],
+            )->assertStatus(422);
         }
 
         $this->assertSame(
@@ -334,13 +411,19 @@ final class PluginAuthorizationTest extends TestCase
     public function test_disabling_uploads_keeps_store_access(): void
     {
         $this->loginAs('admin');
+
         config(['xe.plugin.web_upload_enabled' => false]);
 
         $this->getJson(route('settings.plugins.manage.upload', [], false))
             ->assertStatus(401);
-        $this->postJson(route('settings.plugins.manage.upload.store', [], false), [
-            'plugin' => UploadedFile::fake()->create('plugin.zip'),
-        ])->assertStatus(401);
+
+        $this->postJson(
+            route('settings.plugins.manage.upload.store', [], false),
+            [
+                'plugin' => UploadedFile::fake()->create('plugin.zip'),
+            ],
+        )->assertStatus(401);
+
         $this->postJson(route('settings.plugins.install', [], false), [])
             ->assertStatus(422);
 
@@ -353,14 +436,17 @@ final class PluginAuthorizationTest extends TestCase
             'missing',
             'admin',
         ];
+
         yield 'administrator after empty registration' => [
             'empty',
             'admin',
         ];
+
         yield 'explicit member delegate' => [
             'allow',
             'member',
         ];
+
         yield 'inherited member delegate' => [
             'inherit',
             'member',
@@ -400,6 +486,7 @@ final class PluginAuthorizationTest extends TestCase
             app(PluginRegister::class),
             $this->app,
         );
+
         $handler->setConfig(app(ConfigManager::class));
         $this->app->instance(PluginHandler::class, $handler);
         $this->app->instance(

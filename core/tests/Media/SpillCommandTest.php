@@ -65,9 +65,12 @@ final class SpillCommandTest extends TestCase
         $instance->setDimension($dimension);
         $instance->setOriginDimension($oriDimension);
 
-        $this->assertEquals([
-            150,
-            225,
-        ], $instance->getExecArgs());
+        $this->assertEquals(
+            [
+                150,
+                225,
+            ],
+            $instance->getExecArgs(),
+        );
     }
 }

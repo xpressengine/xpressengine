@@ -107,8 +107,7 @@ final class SkinMethodResolverTest extends TestCase
 
     public function test_union_keeps_view_and_lazy_renderable(): void
     {
-        $skin = new class() implements Renderable, Htmlable
-        {
+        $skin = new class () implements Renderable, Htmlable {
             private string $view;
 
             protected function details(string|int $view): self

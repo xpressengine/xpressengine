@@ -49,7 +49,9 @@ final class ModuleValidatorTest extends TestCase
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
 
-        $request->shouldReceive('segment')->with(1)->andReturn('home');
+        $request->shouldReceive('segment')
+            ->with(1)
+            ->andReturn('home');
 
         $route->shouldReceive('uri')->andReturn('');
         $route->shouldReceive('getAction')->andReturn([]);
@@ -72,9 +74,12 @@ final class ModuleValidatorTest extends TestCase
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
 
-        $request->shouldReceive('segment')->with(1)->andReturn(null);
+        $request->shouldReceive('segment')
+            ->with(1)
+            ->andReturn(null);
 
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
+
         $route->shouldReceive('getAction')->andReturn([
             'module' => 'module/pluginB@page',
         ]);
@@ -97,9 +102,12 @@ final class ModuleValidatorTest extends TestCase
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
 
-        $request->shouldReceive('segment')->with(1)->andReturn(null);
+        $request->shouldReceive('segment')
+            ->with(1)
+            ->andReturn(null);
 
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
+
         $route->shouldReceive('getAction')->andReturn([
             'as' => 'test.root.match',
             'module' => 'module/xpressengine@board',
@@ -128,6 +136,7 @@ final class ModuleValidatorTest extends TestCase
             ->andReturn('aboutus');
 
         $route->shouldReceive('uri')->andReturn('{module_pluginB_page}');
+
         $route->shouldReceive('getAction')->andReturn([
             'module' => 'module/pluginB@page',
         ]);
@@ -150,7 +159,9 @@ final class ModuleValidatorTest extends TestCase
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
 
-        $request->shouldReceive('segment')->with(1)->andReturn('home');
+        $request->shouldReceive('segment')
+            ->with(1)
+            ->andReturn('home');
 
         $route->shouldReceive('uri')->andReturn('{module_pluginB_page}');
         $route->shouldReceive('getAction')->andReturn([]);
@@ -173,7 +184,9 @@ final class ModuleValidatorTest extends TestCase
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
 
-        $request->shouldReceive('segment')->with(1)->andReturn('board');
+        $request->shouldReceive('segment')
+            ->with(1)
+            ->andReturn('board');
 
         $route->shouldReceive('getAction')->andReturn([
             'as' => 'test.root.match',
@@ -198,6 +211,7 @@ final class ModuleValidatorTest extends TestCase
             ->andReturn('home');
 
         $homeRoute = new InstanceRoute();
+
         $homeRoute->setRawAttributes([
             'site_key' => 'default',
             'module' => 'module/xpressengine@board',

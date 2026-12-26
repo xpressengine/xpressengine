@@ -185,8 +185,7 @@ final class RenderUIObjectActionTest extends TestCase
 
     private function pluginRegister(): PluginRegister
     {
-        $pluginRegister = new class() extends PluginRegister
-        {
+        $pluginRegister = new class () extends PluginRegister {
             public function __construct()
             {
             }

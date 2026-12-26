@@ -44,10 +44,13 @@ final class HandlerTest extends TestCase
             ],
         );
 
-        self::assertSame([
-            'url' => 'https://example.com',
-            'useHomeLabel' => true,
-        ], $this->resolveErrorBackNavigation($request));
+        self::assertSame(
+            [
+                'url' => 'https://example.com',
+                'useHomeLabel' => true,
+            ],
+            $this->resolveErrorBackNavigation($request),
+        );
     }
 
     public function test_different_paths_use_previous_url(): void
@@ -60,20 +63,26 @@ final class HandlerTest extends TestCase
             ],
         );
 
-        self::assertSame([
-            'url' => 'https://example.com/settings/users',
-            'useHomeLabel' => false,
-        ], $this->resolveErrorBackNavigation($request));
+        self::assertSame(
+            [
+                'url' => 'https://example.com/settings/users',
+                'useHomeLabel' => false,
+            ],
+            $this->resolveErrorBackNavigation($request),
+        );
     }
 
     public function test_missing_previous_url_falls_back_to_home(): void
     {
         $request = Request::create('https://example.com/errors/403', 'GET');
 
-        self::assertSame([
-            'url' => 'https://example.com',
-            'useHomeLabel' => true,
-        ], $this->resolveErrorBackNavigation($request));
+        self::assertSame(
+            [
+                'url' => 'https://example.com',
+                'useHomeLabel' => true,
+            ],
+            $this->resolveErrorBackNavigation($request),
+        );
     }
 
     /**

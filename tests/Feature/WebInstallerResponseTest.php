@@ -52,7 +52,10 @@ final class WebInstallerResponseTest extends TestCase
         $response = $this->install();
 
         self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
-        self::assertSame('http://installer.example.test', $response->headers->get('Location'));
+        self::assertSame(
+            'http://installer.example.test',
+            $response->headers->get('Location'),
+        );
         self::assertFileExists($this->app->getInstalledPath());
     }
 
@@ -65,9 +68,18 @@ final class WebInstallerResponseTest extends TestCase
     public static function incompleteInstallations(): array
     {
         return [
-            'successful exit without completion marker' => [0, false],
-            'failed exit without completion marker' => [1, false],
-            'failed exit despite completion marker' => [1, true],
+            'successful exit without completion marker' => [
+                0,
+                false,
+            ],
+            'failed exit without completion marker' => [
+                1,
+                false,
+            ],
+            'failed exit despite completion marker' => [
+                1,
+                true,
+            ],
         ];
     }
 
@@ -118,20 +130,24 @@ final class WebInstallerResponseTest extends TestCase
             ->assertConflict()
             ->assertContent('Already installed.');
 
-        $this->postJson('/install/test-db')->assertConflict()->assertExactJson([
-            'result' => false,
-            'message' => 'Already installed.',
-        ]);
+        $this->postJson('/install/test-db')
+            ->assertConflict()
+            ->assertExactJson([
+                'result' => false,
+                'message' => 'Already installed.',
+            ]);
     }
 
     public function test_invalid_input_returns_json_or_form_errors(): void
     {
         Artisan::shouldReceive('call')->never();
 
-        $this->postJson('/install/test-db')->assertUnprocessable()->assertExactJson([
-            'result' => false,
-            'message' => 'Database name is required.',
-        ]);
+        $this->postJson('/install/test-db')
+            ->assertUnprocessable()
+            ->assertExactJson([
+                'result' => false,
+                'message' => 'Database name is required.',
+            ]);
 
         $this->post('/install/post', ['database_password' => 'private-test-value'])
             ->assertUnprocessable()
@@ -167,13 +183,16 @@ final class WebInstallerResponseTest extends TestCase
 
     private function install(): Response
     {
-        return $this->post('http://installer.example.test/install/post', [
-            'admin_email' => 'owner@example.test',
-            'admin_password' => 'local-test-password',
-            'admin_password_confirmation' => 'local-test-password',
-            'database_name' => 'owned_test_database',
-            'database_password' => 'unused-local-password',
-            'web_url' => 'http://installer.example.test',
-        ])->baseResponse;
+        return $this->post(
+            'http://installer.example.test/install/post',
+            [
+                'admin_email' => 'owner@example.test',
+                'admin_password' => 'local-test-password',
+                'admin_password_confirmation' => 'local-test-password',
+                'database_name' => 'owned_test_database',
+                'database_password' => 'unused-local-password',
+                'web_url' => 'http://installer.example.test',
+            ],
+        )->baseResponse;
     }
 }

@@ -68,7 +68,12 @@ final class ServiceIntegrationTest extends TestCase
             );
         }
 
-        self::$settings = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        self::$settings = json_decode(
+            file_get_contents($path),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
 
         $site = realpath(self::$settings['site']);
         $work = realpath(dirname($path));
@@ -108,7 +113,9 @@ final class ServiceIntegrationTest extends TestCase
             'use_path_style_endpoint' => true,
             'throw' => true,
         ];
+
         self::$app['config']->set('filesystems.disks.local_s3', $disk);
+
         self::$s3 = new S3Client([
             'version' => 'latest',
             'region' => $disk['region'],
@@ -119,6 +126,7 @@ final class ServiceIntegrationTest extends TestCase
             ],
             'use_path_style_endpoint' => true,
         ]);
+
         self::$s3->createBucket(['Bucket' => $disk['bucket']]);
         self::$bucketCreated = true;
     }
@@ -149,6 +157,7 @@ final class ServiceIntegrationTest extends TestCase
             'base_uri' => self::$settings['mailpit_url'],
             'timeout' => 5,
         ]);
+
         $api->delete('/api/v1/messages');
 
         $subject = '로컬 SMTP 전송 확인';
@@ -161,7 +170,9 @@ final class ServiceIntegrationTest extends TestCase
         self::assertSame(self::$settings['smtp_port'], $stream->getPort());
 
         self::$app['mailer']->raw($body, static function ($mail) use ($subject, $attachment) {
-            $mail->to('local-recipient@example.test')->subject($subject)
+            $mail
+                ->to('local-recipient@example.test')
+                ->subject($subject)
                 ->attachData(
                     $attachment,
                     'payload.bin',
@@ -189,7 +200,8 @@ final class ServiceIntegrationTest extends TestCase
         self::assertSame($subject, $message['Subject']);
         self::assertStringContainsString($body, $message['Text']);
 
-        $raw = $api->get('/api/v1/message/'.$id.'/raw')
+        $raw = $api
+            ->get('/api/v1/message/'.$id.'/raw')
             ->getBody()
             ->getContents();
 
@@ -349,18 +361,20 @@ final class ServiceIntegrationTest extends TestCase
             ['g-recaptcha-response' => $token],
         );
 
-        $transport = new readonly class(self::$settings['captcha_url'].'/google') implements RequestMethod
-        {
+        $transport = new readonly class (self::$settings['captcha_url'].'/google') implements RequestMethod {
             public function __construct(private string $endpoint)
             {
             }
 
             public function submit(RequestParameters $params)
             {
-                return (new Client(['timeout' => 3]))->post(
-                    $this->endpoint,
-                    ['form_params' => $params->toArray()],
-                )->getBody()->getContents();
+                return (new Client(['timeout' => 3]))
+                    ->post(
+                        $this->endpoint,
+                        ['form_params' => $params->toArray()],
+                    )
+                    ->getBody()
+                    ->getContents();
             }
         };
 

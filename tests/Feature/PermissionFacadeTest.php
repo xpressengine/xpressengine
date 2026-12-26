@@ -43,10 +43,13 @@ final class PermissionFacadeTest extends TestCase
             'default',
         );
 
-        $permissions = $facade::getManyWithNames([
-            $name,
-            'test.common.missing',
-        ], 'default');
+        $permissions = $facade::getManyWithNames(
+            [
+                $name,
+                'test.common.missing',
+            ],
+            'default',
+        );
 
         $this->assertSame([$name], $permissions->keys()->all());
         $this->assertSame(['rating' => 'guest'], $permissions[$name]['read']);

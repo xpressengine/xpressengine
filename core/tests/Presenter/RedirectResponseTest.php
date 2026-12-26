@@ -32,7 +32,15 @@ final class RedirectResponseTest extends TestCase
 {
     public function test_html_keeps_the_redirect_and_location(): void
     {
-        $request = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
+        $request = Request::create(
+            '/save',
+            'POST',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'text/html'],
+        );
+
         $response = new RedirectResponse('/articles/42');
         $response->setData(['message' => 'Saved']);
 
@@ -53,6 +61,7 @@ final class RedirectResponseTest extends TestCase
         );
 
         $response = new RedirectResponse('/articles/42', 303, ['Content-Length' => '500']);
+
         $response->setData([
             'message' => 'Saved',
             'links' => [
@@ -65,13 +74,17 @@ final class RedirectResponseTest extends TestCase
         $this->assertSame('application/json', $response->headers->get('Content-Type'));
         $this->assertFalse($response->headers->has('Location'));
         $this->assertFalse($response->headers->has('Content-Length'));
-        $this->assertSame([
-            'message' => 'Saved',
-            'links' => [
-                'rel' => 'self',
-                'href' => '/articles/42',
+
+        $this->assertSame(
+            [
+                'message' => 'Saved',
+                'links' => [
+                    'rel' => 'self',
+                    'href' => '/articles/42',
+                ],
             ],
-        ], json_decode($response->getContent(), true));
+            json_decode($response->getContent(), true),
+        );
     }
 
     public function test_symfony_head_returns_bodyless_json(): void

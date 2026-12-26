@@ -68,18 +68,39 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
     #[TestWith([FeaturedProduct::class, true])]
     public function test_field_and_translation_queries_keep_filters(
         string $class,
-        bool $dynamic
+        bool $dynamic,
     ): void {
         $this->db->statement('create table products (id integer, title text, seller integer)');
         $this->db->statement('create table translation (namespace text, item text, locale text, value text)');
+
         $this->db->table('products')->insert([
-            ['id' => 1, 'title' => 'user::a', 'seller' => 7],
-            ['id' => 2, 'title' => 'Alpha Camera', 'seller' => 7],
-            ['id' => 3, 'title' => 'Other Camera', 'seller' => 8],
-            ['id' => 4, 'title' => 'Phone', 'seller' => 7],
+            [
+                'id' => 1,
+                'title' => 'user::a',
+                'seller' => 7,
+            ],
+            [
+                'id' => 2,
+                'title' => 'Alpha Camera',
+                'seller' => 7,
+            ],
+            [
+                'id' => 3,
+                'title' => 'Other Camera',
+                'seller' => 8,
+            ],
+            [
+                'id' => 4,
+                'title' => 'Phone',
+                'seller' => 7,
+            ],
         ]);
+
         $this->db->table('translation')->insert([
-            'namespace' => 'user', 'item' => 'a', 'locale' => 'ko', 'value' => 'Zoom Camera',
+            'namespace' => 'user',
+            'item' => 'a',
+            'locale' => 'ko',
+            'value' => 'Zoom Camera',
         ]);
 
         $model = new $class();
@@ -88,12 +109,19 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
 
         self::assertInstanceOf(DynamicQuery::class, $query->getQuery());
         self::assertInstanceOf(VirtualConnection::class, $query->getConnection());
-        self::assertSame($dynamic ? $query->getConnection()->getProxyManager() : null, $query->getProxyManager());
+        self::assertSame(
+            $dynamic ? $query
+                ->getConnection()
+                ->getProxyManager() : null,
+            $query->getProxyManager(),
+        );
 
-        $ids = $query->where('seller', 7)
+        $ids = $query
+            ->where('seller', 7)
             ->whereTranslated('title', 'like', '%Camera%', ['en', 'ko'])
             ->orderByTranslated('title', ['en', 'ko'])
-            ->get(['id'])->modelKeys();
+            ->get(['id'])
+            ->modelKeys();
 
         self::assertSame([2, 1], $ids);
     }
@@ -102,8 +130,7 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
     {
         $this->db->statement('create table products (id integer, seller integer)');
         $this->db->statement('insert into products values (1, 7), (2, 8)');
-        $model = new class() extends CustomBuilderProduct
-        {
+        $model = new class () extends CustomBuilderProduct {
             public function newEloquentBuilder($query): ProductBuilder
             {
                 return parent::newEloquentBuilder($query)->where('seller', 7);

@@ -32,11 +32,38 @@ final class EditorControllerTest extends TestCase
     public static function uploadLimits(): array
     {
         return [
-            'total cannot raise the PHP cap' => [5, 10, ['fileMaxSize']],
-            'total cannot be less than one file' => [3, 2, ['fileMaxSize', 'attachMaxSize']],
-            'total may cover multiple requests' => [4, 10, []],
-            'empty file limit inherits' => [null, 6, []],
-            'empty total does not remove PHP cap' => [5, null, ['fileMaxSize']],
+            'total cannot raise the PHP cap' => [
+                5,
+                10,
+                [
+                    'fileMaxSize',
+                ],
+            ],
+            'total cannot be less than one file' => [
+                3,
+                2,
+                [
+                    'fileMaxSize',
+                    'attachMaxSize',
+                ],
+            ],
+            'total may cover multiple requests' => [
+                4,
+                10,
+                [],
+            ],
+            'empty file limit inherits' => [
+                null,
+                6,
+                [],
+            ],
+            'empty total does not remove PHP cap' => [
+                5,
+                null,
+                [
+                    'fileMaxSize',
+                ],
+            ],
         ];
     }
 
@@ -49,9 +76,12 @@ final class EditorControllerTest extends TestCase
         $process = new Process(
             [
                 PHP_BINARY,
-                '-d', 'upload_max_filesize=4194304',
-                '-d', 'post_max_size=4194304',
-                '-r', <<<'PHP'
+                '-d',
+                'upload_max_filesize=4194304',
+                '-d',
+                'post_max_size=4194304',
+                '-r',
+                <<<'PHP'
 require 'vendor/autoload.php';
 
 $input = json_decode(file_get_contents('php://stdin'), true, 512, JSON_THROW_ON_ERROR);
@@ -67,10 +97,15 @@ PHP,
             dirname(__DIR__, 3),
             timeout: 5,
         );
-        $process->setInput(json_encode([
-            'fileMaxSize' => $file,
-            'attachMaxSize' => $total,
-        ], JSON_THROW_ON_ERROR));
+
+        $process->setInput(json_encode(
+            [
+                'fileMaxSize' => $file,
+                'attachMaxSize' => $total,
+            ],
+            JSON_THROW_ON_ERROR,
+        ));
+
         $process->mustRun();
 
         $this->assertSame($invalid, json_decode(

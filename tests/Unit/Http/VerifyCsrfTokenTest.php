@@ -72,6 +72,7 @@ final class VerifyCsrfTokenTest extends TestCase
             'POST',
             ['_token' => 'session-token'],
         );
+
         $request->setLaravelSession($session);
 
         $previous = Container::getInstance();
@@ -84,10 +85,14 @@ final class VerifyCsrfTokenTest extends TestCase
                 'secure' => true,
             ],
         ]));
+
         Container::setInstance($container);
 
         try {
-            $response = $middleware->handle($request, static fn () => new Response('accepted'));
+            $response = $middleware->handle(
+                $request,
+                static fn () => new Response('accepted'),
+            );
         } finally {
             Container::setInstance($previous);
         }

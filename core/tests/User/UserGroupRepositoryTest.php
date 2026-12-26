@@ -43,7 +43,9 @@ final class UserGroupRepositoryTest extends TestCase
         $group = $this->makeGroup();
         $group->exists = false;
 
-        $group->shouldReceive('delete')->once()->andReturn(true);
+        $group->shouldReceive('delete')
+            ->once()
+            ->andReturn(true);
 
         $this->assertTrue($repo->delete($group));
     }
@@ -55,7 +57,9 @@ final class UserGroupRepositoryTest extends TestCase
         $group = $this->makeGroup();
         $group->exists = true;
         $group->shouldReceive('users->detach')->andReturnNull();
-        $group->shouldReceive('delete')->once()->andReturn(true);
+        $group->shouldReceive('delete')
+            ->once()
+            ->andReturn(true);
 
         $this->assertTrue($repo->delete($group));
     }
@@ -66,7 +70,9 @@ final class UserGroupRepositoryTest extends TestCase
 
         $user = $this->makeUser();
         $group = $this->makeGroup();
-        $group->shouldReceive('addUser')->once()->andReturnSelf();
+        $group->shouldReceive('addUser')
+            ->once()
+            ->andReturnSelf();
 
         $this->assertEquals($group, $repo->addUser($group, $user));
     }
@@ -77,7 +83,9 @@ final class UserGroupRepositoryTest extends TestCase
 
         $user = $this->makeUser();
         $group = $this->makeGroup();
-        $group->shouldReceive('exceptUser')->once()->andReturnSelf();
+        $group->shouldReceive('exceptUser')
+            ->once()
+            ->andReturnSelf();
 
         $this->assertEquals($group, $repo->exceptUser($group, $user));
     }

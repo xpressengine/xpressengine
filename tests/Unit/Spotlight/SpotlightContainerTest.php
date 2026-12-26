@@ -39,12 +39,15 @@ final class SpotlightContainerTest extends TestCase
      */
     public function test_add_stores_imported_item_by_id(): void
     {
-        $this->container->add([
-            'id' => 'settings.general',
-            'title' => 'General Settings',
-            'description' => 'Core configuration',
-            'link' => '/settings/general',
-        ], 'array');
+        $this->container->add(
+            [
+                'id' => 'settings.general',
+                'title' => 'General Settings',
+                'description' => 'Core configuration',
+                'link' => '/settings/general',
+            ],
+            'array',
+        );
 
         $stored = $this->container->find('settings.general');
 
@@ -57,18 +60,25 @@ final class SpotlightContainerTest extends TestCase
      */
     public function test_title_and_description_search_ignores_case(): void
     {
-        $this->container->add([
-            'id' => 'settings.general',
-            'title' => 'General Settings',
-            'description' => 'Core configuration',
-            'link' => '/settings/general',
-        ], 'array');
-        $this->container->add([
-            'id' => 'dashboard.analytics',
-            'title' => 'Analytics',
-            'description' => 'Traffic Dashboard',
-            'link' => '/analytics',
-        ], 'array');
+        $this->container->add(
+            [
+                'id' => 'settings.general',
+                'title' => 'General Settings',
+                'description' => 'Core configuration',
+                'link' => '/settings/general',
+            ],
+            'array',
+        );
+
+        $this->container->add(
+            [
+                'id' => 'dashboard.analytics',
+                'title' => 'Analytics',
+                'description' => 'Traffic Dashboard',
+                'link' => '/analytics',
+            ],
+            'array',
+        );
 
         $titleResults = $this->container->search('general');
         $descriptionResults = $this->container->search('dashboard');

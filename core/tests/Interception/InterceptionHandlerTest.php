@@ -60,14 +60,21 @@ final class InterceptionHandlerTest extends TestCase
             ['Document@insert', 'Document@delete'],
             [
                 'second' => [
-                    'before' => ['first', 'third'],
+                    'before' => [
+                        'first',
+                        'third',
+                    ],
                 ],
             ],
             static fn ($next, $id) => 'b'.$next($id + 1),
         );
 
         $third = $this->handler
-            ->addAdvisor('Document@delete', ['third' => 'first'], static fn ($next, $id) => 'c'.$next($id));
+            ->addAdvisor(
+                'Document@delete',
+                ['third' => 'first'],
+                static fn ($next, $id) => 'c'.$next($id),
+            );
 
         $insert = $registry->getAdvisorIterator('Document@insert');
 
@@ -108,7 +115,9 @@ final class InterceptionHandlerTest extends TestCase
 
         $registry = $this->handler->getAdvisorCollection();
 
-        $this->assertSame($advisor, $registry->getAdvisorIterator('Document@insert')->next());
+        $this->assertSame($advisor, $registry
+            ->getAdvisorIterator('Document@insert')
+            ->next());
 
         $proxy = $this->handler->proxy(HandlerTarget::class, 'Document');
 

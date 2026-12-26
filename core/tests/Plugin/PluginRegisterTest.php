@@ -45,6 +45,7 @@ final class PluginRegisterTest extends \PHPUnit\Framework\TestCase
             ->with('module.module/pluginName@component', TestComponent::class)
             ->once()
             ->andReturnNull();
+
         $register = $this->getRegister($container);
 
         $register->add(TestComponent::class);

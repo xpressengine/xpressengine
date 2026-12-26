@@ -60,15 +60,25 @@ final class CoreUpdateLockTest extends TestCase
         $storagePath = $this->projectPath.'/storage';
         $this->operationDirectory = $storagePath.'/app';
 
-        mkdir($this->operationDirectory, permissions: 0700, recursive: true);
+        mkdir(
+            $this->operationDirectory,
+            permissions: 0700,
+            recursive: true,
+        );
+
         mkdir(
             $storagePath.'/logs',
             permissions: 0700,
         );
+
         $this->app->useStoragePath($storagePath);
 
         $this->recovery = new CoreUpdateRecovery($this->projectPath, $this->operationDirectory);
-        $this->operator = new Operator($this->operationDirectory.'/operations.json', $this->recovery);
+        $this->operator = new Operator(
+            $this->operationDirectory.'/operations.json',
+            $this->recovery,
+        );
+
         $this->app->instance(Operator::class, $this->operator);
     }
 
@@ -122,9 +132,13 @@ final class CoreUpdateLockTest extends TestCase
 
         $this->recovery->restoreMissingVendor();
 
-        self::assertStringEqualsFile($this->projectPath.'/vendor/autoload.php', 'original loader');
+        self::assertStringEqualsFile(
+            $this->projectPath.'/vendor/autoload.php',
+            'original loader',
+        );
 
         $status = $this->operator->status();
+
         self::assertSame('interrupted', $status['status']);
         self::assertSame('ended', $status['process']);
         self::assertTrue($status['locked']);
@@ -177,6 +191,7 @@ final class CoreUpdateLockTest extends TestCase
         self::assertTrue($this->operator->isLocked());
 
         $this->resetCurrentOperation();
+
         self::assertFalse($this->operator->isLocked());
 
         $this->assertUpdateRejected(
@@ -250,6 +265,7 @@ final class CoreUpdateLockTest extends TestCase
     private function acquireUpdateLock(): void
     {
         $this->updateLock = fopen($this->updateLockPath(), 'w+');
+
         self::assertTrue(flock($this->updateLock, LOCK_EX | LOCK_NB));
 
         fwrite($this->updateLock, $this->operator->getId());

@@ -52,6 +52,9 @@ final class PermissionUIObjectTest extends TestCase
             'data-title=\'access&#039; onmouseover=&#039;alert(1)\'',
             $html,
         );
-        self::assertStringContainsString('data-data=\'{&#039;x&#039;:&#039;y&#039;}\'', $html);
+        self::assertStringContainsString(
+            'data-data=\'{&#039;x&#039;:&#039;y&#039;}\'',
+            $html,
+        );
     }
 }

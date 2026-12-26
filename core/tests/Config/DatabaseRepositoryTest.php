@@ -87,6 +87,7 @@ final class DatabaseRepositoryTest extends TestCase
             ->once()
             ->with('name', ['board'])
             ->andReturn($conn);
+
         $conn->shouldReceive('get')
             ->once()
             ->withNoArgs()
@@ -128,6 +129,7 @@ final class DatabaseRepositoryTest extends TestCase
             ->once()
             ->with('name', '<>', 'board')
             ->andReturn($conn);
+
         $conn->shouldReceive('get')
             ->once()
             ->withNoArgs()
@@ -162,7 +164,9 @@ final class DatabaseRepositoryTest extends TestCase
             'vars' => '{"limit":20,"perPage":10}',
         ]);
 
-        $conn->shouldReceive('table')->withAnyArgs()->andReturn($conn);
+        $conn->shouldReceive('table')
+            ->withAnyArgs()
+            ->andReturn($conn);
         $conn->shouldReceive('where')
             ->once()
             ->with('site_key', 'default')
@@ -176,10 +180,13 @@ final class DatabaseRepositoryTest extends TestCase
             ->withNoArgs()
             ->andReturnNull();
 
-        $conn->shouldReceive('insert')->once()->with([
-            'name' => 'board.instance1',
-            'vars' => '{"limit":20,"perPage":10}',
-        ])->andReturnNull();
+        $conn->shouldReceive('insert')
+            ->once()
+            ->with([
+                'name' => 'board.instance1',
+                'vars' => '{"limit":20,"perPage":10}',
+            ])
+            ->andReturnNull();
 
         $config = $instance->save($mockConfig);
 
@@ -201,12 +208,15 @@ final class DatabaseRepositoryTest extends TestCase
         $mockConfig->shouldReceive('getDirty')->andReturn([
             'vars' => '{"limit":25,"perPage":5}',
         ]);
+
         $mockConfig->shouldReceive('getOriginal')->andReturn([
             'name' => 'board.instance1',
             'vars' => '{"limit":20,"perPage":10}',
         ]);
 
-        $conn->shouldReceive('table')->withAnyArgs()->andReturn($conn);
+        $conn->shouldReceive('table')
+            ->withAnyArgs()
+            ->andReturn($conn);
         $conn->shouldReceive('where')
             ->once()
             ->with('site_key', 'default')
@@ -231,9 +241,12 @@ final class DatabaseRepositoryTest extends TestCase
             ->once()
             ->with('name', 'board.instance1')
             ->andReturn($conn);
-        $conn->shouldReceive('update')->once()->with([
-            'vars' => '{"limit":25,"perPage":5}',
-        ])->andReturn($conn);
+        $conn->shouldReceive('update')
+            ->once()
+            ->with([
+                'vars' => '{"limit":25,"perPage":5}',
+            ])
+            ->andReturn($conn);
 
         $config = $instance->save($mockConfig);
 
@@ -251,7 +264,9 @@ final class DatabaseRepositoryTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.instance1';
 
-        $conn->shouldReceive('table')->withAnyArgs()->andReturn($conn);
+        $conn->shouldReceive('table')
+            ->withAnyArgs()
+            ->andReturn($conn);
         $conn->shouldReceive('where')
             ->once()
             ->with('site_key', 'default')
@@ -285,27 +300,32 @@ final class DatabaseRepositoryTest extends TestCase
         /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
 
-        $conn->shouldReceive('table')->withAnyArgs()->andReturn($query);
+        $conn->shouldReceive('table')
+            ->withAnyArgs()
+            ->andReturn($query);
 
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', 'default')
             ->andReturn($query);
 
-        $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')
-                ->once()
-                ->with('name', 'like', 'board.instance1.%')
-                ->andReturn($query);
-            $query->shouldReceive('orWhere')
-                ->once()
-                ->with('name', 'board.instance1')
-                ->andReturn($query);
+        $query->shouldReceive('where')
+            ->once()
+            ->with(m::on(function ($closure) use ($query) {
+                $query->shouldReceive('where')
+                    ->once()
+                    ->with('name', 'like', 'board.instance1.%')
+                    ->andReturn($query);
+                $query->shouldReceive('orWhere')
+                    ->once()
+                    ->with('name', 'board.instance1')
+                    ->andReturn($query);
 
-            call_user_func($closure, $query);
+                call_user_func($closure, $query);
 
-            return true;
-        }))->andReturn($query);
+                return true;
+            }))
+            ->andReturn($query);
 
         $query->shouldReceive('delete')
             ->once()
@@ -337,20 +357,23 @@ final class DatabaseRepositoryTest extends TestCase
             ->with('site_key', 'default')
             ->andReturnSelf();
 
-        $query->shouldReceive('where')->twice()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')
-                ->once()
-                ->with('name', 'board.instance1')
-                ->andReturnSelf();
-            $query->shouldReceive('orWhere')
-                ->once()
-                ->with('name', 'like', 'board.instance1.%')
-                ->andReturnSelf();
+        $query->shouldReceive('where')
+            ->twice()
+            ->with(m::on(function ($closure) use ($query) {
+                $query->shouldReceive('where')
+                    ->once()
+                    ->with('name', 'board.instance1')
+                    ->andReturnSelf();
+                $query->shouldReceive('orWhere')
+                    ->once()
+                    ->with('name', 'like', 'board.instance1.%')
+                    ->andReturnSelf();
 
-            call_user_func($closure, $query);
+                call_user_func($closure, $query);
 
-            return true;
-        }))->andReturnSelf();
+                return true;
+            }))
+            ->andReturnSelf();
 
         $conn->shouldReceive('raw')
             ->once()
@@ -397,20 +420,23 @@ final class DatabaseRepositoryTest extends TestCase
             ->with('site_key', 'default')
             ->andReturnSelf();
 
-        $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')
-                ->once()
-                ->with('name', 'board.instance1')
-                ->andReturnSelf();
-            $query->shouldReceive('orWhere')
-                ->once()
-                ->with('name', 'like', 'board.instance1.%')
-                ->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with(m::on(function ($closure) use ($query) {
+                $query->shouldReceive('where')
+                    ->once()
+                    ->with('name', 'board.instance1')
+                    ->andReturnSelf();
+                $query->shouldReceive('orWhere')
+                    ->once()
+                    ->with('name', 'like', 'board.instance1.%')
+                    ->andReturnSelf();
 
-            call_user_func($closure, $query);
+                call_user_func($closure, $query);
 
-            return true;
-        }))->andReturnSelf();
+                return true;
+            }))
+            ->andReturnSelf();
 
         $conn->shouldReceive('raw')
             ->once()

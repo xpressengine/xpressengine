@@ -42,15 +42,20 @@ final class CategoryHandlerTest extends TestCase
         list($cateRepo, $itemRepo) = $this->getMocks();
 
         /** @var CategoryHandler&MockInterface $instance */
-        $instance = m::mock(CategoryHandler::class, [
-            $cateRepo,
-            $itemRepo,
-        ]);
+        $instance = m::mock(
+            CategoryHandler::class,
+            [
+                $cateRepo,
+                $itemRepo,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mockItem1 = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockItem2 = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockModel = m::mock('Xpressengine\Category\Models\Category');
+
         $mockModel->shouldReceive('getProgenitors')->andReturn([
             $mockItem1,
             $mockItem2,
@@ -114,12 +119,15 @@ final class CategoryHandlerTest extends TestCase
             'News',
         ];
 
-        $items = $handler->createItemsByHierarchies($category, [
-            $first,
-            $sibling,
-            $other,
-            $first,
-        ]);
+        $items = $handler->createItemsByHierarchies(
+            $category,
+            [
+                $first,
+                $sibling,
+                $other,
+                $first,
+            ],
+        );
 
         $this->assertNull($items->get('A')->parent_id);
         $this->assertSame($items->get('A')->id, $items->get('A.News')->parent_id);
@@ -140,11 +148,16 @@ final class CategoryHandlerTest extends TestCase
             ->with('parentId')
             ->andReturn(1);
 
-        $itemRepo->shouldReceive('update')->once()
-            ->with($mockItem, [
-                'word' => 'test',
-                'parentId' => 1,
-            ])->andReturn($mockItem);
+        $itemRepo->shouldReceive('update')
+            ->once()
+            ->with(
+                $mockItem,
+                [
+                    'word' => 'test',
+                    'parentId' => 1,
+                ],
+            )
+            ->andReturn($mockItem);
 
         $item = $instance->updateItem($mockItem, ['word' => 'test']);
 
@@ -156,10 +169,14 @@ final class CategoryHandlerTest extends TestCase
         list($cateRepo, $itemRepo) = $this->getMocks();
 
         /** @var CategoryHandler&MockInterface $instance */
-        $instance = m::mock(CategoryHandler::class, [
-            $cateRepo,
-            $itemRepo,
-        ]);
+        $instance = m::mock(
+            CategoryHandler::class,
+            [
+                $cateRepo,
+                $itemRepo,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
@@ -170,7 +187,9 @@ final class CategoryHandlerTest extends TestCase
             ->with('descendants')
             ->andReturn([$mockDesc1]);
 
-        $itemRepo->shouldReceive('delete')->once()->with($mockDesc1);
+        $itemRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockDesc1);
         $itemRepo->shouldReceive('delete')
             ->once()
             ->with($mockItem)
@@ -186,10 +205,14 @@ final class CategoryHandlerTest extends TestCase
         list($cateRepo, $itemRepo) = $this->getMocks();
 
         /** @var CategoryHandler&MockInterface $instance */
-        $instance = m::mock(CategoryHandler::class, [
-            $cateRepo,
-            $itemRepo,
-        ]);
+        $instance = m::mock(
+            CategoryHandler::class,
+            [
+                $cateRepo,
+                $itemRepo,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
@@ -200,9 +223,13 @@ final class CategoryHandlerTest extends TestCase
             ->with('descendants')
             ->andReturn([$mockDesc1]);
 
-        $mockItem->shouldReceive('getDepth')->withNoArgs()->andReturn(0);
+        $mockItem->shouldReceive('getDepth')
+            ->withNoArgs()
+            ->andReturn(0);
 
-        $mockDesc1->shouldReceive('getDepth')->withNoArgs()->andReturn(1);
+        $mockDesc1->shouldReceive('getDepth')
+            ->withNoArgs()
+            ->andReturn(1);
 
         $itemRepo->shouldReceive('setNewParent')
             ->once()
@@ -279,6 +306,7 @@ final class CategoryHandlerTest extends TestCase
         $instance->expects($this->once())
             ->method('unlinkHierarchy')
             ->with($mockItem, $mockOldParent);
+
         $instance->expects($this->once())
             ->method('linkHierarchy')
             ->with($mockItem, $mockParent);

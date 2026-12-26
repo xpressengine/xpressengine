@@ -64,18 +64,25 @@ final class SkinInstanceStoreTest extends TestCase
         $key = 'module/board';
 
         $manager = $this->getConfigManager();
-        $manager->shouldReceive('setVal')->withArgs(
-            [
-                'skins.selected.module/board.'.Store::SKIN_MODE_MOBILE,
-                'mobileSkin',
-            ],
-        )->twice()->andReturnNull();
-        $manager->shouldReceive('setVal')->withArgs(
-            [
-                'skins.selected.module/board.'.Store::SKIN_MODE_DESKTOP,
-                'desktopSkin',
-            ],
-        )->twice()->andReturnNull();
+        $manager->shouldReceive('setVal')
+            ->withArgs(
+                [
+                    'skins.selected.module/board.'.Store::SKIN_MODE_MOBILE,
+                    'mobileSkin',
+                ],
+            )
+            ->twice()
+            ->andReturnNull();
+        $manager->shouldReceive('setVal')
+            ->withArgs(
+                [
+                    'skins.selected.module/board.'.Store::SKIN_MODE_DESKTOP,
+                    'desktopSkin',
+                ],
+            )
+            ->twice()
+            ->andReturnNull();
+
         $this->store = new Store($manager);
 
         $value = [
@@ -89,6 +96,7 @@ final class SkinInstanceStoreTest extends TestCase
             Store::SKIN_MODE_DESKTOP,
             $value[Store::SKIN_MODE_DESKTOP],
         );
+
         $this->store->setSelectedSkin(
             $key,
             Store::SKIN_MODE_MOBILE,
@@ -120,16 +128,23 @@ final class SkinInstanceStoreTest extends TestCase
         $key = 'module/board';
 
         $manager = $this->getConfigManager();
-        $manager->shouldReceive('set')->withArgs([
-            'skins.configs.module/board',
-            [],
-        ])->once()->andReturnNull();
-        $manager->shouldReceive('setVal')->withArgs(
-            [
-                'skins.configs.module/board.desktopSkin',
+        $manager->shouldReceive('set')
+            ->withArgs([
+                'skins.configs.module/board',
                 [],
-            ],
-        )->once()->andReturnNull();
+            ])
+            ->once()
+            ->andReturnNull();
+        $manager->shouldReceive('setVal')
+            ->withArgs(
+                [
+                    'skins.configs.module/board.desktopSkin',
+                    [],
+                ],
+            )
+            ->once()
+            ->andReturnNull();
+
         $this->store = new Store($manager);
 
         $this->store->setConfigs($key, []);
@@ -181,8 +196,12 @@ final class SkinInstanceStoreTest extends TestCase
         $cofigConfig = Mockery::mock('Xpressengine\Config\ConfigEntity');
 
         $configs = [
-            'desktopSkin' => ['desktopSkinConfig'],
-            'mobileSkin' => ['mobileSkinConfig'],
+            'desktopSkin' => [
+                'desktopSkinConfig',
+            ],
+            'mobileSkin' => [
+                'mobileSkinConfig',
+            ],
         ];
 
         $cofigConfig->shouldReceive('getPureAll')

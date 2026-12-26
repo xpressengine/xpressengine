@@ -49,11 +49,17 @@ final class DefaultSkinStoreTest extends TestCase
 
     public function test_get_settings_skin()
     {
-        $store = new DefaultSkinStore([], [
-            'module/a' => 'module/a/settingsSkin/default',
-        ]);
+        $store = new DefaultSkinStore(
+            [],
+            [
+                'module/a' => 'module/a/settingsSkin/default',
+            ],
+        );
 
-        $this->assertSame('module/a/settingsSkin/default', $store->getSettingsSkin('module/a'));
+        $this->assertSame(
+            'module/a/settingsSkin/default',
+            $store->getSettingsSkin('module/a'),
+        );
         $this->assertNull($store->getSettingsSkin('module/b'));
     }
 
@@ -63,6 +69,9 @@ final class DefaultSkinStoreTest extends TestCase
 
         $store->setSettingsSkin('module/a', 'module/a/settingsSkin/default');
 
-        $this->assertSame('module/a/settingsSkin/default', $store->getSettingsSkin('module/a'));
+        $this->assertSame(
+            'module/a/settingsSkin/default',
+            $store->getSettingsSkin('module/a'),
+        );
     }
 }

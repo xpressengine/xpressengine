@@ -93,13 +93,17 @@ final class PresenterLifecycleTest extends TestCase
         );
         self::assertStringContainsString('data-body="<em>body</em>"', $html);
         self::assertStringNotContainsString('widget.two', $html);
-        self::assertSame([
-            PresenterRenderStarting::class,
-            ColumnContentElementCreated::class,
-            RowContentElementCreated::class,
-            PresenterRendered::class,
-            PresenterRenderFinished::class,
-        ], $this->events);
+
+        self::assertSame(
+            [
+                PresenterRenderStarting::class,
+                ColumnContentElementCreated::class,
+                RowContentElementCreated::class,
+                PresenterRendered::class,
+                PresenterRenderFinished::class,
+            ],
+            $this->events,
+        );
     }
 
     public function test_container_renders_rows_and_fires_event(): void

@@ -54,12 +54,11 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_worker_keeps_lease_and_masks_failure(): void
     {
-        $command = new class(
+        $command = new class (
             $this->operator,
             $this->handler,
             app(PluginProvider::class),
-        ) extends PluginOperationCommand
-        {
+        ) extends PluginOperationCommand {
             protected $signature = 'test:plugin-recovery';
 
             public array $running;
@@ -91,6 +90,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 return self::SUCCESS;
             }
         };
+
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
 
@@ -131,8 +131,14 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $session = $this->app->make('session.store');
 
         foreach ([
-            'makeTheme' => [ThemeMake::class, MakeThemeRequest::class],
-            'makeSkin' => [SkinMake::class, MakeSkinRequest::class],
+            'makeTheme' => [
+                ThemeMake::class,
+                MakeThemeRequest::class,
+            ],
+            'makeSkin' => [
+                SkinMake::class,
+                MakeSkinRequest::class,
+            ],
         ] as $action => [$class, $requestClass]) {
             $kernel->registerCommand(
                 new $class(
@@ -145,29 +151,38 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
             $session->forget('alert');
 
-            $request = $requestClass::createFrom(Request::create('/settings/plugins/make', 'POST', [
-                'plugin' => 'missing',
-                'name' => 'Example',
-                'target' => 'widget/test',
-            ]));
+            $request = $requestClass::createFrom(Request::create(
+                '/settings/plugins/make',
+                'POST',
+                [
+                    'plugin' => 'missing',
+                    'name' => 'Example',
+                    'target' => 'widget/test',
+                ],
+            ));
+
             $request->setContainer(app())->validateResolved();
 
             $response = $controller->$action($request);
 
             $this->assertSame(302, $response->getStatusCode());
             $this->assertStringContainsString('Plugin[missing] not found.', $kernel->output());
-            $this->assertSame([
-                'type' => 'danger',
-                'message' => xe_trans('xe::failed'),
-            ], $session->get('alert'));
+
+            $this->assertSame(
+                [
+                    'type' => 'danger',
+                    'message' => xe_trans('xe::failed'),
+                ],
+                $session->get('alert'),
+            );
+
             $this->assertDirectoryDoesNotExist(plugins_path('missing'));
         }
     }
 
     public function test_slow_or_failed_launch_blocks_replacement(): void
     {
-        $launcher = new class()
-        {
+        $launcher = new class () {
             use ArtisanBackgroundHelper {
                 runArtisanOperation as public queue;
             }
@@ -213,6 +228,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             'test:plugin-operation',
             ['action' => 'apply'],
         );
+
         ($launcher->callback)(124);
 
         $other->load();
@@ -227,10 +243,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_make_cleanup_respects_success_and_ownership(): void
     {
-        $command = new class(app('files'), $this->operator, $this->handler, app(
+        $command = new class (app('files'), $this->operator, $this->handler, app(
             PluginProvider::class,
-        )) extends PluginMake
-        {
+        )) extends PluginMake {
             public string $stage = 'prepare';
 
             public string $nextState;
@@ -331,7 +346,10 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
             $this->writer->load(true);
 
-            $this->assertSame('*', $this->writer->get('require.xpressengine-plugin/boundary'));
+            $this->assertSame(
+                '*',
+                $this->writer->get('require.xpressengine-plugin/boundary'),
+            );
 
             $this->assertSame(1, $tester->execute($input));
             $this->assertStringContainsString('already exists', $tester->getDisplay());
@@ -357,15 +375,20 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_production_updates_exclude_dev_packages(): void
     {
-        $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand
-        {
+        $command = new class ($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand {
             protected $signature = 'test:plugin-composer {action} {version}';
 
             public function handle(): void
             {
-                $this->startPlugin(fn () => $this->updateComposerPackages($this->argument('action'), [
-                    ['name' => 'vendor/plugin', 'version' => $this->argument('version')],
-                ]));
+                $this->startPlugin(fn () => $this->updateComposerPackages(
+                    $this->argument('action'),
+                    [
+                        [
+                            'name' => 'vendor/plugin',
+                            'version' => $this->argument('version'),
+                        ],
+                    ],
+                ));
             }
 
             protected function clearCache(bool $exceptProxy = false): int
@@ -376,7 +399,11 @@ final class PluginOperationTest extends PluginSandboxTestCase
             public function prepareComposer(): void
             {
                 // 격리된 프로젝트에서는 플러그인 요구사항 파일을 루트 매니페스트로 사용한다.
-                copy($this->resolveComposerFileWriter()->getPath(), storage_path('composer.json'));
+                copy(
+                    $this->resolveComposerFileWriter()
+                        ->getPath(),
+                    storage_path('composer.json'),
+                );
             }
 
             public function runComposer($inputs, $skipPlugin = false, $output = null): int
@@ -386,32 +413,78 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 return parent::runComposer($inputs, $skipPlugin, $output);
             }
         };
+
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
 
-        file_put_contents($this->writer->getPath(), json_encode([
-            'name' => 'xe/plugin-test',
-            'repositories' => [
-                ['packagist.org' => false],
-                ['type' => 'package', 'package' => [
-                    ['name' => 'vendor/plugin', 'version' => '1.0', 'type' => 'metapackage'],
-                    ['name' => 'vendor/plugin', 'version' => '2.0', 'type' => 'metapackage'],
-                    ['name' => 'vendor/dev-only', 'version' => '1.0', 'type' => 'metapackage'],
-                ]],
+        file_put_contents($this->writer->getPath(), json_encode(
+            [
+                'name' => 'xe/plugin-test',
+                'repositories' => [
+                    [
+                        'packagist.org' => false,
+                    ],
+                    [
+                        'type' => 'package',
+                        'package' => [
+                            [
+                                'name' => 'vendor/plugin',
+                                'version' => '1.0',
+                                'type' => 'metapackage',
+                            ],
+                            [
+                                'name' => 'vendor/plugin',
+                                'version' => '2.0',
+                                'type' => 'metapackage',
+                            ],
+                            [
+                                'name' => 'vendor/dev-only',
+                                'version' => '1.0',
+                                'type' => 'metapackage',
+                            ],
+                        ],
+                    ],
+                ],
+                'require-dev' => [
+                    'vendor/dev-only' => '1.0',
+                ],
             ],
-            'require-dev' => ['vendor/dev-only' => '1.0'],
-        ], JSON_THROW_ON_ERROR));
+            JSON_THROW_ON_ERROR,
+        ));
 
         $command->prepareComposer();
 
-        $this->assertSame(0, $command->runComposer(['command' => 'install', '--no-dev' => true]));
+        $this->assertSame(
+            0,
+            $command->runComposer(['command' => 'install', '--no-dev' => true]),
+        );
 
         foreach ([
-            ['production', 'install', '1.0'],
-            ['production', 'update', '2.0'],
-            ['production', 'uninstall', '*'],
-            ['local', 'install', '1.0'],
-            ['testing', 'update', '2.0'],
+            [
+                'production',
+                'install',
+                '1.0',
+            ],
+            [
+                'production',
+                'update',
+                '2.0',
+            ],
+            [
+                'production',
+                'uninstall',
+                '*',
+            ],
+            [
+                'local',
+                'install',
+                '1.0',
+            ],
+            [
+                'testing',
+                'update',
+                '2.0',
+            ],
         ] as [$environment, $action, $version]) {
             $this->app['env'] = $environment;
             $code = $tester->execute(['action' => $action, 'version' => $version]);
@@ -423,11 +496,21 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 true,
                 flags: JSON_THROW_ON_ERROR,
             );
+
             $versions = array_column($installed['packages'], 'version', 'name');
 
-            $this->assertSame($action === 'uninstall' ? null : $version, $versions['vendor/plugin'] ?? null);
-            $this->assertSame($environment !== 'production', isset($versions['vendor/dev-only']));
-            $this->assertSame($environment === 'production', str_contains($tester->getDisplay(), '--no-dev'));
+            $this->assertSame(
+                $action === 'uninstall' ? null : $version,
+                $versions['vendor/plugin'] ?? null,
+            );
+            $this->assertSame(
+                $environment !== 'production',
+                isset($versions['vendor/dev-only']),
+            );
+            $this->assertSame(
+                $environment === 'production',
+                str_contains($tester->getDisplay(), '--no-dev'),
+            );
         }
     }
 
@@ -436,10 +519,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->createPluginFixture('retained');
         $this->createPluginFixture('removed');
 
-        $command = new class($this->operator, $this->handler, app(
+        $command = new class ($this->operator, $this->handler, app(
             PluginProvider::class,
-        ), app(Filesystem::class)) extends PluginUninstall
-        {
+        ), app(Filesystem::class)) extends PluginUninstall {
             public array $removed = [];
 
             protected function clearCache(bool $exceptProxy = false): int
@@ -458,9 +540,14 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $tester = new CommandTester($command);
         $options = ['interactive' => false];
 
-        $this->assertSame(1, $tester->execute([
-            'plugin' => ['retained'],
-        ], $options));
+        $this->assertSame(1, $tester->execute(
+            [
+                'plugin' => [
+                    'retained',
+                ],
+            ],
+            $options,
+        ));
         $this->assertStringContainsString('Uninstall failed.', $tester->getDisplay());
 
         $this->operator->load();
@@ -470,12 +557,15 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
         $command->removed = ['vendor/removed' => '1.0'];
 
-        $this->assertSame(1, $tester->execute([
-            'plugin' => [
-                'retained',
-                'removed',
+        $this->assertSame(1, $tester->execute(
+            [
+                'plugin' => [
+                    'retained',
+                    'removed',
+                ],
             ],
-        ], $options));
+            $options,
+        ));
         $this->assertStringContainsString(
             'Could not remove vendor/retained',
             $tester->getDisplay(),
@@ -488,9 +578,14 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
         $this->assertSame(
             0,
-            $tester->execute([
-                'plugin' => ['removed'],
-            ], $options),
+            $tester->execute(
+                [
+                    'plugin' => [
+                        'removed',
+                    ],
+                ],
+                $options,
+            ),
             $tester->getDisplay(),
         );
 
@@ -559,23 +654,25 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
         $this->writer->load();
 
-        $this->assertSame([
-            'vendor/updated' => '2.0',
-            'vendor/retained' => '>=3.0',
-            'vendor/added' => '1.0',
-        ], $this->writer->get('require'));
+        $this->assertSame(
+            [
+                'vendor/updated' => '2.0',
+                'vendor/retained' => '>=3.0',
+                'vendor/added' => '1.0',
+            ],
+            $this->writer->get('require'),
+        );
     }
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $command = new class(
+        $command = new class (
             $this->operator,
             $this->handler,
             app(PluginProvider::class),
-        ) extends PluginOperationCommand
-        {
+        ) extends PluginOperationCommand {
             protected $signature = 'test:plugin-operation {action}';
 
             public function handle(): void
@@ -603,35 +700,52 @@ final class PluginOperationTest extends PluginSandboxTestCase
                     }
 
                     if ($this->argument('action') === 'prepare') {
-                        $this->updateComposerPackages('install', [
+                        $this->updateComposerPackages(
+                            'install',
                             [
-                                'name' => 'vendor/added',
-                                'version' => '1.0',
+                                [
+                                    'name' => 'vendor/added',
+                                    'version' => '1.0',
+                                ],
                             ],
-                        ]);
+                        );
 
                         return;
                     }
 
-                    $this->writeRequire('install', [
+                    $this->writeRequire(
+                        'install',
                         [
-                            'name' => 'vendor/added',
-                            'version' => '1.0',
+                            [
+                                'name' => 'vendor/added',
+                                'version' => '1.0',
+                            ],
                         ],
-                    ]);
-                    $this->writeRequire('update', [
+                    );
+
+                    $this->writeRequire(
+                        'update',
                         [
-                            'name' => 'vendor/updated',
-                            'version' => '2.0',
+                            [
+                                'name' => 'vendor/updated',
+                                'version' => '2.0',
+                            ],
                         ],
-                    ]);
-                    $this->writeRequire('uninstall', [
+                    );
+
+                    $this->writeRequire(
+                        'uninstall',
                         [
-                            'name' => 'vendor/removed',
+                            [
+                                'name' => 'vendor/removed',
+                            ],
                         ],
-                    ]);
+                    );
+
                     $operation = $operator->getOperation();
+
                     Assert::assertInstanceOf(PluginOperation::class, $operation);
+
                     $this->applyRequire($operation);
                 });
             }
@@ -647,6 +761,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 throw new RuntimeException('Composer preparation failed.', 17);
             }
         };
+
         $command->setLaravel($this->app);
         $this->command = new CommandTester($command);
     }

@@ -57,7 +57,9 @@ final class CaptchaVerificationRuleTest extends TestCase
     public function test_registration_maps_transport_error_to_logic(): void
     {
         $captcha = m::mock(CaptchaManager::class);
-        $captcha->shouldReceive('available')->once()->andReturn(true);
+        $captcha->shouldReceive('available')
+            ->once()
+            ->andReturn(true);
         $captcha->shouldReceive('verify')
             ->once()
             ->with(null)
@@ -75,9 +77,14 @@ final class CaptchaVerificationRuleTest extends TestCase
 
             self::fail('Registration accepted an unverifiable CAPTCHA.');
         } catch (ValidationException $error) {
-            self::assertSame([
-                '__logic' => ['xe::msgFailToPassCAPTCHA'],
-            ], $error->errors());
+            self::assertSame(
+                [
+                    '__logic' => [
+                        'xe::msgFailToPassCAPTCHA',
+                    ],
+                ],
+                $error->errors(),
+            );
         }
     }
 
@@ -95,9 +102,14 @@ final class CaptchaVerificationRuleTest extends TestCase
 
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
-        self::assertTrue($factory->make([], [
-            '__logic' => [CaptchaVerificationRule::make()],
-        ])->fails());
+        self::assertTrue($factory->make(
+            [],
+            [
+                '__logic' => [
+                    CaptchaVerificationRule::make(),
+                ],
+            ],
+        )->fails());
         self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->fails());
     }
 
@@ -113,9 +125,14 @@ final class CaptchaVerificationRuleTest extends TestCase
 
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
-        self::assertTrue($factory->make([], [
-            '__logic' => [CaptchaVerificationRule::make('google')],
-        ])->fails());
+        self::assertTrue($factory->make(
+            [],
+            [
+                '__logic' => [
+                    CaptchaVerificationRule::make('google'),
+                ],
+            ],
+        )->fails());
         self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:google'])->fails());
     }
 
@@ -124,7 +141,9 @@ final class CaptchaVerificationRuleTest extends TestCase
         $this->app->make('config')->set('app.debug', true);
 
         $captcha = m::mock(CaptchaManager::class);
-        $captcha->shouldReceive('available')->once()->andReturn(true);
+        $captcha->shouldReceive('available')
+            ->once()
+            ->andReturn(true);
         $captcha->shouldReceive('verify')
             ->once()
             ->with(null)
@@ -161,6 +180,7 @@ final class CaptchaVerificationRuleTest extends TestCase
                 ],
             ]),
         );
+
         $this->app->alias('config', ConfigRepository::class);
 
         $translator = new Translator(new ArrayLoader(), 'en');

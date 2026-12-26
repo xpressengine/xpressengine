@@ -87,12 +87,16 @@ final class ReleaseArchiveTest extends TestCase
             'second.txt' => 'next',
         ]));
 
-        self::assertSame('next', file_get_contents($this->directory.'/destination/second.txt'));
+        self::assertSame(
+            'next',
+            file_get_contents($this->directory.'/destination/second.txt'),
+        );
     }
 
     public function test_checks_size_before_opening_archive(): void
     {
         $file = $this->archive(['normal.txt' => 'data']);
+
         config(['xe.zip.max_archive_bytes' => filesize($file) - 1]);
 
         try {
@@ -126,6 +130,7 @@ final class ReleaseArchiveTest extends TestCase
             'web.config' => 'iis',
             '.env.example' => 'template',
         ]);
+
         config(['xe.zip.max_archive_bytes' => filesize($file)]);
 
         $this->extract($file);
@@ -134,7 +139,10 @@ final class ReleaseArchiveTest extends TestCase
             'apache',
             file_get_contents($this->directory.'/destination/.htaccess'),
         );
-        self::assertSame('iis', file_get_contents($this->directory.'/destination/web.config'));
+        self::assertSame(
+            'iis',
+            file_get_contents($this->directory.'/destination/web.config'),
+        );
         self::assertSame(
             'template',
             file_get_contents($this->directory.'/destination/.env.example'),
@@ -179,6 +187,7 @@ final class ReleaseArchiveTest extends TestCase
             'nested/normal.txt' => 'release contents',
             'nested/한글.txt' => '번역',
         ]);
+
         $this->extract($file);
 
         $this->assertSame(
@@ -195,28 +204,72 @@ final class ReleaseArchiveTest extends TestCase
     public static function unsafeEntries(): array
     {
         return [
-            'parent traversal' => ['../escape.txt'],
-            'environment file' => ['.env'],
-            'nested environment file' => ['app/.ENV'],
-            'repository metadata' => ['nested/.Git/config'],
-            'PHP configuration' => ['.user.ini'],
-            'password file' => ['.htpasswd'],
-            'nested Apache configuration' => ['nested/.htaccess'],
-            'nested IIS configuration' => ['nested/Web.Config'],
-            'absolute path' => ['/absolute.txt'],
-            'drive absolute' => ['C:/escape.txt'],
-            'drive relative' => ['C:escape.txt'],
-            'backslash traversal' => ['nested\\..\\escape.txt'],
-            'dot segment' => ['nested/./escape.txt'],
-            'UNC path' => ['\\\\server\\escape.txt'],
-            'empty segment' => ['dir//file.txt'],
-            'backslash separator' => ['dir\\file.txt'],
-            'alternate stream' => ['dir/file.txt:stream'],
-            'trailing dot' => ['dir./file.txt'],
-            'trailing space' => ['dir/file.txt '],
-            'control character' => ["dir/file\n.txt"],
-            'excessive depth' => [str_repeat('dir/', 65).'file.txt'],
-            'oversized component' => [str_repeat('a', 256)],
+            'parent traversal' => [
+                '../escape.txt',
+            ],
+            'environment file' => [
+                '.env',
+            ],
+            'nested environment file' => [
+                'app/.ENV',
+            ],
+            'repository metadata' => [
+                'nested/.Git/config',
+            ],
+            'PHP configuration' => [
+                '.user.ini',
+            ],
+            'password file' => [
+                '.htpasswd',
+            ],
+            'nested Apache configuration' => [
+                'nested/.htaccess',
+            ],
+            'nested IIS configuration' => [
+                'nested/Web.Config',
+            ],
+            'absolute path' => [
+                '/absolute.txt',
+            ],
+            'drive absolute' => [
+                'C:/escape.txt',
+            ],
+            'drive relative' => [
+                'C:escape.txt',
+            ],
+            'backslash traversal' => [
+                'nested\\..\\escape.txt',
+            ],
+            'dot segment' => [
+                'nested/./escape.txt',
+            ],
+            'UNC path' => [
+                '\\\\server\\escape.txt',
+            ],
+            'empty segment' => [
+                'dir//file.txt',
+            ],
+            'backslash separator' => [
+                'dir\\file.txt',
+            ],
+            'alternate stream' => [
+                'dir/file.txt:stream',
+            ],
+            'trailing dot' => [
+                'dir./file.txt',
+            ],
+            'trailing space' => [
+                'dir/file.txt ',
+            ],
+            'control character' => [
+                "dir/file\n.txt",
+            ],
+            'excessive depth' => [
+                str_repeat('dir/', 65).'file.txt',
+            ],
+            'oversized component' => [
+                str_repeat('a', 256),
+            ],
         ];
     }
 
@@ -368,11 +421,15 @@ final class ReleaseArchiveTest extends TestCase
 
         self::assertSame('original', file_get_contents($destination.'/existing.txt'));
 
-        self::assertSame([
-            '.',
-            '..',
-            'existing.txt',
-        ], scandir($destination));
+        self::assertSame(
+            [
+                '.',
+                '..',
+                'existing.txt',
+            ],
+            scandir($destination),
+        );
+
         self::assertFileDoesNotExist($file);
     }
 

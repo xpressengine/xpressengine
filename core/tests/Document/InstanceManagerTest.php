@@ -80,7 +80,9 @@ final class InstanceManagerTest extends TestCase
         $configHandler = $this->configHandler;
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('division')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('instanceId')
             ->andReturn($instanceId);
@@ -108,10 +110,12 @@ final class InstanceManagerTest extends TestCase
         $schema->shouldReceive('hasTable')
             ->with('documents_retry')
             ->andReturn(false);
-        $schema->shouldReceive('hasTable')->with(M::on(static fn ($table) => str_starts_with(
-            $table,
-            'pending_',
-        )))->andReturn(false);
+        $schema->shouldReceive('hasTable')
+            ->with(M::on(static fn ($table) => str_starts_with(
+                $table,
+                'pending_',
+            )))
+            ->andReturn(false);
         $schema->shouldReceive('dropIfExists')
             ->once()
             ->with('documents_retry');
@@ -124,6 +128,7 @@ final class InstanceManagerTest extends TestCase
         $this->configHandler->shouldReceive('add')
             ->once()
             ->with($config);
+
         $manager = new InstanceManager($this->conn, $this->configHandler);
 
         try {
@@ -148,10 +153,12 @@ final class InstanceManagerTest extends TestCase
         $schema->shouldReceive('hasTable')
             ->with('documents_race')
             ->andReturn(false);
-        $schema->shouldReceive('hasTable')->with(M::on(static fn ($table) => str_starts_with(
-            $table,
-            'pending_',
-        )))->andReturn(false);
+        $schema->shouldReceive('hasTable')
+            ->with(M::on(static fn ($table) => str_starts_with(
+                $table,
+                'pending_',
+            )))
+            ->andReturn(false);
 
         $pending = null;
 
@@ -161,7 +168,9 @@ final class InstanceManagerTest extends TestCase
                 $pending = $table;
             });
 
-        $schema->shouldReceive('rename')->once()->with(M::any(), 'documents_race')
+        $schema->shouldReceive('rename')
+            ->once()
+            ->with(M::any(), 'documents_race')
             ->andThrow(new RuntimeException('concurrent creation'));
 
         $schema->shouldReceive('dropIfExists')
@@ -201,12 +210,16 @@ final class InstanceManagerTest extends TestCase
         $configHandler = $this->configHandler;
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('division')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('instanceId')
             ->andReturn($instanceId);
 
-        $configHandler->shouldReceive('remove')->once()->with($config);
+        $configHandler->shouldReceive('remove')
+            ->once()
+            ->with($config);
 
         $schemaBuilder = $this->getSchemaBuilder();
         $schemaBuilder->shouldReceive('dropIfExists')
@@ -243,7 +256,9 @@ final class InstanceManagerTest extends TestCase
         $this->assertEquals(Document::TABLE_NAME, $manager->getDivisionTableName($config));
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('division')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('instanceId')
             ->andReturn(null);
@@ -253,7 +268,9 @@ final class InstanceManagerTest extends TestCase
         $this->assertEquals(Document::TABLE_NAME, $manager->getDivisionTableName($config));
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(true);
+        $config->shouldReceive('get')
+            ->with('division')
+            ->andReturn(true);
         $config->shouldReceive('get')
             ->with('instanceId')
             ->andReturn($instanceId);

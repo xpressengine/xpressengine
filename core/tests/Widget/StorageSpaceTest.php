@@ -44,26 +44,35 @@ final class StorageSpaceTest extends TestCase
     {
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = Mockery::mock(ConfigRepository::class);
+
         $configRepository->shouldReceive('get')
             ->with('filesystems.disks', [])
-            ->andReturn(['local' => []]);
+            ->andReturn([
+                'local' => [],
+            ]);
 
         /** @var FileRepository&MockInterface $fileRepository */
         $fileRepository = Mockery::mock(FileRepository::class);
+
         $fileRepository->shouldReceive('bytesByMime')
             ->andReturn([
                 'image/png' => 100,
                 'text/plain' => 50,
             ]);
+
         $fileRepository->shouldReceive('countByMime')
             ->andReturn([
                 'image/png' => 2,
                 'text/plain' => 1,
             ]);
 
-        $widget = new StorageSpace($configRepository, $fileRepository, [
-            'limit' => 5,
-        ]);
+        $widget = new StorageSpace(
+            $configRepository,
+            $fileRepository,
+            [
+                'limit' => 5,
+            ],
+        );
 
         $method = new ReflectionMethod($widget, 'buildViewData');
 

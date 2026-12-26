@@ -106,6 +106,7 @@ abstract class DatabaseTestCase extends TestCase
             $modelResolver === null
                 ? Model::unsetConnectionResolver()
                 : Model::setConnectionResolver($modelResolver);
+
             $dynamicResolver === null
                 ? DynamicModel::unsetConnectionResolver()
                 : DynamicModel::setConnectionResolver($dynamicResolver);
@@ -114,6 +115,7 @@ abstract class DatabaseTestCase extends TestCase
                 $morphMap,
                 merge: false,
             );
+
             Carbon::setTestNow($testNow);
             Container::setInstance($container);
         };
@@ -124,6 +126,7 @@ abstract class DatabaseTestCase extends TestCase
             [],
             merge: false,
         );
+
         Carbon::setTestNow();
 
         $this->restoreState[] = DatabaseTestFacadeState::isolate($this->app);

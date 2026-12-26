@@ -49,9 +49,18 @@ final class ComposerRouteCacheTest extends TestCase
     public static function cacheLocations(): array
     {
         return [
-            'default standalone path' => [null, false],
-            'standalone project dotenv override' => ['runtime/plugin-routes.php', false],
-            'active Artisan application bootstrap path' => [null, true],
+            'default standalone path' => [
+                null,
+                false,
+            ],
+            'standalone project dotenv override' => [
+                'runtime/plugin-routes.php',
+                false,
+            ],
+            'active Artisan application bootstrap path' => [
+                null,
+                true,
+            ],
         ];
     }
 
@@ -108,6 +117,7 @@ final class ComposerRouteCacheTest extends TestCase
                 useEnvironment: false,
                 baseDir: dirname(__DIR__, 3),
             );
+
             $composer->setConfig($config);
 
             Composer::postAutoloadDump(new Event(

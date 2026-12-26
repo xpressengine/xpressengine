@@ -38,19 +38,23 @@ final class UploadPolicyTest extends TestCase
 
     public function test_leading_wildcard_blocks_uploads(): void
     {
-        $this->withConfig([
-            'max_size' => null,
-            'disallow_extensions' => '*, PHP',
-        ], function () {
-            /** @var UploadedFile&MockInterface $file */
-            $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')
-                ->andReturn('<unsafe>.png');
-            $failure = app(ValidateUploadAction::class)->validate($file);
+        $this->withConfig(
+            [
+                'max_size' => null,
+                'disallow_extensions' => '*, PHP',
+            ],
+            function () {
+                /** @var UploadedFile&MockInterface $file */
+                $file = m::mock(UploadedFile::class);
+                $file->shouldReceive('getClientOriginalName')
+                    ->andReturn('<unsafe>.png');
 
-            self::assertSame(406, $failure['statusCode']);
-            self::assertSame('&lt;unsafe&gt;.png', $failure['parameters']['uploadFileName']);
-        });
+                $failure = app(ValidateUploadAction::class)->validate($file);
+
+                self::assertSame(406, $failure['statusCode']);
+                self::assertSame('&lt;unsafe&gt;.png', $failure['parameters']['uploadFileName']);
+            },
+        );
     }
 
     public function test_numeric_zero_is_not_an_empty_extension(): void
@@ -79,38 +83,44 @@ final class UploadPolicyTest extends TestCase
 
     public function test_size_and_case_insensitive_extensions(): void
     {
-        $this->withConfig([
-            'max_size' => 1,
-            'disallow_extensions' => '  PHP , SVG ',
-        ], function () {
-            /** @var UploadedFile&MockInterface $file */
-            $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')
-                ->andReturn('image.svg');
-            $file->shouldReceive('getClientOriginalExtension')
-                ->andReturn('svg');
-            $file->shouldReceive('getSize')->andReturn(1_024 * 1_024);
+        $this->withConfig(
+            [
+                'max_size' => 1,
+                'disallow_extensions' => '  PHP , SVG ',
+            ],
+            function () {
+                /** @var UploadedFile&MockInterface $file */
+                $file = m::mock(UploadedFile::class);
+                $file->shouldReceive('getClientOriginalName')
+                    ->andReturn('image.svg');
+                $file->shouldReceive('getClientOriginalExtension')
+                    ->andReturn('svg');
+                $file->shouldReceive('getSize')->andReturn(1_024 * 1_024);
 
-            self::assertSame(
-                406,
-                app(ValidateUploadAction::class)->validate($file)['statusCode'],
-            );
-        });
-        $this->withConfig([
-            'max_size' => 1,
-            'disallow_extensions' => '',
-        ], function () {
-            /** @var UploadedFile&MockInterface $file */
-            $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')
-                ->andReturn('large.png');
-            $file->shouldReceive('getSize')->andReturn(1_024 * 1_024 + 1);
+                self::assertSame(
+                    406,
+                    app(ValidateUploadAction::class)->validate($file)['statusCode'],
+                );
+            },
+        );
+        $this->withConfig(
+            [
+                'max_size' => 1,
+                'disallow_extensions' => '',
+            ],
+            function () {
+                /** @var UploadedFile&MockInterface $file */
+                $file = m::mock(UploadedFile::class);
+                $file->shouldReceive('getClientOriginalName')
+                    ->andReturn('large.png');
+                $file->shouldReceive('getSize')->andReturn(1_024 * 1_024 + 1);
 
-            self::assertSame(
-                413,
-                app(ValidateUploadAction::class)->validate($file)['statusCode'],
-            );
-        });
+                self::assertSame(
+                    413,
+                    app(ValidateUploadAction::class)->validate($file)['statusCode'],
+                );
+            },
+        );
     }
 
     private function withConfig(array $config, callable $run): void
@@ -124,6 +134,7 @@ final class UploadPolicyTest extends TestCase
                 ],
             ],
         ]));
+
         Container::setInstance($app);
 
         try {

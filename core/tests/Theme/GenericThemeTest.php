@@ -65,15 +65,14 @@ final class GenericThemeTest extends TestCase
             Facade::setFacadeApplication($container);
             Facade::clearResolvedInstance(FrontendHandler::class);
 
-            $container->instance(Translator::class, new class()
-            {
+            $container->instance(Translator::class, new class () {
                 public function get($id, $parameters = [], $locale = null)
                 {
                     return $id;
                 }
             });
-            $container->instance(FrontendHandler::class, new class()
-            {
+
+            $container->instance(FrontendHandler::class, new class () {
                 public function html($name)
                 {
                     return new Html($name);
@@ -90,8 +89,7 @@ final class GenericThemeTest extends TestCase
             $handler->shouldReceive('getViewFactory')->andReturn($factory);
             $container->instance(ThemeHandler::class, $handler);
 
-            $theme = new class() extends GenericTheme
-            {
+            $theme = new class () extends GenericTheme {
                 public static function view(string $view): string
                 {
                     return $view;
@@ -102,6 +100,7 @@ final class GenericThemeTest extends TestCase
                     return $default;
                 }
             };
+
             $theme->setSetting(new ConfigEntity([
                 'name' => 'theme',
                 'vars' => '{"_configFooterHtml":"<footer>footer only</footer>"}',

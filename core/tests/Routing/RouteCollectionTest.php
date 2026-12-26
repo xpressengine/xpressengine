@@ -103,17 +103,25 @@ final class RouteCollectionTest extends TestCase
     {
         $routes = new RouteCollection();
 
-        $first = $routes->add(new Route('GET', 'users', [
-            'as' => 'users',
-            'uses' => 'UserController@index',
-            'controller' => 'UserController@index',
-        ]));
+        $first = $routes->add(new Route(
+            'GET',
+            'users',
+            [
+                'as' => 'users',
+                'uses' => 'UserController@index',
+                'controller' => 'UserController@index',
+            ],
+        ));
 
-        $routes->add(new Route('POST', 'users/search', [
-            'as' => 'users',
-            'uses' => 'UserController@index',
-            'controller' => '\\UserController@index',
-        ]));
+        $routes->add(new Route(
+            'POST',
+            'users/search',
+            [
+                'as' => 'users',
+                'uses' => 'UserController@index',
+                'controller' => '\\UserController@index',
+            ],
+        ));
 
         $this->assertSame($first, $routes->getByName('users'));
         $this->assertSame($first, $routes->getByAction('UserController@index'));
@@ -130,21 +138,34 @@ final class RouteCollectionTest extends TestCase
         $routes = new RouteCollection();
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
 
-        $board = $routes->add(new Route('GET', '{instanceGroup1}/posts', [
-            'module' => 'board',
-            'as' => 'index',
-            'uses' => 'BoardController@index',
-        ]));
+        $board = $routes->add(new Route(
+            'GET',
+            '{instanceGroup1}/posts',
+            [
+                'module' => 'board',
+                'as' => 'index',
+                'uses' => 'BoardController@index',
+            ],
+        ));
 
-        $routes->add(new Route('GET', '{instanceGroup2}/pages', [
-            'module' => 'page',
-            'uses' => 'PageController@index',
-        ]))->name('index');
-        $routes->add(new Route('POST', '{instanceGroup1}/posts', [
-            'module' => 'board',
-            'as' => 'index',
-            'uses' => 'BoardController@store',
-        ]));
+        $routes->add(new Route(
+            'GET',
+            '{instanceGroup2}/pages',
+            [
+                'module' => 'page',
+                'uses' => 'PageController@index',
+            ],
+        ))->name('index');
+
+        $routes->add(new Route(
+            'POST',
+            '{instanceGroup1}/posts',
+            [
+                'module' => 'board',
+                'as' => 'index',
+                'uses' => 'BoardController@store',
+            ],
+        ));
 
         $this->assertSame($board, $routes->getByName('board.index'));
 
@@ -163,19 +184,23 @@ final class RouteCollectionTest extends TestCase
         try {
             $app = new Application();
             $events = $app->make('events');
-            $router = new class($events, $app) extends Router
-            {
+            $router = new class ($events, $app) extends Router {
                 protected static $macros = [];
             };
+
             $router->setRoutes($routes = new RouteCollection());
             (new RoutingServiceProvider($app))->registerMacro($router);
 
             foreach (['board', 'page'] as $module) {
                 $router->instance($module, static function (Router $router) {
-                    $router->get('/', [
-                        'as' => 'index',
-                        'uses' => 'PostsController@index',
-                    ]);
+                    $router->get(
+                        '/',
+                        [
+                            'as' => 'index',
+                            'uses' => 'PostsController@index',
+                        ],
+                    );
+
                     $router->get('preview', 'PostsController@preview')
                         ->name('preview');
                 });
@@ -196,17 +221,25 @@ final class RouteCollectionTest extends TestCase
     public function test_domain_routes_survive_refresh_and_cache(): void
     {
         $routes = new RouteCollection();
-        $fallback = $routes->add(new Route('GET', 'settings', [
-            'as' => 'settings',
-            'uses' => 'DashboardController@index',
-        ]));
+        $fallback = $routes->add(new Route(
+            'GET',
+            'settings',
+            [
+                'as' => 'settings',
+                'uses' => 'DashboardController@index',
+            ],
+        ));
 
-        $admin = $routes->add((new Route('GET', 'settings', [
-            'as' => 'dashboard',
-            'uses' => 'AdminController@index',
-            'module' => 'admin',
-            'settings_menu' => 'dashboard',
-        ]))->domain('admin.xe.test'));
+        $admin = $routes->add((new Route(
+            'GET',
+            'settings',
+            [
+                'as' => 'dashboard',
+                'uses' => 'AdminController@index',
+                'module' => 'admin',
+                'settings_menu' => 'dashboard',
+            ],
+        ))->domain('admin.xe.test'));
 
         $routes->refreshNameLookups();
         $routes->snapshotCacheableRoutes();
@@ -231,21 +264,35 @@ final class RouteCollectionTest extends TestCase
     public function test_shared_cache_omits_site_plugin_routes(): void
     {
         $routes = new RouteCollection();
-        $routes->add(new Route('GET', 'settings', [
-            'as' => 'settings',
-            'uses' => 'DashboardController@index',
-        ]));
+        $routes->add(new Route(
+            'GET',
+            'settings',
+            [
+                'as' => 'settings',
+                'uses' => 'DashboardController@index',
+            ],
+        ));
+
         $routes->snapshotCacheableRoutes();
-        $routes->add(new Route('GET', '{instanceGroup1}', [
-            'module' => 'page',
-            'as' => 'index',
-            'uses' => 'PageController@index',
-        ]));
-        $routes->add(new Route('GET', '{instanceGroup2}', [
-            'module' => 'board',
-            'as' => 'index',
-            'uses' => 'BoardController@index',
-        ]));
+        $routes->add(new Route(
+            'GET',
+            '{instanceGroup1}',
+            [
+                'module' => 'page',
+                'as' => 'index',
+                'uses' => 'PageController@index',
+            ],
+        ));
+
+        $routes->add(new Route(
+            'GET',
+            '{instanceGroup2}',
+            [
+                'module' => 'board',
+                'as' => 'index',
+                'uses' => 'BoardController@index',
+            ],
+        ));
 
         $this->assertSame(['settings'], array_keys($routes->compile()['attributes']));
         $this->assertSame('{instanceGroup2}', $routes->getByName('board.index')->uri());

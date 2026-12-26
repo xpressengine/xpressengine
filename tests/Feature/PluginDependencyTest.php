@@ -12,6 +12,7 @@ final class PluginDependencyTest extends PluginSandboxTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
         $this->withoutMiddleware();
@@ -20,11 +21,17 @@ final class PluginDependencyTest extends PluginSandboxTestCase
     public function test_missing_dependency_blocks_activation(): void
     {
         $this->createPluginFixture('forum', ['xpressengine-plugin/missing_comments' => '^2']);
+
         $this->assertBlockedDialog('activate', 'forum', ['missing_comments']);
 
-        $this->postJson(route('settings.plugins.manage.activate.store', [], false), [
-            'pluginId' => ['forum'],
-        ])->assertForbidden();
+        $this->postJson(
+            route('settings.plugins.manage.activate.store', [], false),
+            [
+                'pluginId' => [
+                    'forum',
+                ],
+            ],
+        )->assertForbidden();
 
         $this->assertFalse($this->handler->isActivated('forum'));
     }
@@ -42,15 +49,24 @@ final class PluginDependencyTest extends PluginSandboxTestCase
         ];
 
         foreach ($actions as $dialog => $action) {
-            $this->assertBlockedDialog($dialog, 'comments', [
-                'posts',
-                'layout',
-            ]);
+            $this->assertBlockedDialog(
+                $dialog,
+                'comments',
+                [
+                    'posts',
+                    'layout',
+                ],
+            );
 
-            $this->postJson(route('settings.plugins.manage.'.$action, [], false), [
-                'pluginId' => ['comments'],
-                'force' => 1,
-            ])->assertForbidden();
+            $this->postJson(
+                route('settings.plugins.manage.'.$action, [], false),
+                [
+                    'pluginId' => [
+                        'comments',
+                    ],
+                    'force' => 1,
+                ],
+            )->assertForbidden();
 
             $this->assertTrue($this->handler->isActivated('comments'));
         }
@@ -68,7 +84,9 @@ final class PluginDependencyTest extends PluginSandboxTestCase
             false,
         );
 
-        $html = $this->getJson($url)->assertOk()->json('result');
+        $html = $this->getJson($url)
+            ->assertOk()
+            ->json('result');
 
         $this->assertStringContainsString('role="alert"', $html);
         $this->assertStringNotContainsString('type="submit"', $html);

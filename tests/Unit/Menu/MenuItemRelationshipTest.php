@@ -46,8 +46,12 @@ final class MenuItemRelationshipTest extends TestCase
         $connection->table('menu_item')->insert(['id' => $itemId, 'menu_id' => $menuId]);
 
         $resolver = new ConnectionResolver([
-            'menu-test' => new VirtualConnection($connection, $this->createStub(ProxyManager::class)),
+            'menu-test' => new VirtualConnection(
+                $connection,
+                $this->createStub(ProxyManager::class),
+            ),
         ]);
+
         $resolver->setDefaultConnection('menu-test');
         $originalResolver = Menu::getConnectionResolver();
         Menu::setConnectionResolver($resolver);

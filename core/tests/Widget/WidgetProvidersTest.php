@@ -70,6 +70,7 @@ final class WidgetProvidersTest extends TestCase
             WidgetComponentServiceProvider::class,
             'addComponents',
         );
+
         $reflectionMethod->invoke($widgetComponentServiceProvider, $pluginRegister);
 
         $this->assertSame(
@@ -104,6 +105,7 @@ final class WidgetProvidersTest extends TestCase
             WidgetComponentServiceProvider::class,
             'addUIObjectAliases',
         );
+
         $reflectionMethod->invoke($widgetComponentServiceProvider, $handler);
 
         foreach ([

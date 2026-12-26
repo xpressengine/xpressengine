@@ -191,6 +191,7 @@ final class StorageDeletionTest extends ModelTestCase
             'file_id' => 'original',
             'folder_id' => 'root',
         ]);
+
         Image::deleting(function (File $file) {
             if ($file->id === 'original') {
                 throw new Error('Library deletion failed.');
@@ -207,7 +208,9 @@ final class StorageDeletionTest extends ModelTestCase
 
         $this->assertSame(0, DB::connection()->transactionLevel());
 
-        $this->assertTrue(DB::table('media_library_files')->where('id', 'document')->exists());
+        $this->assertTrue(DB::table('media_library_files')
+            ->where('id', 'document')
+            ->exists());
         $this->assertOriginalState();
     }
 
@@ -233,6 +236,7 @@ final class StorageDeletionTest extends ModelTestCase
                 ],
             ),
         );
+
         $app->instance(InterceptionHandler::class, $interception);
 
         $storageClass = $interception->proxy(Storage::class, 'XeStorage');
@@ -241,10 +245,12 @@ final class StorageDeletionTest extends ModelTestCase
 
         $this->root = sys_get_temp_dir().'/xe-delete-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container());
+
         $this->disk = $manager->createLocalDriver([
             'root' => $this->root,
             'throw' => true,
         ]);
+
         $manager->set('test', $this->disk);
 
         $app->instance(Distributor::class, m::mock(Distributor::class));
@@ -254,12 +260,14 @@ final class StorageDeletionTest extends ModelTestCase
             FilesystemConfigStore::class,
             new FilesystemConfigStore(new \Illuminate\Config\Repository()),
         );
+
         $this->storage = $app->make($storageClass);
         $this->media = new MediaManager($this->storage, new CommandFactory(), []);
         $this->media->extend(
             Media::TYPE_IMAGE,
             new ImageHandler(new ImageRepository(), $this->storage),
         );
+
         $app->instance(MediaManager::class, $this->media);
         (new MediaServiceProvider($app))->boot();
 
@@ -285,6 +293,7 @@ final class StorageDeletionTest extends ModelTestCase
                 'size' => strlen($id),
                 'site_key' => 'default',
             ]);
+
             DB::table('fileables')->insert([
                 'file_id' => $id,
                 'fileable_id' => 'document',
@@ -315,10 +324,14 @@ final class StorageDeletionTest extends ModelTestCase
 
     private function assertOriginalState(): void
     {
-        $this->assertSame([
-            'derived',
-            'original',
-        ], DB::table('files')->orderBy('id')->pluck('id')->all());
+        $this->assertSame(
+            [
+                'derived',
+                'original',
+            ],
+            DB::table('files')->orderBy('id')->pluck('id')->all(),
+        );
+
         $this->assertSame(
             [
                 'derived',
@@ -326,8 +339,10 @@ final class StorageDeletionTest extends ModelTestCase
             ],
             DB::table('fileables')->orderBy('file_id')->pluck('file_id')->all(),
         );
+
         $this->assertSame('original', $this->disk->get('files/original'));
         $this->assertSame('derived', $this->disk->get('files/derived'));
+
         $this->assertSame(
             [
                 'derived',
@@ -335,9 +350,13 @@ final class StorageDeletionTest extends ModelTestCase
             ],
             DB::table('files_image')->orderBy('file_id')->pluck('file_id')->all(),
         );
-        $this->assertSame([
-            1,
-            1,
-        ], DB::table('files')->orderBy('id')->pluck('use_count')->all());
+
+        $this->assertSame(
+            [
+                1,
+                1,
+            ],
+            DB::table('files')->orderBy('id')->pluck('use_count')->all(),
+        );
     }
 }

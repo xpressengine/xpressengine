@@ -41,11 +41,20 @@ final class ImplementationAcceptanceTest extends TestCase
     {
         $user = User::query()->firstOrFail();
 
-        $this->app->instance('request', Request::create('/auth/login', 'POST', [], [], [], [
-            'REMOTE_ADDR' => '192.0.2.12',
-            'HTTP_USER_AGENT' => 'Implementation acceptance',
-        ]));
-        $before = $this->app['db']->table('user_login_log')
+        $this->app->instance('request', Request::create(
+            '/auth/login',
+            'POST',
+            [],
+            [],
+            [],
+            [
+                'REMOTE_ADDR' => '192.0.2.12',
+                'HTTP_USER_AGENT' => 'Implementation acceptance',
+            ],
+        ));
+
+        $before = $this->app['db']
+            ->table('user_login_log')
             ->where(
                 'user_id',
                 $user->getAuthIdentifier(),

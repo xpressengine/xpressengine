@@ -150,12 +150,14 @@ final class UIObjectHandlerTest extends TestCase
         $pluginRegister->shouldReceive('get')
             ->with('uiobject/xpressengine@select')
             ->andReturn(UIObjectStub::class);
+
         $pluginRegister->shouldReceive('get')
             ->with('uiobject')
             ->andReturn([
                 'uiobject|xpressengine@phone' => UIObjectStub::class,
                 'uiobject|xpressengine@select' => UIObjectStub::class,
             ]);
+
         $pluginRegister->shouldReceive('get')
             ->with('uiobject/unknown')
             ->andReturnNull();

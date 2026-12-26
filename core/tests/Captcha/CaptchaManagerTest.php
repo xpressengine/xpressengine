@@ -85,6 +85,7 @@ final class CaptchaManagerTest extends TestCase
             self::assertNull($store->defaultDriverName());
 
             $store->setDefaultDriverName('google');
+
             $store->mergeDriverConfigs([
                 'google' => [
                     'siteKey' => 'public',
@@ -95,14 +96,18 @@ final class CaptchaManagerTest extends TestCase
 
             $saved = $store->load();
 
-            self::assertSame([
-                'driver' => 'google',
-                'apis' => [
-                    'google' => [
-                        'siteKey' => 'public',
+            self::assertSame(
+                [
+                    'driver' => 'google',
+                    'apis' => [
+                        'google' => [
+                            'siteKey' => 'public',
+                        ],
                     ],
                 ],
-            ], $saved);
+                $saved,
+            );
+
             self::assertSame($saved['driver'], $config->get($key.'.driver'));
             self::assertSame($saved['apis'], $config->get($key.'.apis'));
 
@@ -116,9 +121,13 @@ final class CaptchaManagerTest extends TestCase
     {
         $instance = new CaptchaManager($this->getContainer());
 
-        $this->assertSame([
-            'google',
-        ], $instance->supportedDriverNames());
+        $this->assertSame(
+            [
+                'google',
+            ],
+            $instance->supportedDriverNames(),
+        );
+
         $this->assertFalse($instance->supportsDriver('local'));
         $this->assertFalse($instance->supportsDriver('naver'));
         $this->assertFalse($instance->supportsDriver(''));
@@ -157,6 +166,7 @@ final class CaptchaManagerTest extends TestCase
     public function test_boot_loads_only_registered_saved_drivers(): void
     {
         $app = $this->getContainer();
+
         $stored = [
             'driver' => 'unregistered',
             'apis' => [
@@ -195,7 +205,10 @@ final class CaptchaManagerTest extends TestCase
 
         $this->assertSame('google', $captcha->getDefaultDriver());
         $this->assertTrue($captcha->available());
-        $this->assertStringContainsString('data-sitekey="persisted-site"', $captcha->render());
+        $this->assertStringContainsString(
+            'data-sitekey="persisted-site"',
+            $captcha->render(),
+        );
     }
 
     private function getContainer()

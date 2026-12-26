@@ -82,6 +82,7 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
 
         $middleware = app(LangPreprocessor::class);
         $translator = app(Translator::class);
+
         $translator->setLocales([
             'en',
             'ko',
@@ -96,6 +97,7 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
             ] as $sequence => $caption
         ) {
             $prefix = 'xe_lang_preprocessor://lang/seq/'.$sequence;
+
             $inputs = [
                 'password_rules' => [
                     'min' => 8,

@@ -53,6 +53,7 @@ final class ConfigEntityTest extends TestCase
 
         $this->assertSame($expected, $child->all());
         $this->assertSame($expected, iterator_to_array($child));
+
         $this->assertSame(
             [
                 'count' => 0,
@@ -65,12 +66,17 @@ final class ConfigEntityTest extends TestCase
                 'missing',
             ]),
         );
-        $this->assertSame([
-            'enabled' => false,
-            'layout' => [
-                'height' => 50,
+
+        $this->assertSame(
+            [
+                'enabled' => false,
+                'layout' => [
+                    'height' => 50,
+                ],
             ],
-        ], $child->all('enabled', 'layout.height'));
+            $child->all('enabled', 'layout.height'),
+        );
+
         $this->assertSame('Site', $child['title']);
         $this->assertFalse($child['enabled']);
 
@@ -107,10 +113,14 @@ final class ConfigEntityTest extends TestCase
         $config['enabled'] = 'false';
         $config->fill(['site_key' => 'default']);
 
-        $this->assertSame([
-            'limit' => 0,
-            'enabled' => false,
-        ], $config->all());
+        $this->assertSame(
+            [
+                'limit' => 0,
+                'enabled' => false,
+            ],
+            $config->all(),
+        );
+
         $this->assertSame('{"enabled":true}', $config->getOriginal('vars'));
     }
 }

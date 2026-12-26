@@ -66,11 +66,14 @@ final class CropCommandTest extends TestCase
         $instance->setDimension($dimension);
         $instance->setPosition($position);
 
-        $this->assertEquals([
-            100,
-            200,
-            10,
-            20,
-        ], $instance->getExecArgs());
+        $this->assertEquals(
+            [
+                100,
+                200,
+                10,
+                20,
+            ],
+            $instance->getExecArgs(),
+        );
     }
 }

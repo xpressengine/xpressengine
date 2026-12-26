@@ -70,7 +70,12 @@ final class OperationRecoveryTest extends TestCase
 
         $this->storage = $this->app->storagePath();
         $this->directory = sys_get_temp_dir().'/xe-operation-recovery-'.bin2hex(random_bytes(8));
-        mkdir($this->directory.'/app', permissions: 0700, recursive: true);
+        mkdir(
+            $this->directory.'/app',
+            permissions: 0700,
+            recursive: true,
+        );
+
         mkdir(
             $this->directory.'/logs',
             permissions: 0700,
@@ -192,6 +197,7 @@ final class OperationRecoveryTest extends TestCase
             ->assertJsonPath('data.retry_url', expect: null);
 
         $log = $response->json('data.log');
+
         self::assertStringContainsString('<script>alert(1)</script>', $log);
         self::assertStringContainsString('Proxy-Authorization: [REDACTED]', $log);
 
@@ -199,6 +205,7 @@ final class OperationRecoveryTest extends TestCase
             ->assertDontSee('operation-proxy-fixture', escape: false);
 
         $this->recoverOperation($this->operator->getId())->assertConflict();
+
         self::assertSame($original, $this->readOperationState());
     }
 
@@ -343,6 +350,7 @@ final class OperationRecoveryTest extends TestCase
             );
 
         $backupPath = $this->directory.'/app/'.$response->json('backup');
+
         self::assertStringEqualsFile($backupPath, $original);
         self::assertFalse($this->operator->isLocked());
         self::assertTrue($this->operator->isExpired());
@@ -354,7 +362,10 @@ final class OperationRecoveryTest extends TestCase
 
         $this->recoverOperation($id, 'en')
             ->assertConflict()
-            ->assertJsonPath('message', 'The operation was changed by another process. Refresh its status.');
+            ->assertJsonPath(
+                'message',
+                'The operation was changed by another process. Refresh its status.',
+            );
 
         self::assertSame($replacement, $this->readOperationState());
     }
@@ -387,6 +398,7 @@ final class OperationRecoveryTest extends TestCase
 
             $this->getJson($indexUrl)->assertUnauthorized();
             $this->getJson($progressUrl)->assertUnauthorized();
+
             $this->recoverOperation($id)->assertUnauthorized();
 
             self::assertSame($original, $this->readOperationState());
@@ -419,6 +431,7 @@ final class OperationRecoveryTest extends TestCase
             'settings.operation.recover',
             absolute: false,
         );
+
         $session = ['_token' => 'operation-csrf'];
 
         $this->withSession($session)
@@ -446,12 +459,15 @@ final class OperationRecoveryTest extends TestCase
         self::assertSame($original, $this->readOperationState());
 
         $this->stopWorker();
+
         self::assertStringContainsString($this->operator->getId(), $this->statusOutput());
 
         $log = $this->command(OperationLogCommand::class);
+
         self::assertSame(0, $log->execute([]));
 
         $output = $log->getDisplay();
+
         self::assertStringContainsString('<script>alert(1)</script>', $output);
         self::assertStringContainsString('Proxy-Authorization: [REDACTED]', $output);
         self::assertStringNotContainsString('private-value', $output);
@@ -464,6 +480,7 @@ final class OperationRecoveryTest extends TestCase
         self::assertSame(1, $reset->execute(['--force' => true]));
 
         $backups = glob($this->operationFile.'.recovery-*.json');
+
         self::assertCount(1, $backups);
         self::assertStringEqualsFile($backups[0], $original);
     }
@@ -479,14 +496,17 @@ final class OperationRecoveryTest extends TestCase
         $this->artisan('list')->assertExitCode(0);
 
         $status = $this->command(OperationStatusCommand::class);
+
         self::assertSame(1, $status->execute([]));
 
         $output = $status->getDisplay();
+
         self::assertStringContainsString('corrupt', $output);
         self::assertStringContainsString('Status lookup failed', $output);
         self::assertStringNotContainsString('xe:operation:reset', $output);
 
         $reset = $this->command(OperationResetCommand::class);
+
         self::assertSame(1, $reset->execute(['--force' => true]));
         self::assertSame($corruptState, $this->readOperationState());
 
@@ -511,13 +531,16 @@ final class OperationRecoveryTest extends TestCase
         $this->operator->failed();
         $this->operator->unlock();
 
-        $html = view('update.case.updatable', [
-            'operation' => $this->operator->getOperation(),
-            'updatables' => [],
-            'installedVersion' => '0.0.0',
-            'localUpdateAvailable' => true,
-            'useCoreWebUpdate' => true,
-        ])->render();
+        $html = view(
+            'update.case.updatable',
+            [
+                'operation' => $this->operator->getOperation(),
+                'updatables' => [],
+                'installedVersion' => '0.0.0',
+                'localUpdateAvailable' => true,
+                'useCoreWebUpdate' => true,
+            ],
+        )->render();
 
         self::assertStringContainsString(route('settings.operation.index'), $html);
         self::assertStringNotContainsString('private-value', $html);
@@ -541,7 +564,9 @@ final class OperationRecoveryTest extends TestCase
     {
         return [
             'local without remote index' => [
-                'input' => ['skip-composer' => 'Y'],
+                'input' => [
+                    'skip-composer' => 'Y',
+                ],
                 'indexResponses' => [],
                 'expectedUpdate' => [
                     'version' => 'local',
@@ -550,7 +575,10 @@ final class OperationRecoveryTest extends TestCase
                 ],
             ],
             'explicit local target runs Composer by default' => [
-                'input' => ['version' => 'local', 'skip-download' => 'Y'],
+                'input' => [
+                    'version' => 'local',
+                    'skip-download' => 'Y',
+                ],
                 'indexResponses' => [],
                 'expectedUpdate' => [
                     'version' => 'local',
@@ -559,8 +587,13 @@ final class OperationRecoveryTest extends TestCase
                 ],
             ],
             'remote always runs Composer' => [
-                'input' => ['version' => '99.0.0', 'skip-composer' => 'Y'],
-                'indexResponses' => ['99.0.0.zip'],
+                'input' => [
+                    'version' => '99.0.0',
+                    'skip-composer' => 'Y',
+                ],
+                'indexResponses' => [
+                    '99.0.0.zip',
+                ],
                 'expectedUpdate' => [
                     'version' => '99.0.0',
                     '--skip-download' => false,
@@ -568,23 +601,36 @@ final class OperationRecoveryTest extends TestCase
                 ],
             ],
             'remote cannot skip download' => [
-                'input' => ['version' => '99.0.0', 'skip-download' => 'Y'],
+                'input' => [
+                    'version' => '99.0.0',
+                    'skip-download' => 'Y',
+                ],
                 'indexResponses' => [],
                 'error' => 'unknownVersion',
             ],
             'unlisted remote version' => [
-                'input' => ['version' => '98.0.0'],
-                'indexResponses' => ['99.0.0.zip'],
+                'input' => [
+                    'version' => '98.0.0',
+                ],
+                'indexResponses' => [
+                    '99.0.0.zip',
+                ],
                 'error' => 'unknownVersion',
             ],
             'older release cannot be selected' => [
-                'input' => ['version' => '0.0.0'],
+                'input' => [
+                    'version' => '0.0.0',
+                ],
                 'indexResponses' => [],
                 'error' => 'unknownVersion',
             ],
             'unavailable remote index' => [
-                'input' => ['version' => '99.0.0'],
-                'indexResponses' => [null],
+                'input' => [
+                    'version' => '99.0.0',
+                ],
+                'indexResponses' => [
+                    null,
+                ],
                 'error' => 'coreReleaseCheckFailed',
             ],
         ];
@@ -624,13 +670,15 @@ final class OperationRecoveryTest extends TestCase
         if ($expectedUpdate === null) {
             Artisan::shouldReceive('call')->never();
         } else {
-            Artisan::shouldReceive('call')->once()->andReturnUsing(
-                static function (string $command, array $options) use (&$queued): int {
-                    $queued = [$command, $options];
+            Artisan::shouldReceive('call')
+                ->once()
+                ->andReturnUsing(
+                    static function (string $command, array $options) use (&$queued): int {
+                        $queued = [$command, $options];
 
-                    return 0;
-                },
-            );
+                        return 0;
+                    },
+                );
         }
 
         $updateUrl = route(
@@ -643,10 +691,13 @@ final class OperationRecoveryTest extends TestCase
 
         if ($expectedUpdate === null) {
             $response->assertRedirect(route('settings.coreupdate.show'))
-                ->assertSessionHas('alert', [
-                    'type' => 'danger',
-                    'message' => xe_trans('xe::'.$error, ['ver' => $input['version']]),
-                ]);
+                ->assertSessionHas(
+                    'alert',
+                    [
+                        'type' => 'danger',
+                        'message' => xe_trans('xe::'.$error, ['ver' => $input['version']]),
+                    ],
+                );
 
             self::assertNull($this->operator->getOperation());
 
@@ -713,14 +764,20 @@ final class OperationRecoveryTest extends TestCase
 
         foreach ($responses as $index) {
             $response = $index === null
-                ? new ConnectException('Release server unavailable', new Request('GET', 'https://example.test'))
+                ? new ConnectException(
+                    'Release server unavailable',
+                    new Request('GET', 'https://example.test'),
+                )
                 : new Response(200, [], $index);
 
             $handler->append($response);
         }
 
         $client = new Client(['handler' => $handler]);
-        $this->app->instance(ReleaseProvider::class, new ReleaseProvider(new Filesystem(), $client));
+        $this->app->instance(
+            ReleaseProvider::class,
+            new ReleaseProvider(new Filesystem(), $client),
+        );
     }
 
     /**

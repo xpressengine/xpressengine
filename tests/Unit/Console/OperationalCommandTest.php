@@ -73,6 +73,7 @@ final class OperationalCommandTest extends TestCase
         $this->app['events']->listen('cache:clearing', function () use (&$events): void {
             $events[] = 'clearing';
         });
+
         $composerPath = $this->root.'/composer.json';
         $this->files->put($composerPath, '{"require":{"fixture/existing":"1.0.0"}}');
 
@@ -149,11 +150,26 @@ final class OperationalCommandTest extends TestCase
     public static function operationalCommands(): array
     {
         return [
-            ['cache', 'Cache clear'],
-            ['schema', 'Database schema cache'],
-            ['charset', 'Database charset conversion'],
-            ['storage', 'Storage optimize'],
-            ['composer', 'Plugin composer sync'],
+            [
+                'cache',
+                'Cache clear',
+            ],
+            [
+                'schema',
+                'Database schema cache',
+            ],
+            [
+                'charset',
+                'Database charset conversion',
+            ],
+            [
+                'storage',
+                'Storage optimize',
+            ],
+            [
+                'composer',
+                'Plugin composer sync',
+            ],
         ];
     }
 
@@ -165,20 +181,35 @@ final class OperationalCommandTest extends TestCase
         $this->setDatabaseHealth(true);
 
         $connection = config('database.default');
+
         config(["database.connections.{$connection}.database" => $database]);
 
         $quote = static fn (string $name): string => '`'.str_replace('`', '``', $name).'`';
 
-        XeDB::shouldReceive('unprepared')->once()->with(
-            'ALTER SCHEMA '.$quote($database).' DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci;',
-        )->ordered()->andReturn(true);
-        XeDB::shouldReceive('select')->once()->with(
-            'SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema = ?',
-            [$database],
-        )->ordered()->andReturn([(object) ['TABLE_NAME' => $table]]);
-        XeDB::shouldReceive('unprepared')->once()->with(
-            'ALTER TABLE '.$quote($table).' CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;',
-        )->ordered()->andReturn(true);
+        XeDB::shouldReceive('unprepared')
+            ->once()
+            ->with(
+                'ALTER SCHEMA '.$quote($database).' DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci;',
+            )
+            ->ordered()
+            ->andReturn(true);
+
+        XeDB::shouldReceive('select')
+            ->once()
+            ->with(
+                'SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema = ?',
+                [$database],
+            )
+            ->ordered()
+            ->andReturn([(object) ['TABLE_NAME' => $table]]);
+
+        XeDB::shouldReceive('unprepared')
+            ->once()
+            ->with(
+                'ALTER TABLE '.$quote($table).' CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;',
+            )
+            ->ordered()
+            ->andReturn(true);
 
         $this->assertSame(
             Command::SUCCESS,
@@ -280,7 +311,11 @@ final class OperationalCommandTest extends TestCase
 
         $this->bindComposerWriter($path, '{"name":"fixture/current","version":"2.0.0"}');
 
-        $this->assertSame(Command::SUCCESS, $this->tester(new PluginComposerSync())->execute([]));
+        $this->assertSame(
+            Command::SUCCESS,
+            $this->tester(new PluginComposerSync())
+                ->execute([]),
+        );
         $this->assertSame(
             ['fixture/current' => '2.0.0'],
             json_decode($this->files->get($path), true)['require'],
@@ -327,9 +362,13 @@ final class OperationalCommandTest extends TestCase
             ->with('file')
             ->andReturn($file);
 
-        $default->shouldReceive('flush')->once()->andReturn(true);
+        $default->shouldReceive('flush')
+            ->once()
+            ->andReturn(true);
 
-        $file->shouldReceive('flush')->once()->andReturn(false);
+        $file->shouldReceive('flush')
+            ->once()
+            ->andReturn(false);
 
         /** @var InterceptionHandler&MockInterface $proxies */
         $proxies = Mockery::mock(InterceptionHandler::class);
@@ -411,8 +450,7 @@ final class OperationalCommandTest extends TestCase
             'xe.plugin.operation.max_minutes' => $minutes,
         ]);
 
-        $command = new class(new Operator($this->root.'/operations.json')) extends ShouldOperationCommand
-        {
+        $command = new class (new Operator($this->root.'/operations.json')) extends ShouldOperationCommand {
             protected $signature = 'test:operation-timeout';
 
             public function timeoutSeconds(): int
@@ -478,6 +516,7 @@ final class OperationalCommandTest extends TestCase
             $plugins,
             $this->root,
         );
+
         $this->app->instance(
             ComposerFileWriter::class,
             new ComposerFileWriter($path, $scanner),

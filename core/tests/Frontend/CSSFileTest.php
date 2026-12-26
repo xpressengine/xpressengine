@@ -35,10 +35,13 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
 
     public function test_keeps_order_and_security_attributes(): void
     {
-        (new CSSFile('first.css'))->prependTo('head')
+        (new CSSFile('first.css'))
+            ->prependTo('head')
             ->nonce('a" unsafe="b')
             ->load();
-        (new CSSFile('second.css'))->prependTo('head')
+
+        (new CSSFile('second.css'))
+            ->prependTo('head')
             ->integrity('sha256-value')
             ->crossorigin()
             ->loadAfter('first.css');

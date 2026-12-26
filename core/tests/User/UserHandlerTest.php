@@ -12,7 +12,6 @@
  */
 
 namespace Xpressengine\User {
-
     function xe_trans($id = null)
     {
         return $id;
@@ -20,7 +19,6 @@ namespace Xpressengine\User {
 }
 
 namespace Xpressengine\Tests\User {
-
     use Illuminate\Container\Container;
     use Illuminate\Contracts\Hashing\Hasher;
     use Illuminate\Contracts\Validation\Factory;
@@ -101,14 +99,17 @@ namespace Xpressengine\Tests\User {
                     'password' => 'encrypted',
                     'rating' => Rating::USER,
                     'status' => User::STATUS_ACTIVATED,
-                ])->andReturn($user);
+                ])
+                ->andReturn($user);
 
-            $configManager->shouldReceive('getVal')->with(
-                'user.register.register_process',
-                User::STATUS_ACTIVATED,
-            )->andReturn(
-                User::STATUS_ACTIVATED,
-            );
+            $configManager->shouldReceive('getVal')
+                ->with(
+                    'user.register.register_process',
+                    User::STATUS_ACTIVATED,
+                )
+                ->andReturn(
+                    User::STATUS_ACTIVATED,
+                );
 
             $configManager->shouldReceive('getVal')
                 ->with('user.register.use_display_name')
@@ -169,7 +170,8 @@ namespace Xpressengine\Tests\User {
                     'email' => 'foo@bar.com',
                     'rating' => Rating::USER,
                     'status' => User::STATUS_ACTIVATED,
-                ])->andReturn($user);
+                ])
+                ->andReturn($user);
 
             /** @var UserEmailRepositoryInterface&MockInterface $emails */
             $emails = $handler->emails();
@@ -177,10 +179,13 @@ namespace Xpressengine\Tests\User {
 
             $emails->shouldReceive('create')
                 ->once()
-                ->with($user, [
-                    'user_id' => 'baz',
-                    'address' => 'foo@bar.com',
-                ])
+                ->with(
+                    $user,
+                    [
+                        'user_id' => 'baz',
+                        'address' => 'foo@bar.com',
+                    ],
+                )
                 ->andReturn($email);
 
             /** @var PendingEmailRepositoryInterface&MockInterface $pendingEmails */
@@ -201,12 +206,14 @@ namespace Xpressengine\Tests\User {
 
             $emails->shouldNotReceive('delete');
 
-            $configManager->shouldReceive('getVal')->with(
-                'user.register.register_process',
-                User::STATUS_ACTIVATED,
-            )->andReturn(
-                User::STATUS_ACTIVATED,
-            );
+            $configManager->shouldReceive('getVal')
+                ->with(
+                    'user.register.register_process',
+                    User::STATUS_ACTIVATED,
+                )
+                ->andReturn(
+                    User::STATUS_ACTIVATED,
+                );
             $configManager->shouldReceive('getVal')
                 ->with('user.register.use_display_name')
                 ->andReturn(true);
@@ -241,10 +248,12 @@ namespace Xpressengine\Tests\User {
             /** @var UserRepositoryInterface&MockInterface $users */
             $users = $handler->users();
             $user = $this->makeUser();
-            $user->shouldReceive('joinGroups')->with([
-                'bar',
-                'baz',
-            ])->andReturnSelf();
+            $user->shouldReceive('joinGroups')
+                ->with([
+                    'bar',
+                    'baz',
+                ])
+                ->andReturnSelf();
 
             $users->shouldReceive('create')
                 ->once()
@@ -256,12 +265,14 @@ namespace Xpressengine\Tests\User {
                 ])
                 ->andReturn($user);
 
-            $configManager->shouldReceive('getVal')->with(
-                'user.register.register_process',
-                User::STATUS_ACTIVATED,
-            )->andReturn(
-                User::STATUS_ACTIVATED,
-            );
+            $configManager->shouldReceive('getVal')
+                ->with(
+                    'user.register.register_process',
+                    User::STATUS_ACTIVATED,
+                )
+                ->andReturn(
+                    User::STATUS_ACTIVATED,
+                );
             $configManager->shouldReceive('getVal')
                 ->with('user.register.use_display_name')
                 ->andReturn(true);
@@ -322,14 +333,20 @@ namespace Xpressengine\Tests\User {
 
             /** @var UserAccountRepositoryInterface&MockInterface $accounts */
             $accounts = $handler->accounts();
-            $accounts->shouldReceive('create')->once()->with($user, [
-                'user_id' => 'baz',
-                'account_id' => 'bar',
-                'email' => 'foo@bar.com',
-                'provider' => 'baz',
-                'token' => 'token',
-                'token_secret' => 'tokenSecret',
-            ])->andReturn($account);
+            $accounts->shouldReceive('create')
+                ->once()
+                ->with(
+                    $user,
+                    [
+                        'user_id' => 'baz',
+                        'account_id' => 'bar',
+                        'email' => 'foo@bar.com',
+                        'provider' => 'baz',
+                        'token' => 'token',
+                        'token_secret' => 'tokenSecret',
+                    ],
+                )
+                ->andReturn($account);
 
             $users->shouldReceive('create')
                 ->once()
@@ -338,14 +355,17 @@ namespace Xpressengine\Tests\User {
                     'password' => 'encrypted',
                     'rating' => Rating::USER,
                     'status' => User::STATUS_ACTIVATED,
-                ])->andReturn($user);
+                ])
+                ->andReturn($user);
 
-            $configManager->shouldReceive('getVal')->with(
-                'user.register.register_process',
-                User::STATUS_ACTIVATED,
-            )->andReturn(
-                User::STATUS_ACTIVATED,
-            );
+            $configManager->shouldReceive('getVal')
+                ->with(
+                    'user.register.register_process',
+                    User::STATUS_ACTIVATED,
+                )
+                ->andReturn(
+                    User::STATUS_ACTIVATED,
+                );
             $configManager->shouldReceive('getVal')
                 ->with('user.register.use_display_name')
                 ->andReturn(true);

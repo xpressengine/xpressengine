@@ -47,10 +47,13 @@ final class PluginDependencyDisplayTest extends TestCase
         }
 
         $plugins = new PluginCollection([
-            'together' => $this->plugin('together', [
-                'xpressengine-plugin/board' => '^2.0',
-                'xpressengine-plugin/banner' => '>=1.2',
-            ]),
+            'together' => $this->plugin(
+                'together',
+                [
+                    'xpressengine-plugin/board' => '^2.0',
+                    'xpressengine-plugin/banner' => '>=1.2',
+                ],
+            ),
             'board' => $this->plugin('board', ['xpressengine-plugin/comment' => '^3.0']),
             'comment' => $this->plugin('comment'),
         ]);
@@ -68,14 +71,17 @@ final class PluginDependencyDisplayTest extends TestCase
     {
         $this->get(route('settings.theme.installed', [], false))
             ->assertOk()
-            ->assertSeeInOrder([
-                xe_trans('xe::pluginRequires'),
-                $this->link('board'),
-                'Board',
-                xe_trans('xe::inactive'),
-                'banner',
-                xe_trans('xe::notInstalledYet'),
-            ], false)
+            ->assertSeeInOrder(
+                [
+                    xe_trans('xe::pluginRequires'),
+                    $this->link('board'),
+                    'Board',
+                    xe_trans('xe::inactive'),
+                    'banner',
+                    xe_trans('xe::notInstalledYet'),
+                ],
+                false,
+            )
             ->assertDontSee($this->link('comment'), false)
             ->assertDontSee(route('settings.plugins.show', ['pluginId' => 'banner']));
     }
@@ -84,26 +90,35 @@ final class PluginDependencyDisplayTest extends TestCase
     {
         $this->get(route('settings.extension.installed', ['query' => 'board'], false))
             ->assertOk()
-            ->assertSeeInOrder([
-                xe_trans('xe::pluginRequires'),
-                $this->link('comment'),
-                'Comment',
-                xe_trans('xe::active'),
-                xe_trans('xe::pluginRequiredBy'),
-                $this->link('together'),
-                'Together',
-                xe_trans('xe::inactive'),
-            ], false);
+            ->assertSeeInOrder(
+                [
+                    xe_trans('xe::pluginRequires'),
+                    $this->link('comment'),
+                    'Comment',
+                    xe_trans('xe::active'),
+                    xe_trans('xe::pluginRequiredBy'),
+                    $this->link('together'),
+                    'Together',
+                    xe_trans('xe::inactive'),
+                ],
+                false,
+            );
     }
 
     public function test_detail_shows_path_versions_and_statuses(): void
     {
-        $this->mock(PluginProvider::class)->shouldReceive('sync')->once();
+        $this->mock(PluginProvider::class)
+            ->shouldReceive('sync')
+            ->once();
 
         $response = $this->get(route('settings.plugins.show', ['pluginId' => 'together'], false))
             ->assertOk();
 
-        $text = preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($response->getContent())));
+        $text = preg_replace(
+            '/\s+/u',
+            ' ',
+            html_entity_decode(strip_tags($response->getContent())),
+        );
 
         $this->assertStringContainsString('직접 Together → Board', $text);
         $this->assertStringContainsString('간접 Together → Board → Comment', $text);
@@ -115,7 +130,10 @@ final class PluginDependencyDisplayTest extends TestCase
             '^3.0 Comment '.xe_trans('xe::installed').' 3.1 '.xe_trans('xe::active'),
             $text,
         );
-        $this->assertStringContainsString('>=1.2 banner '.xe_trans('xe::notInstalledYet'), $text);
+        $this->assertStringContainsString(
+            '>=1.2 banner '.xe_trans('xe::notInstalledYet'),
+            $text,
+        );
     }
 
     public function test_installed_popup_shows_local_reverse_paths(): void
@@ -151,24 +169,34 @@ final class PluginDependencyDisplayTest extends TestCase
             'is_free' => true,
             'require' => (object)[
                 'xpressengine-plugin/board' => '<4',
-                'xpressengine-plugin/malformed' => ['not a constraint'],
+                'xpressengine-plugin/malformed' => [
+                    'not a constraint',
+                ],
                 'vendor/library' => '^9.0',
             ],
         ];
+
         $unknown = clone $item;
         $unknown->plugin_id = 'unreleased';
         unset($unknown->require);
 
         $provider = $this->mock(PluginProvider::class);
-        $provider->shouldReceive('search')->once()->andReturn(
-            (object)[
-                'items' => (object)[
-                    'data' => [$item, $unknown],
-                    'total' => 2,
+        $provider->shouldReceive('search')
+            ->once()
+            ->andReturn(
+                (object)[
+                    'items' => (object)[
+                        'data' => [
+                            $item,
+                            $unknown,
+                        ],
+                        'total' => 2,
+                    ],
                 ],
-            ]
-        );
-        $provider->shouldReceive('getPluginCategories')->once()->andReturn([]);
+            );
+        $provider->shouldReceive('getPluginCategories')
+            ->once()
+            ->andReturn([]);
         $provider->shouldNotReceive('find');
 
         $this->get(route('settings.'.$type.'.install', [], false))
@@ -189,17 +217,21 @@ final class PluginDependencyDisplayTest extends TestCase
 
     public function test_store_popup_escapes_version_constraints(): void
     {
-        $this->mock(PluginProvider::class)->shouldReceive('find')->once()->andReturn(
-            (object)[
-                'plugin_id' => 'new-theme',
-                'title' => 'New theme',
-                'latest_release' => (object)[
-                    'composer' => (object)[
-                        'require' => (object)['xpressengine-plugin/board' => '<script>'],
+        $this->mock(PluginProvider::class)
+            ->shouldReceive('find')
+            ->once()
+            ->andReturn(
+                (object)[
+                    'plugin_id' => 'new-theme',
+                    'title' => 'New theme',
+                    'latest_release' => (object)[
+                        'composer' => (object)[
+                            'require' => (object)['xpressengine-plugin/board' => '<script>'],
+                        ],
                     ],
                 ],
-            ]
-        );
+            );
+
         $html = $this->getJson(route('settings.plugins.detail', ['pluginId' => 'new-theme'], false))
             ->assertOk()
             ->json('result');
@@ -210,20 +242,26 @@ final class PluginDependencyDisplayTest extends TestCase
 
     public function test_unreleased_popup_marks_unknown_requirements(): void
     {
-        $this->mock(PluginProvider::class)->shouldReceive('find')->once()->andReturn(
-            (object)[
-                'plugin_id' => 'unreleased',
-                'title' => 'Unreleased theme',
-                'latest_release' => null,
-            ]
-        );
+        $this->mock(PluginProvider::class)
+            ->shouldReceive('find')
+            ->once()
+            ->andReturn(
+                (object)[
+                    'plugin_id' => 'unreleased',
+                    'title' => 'Unreleased theme',
+                    'latest_release' => null,
+                ],
+            );
 
         $html = $this->getJson(route('settings.plugins.detail', ['pluginId' => 'unreleased'], false))
             ->assertOk()
             ->json('result');
 
         $this->assertStringContainsString('Unreleased theme', $html);
-        $this->assertStringContainsString(xe_trans('xe::storePluginRequirementsUnknown'), $html);
+        $this->assertStringContainsString(
+            xe_trans('xe::storePluginRequirementsUnknown'),
+            $html,
+        );
         $this->assertStringNotContainsString(xe_trans('xe::noPlugins'), $html);
     }
 
@@ -255,10 +293,13 @@ final class PluginDependencyDisplayTest extends TestCase
                 'version' => $id === 'comment' ? '3.1' : '2.1',
                 'require' => $require,
                 'extra' => [
-                    'xpressengine' => ['component' => $components],
+                    'xpressengine' => [
+                        'component' => $components,
+                    ],
                 ],
             ],
         );
+
         $plugin->setRemoteData((object)[]);
 
         return $plugin;

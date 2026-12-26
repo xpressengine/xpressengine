@@ -43,7 +43,13 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
                 'default' => 'local',
                 'division' => [
                     'enable' => false,
-                    'disks' => ['local', 's3', 'rackspace', 'ftp', 'sftp'],
+                    'disks' => [
+                        'local',
+                        's3',
+                        'rackspace',
+                        'ftp',
+                        'sftp',
+                    ],
                 ],
             ],
         ]));
@@ -83,7 +89,13 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
                     'default' => 'local',
                     'division' => [
                         'enable' => true,
-                        'disks' => ['local', 's3', 'rackspace', 'ftp', 'sftp'],
+                        'disks' => [
+                            'local',
+                            's3',
+                            'rackspace',
+                            'ftp',
+                            'sftp',
+                        ],
                     ],
                 ],
             ])),

@@ -59,9 +59,16 @@ final class InstallPermissionTest extends TestCase
         $output = new BufferedOutput();
         $stream = fopen('php://memory', 'r+');
         $inputs = $answer === 'invalid' ? [
-            '888', '999', '1755', '07777', 'abc', '755 --reference=/tmp',
-            '755; touch '.$root.'/injected', '0755',
+            '888',
+            '999',
+            '1755',
+            '07777',
+            'abc',
+            '755 --reference=/tmp',
+            '755; touch '.$root.'/injected',
+            '0755',
         ] : [$answer];
+
         fwrite($stream, implode("\n", $inputs)."\n");
 
         rewind($stream);

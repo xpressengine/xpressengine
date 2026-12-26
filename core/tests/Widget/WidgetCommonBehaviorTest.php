@@ -91,8 +91,7 @@ final class WidgetCommonBehaviorTest extends TestCase
     #[PreserveGlobalState(false)]
     public function test_locale_lists_reach_the_real_widget_filter(): void
     {
-        $widget = new class() extends AbstractWidget
-        {
+        $widget = new class () extends AbstractWidget {
             protected function init()
             {
             }
@@ -120,8 +119,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         app()->instance(AuthFactory::class, $auth);
-        app()->instance(SkinHandler::class, new class()
-        {
+        app()->instance(SkinHandler::class, new class () {
             public function has($id)
             {
                 return true;
@@ -186,7 +184,12 @@ final class WidgetCommonBehaviorTest extends TestCase
             'title',
             'skin-id',
         ] as $key) {
-            yield $key => [array_replace($valid, [$key => []])];
+            yield $key => [array_replace(
+                $valid,
+                [
+                    $key => [],
+                ],
+            )];
         }
     }
 
@@ -217,6 +220,7 @@ final class WidgetCommonBehaviorTest extends TestCase
                 ],
             ],
         ]));
+
         app()->instance(RegisterContainer::class, new RegisterContainer());
 
         /** @var PluginRegister&MockInterface $registry */
@@ -250,13 +254,13 @@ final class WidgetCommonBehaviorTest extends TestCase
             ->twice()
             ->with(Mockery::type(NotFoundWidgetException::class));
         app()->instance(ExceptionHandler::class, $reporter);
-        app()->instance(Translator::class, new class()
-        {
+        app()->instance(Translator::class, new class () {
             public function get($key, $parameters = [], $locale = null)
             {
                 return $key;
             }
         });
+
         app()->instance(PluginRegister::class, $registry);
         app()->instance(Guard::class, $guard);
         app()->instance(Factory::class, $view);
@@ -265,6 +269,7 @@ final class WidgetCommonBehaviorTest extends TestCase
             app(RegisterContainer::class),
             config('xe.widget.error.display_ratings'),
         );
+
         app()->instance(WidgetErrorDisplayRatingStore::class, $ratings);
 
         $handler = app(WidgetHandler::class);
@@ -275,6 +280,7 @@ final class WidgetCommonBehaviorTest extends TestCase
             '',
             null,
         ]);
+
         $ratings->addDisplayRating(' runtime ');
 
         $this->assertSame('permitted error', $handler->render('missing'));
@@ -313,8 +319,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $view = Mockery::mock(Factory::class);
         app()->instance(Factory::class, $view);
 
-        $widget = new class(['value' => 'kept']) extends AbstractWidget
-        {
+        $widget = new class (['value' => 'kept']) extends AbstractWidget {
             public static function info($key = null, $default = null)
             {
                 return $key === 'setting' ? 'settings' : $default;
@@ -334,16 +339,19 @@ final class WidgetCommonBehaviorTest extends TestCase
         /** @var View&MockInterface $settingsView */
         $settingsView = Mockery::mock(View::class);
 
-        $view->shouldReceive('make')->once()->with(
-            'fixture.settings',
-            [
-                'config' => [
-                    'value' => 'kept',
+        $view->shouldReceive('make')
+            ->once()
+            ->with(
+                'fixture.settings',
+                [
+                    'config' => [
+                        'value' => 'kept',
+                    ],
+                    '_skin' => $widget::class,
                 ],
-                '_skin' => $widget::class,
-            ],
-            [],
-        )->andReturn($settingsView);
+                [],
+            )
+            ->andReturn($settingsView);
 
         $this->assertSame(['value' => 'kept'], $widget->setting());
         $this->assertSame($settingsView, $widget->renderSetting($widget->setting()));
@@ -356,8 +364,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $handler->shouldNotReceive('report');
         app()->instance(ExceptionHandler::class, $handler);
 
-        $widget = new class(['title' => 'Dashboard']) extends AbstractWidget
-        {
+        $widget = new class (['title' => 'Dashboard']) extends AbstractWidget {
             protected static $info = ['name' => 'Dashboard'];
 
             public function render()
@@ -374,13 +381,14 @@ final class WidgetCommonBehaviorTest extends TestCase
     {
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
-        $handler->shouldReceive('report')->once()->with(Mockery::on(
-            static fn ($error) => $error instanceof RuntimeException && $error->getMessage() === 'Invalid field',
-        ));
+        $handler->shouldReceive('report')
+            ->once()
+            ->with(Mockery::on(
+                static fn ($error) => $error instanceof RuntimeException && $error->getMessage() === 'Invalid field',
+            ));
         app()->instance(ExceptionHandler::class, $handler);
 
-        $widget = new class(['title' => 'Dashboard']) extends AbstractWidget
-        {
+        $widget = new class (['title' => 'Dashboard']) extends AbstractWidget {
             protected static function settingFormSchema(): ?array
             {
                 return [
@@ -441,8 +449,7 @@ final class WidgetCommonBehaviorTest extends TestCase
             new UIObjectFactory($aliases, $components, app()),
         ));
 
-        $widget = new class(['download' => 'file-id']) extends AbstractWidget
-        {
+        $widget = new class (['download' => 'file-id']) extends AbstractWidget {
             protected static $info = [
                 'setting' => [
                     'download' => [
@@ -457,8 +464,7 @@ final class WidgetCommonBehaviorTest extends TestCase
             }
         };
 
-        $theme = new class() extends GenericTheme
-        {
+        $theme = new class () extends GenericTheme {
             protected static $info = [
                 'setting' => [
                     'download' => [
@@ -472,6 +478,7 @@ final class WidgetCommonBehaviorTest extends TestCase
                 return $this->setting()->get('download');
             }
         };
+
         $theme->setSetting(new ConfigEntity([
             'name' => 'theme.settings.fixture.0',
             'vars' => '{"download":"file-id"}',
@@ -511,20 +518,20 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_box_controls_exclude_other_sites_boxes(): void
     {
-        app()->instance(SiteHandler::class, new class()
-        {
+        app()->instance(SiteHandler::class, new class () {
             public function getCurrentSiteKey()
             {
                 return 'current';
             }
         });
-        app()->instance(Translator::class, new class()
-        {
+
+        app()->instance(Translator::class, new class () {
             public function get($key, $parameters = [], $locale = null)
             {
                 return $key;
             }
         });
+
         app()->alias(SiteHandler::class, 'xe.site');
         app()->instance(
             \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class,
@@ -534,6 +541,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         );
 
         $handler = app()->make(WidgetBoxHandler::class);
+
         $boxes = new Collection([
             new WidgetBox([
                 'id' => 'visible',
@@ -552,34 +560,39 @@ final class WidgetCommonBehaviorTest extends TestCase
             FormWidgetBoxRadio::class,
             FormWidgetBoxSelect::class,
         ] as $class) {
-            $html = (string) (new $class($handler, [
-                'name' => 'box',
-                'widgetBoxes' => $boxes,
-            ]))->render();
+            $html = (string) (new $class(
+                $handler,
+                [
+                    'name' => 'box',
+                    'widgetBoxes' => $boxes,
+                ],
+            ))->render();
 
             $this->assertStringContainsString('Visible', $html);
             $this->assertStringNotContainsString('Other private title', $html);
         }
 
-        $empty = (string) (new FormWidgetBoxSelect($handler, [
-            'name' => 'box',
-            'widgetBoxes' => new Collection(),
-        ]))->render();
+        $empty = (string) (new FormWidgetBoxSelect(
+            $handler,
+            [
+                'name' => 'box',
+                'widgetBoxes' => new Collection(),
+            ],
+        ))->render();
 
         $this->assertStringContainsString(' disabled', $empty);
     }
 
     public function test_history_keeps_missing_widget_and_skin_data(): void
     {
-        app()->instance(WidgetHandler::class, new class()
-        {
+        app()->instance(WidgetHandler::class, new class () {
             public function getAll()
             {
                 return [];
             }
         });
-        app()->instance(SkinHandler::class, new class()
-        {
+
+        app()->instance(SkinHandler::class, new class () {
             public function has($id): bool
             {
                 return false;
@@ -591,7 +604,9 @@ final class WidgetCommonBehaviorTest extends TestCase
                 'id' => 'missing',
                 'skin-id' => 'missing-skin',
             ],
-            'value' => ['preserved'],
+            'value' => [
+                'preserved',
+            ],
         ];
 
         $history = new WidgetBoxHistory([
@@ -602,7 +617,9 @@ final class WidgetCommonBehaviorTest extends TestCase
                             'grid' => [
                                 'md' => 12,
                             ],
-                            'widgets' => [$payload],
+                            'widgets' => [
+                                $payload,
+                            ],
                         ],
                     ],
                 ],
@@ -621,13 +638,13 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('', $data['skinName']);
         $this->assertSame('activate', $data['@attributes']['activate']);
 
-        $custom = new class() implements PresenterInterface
-        {
+        $custom = new class () implements PresenterInterface {
             public function render(): string
             {
                 return 'custom';
             }
         };
+
         $history->options = ['presenter' => $custom::class];
 
         $this->assertSame($custom::class, $history->getPresenter());

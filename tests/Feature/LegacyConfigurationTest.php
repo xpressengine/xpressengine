@@ -149,26 +149,38 @@ final class LegacyConfigurationTest extends TestCase
                 ],
             ],
             'form only' => [
-                ['auth.register.add'],
+                [
+                    'auth.register.add',
+                ],
                 [
                     'auth.register.add',
                     'auth.register.add.store',
                 ],
             ],
             'form pattern' => [
-                ['auth.register.a*d'],
+                [
+                    'auth.register.a*d',
+                ],
                 [
                     'auth.register.a*d',
                     'auth.register.add.store',
                 ],
             ],
             'both already matched' => [
-                ['auth.register.*'],
-                ['auth.register.*'],
+                [
+                    'auth.register.*',
+                ],
+                [
+                    'auth.register.*',
+                ],
             ],
             'no form' => [
-                ['logout'],
-                ['logout'],
+                [
+                    'logout',
+                ],
+                [
+                    'logout',
+                ],
             ],
             'none' => [
                 [],
@@ -182,13 +194,16 @@ final class LegacyConfigurationTest extends TestCase
         array $names,
         array $expected,
     ): void {
-        $config = $this->loadOverrides('xe', [
-            'dynamicField' => [
-                'required' => [
-                    'exceptRouteNames' => $names,
+        $config = $this->loadOverrides(
+            'xe',
+            [
+                'dynamicField' => [
+                    'required' => [
+                        'exceptRouteNames' => $names,
+                    ],
                 ],
             ],
-        ]);
+        );
 
         $this->assertEqualsCanonicalizing(
             $expected,

@@ -70,7 +70,10 @@ final class JsonHelperTest extends TestCase
         $json = '{"0":"\uac00\/b"}';
 
         $this->assertSame("{\n    \"0\": \"가/b\"\n}", json_format($json));
-        $this->assertSame("{\n    \"0\": \"\\uac00\\/b\"\n}", json_format($json, false, false));
+        $this->assertSame(
+            "{\n    \"0\": \"\\uac00\\/b\"\n}",
+            json_format($json, false, false),
+        );
     }
 
     public function test_format_rejects_malformed_input(): void

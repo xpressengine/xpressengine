@@ -71,6 +71,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             'name' => 'owned',
             'vars' => '{"keep":true}',
         ]);
+
         DB::table('category')->insert([
             'name' => 'Owned category',
             'site_key' => 'tenant',
@@ -82,6 +83,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             'file_id' => 'stored',
             'fileable_id' => 'document',
         ]);
+
         DB::table('widgetbox')->insert([
             'id' => 'owned',
             'title' => 'Owned box',
@@ -89,6 +91,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             'options' => '{}',
             'site_key' => 'tenant',
         ]);
+
         DB::table('site')->insert([
             'site_key' => 'default',
             'host' => 'owned.example:8443',
@@ -112,7 +115,9 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->assertTrue(Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary'));
         $this->assertTrue(Schema::hasIndex('files', ['disk', 'path', 'filename'], 'unique'));
 
-        $useCount = DB::table('files')->where('id', 'stored')->value('use_count');
+        $useCount = DB::table('files')
+            ->where('id', 'stored')
+            ->value('use_count');
 
         $this->assertSame(3, (int) $useCount);
     }
@@ -142,6 +147,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
                     $table->string('site_key')->nullable();
                 }
             });
+
             DB::table($name)->insert([
                 'id' => $name,
                 'saved' => 'keep-'.$name,
@@ -187,6 +193,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             $table->string('title')->nullable();
             $table->timestamps();
         });
+
         Schema::create('media_library_folders', static function (Blueprint $table): void {
             $table->string('id')->primary();
             $table->string('parent_id', 36);
@@ -195,6 +202,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             $table->integer('ordering');
             $table->timestamps();
         });
+
         DB::table('media_library_folders')->insert([
             'id' => 'owned-folder',
             'parent_id' => '',
@@ -202,6 +210,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             'name' => 'Owned folder',
             'ordering' => 7,
         ]);
+
         DB::table('media_library_files')->insert([
             'id' => 'owned-file',
             'file_id' => 'stored',
@@ -237,10 +246,12 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         );
         $this->assertSame(
             7,
-            (int) DB::table('media_library_folders')->where(
-                'id',
-                'owned-folder',
-            )->value('ordering'),
+            (int) DB::table('media_library_folders')
+                ->where(
+                    'id',
+                    'owned-folder',
+                )
+                ->value('ordering'),
         );
         $this->assertTrue($migration->checkUpdated());
         $this->assertTrue($this->column('media_library_folders', 'parent_id')['nullable']);
@@ -301,7 +312,9 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         ] as $id => $count) {
             $this->assertSame(
                 $count,
-                (int) DB::table('files')->where('id', $id)->value('use_count'),
+                (int) DB::table('files')
+                    ->where('id', $id)
+                    ->value('use_count'),
             );
             $this->assertTrue($storage->isAttached($id.'-entry', File::find($id)));
         }
@@ -334,6 +347,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
                 ."BEGIN SELECT RAISE(ABORT, 'reject binding count'); END"
             : "CREATE TRIGGER {$trigger} BEFORE UPDATE ON {$files} FOR EACH ROW "
                 ."SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'reject binding count'";
+
         $this->connection->unprepared($sql);
 
         try {
@@ -350,7 +364,9 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame(
             0,
-            (int) DB::table('files')->where('id', 'retry')->value('use_count'),
+            (int) DB::table('files')
+                ->where('id', 'retry')
+                ->value('use_count'),
         );
         $this->assertSame(
             'retry',
@@ -367,7 +383,9 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->assertTrue($storage->isAttached('retry-entry', File::find('retry')));
         $this->assertSame(
             1,
-            (int) DB::table('files')->where('id', 'retry')->value('use_count'),
+            (int) DB::table('files')
+                ->where('id', 'retry')
+                ->value('use_count'),
         );
     }
 

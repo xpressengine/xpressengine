@@ -40,19 +40,27 @@ final class HtmlWidgetTest extends TestCase
         $skin = HtmlWidgetSkin::getId();
         $content = '<strong>한글 &amp; café</strong><script>unsafe()</script>';
         $handler = app(WidgetHandler::class);
-        $code = $handler->generateCode($id, [
-            '@id' => $id,
-            '@skin-id' => $skin,
-            'content' => $content,
-        ]);
+
+        $code = $handler->generateCode(
+            $id,
+            [
+                '@id' => $id,
+                '@skin-id' => $skin,
+                'content' => $content,
+            ],
+        );
 
         $html = app(WidgetParser::class)->parseXml($code);
-        $direct = uio('widgetRender', [
-            'id' => $id,
-            'skin-id' => $skin,
-            'title' => 'Title',
-            'content' => $content,
-        ]);
+
+        $direct = uio(
+            'widgetRender',
+            [
+                'id' => $id,
+                'skin-id' => $skin,
+                'title' => 'Title',
+                'content' => $content,
+            ],
+        );
 
         foreach ([$html, (string) $direct] as $rendered) {
             $this->assertStringContainsString('<strong>한글 &amp; café</strong>', $rendered);
@@ -75,12 +83,16 @@ final class HtmlWidgetTest extends TestCase
             'grid' => [
                 'md' => 12,
             ],
-            'widgets' => [$widget],
+            'widgets' => [
+                $widget,
+            ],
         ];
 
         $code = (new BootstrapPresenter([
             [
-                'cols' => [$column],
+                'cols' => [
+                    $column,
+                ],
             ],
         ]))->render();
 

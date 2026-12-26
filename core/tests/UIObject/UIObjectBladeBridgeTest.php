@@ -40,12 +40,15 @@ final class UIObjectBladeBridgeTest extends TestCase
     public function test_registers_uio_component_alias(): void
     {
         $app = new \Illuminate\Foundation\Application(sys_get_temp_dir());
+
         $config = new Repository([
             'app' => [
                 'key' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
             ],
             'view' => [
-                'paths' => [sys_get_temp_dir()],
+                'paths' => [
+                    sys_get_temp_dir(),
+                ],
                 'compiled' => sys_get_temp_dir().'/uiobject-blade-tests',
             ],
         ]);

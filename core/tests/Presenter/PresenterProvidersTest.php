@@ -68,6 +68,7 @@ final class PresenterProvidersTest extends TestCase
         $site = $this->createStub(SiteHandler::class);
         $site->method('getSiteConfig')
             ->willReturn(new ConfigEntity(['vars' => '{"site_title":"Store"}']));
+
         $app->instance(\Xpressengine\Site\SiteHandler::class, $site);
         Facade::setFacadeApplication($app);
         XeSite::clearResolvedInstance(\Xpressengine\Site\SiteHandler::class);

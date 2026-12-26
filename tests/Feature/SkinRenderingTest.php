@@ -47,8 +47,7 @@ final class SkinRenderingTest extends RenderingTestCase
 {
     public function test_render_receives_normalized_config(): void
     {
-        $skin = new class(['hero' => 'file-one']) extends GenericSkin
-        {
+        $skin = new class (['hero' => 'file-one']) extends GenericSkin {
             protected static $info = [
                 'setting' => [
                     'hero' => [
@@ -68,15 +67,19 @@ final class SkinRenderingTest extends RenderingTestCase
 
     public function test_settings_manage_uploads_and_deletions(): void
     {
-        $this->app['config']->set('skin.storage', [
-            'path' => 'skins',
-            'disk' => 'local',
-        ]);
+        $this->app['config']->set(
+            'skin.storage',
+            [
+                'path' => 'skins',
+                'disk' => 'local',
+            ],
+        );
 
         $old = new File();
         $old->setRawAttributes(['id' => 'old']);
 
         $new = new File();
+
         $new->setRawAttributes([
             'id' => 'new',
             'clientname' => 'document.txt',
@@ -100,17 +103,26 @@ final class SkinRenderingTest extends RenderingTestCase
 
         /** @var MediaManager&MockInterface $media */
         $media = Mockery::mock(MediaManager::class);
-        $media->shouldReceive('is')->with($new)->andReturnFalse();
+        $media->shouldReceive('is')
+            ->with($new)
+            ->andReturnFalse();
         $this->app->instance(MediaManager::class, $media);
 
-        $storage->shouldReceive('delete')->with($old)->once();
-        $storage->shouldReceive('delete')->with($new)->once();
-        $storage->shouldReceive('upload')->with(
-            $upload,
-            'skins/skin-config.1',
-            null,
-            'local',
-        )->once()->andReturn($new);
+        $storage->shouldReceive('delete')
+            ->with($old)
+            ->once();
+        $storage->shouldReceive('delete')
+            ->with($new)
+            ->once();
+        $storage->shouldReceive('upload')
+            ->with(
+                $upload,
+                'skins/skin-config.1',
+                null,
+                'local',
+            )
+            ->once()
+            ->andReturn($new);
         $this->app->instance(Storage::class, $storage);
 
         $config = [
@@ -139,28 +151,35 @@ final class SkinRenderingTest extends RenderingTestCase
             );
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
 
-        $skin = new SkinEntity(new class() extends GenericSkin
-        {
-            protected static $id = 'test';
-        });
+        $skin = new SkinEntity(
+            new class () extends GenericSkin {
+                protected static $id = 'test';
+            },
+        );
 
         $action = $this->app->make(SkinSettingsAction::class);
 
         $skin->setting($skin->resolveSetting(['hero' => $upload]));
         $action->saveConfig('target', $skin);
 
-        $this->assertSame([
-            'id' => 'new',
-            'filename' => 'document.txt',
-        ], $config['hero']);
+        $this->assertSame(
+            [
+                'id' => 'new',
+                'filename' => 'document.txt',
+            ],
+            $config['hero'],
+        );
 
         $skin->setting($skin->resolveSetting(['hero' => '__delete_file__']));
         $action->saveConfig('target', $skin);
 
-        $this->assertSame([
-            'hero' => null,
-            '_configId' => 'skin-config.1',
-        ], $config);
+        $this->assertSame(
+            [
+                'hero' => null,
+                '_configId' => 'skin-config.1',
+            ],
+            $config,
+        );
     }
 
     public function test_invalid_storage_segment_blocks_upload(): void
@@ -174,10 +193,12 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->app->instance(Storage::class, Mockery::mock(Storage::class));
         $this->app->instance(MediaManager::class, Mockery::mock(MediaManager::class));
 
-        $skin = new SkinEntity(new class() extends GenericSkin
-        {
-            protected static $id = 'test';
-        });
+        $skin = new SkinEntity(
+            new class () extends GenericSkin {
+                protected static $id = 'test';
+            },
+        );
+
         $skin->setting([
             '_configId' => '../outside',
             'hero' => new UploadedFile(__FILE__, 'photo.png', null, null, true),

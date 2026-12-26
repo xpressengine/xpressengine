@@ -69,7 +69,9 @@ final class WidgetBoxTest extends TestCase
                 'id' => $id,
                 'content' => [
                     [
-                        'cols' => [$i],
+                        'cols' => [
+                            $i,
+                        ],
                     ],
                 ],
             ]);
@@ -86,11 +88,16 @@ final class WidgetBoxTest extends TestCase
 
                 $this->fail('A model loaded on another site was accepted for '.$operation);
             } catch (IDNotFoundException) {
-                $this->assertSame([
+                $this->assertSame(
                     [
-                        'cols' => [0],
+                        [
+                            'cols' => [
+                                0,
+                            ],
+                        ],
                     ],
-                ], $boxes[0]->fresh()->content);
+                    $boxes[0]->fresh()->content,
+                );
             }
         }
 
@@ -99,24 +106,40 @@ final class WidgetBoxTest extends TestCase
 
             $this->assertSame($sites[$i]->site_key, $box->site_key);
 
-            $handler->update($box, [
-                'content' => [
-                    [
-                        'cols' => [$i + 2],
+            $handler->update(
+                $box,
+                [
+                    'content' => [
+                        [
+                            'cols' => [
+                                $i + 2,
+                            ],
+                        ],
                     ],
                 ],
-            ]);
+            );
 
-            $this->assertSame([
+            $this->assertSame(
                 [
-                    'cols' => [$i + 2],
+                    [
+                        'cols' => [
+                            $i + 2,
+                        ],
+                    ],
                 ],
-            ], $box->fresh()->content);
-            $this->assertSame([
+                $box->fresh()->content,
+            );
+
+            $this->assertSame(
                 [
-                    'cols' => [$i],
+                    [
+                        'cols' => [
+                            $i,
+                        ],
+                    ],
                 ],
-            ], WidgetBoxHistory::whereWidgetbox($box)->sole()->content);
+                WidgetBoxHistory::whereWidgetbox($box)->sole()->content,
+            );
         }
 
         $handler->delete($handler->query()->findOrFail($id, ['id', 'site_key']));
@@ -124,11 +147,18 @@ final class WidgetBoxTest extends TestCase
         $this->assertNull($boxes[1]->fresh());
         $this->assertNull($permission->get('widgetbox.'.$id, $sites[1]->site_key));
         $this->assertFalse(WidgetBoxHistory::whereWidgetbox($boxes[1])->exists());
-        $this->assertSame([
+
+        $this->assertSame(
             [
-                'cols' => [2],
+                [
+                    'cols' => [
+                        2,
+                    ],
+                ],
             ],
-        ], $boxes[0]->refresh()->content);
+            $boxes[0]->refresh()->content,
+        );
+
         $this->assertNotNull($permission->get('widgetbox.'.$id, $sites[0]->site_key));
         $this->assertTrue(WidgetBoxHistory::whereWidgetbox($boxes[0])->exists());
     }
@@ -153,7 +183,9 @@ final class WidgetBoxTest extends TestCase
                         'grid' => [
                             'md' => 12,
                         ],
-                        'widgets' => [$widget],
+                        'widgets' => [
+                            $widget,
+                        ],
                     ],
                 ],
             ],
@@ -164,15 +196,23 @@ final class WidgetBoxTest extends TestCase
             'content' => $content,
         ]);
 
-        app(WidgetBoxHandler::class)->update($box, ['content' => []]);
+        app(WidgetBoxHandler::class)->update(
+            $box,
+            [
+                'content' => [],
+            ],
+        );
 
         $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
 
-        Gate::shouldReceive('denies')->twice()->with(
-            'update',
-            Mockery::on(static fn ($model) => $model instanceof WidgetBox
+        Gate::shouldReceive('denies')
+            ->twice()
+            ->with(
+                'update',
+                Mockery::on(static fn ($model) => $model instanceof WidgetBox
                 && $model->getKey() === $box->getKey() && $model->getSiteKey() === $siteKey),
-        )->andReturn(false);
+            )
+            ->andReturn(false);
 
         app(WidgetBoxHistoryController::class)->index(
             app(WidgetBoxHandler::class),
@@ -180,6 +220,7 @@ final class WidgetBoxTest extends TestCase
         );
 
         $summary = XePresenter::getData()[0];
+
         $this->assertSame($history->getKey(), $summary['id']);
 
         foreach (['widgetbox_id', 'site_key', 'content', 'options'] as $field) {
@@ -210,17 +251,25 @@ final class WidgetBoxTest extends TestCase
 
         $handler = app(WidgetBoxHandler::class);
         $box = $handler->create(['id' => $id]);
-        $handler->update($box, [
-            'content' => [
-                [
-                    'cols' => [1],
+
+        $handler->update(
+            $box,
+            [
+                'content' => [
+                    [
+                        'cols' => [
+                            1,
+                        ],
+                    ],
                 ],
             ],
-        ]);
+        );
 
         $stale = $handler->query()->findOrFail($id, ['id', 'site_key']);
 
-        WidgetBox::where('site_key', $id)->where('id', $id)->delete();
+        WidgetBox::where('site_key', $id)
+            ->where('id', $id)
+            ->delete();
 
         try {
             $handler->delete($stale);
@@ -267,14 +316,20 @@ final class WidgetBoxTest extends TestCase
         $this->actingAs($user);
 
         $handler = app(WidgetBoxHandler::class);
-        $handler->create([
-            'id' => 'dashboard',
-            'content' => [
-                [
-                    'cols' => ['private'],
+
+        $handler->create(
+            [
+                'id' => 'dashboard',
+                'content' => [
+                    [
+                        'cols' => [
+                            'private',
+                        ],
+                    ],
                 ],
             ],
-        ], 'a-'.$user->id);
+            'a-'.$user->id,
+        );
 
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => 'b-'.$user->id]));
 
@@ -309,7 +364,9 @@ final class WidgetBoxTest extends TestCase
         $handler = app(WidgetBoxHandler::class);
         $content = [
             [
-                'cols' => [1],
+                'cols' => [
+                    1,
+                ],
             ],
         ];
 
@@ -334,7 +391,13 @@ final class WidgetBoxTest extends TestCase
             $permission->get('widgetbox.'.$id)->pure('edit')['user'],
         );
 
-        $handler->update($id, ['content' => []]);
+        $handler->update(
+            $id,
+            [
+                'content' => [],
+            ],
+        );
+
         $controller->index($handler);
 
         $this->assertSame([], $handler->find($id)->content);

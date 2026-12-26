@@ -64,7 +64,9 @@ final class PluginSchemaTest extends PluginSandboxTestCase
             '--database' => 'plugin_schema',
             '--force' => true,
             '--realpath' => true,
-            '--path' => [$pluginRoot.'/migrations'],
+            '--path' => [
+                $pluginRoot.'/migrations',
+            ],
         ];
 
         try {
@@ -90,9 +92,11 @@ final class PluginSchemaTest extends PluginSandboxTestCase
                 $this->assertSame($default, DB::getDefaultConnection());
             }
 
-            $ddl = $db->table('sqlite_master')
+            $ddl = $db
+                ->table('sqlite_master')
                 ->where('name', 'migrations')
                 ->value('sql');
+
             $files->append($schema, $ddl.';');
 
             $explicit = $options + ['--schema-path' => $schema];
@@ -103,10 +107,15 @@ final class PluginSchemaTest extends PluginSandboxTestCase
             );
             $this->assertSame([1], $db->table('existing_data')->pluck('id')->all());
             $this->assertSame(0, Artisan::call('plugin:migrate', $explicit));
-            $this->assertSame([
-                1,
-                2,
-            ], $db->table('existing_data')->pluck('id')->all());
+
+            $this->assertSame(
+                [
+                    1,
+                    2,
+                ],
+                $db->table('existing_data')->pluck('id')->all(),
+            );
+
             $this->assertSame($default, DB::getDefaultConnection());
         } finally {
             DB::purge('plugin_schema');

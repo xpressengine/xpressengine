@@ -68,16 +68,14 @@ final class UIObjectViewComponentTest extends TestCase
             class_alias(\App\Facades\XeUI::class, 'XeUI');
         }
 
-        $handler = new class()
-        {
+        $handler = new class () {
             public array $calls = [];
 
             public function create(string $id, array $arguments = []): AbstractUIObject
             {
                 $this->calls[] = [$id, $arguments];
 
-                return new class() extends AbstractUIObject
-                {
+                return new class () extends AbstractUIObject {
                     public function __construct()
                     {
                         parent::__construct();

@@ -62,12 +62,19 @@ final class StorageControllerTest extends TestCase
         yield 'super' => ['private', 'super', 'site', true];
 
         foreach ([
-            'image/svg+xml', 'image/svg', 'IMAGE/SVG+XML; charset=UTF-8',
-            'text/html', 'application/xhtml+xml', 'text/xml', 'application/xml',
-            'application/javascript', 'application/unknown+xml',
+            'image/svg+xml',
+            'image/svg',
+            'IMAGE/SVG+XML; charset=UTF-8',
+            'text/html',
+            'application/xhtml+xml',
+            'text/xml',
+            'application/xml',
+            'application/javascript',
+            'application/unknown+xml',
         ] as $mime) {
             yield $mime => ['public', null, 'site', true, $mime, true];
         }
+
         yield 'public image' => ['public', null, 'site', true, 'image/png'];
         yield 'public video' => ['public', null, 'site', true, 'video/mp4'];
     }
@@ -91,8 +98,15 @@ final class StorageControllerTest extends TestCase
                 ->andReturn('site')
                 ->getMock(),
         );
+
         $filesystemConfig = new FilesystemConfigStore(new Repository([
-            'filesystems' => ['disks' => [$disk => ['visibility' => $disk]]],
+            'filesystems' => [
+                'disks' => [
+                    $disk => [
+                        'visibility' => $disk,
+                    ],
+                ],
+            ],
         ]));
 
         /** @var Factory&\Mockery\MockInterface $auth */
@@ -101,19 +115,26 @@ final class StorageControllerTest extends TestCase
         $guard = Mockery::mock(Guard::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         $guard->shouldReceive('user')->andReturn($id === null ? null : Mockery::mock([
-            'getId' => $id, 'getRating' => $id === 'super' ? Rating::SUPER : Rating::USER,
+            'getId' => $id,
+            'getRating' => $id === 'super' ? Rating::SUPER : Rating::USER,
         ]));
 
         /** @var File&MockInterface $file */
         $file = Mockery::mock(File::class);
         $file->shouldReceive('hasMacro')->andReturn(false);
         $file->shouldReceive('getAttribute')->andReturnUsing(fn ($key) => [
-            'disk' => $disk, 'site_key' => $site, 'user_id' => 'owner', 'mime' => $mime,
+            'disk' => $disk,
+            'site_key' => $site,
+            'user_id' => 'owner',
+            'mime' => $mime,
         ][$key]);
         $file->shouldReceive('getPathname')->andReturn('report.txt');
 
         $storage = Mockery::mock(Storage::class);
-        $storage->shouldReceive('find')->with('file')->andReturn($file);
+        $storage->shouldReceive('find')
+            ->with('file')
+            ->andReturn($file);
+
         $controller = new StorageController($storage, $filesystemConfig, $auth);
 
         if (! $allowed) {
@@ -126,11 +147,14 @@ final class StorageControllerTest extends TestCase
             return;
         }
 
-        $file->shouldReceive('getContent')->once()->andReturn('data');
+        $file->shouldReceive('getContent')
+            ->once()
+            ->andReturn('data');
 
         $responses = $this->createStub(ResponseFactory::class);
         $responses->method('make')
             ->willReturnCallback(fn (...$args) => new Response(...$args));
+
         $app->instance(ResponseFactory::class, $responses);
 
         $response = $controller->file('file');
@@ -139,14 +163,21 @@ final class StorageControllerTest extends TestCase
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
 
         if ($download || $disk === 'private') {
-            self::assertSame('application/octet-stream', $response->headers->get('Content-Type'));
+            self::assertSame(
+                'application/octet-stream',
+                $response->headers->get('Content-Type'),
+            );
             self::assertSame('attachment', $response->headers->get('Content-Disposition'));
             self::assertSame('DENY', $response->headers->get('X-Frame-Options'));
-            self::assertStringContainsString('sandbox', $response->headers->get('Content-Security-Policy'));
+            self::assertStringContainsString(
+                'sandbox',
+                $response->headers->get('Content-Security-Policy'),
+            );
         } else {
             self::assertSame($mime, $response->headers->get('Content-Type'));
             self::assertFalse($response->headers->has('Content-Disposition'));
         }
+
         self::assertSame(
             $disk === 'private',
             $response->headers->hasCacheControlDirective('no-store'),

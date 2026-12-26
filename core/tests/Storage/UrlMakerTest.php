@@ -49,9 +49,12 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('disk')
             ->andReturn('local2');
-        $mockFile->shouldReceive('getKey')->once()->andReturn(1);
+        $mockFile->shouldReceive('getKey')
+            ->once()
+            ->andReturn(1);
 
-        $urlGenerator->shouldReceive('route')->once()
+        $urlGenerator->shouldReceive('route')
+            ->once()
             ->with('file.path', ['id' => 1])
             ->andReturn('/url/path');
 
@@ -93,9 +96,12 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getKey')->once()->andReturn(1);
+        $mockFile->shouldReceive('getKey')
+            ->once()
+            ->andReturn(1);
 
-        $urlGenerator->shouldReceive('route')->once()
+        $urlGenerator->shouldReceive('route')
+            ->once()
             ->with(m::on(function () {
                 return true;
             }), ['id' => 1])
@@ -123,7 +129,9 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->andReturn('/public/file/path/name');
 
-        $urlGenerator->shouldReceive('asset')->once()->with('/storage/app/public/file/path/name')
+        $urlGenerator->shouldReceive('asset')
+            ->once()
+            ->with('/storage/app/public/file/path/name')
             ->andReturn('http://domain.com/storage/app/public/file/path/name');
 
         $url = $instance->url($mockFile);
@@ -137,9 +145,12 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('disk')
             ->andReturn('local2');
-        $mockFile->shouldReceive('getKey')->once()->andReturn(1);
+        $mockFile->shouldReceive('getKey')
+            ->once()
+            ->andReturn(1);
 
-        $urlGenerator->shouldReceive('route')->once()
+        $urlGenerator->shouldReceive('route')
+            ->once()
             ->with('file.path', ['id' => 1])
             ->andReturn('/file/1');
 

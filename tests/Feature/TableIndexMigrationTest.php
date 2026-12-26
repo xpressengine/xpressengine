@@ -52,7 +52,10 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 MenuMigration::class,
                 'menu_closure',
                 'ancestor_depth_index',
-                ['ancestor', 'depth'],
+                [
+                    'ancestor',
+                    'depth',
+                ],
             ];
 
             yield $prefix.'descendant' => [
@@ -60,7 +63,10 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 MenuMigration::class,
                 'menu_closure',
                 'descendant_depth_index',
-                ['descendant', 'depth'],
+                [
+                    'descendant',
+                    'depth',
+                ],
             ];
 
             yield $prefix.'documents' => [
@@ -81,7 +87,10 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 StorageMigration::class,
                 'fileables',
                 'fileable_index',
-                ['fileable_id', 'created_at'],
+                [
+                    'fileable_id',
+                    'created_at',
+                ],
             ];
 
             yield $prefix.'routes' => [
@@ -89,7 +98,9 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 RoutingMigration::class,
                 'instance_route',
                 'url_index',
-                ['url'],
+                [
+                    'url',
+                ],
             ];
 
             yield $prefix.'tags' => [
@@ -97,7 +108,9 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 TagMigration::class,
                 'taggables',
                 'taggable_index',
-                ['taggable_id'],
+                [
+                    'taggable_id',
+                ],
             ];
 
             yield $prefix.'widgetbox' => [
@@ -105,7 +118,10 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 WidgetboxMigration::class,
                 'widgetbox_history',
                 'WIDGETBOX_INDEX',
-                ['site_key', 'widgetbox_id'],
+                [
+                    'site_key',
+                    'widgetbox_id',
+                ],
             ];
         }
     }
@@ -152,6 +168,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         });
 
         self::assertTrue($migration->checkUpdated());
+
         $migration->update();
 
         self::assertTrue(Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary'));
@@ -199,6 +216,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         );
 
         config(['session.driver' => 'file']);
+
         $sessions->update();
 
         self::assertFalse(Schema::hasIndex('custom_sessions', ['last_activity']));
@@ -206,6 +224,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         config(['session.driver' => 'database']);
 
         self::assertFalse($sessions->checkUpdated());
+
         $sessions->update();
 
         self::assertTrue(Schema::hasIndex('custom_sessions', ['last_activity']));

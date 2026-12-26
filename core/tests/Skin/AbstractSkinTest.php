@@ -94,10 +94,14 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $skin->setView('board.list');
 
         $this->assertSame('boardList', $skin->render());
-        $this->assertSame([
-            SkinRenderingBefore::class,
-            SkinRenderingAfter::class,
-        ], $this->events);
+
+        $this->assertSame(
+            [
+                SkinRenderingBefore::class,
+                SkinRenderingAfter::class,
+            ],
+            $this->events,
+        );
     }
 
     public function test_render_throws_when_view_is_missing(): void

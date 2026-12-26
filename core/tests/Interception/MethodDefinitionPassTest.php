@@ -45,6 +45,7 @@ final class MethodDefinitionPassTest extends TestCase
             new EvalLoader(),
             [new ClassPipe(), new MethodDefinitionPipe()],
         );
+
         $class = $generator->generate(MethodPipeTarget::class);
 
         $method = new ReflectionMethod($class, 'apply');
@@ -55,10 +56,16 @@ final class MethodDefinitionPassTest extends TestCase
 
         $this->assertSame(Closure::class, (string) $callback->getType());
         $this->assertSame('array', (string) $options->getType());
+
         $this->assertSame(
-            ['filters' => ['active']],
+            [
+                'filters' => [
+                    'active',
+                ],
+            ],
             $options->getDefaultValue(),
         );
+
         $this->assertTrue((new ReflectionMethod($class, 'resolve'))->isProtected());
         $this->assertSame(
             MethodPipeTarget::class,
@@ -96,7 +103,7 @@ final class MethodDefinitionPassTest extends TestCase
             $handler->addAdvisor(
                 MethodPipeDerivedTarget::class.'@choose',
                 'prefer-peer',
-                static fn($next, $peer, $fallback, $items = null) => $next(
+                static fn ($next, $peer, $fallback, $items = null) => $next(
                     $peer,
                     $fallback,
                     $items ?? new ArrayObject([1]),
@@ -125,7 +132,11 @@ class MethodPipeTarget
 {
     public function apply(
         Closure $callback,
-        array $options = ['filters' => ['active']],
+        array $options = [
+            'filters' => [
+                'active',
+            ],
+        ],
     ): array {
         return $callback($options);
     }

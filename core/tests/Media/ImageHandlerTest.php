@@ -58,7 +58,10 @@ final class ImageHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\WrongInstanceException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\WrongInstanceException',
+                $e,
+            );
         }
     }
 
@@ -80,10 +83,14 @@ final class ImageHandlerTest extends TestCase
         list($repo, $storage) = $this->getMocks();
 
         /** @var ImageHandler&MockInterface $instance */
-        $instance = m::mock(ImageHandler::class, [
-            $repo,
-            $storage,
-        ]);
+        $instance = m::mock(
+            ImageHandler::class,
+            [
+                $repo,
+                $storage,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -120,17 +127,20 @@ final class ImageHandlerTest extends TestCase
         /** @var File&MockInterface $mockThumbFile */
         $mockThumbFile = m::mock(File::class);
 
-        $storage->shouldReceive('create')->once()->with(
-            'content string',
-            '',
-            m::on(function () {
-                return true;
-            }),
-            null,
-            null,
-            null,
-            [],
-        )->andReturn($mockThumbFile);
+        $storage->shouldReceive('create')
+            ->once()
+            ->with(
+                'content string',
+                '',
+                m::on(function () {
+                    return true;
+                }),
+                null,
+                null,
+                null,
+                [],
+            )
+            ->andReturn($mockThumbFile);
 
         /** @var Image&MockInterface $mockThumbImg */
         $mockThumbImg = m::mock('Xpressengine\Media\Models\Image');
@@ -139,10 +149,16 @@ final class ImageHandlerTest extends TestCase
             ->once()
             ->with($mockThumbFile)
             ->andReturn($mockThumbImg);
-        $instance->shouldReceive('setMetaData')->once()->with($mockThumbImg, [
-            'type' => 'letter',
-            'code' => null,
-        ]);
+
+        $instance->shouldReceive('setMetaData')
+            ->once()
+            ->with(
+                $mockThumbImg,
+                [
+                    'type' => 'letter',
+                    'code' => null,
+                ],
+            );
 
         $instance->createThumbnails($imageContent, $mockCommand);
     }
@@ -152,10 +168,14 @@ final class ImageHandlerTest extends TestCase
         list($repo, $storage) = $this->getMocks();
 
         /** @var ImageHandler&MockInterface $instance */
-        $instance = m::mock(ImageHandler::class, [
-            $repo,
-            $storage,
-        ]);
+        $instance = m::mock(
+            ImageHandler::class,
+            [
+                $repo,
+                $storage,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -177,7 +197,10 @@ final class ImageHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\NotAvailableException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\NotAvailableException',
+                $e,
+            );
         }
     }
 
@@ -186,10 +209,14 @@ final class ImageHandlerTest extends TestCase
         list($repo, $storage) = $this->getMocks();
 
         /** @var ImageHandler&MockInterface $instance */
-        $instance = m::mock(ImageHandler::class, [
-            $repo,
-            $storage,
-        ]);
+        $instance = m::mock(
+            ImageHandler::class,
+            [
+                $repo,
+                $storage,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -221,10 +248,14 @@ final class ImageHandlerTest extends TestCase
         list($repo, $storage) = $this->getMocks();
 
         /** @var ImageHandler&MockInterface $instance */
-        $instance = m::mock(ImageHandler::class, [
-            $repo,
-            $storage,
-        ]);
+        $instance = m::mock(
+            ImageHandler::class,
+            [
+                $repo,
+                $storage,
+            ],
+        );
+
         $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -233,11 +264,14 @@ final class ImageHandlerTest extends TestCase
 
         /** @var stdClass&MockInterface $mockMeta */
         $mockMeta = m::mock('stdClass');
-        $mockMeta->shouldReceive('create')->once()->with([
-            'width' => 200,
-            'height' => 300,
-            'type' => 'test',
-        ])->andReturnSelf();
+        $mockMeta->shouldReceive('create')
+            ->once()
+            ->with([
+                'width' => 200,
+                'height' => 300,
+                'type' => 'test',
+            ])
+            ->andReturnSelf();
 
         $mockImage->shouldReceive('hasMacro')->andReturn(false);
         $mockImage->shouldReceive('getAttribute')
@@ -257,12 +291,16 @@ final class ImageHandlerTest extends TestCase
                 300,
             ]);
 
-        $this->invokeMethod($instance, 'setMetaData', [
-            $mockImage,
+        $this->invokeMethod(
+            $instance,
+            'setMetaData',
             [
-                'type' => 'test',
+                $mockImage,
+                [
+                    'type' => 'test',
+                ],
             ],
-        ]);
+        );
     }
 
     private function invokeMethod($object, $method, $arguments)

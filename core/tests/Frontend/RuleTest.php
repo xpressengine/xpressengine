@@ -62,8 +62,7 @@ final class RuleTest extends TestCase
         $container->instance(ValidationFactory::class, $factory);
         Container::setInstance($container);
 
-        $checksum = new class() implements ValidationRule
-        {
+        $checksum = new class () implements ValidationRule {
             public function validate(string $attribute, mixed $value, Closure $fail): void
             {
                 if ($value !== 'valid') {
@@ -73,37 +72,58 @@ final class RuleTest extends TestCase
         };
 
         $rules = [
-            'business_number' => ['required', $checksum, 'string'],
-            'phone' => ['nullable', static function (string $attribute, mixed $value, Closure $fail): void {
-                if ($value !== '01012345678') {
-                    $fail('Invalid phone.');
-                }
-            }],
-            'account_type' => ['required', LaravelRule::in(['business', 'personal'])],
-            'server_only' => [$checksum],
+            'business_number' => [
+                'required',
+                $checksum,
+                'string',
+            ],
+            'phone' => [
+                'nullable',
+                static function (string $attribute, mixed $value, Closure $fail): void {
+                    if ($value !== '01012345678') {
+                        $fail('Invalid phone.');
+                    }
+                },
+            ],
+            'account_type' => [
+                'required',
+                LaravelRule::in(['business', 'personal']),
+            ],
+            'server_only' => [
+                $checksum,
+            ],
         ];
 
         try {
             new Rule('join', $rules);
 
-            self::assertSame([
-                'business_number' => 'required|string',
-                'phone' => 'nullable',
-                'account_type' => 'required|in:business,personal',
-            ], Rule::getRuleList()['join']);
+            self::assertSame(
+                [
+                    'business_number' => 'required|string',
+                    'phone' => 'nullable',
+                    'account_type' => 'required|in:business,personal',
+                ],
+                Rule::getRuleList()['join'],
+            );
 
-            $errors = validator([
-                'business_number' => 'invalid',
-                'phone' => 'invalid',
-                'account_type' => 'business',
-                'server_only' => 'invalid',
-            ], $rules)->errors();
+            $errors = validator(
+                [
+                    'business_number' => 'invalid',
+                    'phone' => 'invalid',
+                    'account_type' => 'business',
+                    'server_only' => 'invalid',
+                ],
+                $rules,
+            )->errors();
 
-            self::assertSame([
-                'business_number',
-                'phone',
-                'server_only',
-            ], $errors->keys());
+            self::assertSame(
+                [
+                    'business_number',
+                    'phone',
+                    'server_only',
+                ],
+                $errors->keys(),
+            );
         } finally {
             Container::setInstance($previous);
         }

@@ -65,9 +65,12 @@ final class LetterCommandTest extends TestCase
         $instance->setDimension($dimension);
         $instance->setOriginDimension($oriDimension);
 
-        $this->assertEquals([
-            75,
-            150,
-        ], $instance->getExecArgs());
+        $this->assertEquals(
+            [
+                75,
+                150,
+            ],
+            $instance->getExecArgs(),
+        );
     }
 }

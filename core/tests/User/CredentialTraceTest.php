@@ -49,17 +49,18 @@ final class CredentialTraceTest extends TestCase
 
     public function test_both_frames_hide_only_the_password(): void
     {
-        $validator = new class($this->createStub(Application::class)) extends PasswordValidator
-        {
+        $validator = new class ($this->createStub(Application::class)) extends PasswordValidator {
             public function getRule($level)
             {
                 return 'min:8|unknown';
             }
         };
+
         $password = bin2hex(random_bytes(16));
 
         try {
             $validator->handle($password, 'strict');
+
             self::fail('Expected an unknown password rule to fail.');
         } catch (InvalidArgumentException $exception) {
             $trace = $exception->getTrace();
@@ -80,20 +81,31 @@ final class CredentialTraceTest extends TestCase
         $session->method('get')->willReturnCallback(static function () {
             throw new RuntimeException('Session unavailable');
         });
-        $guard = new Guard('xe', $this->createStub(UserProvider::class), $session, [
-            'session' => 'auth.admin',
-            'expire' => 30,
-        ]);
+
+        $guard = new Guard(
+            'xe',
+            $this->createStub(UserProvider::class),
+            $session,
+            [
+                'session' => 'auth.admin',
+                'expire' => 30,
+            ],
+        );
+
         $password = bin2hex(random_bytes(16));
 
         try {
             $guard->attemptAdminAuth(['password' => $password]);
+
             self::fail('Expected the session lookup to fail.');
         } catch (RuntimeException $exception) {
             $trace = $exception->getTrace();
             $frames = array_column($trace, 'args', 'function');
 
-            self::assertInstanceOf(SensitiveParameterValue::class, $frames['attemptAdminAuth'][0]);
+            self::assertInstanceOf(
+                SensitiveParameterValue::class,
+                $frames['attemptAdminAuth'][0],
+            );
             self::assertTrue($frames['checkAdminAuth'][0]);
             $this->assertSecretAbsent($exception, $password);
         }

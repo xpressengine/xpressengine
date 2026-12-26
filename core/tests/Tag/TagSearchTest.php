@@ -46,6 +46,7 @@ final class TagSearchTest extends TestCase
         $connection->statement(
             'CREATE TABLE tags (id INTEGER PRIMARY KEY, word TEXT, decomposed TEXT, count INTEGER, instance_id TEXT)',
         );
+
         $connection->table('tags')->insert([
             [
                 'word' => 'literal',
@@ -66,10 +67,10 @@ final class TagSearchTest extends TestCase
                 'instance_id' => 'other',
             ],
         ]);
+
         TagSearchTestTag::$database = $connection;
 
-        $fetch = new readonly class($connection) extends FetchTagsAction
-        {
+        $fetch = new readonly class ($connection) extends FetchTagsAction {
             public function __construct(
                 private readonly SQLiteConnection $connection,
             ) {
@@ -83,11 +84,14 @@ final class TagSearchTest extends TestCase
         };
 
         try {
-            self::assertSame(['literal'], $fetch->fetchSimilar(
-                'a%_!',
-                15,
-                'board',
-            )->pluck('word')->all());
+            self::assertSame(['literal'], $fetch
+                ->fetchSimilar(
+                    'a%_!',
+                    15,
+                    'board',
+                )
+                ->pluck('word')
+                ->all());
 
             $sync = new SyncTaggablesAction($fetch);
             $decomposer = new SimpleDecomposer();

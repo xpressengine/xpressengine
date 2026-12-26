@@ -89,8 +89,7 @@ final class JsonPresenterTest extends TestCase
                     ],
                     'owner' => (object) ['id' => 5],
                 ],
-                new class() implements Arrayable
-                {
+                new class () implements Arrayable {
                     public function toArray(): array
                     {
                         return [
@@ -104,32 +103,35 @@ final class JsonPresenterTest extends TestCase
 
         $json = (new JsonPresenter($this->presenter))->render();
 
-        $this->assertSame([
-            'label' => '0',
-            'count' => 0,
-            'ratio' => 1.25,
-            'enabled' => false,
-            'next' => null,
-            'items' => [
-                [
-                    'values' => [
-                        false,
-                        null,
-                        0,
+        $this->assertSame(
+            [
+                'label' => '0',
+                'count' => 0,
+                'ratio' => 1.25,
+                'enabled' => false,
+                'next' => null,
+                'items' => [
+                    [
+                        'values' => [
+                            false,
+                            null,
+                            0,
+                        ],
+                        'owner' => [
+                            'id' => 5,
+                        ],
                     ],
-                    'owner' => [
-                        'id' => 5,
+                    [
+                        'name' => 'board',
+                        'visible' => false,
                     ],
-                ],
-                [
-                    'name' => 'board',
-                    'visible' => false,
                 ],
             ],
-        ], json_decode(
-            $json,
-            true,
-            flags: JSON_THROW_ON_ERROR,
-        ));
+            json_decode(
+                $json,
+                true,
+                flags: JSON_THROW_ON_ERROR,
+            ),
+        );
     }
 }

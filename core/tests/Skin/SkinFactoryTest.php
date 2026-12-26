@@ -79,7 +79,10 @@ final class SkinFactoryTest extends TestCase
 
         $this->assertCount(1, $skins);
         $this->assertArrayHasKey('module/a/skin/test', $skins);
-        $this->assertSame(SkinFactoryTestSkin::class, $skins['module/a/skin/test']->getClass());
+        $this->assertSame(
+            SkinFactoryTestSkin::class,
+            $skins['module/a/skin/test']->getClass(),
+        );
     }
 }
 

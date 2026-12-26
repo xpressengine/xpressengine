@@ -57,11 +57,18 @@ final class ExternalSecretTraceTest extends TestCase
     {
         $request = new Request();
         $secret = 'trace-recaptcha-'.bin2hex(random_bytes(8));
-        $arguments = ['public-site-key', $secret, $request, null];
+
+        $arguments = [
+            'public-site-key',
+            $secret,
+            $request,
+            null,
+        ];
 
         try {
             // Force a type error at the last required argument, before any external call.
             new GoogleRecaptcha(...$arguments);
+
             self::fail('Expected the missing frontend handler to be rejected.');
         } catch (TypeError $error) {
             $args = $error->getTrace()[0]['args'];
@@ -82,6 +89,7 @@ final class ExternalSecretTraceTest extends TestCase
 
         try {
             Composer::setPackagistToken(...$arguments);
+
             self::fail('Expected a non-string repository token to be rejected.');
         } catch (TypeError $error) {
             $argument = $error->getTrace()[0]['args'][0];
@@ -94,13 +102,14 @@ final class ExternalSecretTraceTest extends TestCase
 
     private function unavailableStore(): PluginProvider
     {
-        return new PluginProvider(new class()
-        {
-            public function __toString(): string
-            {
-                throw new RuntimeException('Stop before HTTP transport.');
-            }
-        });
+        return new PluginProvider(
+            new class () {
+                public function __toString(): string
+                {
+                    throw new RuntimeException('Stop before HTTP transport.');
+                }
+            },
+        );
     }
 
     public function test_search_trace_keeps_filters_but_hides_token(): void
@@ -108,7 +117,15 @@ final class ExternalSecretTraceTest extends TestCase
         $token = 'trace-search-'.bin2hex(random_bytes(8));
 
         try {
-            $this->unavailableStore()->search(['query' => 'calendar', 'site_token' => $token], 2);
+            $this->unavailableStore()
+                ->search(
+                    [
+                        'query' => 'calendar',
+                        'site_token' => $token,
+                    ],
+                    2,
+                );
+
             self::fail('Expected the store URL to fail.');
         } catch (RuntimeException $error) {
             $args = array_column($error->getTrace(), 'args', 'function');
@@ -118,7 +135,10 @@ final class ExternalSecretTraceTest extends TestCase
             self::assertSame('calendar', $args['request'][1]['q']);
 
             foreach ([$args['search'][0], $args['request'][1]] as $filters) {
-                self::assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
+                self::assertInstanceOf(
+                    SensitiveParameterValue::class,
+                    $filters['site_token'],
+                );
                 self::assertSame($token, $filters['site_token']->getValue());
             }
 
@@ -132,6 +152,7 @@ final class ExternalSecretTraceTest extends TestCase
 
         try {
             $this->unavailableStore()->purchased($token);
+
             self::fail('Expected the store URL to fail.');
         } catch (RuntimeException $error) {
             $args = array_column($error->getTrace(), 'args', 'function');
@@ -151,14 +172,17 @@ final class ExternalSecretTraceTest extends TestCase
     {
         $input = new ArrayInput([]);
         $input->setInteractive(false);
+
         $command = new XeInstallCommand(new Filesystem());
         $command->setInput($input);
         $command->setOutput(new OutputStyle($input, new BufferedOutput()));
+
         $ask = (new ReflectionMethod($command, 'askDatabasePassword'))->getClosure($command);
         $password = 'trace-database-'.bin2hex(random_bytes(8));
 
         try {
             $ask($password);
+
             self::fail('Expected the noninteractive prompt to stop.');
         } catch (MissingInputException $error) {
             $args = array_column($error->getTrace(), 'args', 'function');

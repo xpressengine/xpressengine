@@ -55,11 +55,14 @@ final class RegisterContainerTest extends TestCase
         $this->container->prepend('menus.main', 'a');
         $this->container->push('menus.main', 'c');
 
-        $this->assertSame([
-            'a',
-            'b',
-            'c',
-        ], $this->container->get('menus.main'));
+        $this->assertSame(
+            [
+                'a',
+                'b',
+                'c',
+            ],
+            $this->container->get('menus.main'),
+        );
     }
 
     public function test_push_with_id_stores_keyed_item(): void

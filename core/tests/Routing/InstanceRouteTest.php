@@ -34,6 +34,7 @@ final class InstanceRouteTest extends TestCase
     public function test_instance_route()
     {
         $instanceRoute = new InstanceRoute();
+
         $instanceRoute->setRawAttributes(
             [
                 'instance_id' => 'board',

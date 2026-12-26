@@ -33,36 +33,45 @@ final class SupportInfoTraitFileLoadingTest extends TestCase
 {
     public function test_inherited_info_loads_legacy_file(): void
     {
-        self::assertSame([
-            'support' => [
-                'mobile' => true,
-                'desktop' => true,
+        self::assertSame(
+            [
+                'support' => [
+                    'mobile' => true,
+                    'desktop' => true,
+                ],
             ],
-        ], LegacyInfoFileSkin::info());
+            LegacyInfoFileSkin::info(),
+        );
     }
 
     public function test_empty_info_array_loads_info_php(): void
     {
         LegacyDeclaredInfoFileSkin::seedInfo([]);
 
-        self::assertSame([
-            'support' => [
-                'mobile' => true,
-                'desktop' => true,
+        self::assertSame(
+            [
+                'support' => [
+                    'mobile' => true,
+                    'desktop' => true,
+                ],
             ],
-        ], LegacyDeclaredInfoFileSkin::info());
+            LegacyDeclaredInfoFileSkin::info(),
+        );
     }
 
     public function test_null_info_loads_info_php(): void
     {
         LegacyDeclaredInfoFileSkin::seedNullableInfo(null);
 
-        self::assertSame([
-            'support' => [
-                'mobile' => true,
-                'desktop' => true,
+        self::assertSame(
+            [
+                'support' => [
+                    'mobile' => true,
+                    'desktop' => true,
+                ],
             ],
-        ], LegacyDeclaredInfoFileSkin::info());
+            LegacyDeclaredInfoFileSkin::info(),
+        );
     }
 
     protected function setUp(): void

@@ -40,12 +40,11 @@ final class SettingsControllerTest extends TestCase
         array $inputs,
         ?string $expectedTitle,
     ): void {
-        $siteHandler = new class(new ArrayObject([
+        $siteHandler = new class (new ArrayObject([
             'site_title' => 'DAPass',
             'favicon' => 'existing.ico',
             'locale' => 'ko',
-        ]))
-        {
+        ])) {
             public ?ArrayObject $savedConfig = null;
 
             public function __construct(
@@ -78,11 +77,14 @@ final class SettingsControllerTest extends TestCase
             Container::setInstance($previousContainer);
         }
 
-        self::assertSame([
-            'site_title' => $expectedTitle,
-            'favicon' => 'existing.ico',
-            'locale' => 'ko',
-        ], $siteHandler->savedConfig->getArrayCopy());
+        self::assertSame(
+            [
+                'site_title' => $expectedTitle,
+                'favicon' => 'existing.ico',
+                'locale' => 'ko',
+            ],
+            $siteHandler->savedConfig->getArrayCopy(),
+        );
     }
 
     public static function siteTitleInputs(): array

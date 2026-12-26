@@ -61,7 +61,9 @@ final class UserRepositoryTest extends TestCase
             ->once()
             ->with($data2)
             ->andReturnSelf();
-        $user->shouldReceive('save')->once()->andReturnTrue();
+        $user->shouldReceive('save')
+            ->once()
+            ->andReturnTrue();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -84,7 +86,9 @@ final class UserRepositoryTest extends TestCase
             ->once()
             ->with($data)
             ->andReturnSelf();
-        $user->shouldReceive('save')->once()->andReturnTrue();
+        $user->shouldReceive('save')
+            ->once()
+            ->andReturnTrue();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -210,13 +214,17 @@ final class UserRepositoryTest extends TestCase
         $query->shouldReceive('whereHas')
             ->with('emails', Mockery::on($validator))
             ->andReturnSelf();
-        $query->shouldReceive('first')->once()->andReturn($user);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn($user);
         $query->shouldReceive('where')
             ->once()
             ->with('address', 'foo@email.com')
             ->andReturnSelf();
 
-        $user->shouldReceive('newQuery')->once()->andReturn($query);
+        $user->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -240,13 +248,17 @@ final class UserRepositoryTest extends TestCase
         $query->shouldReceive('whereHas')
             ->with('emails', Mockery::on($validator))
             ->andReturnSelf();
-        $query->shouldReceive('get')->once()->andReturn($user);
+        $query->shouldReceive('get')
+            ->once()
+            ->andReturn($user);
         $query->shouldReceive('where')
             ->once()
             ->with('address', 'like', 'foo@%')
             ->andReturnSelf();
 
-        $user->shouldReceive('newQuery')->once()->andReturn($query);
+        $user->shouldReceive('newQuery')
+            ->once()
+            ->andReturn($query);
 
         $repo->shouldReceive('createModel')->andReturn($user);
 

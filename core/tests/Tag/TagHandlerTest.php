@@ -78,8 +78,7 @@ final class TagHandlerTest extends TestCase
             $normalizer,
         ] = $this->getDoubles(
             fetchTagsAction: new TagHandlerTestFetchTagsAction($expected),
-            decomposer: new class() implements Decomposer
-            {
+            decomposer: new class () implements Decomposer {
                 public function execute(string $string): string
                 {
                     TestCase::assertSame('가', $string);
@@ -151,6 +150,7 @@ final class TagHandlerTest extends TestCase
             $decomposer,
             $normalizer,
         );
+
         $handler->detach('board-1', $tags);
     }
 
@@ -176,8 +176,7 @@ final class TagHandlerTest extends TestCase
             $fetchTagsAction ?? new TagHandlerTestFetchTagsAction(),
             $fetchTaggablesAction ?? new TagHandlerTestFetchTaggablesAction(),
             $syncTaggablesAction ?? new TagHandlerTestSyncTaggablesAction(),
-            $decomposer ?? new class() implements Decomposer
-            {
+            $decomposer ?? new class () implements Decomposer {
                 public function execute(string $string): string
                 {
                     return $string;

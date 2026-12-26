@@ -107,7 +107,10 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $skins = $this->handler->getListSupportingDesktop($target, true);
 
         $this->assertCount(1, $skins);
-        $this->assertEquals(SkinHandlerRealSettingsTestSkin::class, reset($skins)->getClass());
+        $this->assertEquals(
+            SkinHandlerRealSettingsTestSkin::class,
+            reset($skins)->getClass(),
+        );
     }
 
     public function test_set_default_skin()
@@ -138,7 +141,10 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->twice()
                 ->andReturnNull();
             $configStore->shouldReceive('getPureVal')
-                ->withArgs(["skins.configs.{$key}.module/pluginA@real/skin/test", []])
+                ->withArgs([
+                    "skins.configs.{$key}.module/pluginA@real/skin/test",
+                    [],
+                ])
                 ->once()
                 ->andReturn(['config']);
         });
@@ -163,7 +169,10 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn('module/pluginA@real/skin/test');
             $configStore->shouldReceive('getPureVal')
-                ->withArgs(["skins.configs.{$key}.module/pluginA@real/skin/test", []])
+                ->withArgs([
+                    "skins.configs.{$key}.module/pluginA@real/skin/test",
+                    [],
+                ])
                 ->once()
                 ->andReturn(['config']);
         });
@@ -187,7 +196,10 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn('module/pluginA@real/skin/test');
             $configStore->shouldReceive('getPureVal')
-                ->withArgs(["skins.configs.{$key}.module/pluginA@real/skin/test", []])
+                ->withArgs([
+                    "skins.configs.{$key}.module/pluginA@real/skin/test",
+                    [],
+                ])
                 ->once()
                 ->andReturn(['config']);
         });
@@ -216,7 +228,10 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn('module/pluginA@real/skin/test');
             $configStore->shouldReceive('getPureVal')
-                ->withArgs(["skins.configs.{$instanceKey}.module/pluginA@real/skin/test", []])
+                ->withArgs([
+                    "skins.configs.{$instanceKey}.module/pluginA@real/skin/test",
+                    [],
+                ])
                 ->once()
                 ->andReturn(['config']);
         });
@@ -371,6 +386,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('get')
             ->withArgs(['noskin/skin'])
             ->andReturnNull();
+
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@board/skin'])
             ->andReturn(
@@ -379,6 +395,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                     'module/pluginA@board/skin/pluginA@red' => SkinHandlerBoardRedSkin::class,
                 ],
             );
+
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@board/settingsSkin'])
             ->andReturnNull();
@@ -388,6 +405,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
             ->andReturn(
                 SkinHandlerRealSettingsTestSkin::class,
             );
+
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/settingsSkin'])
             ->andReturn(
@@ -395,12 +413,14 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                     'module/pluginA@real/settingsSkin/test' => SkinHandlerRealSettingsTestSkin::class,
                 ],
             );
+
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin/test'])
             ->andReturn(SkinHandlerRealTestSkin::class);
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin/default'])
             ->andReturn(SkinHandlerRealDefaultSkin::class);
+
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin'])
             ->andReturn(
@@ -473,6 +493,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     private function skinConfigStore(): SkinConfigStore
     {
         $configRepository = $this->createStub(ConfigRepository::class);
+
         $configRepository->method('get')->willReturn([
             'defaultSkins' => [],
             'defaultSettingsSkins' => [],

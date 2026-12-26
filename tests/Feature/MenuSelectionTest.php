@@ -45,6 +45,7 @@ final class MenuSelectionTest extends TestCase
         $siteHandler->setCurrentSite(new Site(['site_key' => $siteKey]));
 
         $instance = InstanceConfig::instance();
+
         $rows = [
             [
                 'id' => 'abs-home',
@@ -74,12 +75,14 @@ final class MenuSelectionTest extends TestCase
         ];
 
         foreach ($rows as $row) {
-            DB::table('menu_item')->insert($row + [
-                'menu_id' => 'route-fixture',
-                'title' => 'Menu selection fixture',
-                'target' => '_self',
-                'type' => 'link',
-            ]);
+            DB::table('menu_item')->insert(
+                $row + [
+                    'menu_id' => 'route-fixture',
+                    'title' => 'Menu selection fixture',
+                    'target' => '_self',
+                    'type' => 'link',
+                ],
+            );
         }
 
         try {
@@ -90,10 +93,13 @@ final class MenuSelectionTest extends TestCase
             $selected = $instance->getSelectedInstanceIds();
             sort($selected);
 
-            $this->assertSame([
-                'abs-home',
-                'relative',
-            ], $selected);
+            $this->assertSame(
+                [
+                    'abs-home',
+                    'relative',
+                ],
+                $selected,
+            );
         } finally {
             $instance->reset();
 

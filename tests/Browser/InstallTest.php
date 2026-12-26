@@ -38,7 +38,8 @@ final class InstallTest extends DuskTestCase
         self::assertFileDoesNotExist(storage_path('app/installed'));
 
         $this->browse(function (Browser $browser) {
-            $browser->visit(new Install())
+            $browser
+                ->visit(new Install())
                 ->click('.start_content .__xe_btn_next')
                 ->waitFor('.__xe_step[data-step="1"] .__xe_btn_next', 15)
                 ->click('.__xe_step[data-step="1"] .__xe_btn_next')
@@ -80,7 +81,8 @@ final class InstallTest extends DuskTestCase
     public function test_login_form_after_installation(): void
     {
         $this->browse(function (Browser $browser) {
-            $browser->visit(new Login())
+            $browser
+                ->visit(new Login())
                 ->waitFor('input[name="email"]')
                 ->assertPresent('input[name="password"]')
                 ->assertPresent('button[type="submit"]');

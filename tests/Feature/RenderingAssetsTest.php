@@ -44,13 +44,13 @@ final class RenderingAssetsTest extends RenderingTestCase
     public function test_plugin_assets_follow_ui_dependencies(): void
     {
         $frontend = $this->app[FrontendHandler::class];
-        $skin = new class() extends PluginSettingsSkin
-        {
+        $skin = new class () extends PluginSettingsSkin {
             protected function renderBlade($view = null)
             {
                 return new HtmlString('<div>plugin screen</div>');
             }
         };
+
         $skin->setView('index')->render();
         $skin->setView('install-index')->render();
 
@@ -100,7 +100,12 @@ final class RenderingAssetsTest extends RenderingTestCase
         $frontend = $this->app[FrontendHandler::class];
         $frontend->css('/assets/core/settings/css/admin.css')->load();
 
-        $this->app['view']->make('category.index', ['categories' => []])
+        $this->app['view']->make(
+            'category.index',
+            [
+                'categories' => [],
+            ],
+        )
             ->render();
 
         $css = $frontend->output('css');
@@ -125,7 +130,9 @@ final class RenderingAssetsTest extends RenderingTestCase
 
         $frontend->css('https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css')
             ->load();
-        $frontend->js('https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js')
+
+        $frontend
+            ->js('https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js')
             ->appendTo('head')
             ->load();
 
@@ -155,42 +162,57 @@ final class RenderingAssetsTest extends RenderingTestCase
 
     public function test_public_wrapper_preserves_theme_viewport(): void
     {
-        $this->app[FrontendHandler::class]->meta()
+        $this->app[FrontendHandler::class]
+            ->meta()
             ->name('viewport')
             ->content('width=720')
             ->load();
+
         $html = $this->app['view']->make('common.base', ['content' => ''])
             ->render();
+
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
         $this->assertSame(1, $viewports->length);
+
         $viewport = $viewports->item(0);
+
         $this->assertInstanceOf(DOMElement::class, $viewport);
         $this->assertSame('width=720', $viewport->getAttribute('content'));
     }
 
     public function test_public_wrapper_keeps_custom_viewport(): void
     {
-        $this->app[FrontendHandler::class]->html('custom-viewport')->content(
-            "<meta content='width=640' name='viewport'>",
-        )
-            ->location('head.append')->load();
+        $this->app[FrontendHandler::class]
+            ->html('custom-viewport')
+            ->content(
+                "<meta content='width=640' name='viewport'>",
+            )
+            ->location('head.append')
+            ->load();
+
         $html = $this->app['view']->make('common.base', ['content' => ''])
             ->render();
+
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
         $this->assertSame(1, $viewports->length);
+
         $viewport = $viewports->item(0);
+
         $this->assertInstanceOf(DOMElement::class, $viewport);
         $this->assertSame('width=640', $viewport->getAttribute('content'));
     }
 
     public function test_settings_wrapper_omits_public_viewport(): void
     {
-        $html = $this->app['view']->make('common.base', [
-            'content' => '',
-            'isSettingsPage' => true,
-        ])->render();
+        $html = $this->app['view']->make(
+            'common.base',
+            [
+                'content' => '',
+                'isSettingsPage' => true,
+            ],
+        )->render();
 
         $this->assertSame(
             0,
@@ -201,8 +223,12 @@ final class RenderingAssetsTest extends RenderingTestCase
     public static function wrappers(): array
     {
         return [
-            ['common.base'],
-            ['common.popup'],
+            [
+                'common.base',
+            ],
+            [
+                'common.popup',
+            ],
         ];
     }
 
@@ -217,8 +243,13 @@ final class RenderingAssetsTest extends RenderingTestCase
             'body.prepend',
             'body.append',
         ] as $slot) {
-            $frontend->css('/'.$slot.'.css')->location($slot)->load();
-            $frontend->jsVariable(str_replace('.', '_', $slot), $slot)
+            $frontend
+                ->css('/'.$slot.'.css')
+                ->location($slot)
+                ->load();
+
+            $frontend
+                ->jsVariable(str_replace('.', '_', $slot), $slot)
                 ->location($slot)
                 ->load();
         }
@@ -230,6 +261,7 @@ final class RenderingAssetsTest extends RenderingTestCase
 
         $html = $this->app['view']->make($wrapper, ['content' => '<main>content</main>'])
             ->render();
+
         $document = $this->document($html);
         $xpath = new DOMXPath($document);
 
@@ -239,8 +271,12 @@ final class RenderingAssetsTest extends RenderingTestCase
 
         if ($wrapper === 'common.base') {
             $viewport = $viewports->item(0);
+
             $this->assertInstanceOf(DOMElement::class, $viewport);
-            $this->assertSame('width=device-width, initial-scale=1', $viewport->getAttribute('content'));
+            $this->assertSame(
+                'width=device-width, initial-scale=1',
+                $viewport->getAttribute('content'),
+            );
         }
 
         $this->assertSame(

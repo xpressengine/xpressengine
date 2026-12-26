@@ -40,6 +40,7 @@ final class LangFileLoaderTest extends TestCase
             ->once()
             ->with('groupKey.php')
             ->andReturn(true);
+
         $fileSystem->shouldReceive('getRequire')
             ->once()
             ->with('groupKey.php')

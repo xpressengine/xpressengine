@@ -72,21 +72,30 @@ final class WidgetBoxAuthorizationTest extends TestCase
         $grant = match ($state) {
             'empty' => new Grant(),
             'undefined' => (new Grant())->set('visible', Grant::RATING_TYPE, Rating::GUEST),
-            'explicit-empty' => new Grant(['edit' => []]),
-            'deny' => (new Grant())->set('edit', [
-                'user' => [
+            'explicit-empty' => new Grant([
+                'edit' => [],
+            ]),
+            'deny' => (new Grant())->set(
+                'edit',
+                [
+                    'user' => [
+                        'editor',
+                        'admin',
+                    ],
+                    'except' => [
+                        'editor',
+                        'admin',
+                    ],
+                ],
+            ),
+            'allow' => (new Grant())->set(
+                'edit',
+                Grant::USER_TYPE,
+                [
                     'editor',
                     'admin',
                 ],
-                'except' => [
-                    'editor',
-                    'admin',
-                ],
-            ]),
-            'allow' => (new Grant())->set('edit', Grant::USER_TYPE, [
-                'editor',
-                'admin',
-            ]),
+            ),
             'guest-allow' => (new Grant())->set('edit', Grant::RATING_TYPE, Rating::GUEST),
             default => null,
         };
@@ -106,16 +115,21 @@ final class WidgetBoxAuthorizationTest extends TestCase
 
         $canEdit = $actor !== 'guest' && (
             $state === 'guest-allow'
-            || ($state === 'allow' && in_array($actor, [
-                'editor',
-                'admin',
-            ], true))
+            || ($state === 'allow' && in_array(
+                $actor,
+                [
+                    'editor',
+                    'admin',
+                ],
+                true,
+            ))
             || ($state === 'default' && $actor === 'admin')
         );
 
         $before = $permissions->get($name)?->getAttributes();
         $originalContent = $box->content;
         $originalOptions = $box->options;
+
         $payload = [
             'data' => json_encode([
                 [
@@ -133,11 +147,31 @@ final class WidgetBoxAuthorizationTest extends TestCase
         ];
 
         foreach ([
-            ['GET', 'widgetbox.edit', false],
-            ['GET', 'widgetbox.code', false],
-            ['POST', 'widgetbox.preview', false],
-            ['POST', 'widgetbox.permission', true],
-            ['PUT', 'widgetbox.update', false],
+            [
+                'GET',
+                'widgetbox.edit',
+                false,
+            ],
+            [
+                'GET',
+                'widgetbox.code',
+                false,
+            ],
+            [
+                'POST',
+                'widgetbox.preview',
+                false,
+            ],
+            [
+                'POST',
+                'widgetbox.permission',
+                true,
+            ],
+            [
+                'PUT',
+                'widgetbox.update',
+                false,
+            ],
         ] as [$method, $route, $requiresAdmin]) {
             $allowed = $canEdit && (! $requiresAdmin || $actor === 'admin');
             $response = $this->json($method, route($route, ['id' => $id], false), $payload);
@@ -185,9 +219,14 @@ final class WidgetBoxAuthorizationTest extends TestCase
             (new Grant())->set('edit', Grant::USER_TYPE, ['editor']),
         );
 
-        $payload = ['data' => '[]', 'presenter' => stdClass::class];
+        $payload = [
+            'data' => '[]',
+            'presenter' => stdClass::class,
+        ];
+
         $this->postJson(route('widgetbox.preview', ['id' => $id], false), $payload)
             ->assertStatus(401);
+
         $this->putJson(route('widgetbox.update', ['id' => $id], false), $payload)
             ->assertStatus(401);
     }
@@ -243,26 +282,33 @@ final class WidgetBoxAuthorizationTest extends TestCase
             [
                 'GET',
                 'widgetbox.edit',
-            ], [
+            ],
+            [
                 'GET',
                 'widgetbox.code',
-            ], [
+            ],
+            [
                 'POST',
                 'widgetbox.preview',
             ],
             [
                 'POST',
                 'widgetbox.permission',
-            ], [
+            ],
+            [
                 'PUT',
                 'widgetbox.update',
             ],
         ] as [$method, $route]) {
-            $this->json($method, route($route, ['id' => $id], false), [
-                'data' => '[]',
-                'presenter' => BootstrapPresenter::class,
-                'editRating' => Rating::USER,
-            ])->assertStatus(401);
+            $this->json(
+                $method,
+                route($route, ['id' => $id], false),
+                [
+                    'data' => '[]',
+                    'presenter' => BootstrapPresenter::class,
+                    'editRating' => Rating::USER,
+                ],
+            )->assertStatus(401);
         }
 
         $this->assertNull($permissions->get('widgetbox.'.$id));
@@ -314,6 +360,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
             require('node:vm').runInNewContext(source, page, { timeout: 1000 });
             JS,
         ]);
+
         $process->setInput($script->textContent);
         $process->setTimeout(5);
         $process->mustRun();
@@ -356,17 +403,23 @@ final class WidgetBoxAuthorizationTest extends TestCase
         $this->getJson(route('widgetbox.code', ['id' => $id], false))
             ->assertOk();
 
-        $this->postJson(route('widgetbox.permission', ['id' => $id], false), [
-            'editRating' => Rating::GUEST,
-        ])->assertStatus(401);
+        $this->postJson(
+            route('widgetbox.permission', ['id' => $id], false),
+            [
+                'editRating' => Rating::GUEST,
+            ],
+        )->assertStatus(401);
 
         $this->assertNull($permissions->get('widgetbox.'.$id)->pure('edit'));
         $this->assertSame(['editor'], $permissions->get('widgetbox')->pure('edit')['user']);
 
-        $this->putJson(route('widgetbox.update', ['id' => $id], false), [
-            'data' => json_encode($box->content),
-            'presenter' => XEUIPresenter::class,
-        ])->assertOk();
+        $this->putJson(
+            route('widgetbox.update', ['id' => $id], false),
+            [
+                'data' => json_encode($box->content),
+                'presenter' => XEUIPresenter::class,
+            ],
+        )->assertOk();
 
         app('auth')->forgetGuards();
 

@@ -77,7 +77,10 @@ final class PluginRepositoryTest extends TestCase
 
         clearstatcache();
 
-        self::assertSame($timestamp + $offset, $this->files->lastModified($this->metadataPath));
+        self::assertSame(
+            $timestamp + $offset,
+            $this->files->lastModified($this->metadataPath),
+        );
         self::assertSame($timestamp, $this->files->lastModified($this->cache));
 
         $after = $this->repository()->load();
@@ -129,6 +132,7 @@ final class PluginRepositoryTest extends TestCase
                 ],
             ],
         ];
+
         $this->files->put($this->cache, '<?php return '.var_export($legacy, true).';');
 
         self::assertTrue(touch($this->metadataPath, 1_700_000_000));
@@ -199,16 +203,19 @@ final class PluginRepositoryTest extends TestCase
 
     private function themeMetadata(): string
     {
-        return json_encode([
-            'name' => 'example/shop',
-            'extra' => [
-                'xpressengine' => [
-                    'component' => [
-                        self::THEME_ID => self::THEME,
+        return json_encode(
+            [
+                'name' => 'example/shop',
+                'extra' => [
+                    'xpressengine' => [
+                        'component' => [
+                            self::THEME_ID => self::THEME,
+                        ],
                     ],
                 ],
             ],
-        ], JSON_THROW_ON_ERROR);
+            JSON_THROW_ON_ERROR,
+        );
     }
 
     private function repository(): PluginRepository

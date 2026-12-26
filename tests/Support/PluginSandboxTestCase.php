@@ -86,9 +86,11 @@ abstract class PluginSandboxTestCase extends TestCase
         $this->writer = new ComposerFileWriter(storage_path('composer.plugins.json'), $scanner);
         $this->app->instance(ComposerFileWriter::class, $this->writer);
 
-        $this->writer->addRequire('vendor/updated', '1.0')
+        $this->writer
+            ->addRequire('vendor/updated', '1.0')
             ->addRequire('vendor/removed', '1.0')
             ->write(true);
+
         $this->writer->addRequire('vendor/retained', '3.0')->write();
     }
 
@@ -97,11 +99,15 @@ abstract class PluginSandboxTestCase extends TestCase
         $path = plugins_path($id);
         mkdir($path);
 
-        file_put_contents($path.'/composer.json', json_encode([
-            'name' => 'vendor/'.$id,
-            'version' => '1.0',
-            'require' => (object) $require,
-        ], JSON_THROW_ON_ERROR));
+        file_put_contents($path.'/composer.json', json_encode(
+            [
+                'name' => 'vendor/'.$id,
+                'version' => '1.0',
+                'require' => (object) $require,
+            ],
+            JSON_THROW_ON_ERROR,
+        ));
+
         file_put_contents(
             $path.'/plugin.php',
             '<?php class XeFixture'.ucfirst($id)

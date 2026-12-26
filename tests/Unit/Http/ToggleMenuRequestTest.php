@@ -35,11 +35,15 @@ final class ToggleMenuRequestTest extends TestCase
     public function test_normalizes_toggle_menu_context(): void
     {
         $request = ToggleMenuIndexRequest::createFromBase(
-            SymfonyRequest::create('/toggleMenu', 'GET', [
-                'type' => 'user',
-                'instanceId' => 'profile',
-                'id' => 'member-1',
-            ]),
+            SymfonyRequest::create(
+                '/toggleMenu',
+                'GET',
+                [
+                    'type' => 'user',
+                    'instanceId' => 'profile',
+                    'id' => 'member-1',
+                ],
+            ),
         );
 
         self::assertSame('user', $request->targetType());
@@ -50,25 +54,36 @@ final class ToggleMenuRequestTest extends TestCase
     public function test_normalizes_toggle_menu_settings(): void
     {
         $request = ToggleMenuSettingRequest::createFromBase(
-            SymfonyRequest::create('/settings/toggleMenu/setting', 'POST', [
-                'type' => 'user',
-                'instanceId' => 'profile',
-                'items' => [
-                    'profile',
-                    12,
-                    ['invalid'],
+            SymfonyRequest::create(
+                '/settings/toggleMenu/setting',
+                'POST',
+                [
+                    'type' => 'user',
+                    'instanceId' => 'profile',
+                    'items' => [
+                        'profile',
+                        12,
+                        [
+                            'invalid',
+                        ],
+                    ],
+                    'inherit' => '1',
+                    'redirect' => '/settings/menu',
                 ],
-                'inherit' => '1',
-                'redirect' => '/settings/menu',
-            ]),
+            ),
         );
 
         self::assertSame('user', $request->targetType());
         self::assertSame('profile', $request->instanceId());
-        self::assertSame([
-            'profile',
-            '12',
-        ], $request->activatedItemKeys());
+
+        self::assertSame(
+            [
+                'profile',
+                '12',
+            ],
+            $request->activatedItemKeys(),
+        );
+
         self::assertTrue($request->shouldInheritActivation());
         self::assertSame('/settings/menu', $request->redirectTo());
     }

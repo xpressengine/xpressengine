@@ -56,9 +56,15 @@ final class PermissionPolicyTest extends TestCase
         ]);
 
         $repository = $this->createStub(PermissionRepository::class);
+
         $repository->method('findByName')->willReturnMap([
-            ['default', 'settings.plugin', $permission],
+            [
+                'default',
+                'settings.plugin',
+                $permission,
+            ],
         ]);
+
         $repository->method('fetchAncestor')->willReturn($ancestors);
 
         $user = $this->createStub(UserInterface::class);
@@ -73,6 +79,7 @@ final class PermissionPolicyTest extends TestCase
             VirtualGroupRepositoryInterface::class,
             $this->createStub(VirtualGroupRepositoryInterface::class),
         );
+
         $container->instance(ContainerContract::class, $container);
         $gate = new Gate($container, static fn () => $user);
         $container->instance(GateContract::class, $gate);
@@ -103,14 +110,25 @@ final class PermissionPolicyTest extends TestCase
             ],
         ];
 
-        yield 'unregistered node' => [null, [], 'access', false];
-        yield 'registered empty node' => [[], [], 'access', false];
+        yield 'unregistered node' => [
+            null,
+            [],
+            'access',
+            false,
+        ];
+        yield 'registered empty node' => [
+            [],
+            [],
+            'access',
+            false,
+        ];
         yield 'missing action on a node with another grant' => [
             $access,
             [],
             'visible',
             false,
         ];
+
         yield 'explicit empty action' => [
             [
                 'access' => [],
@@ -119,7 +137,13 @@ final class PermissionPolicyTest extends TestCase
             'access',
             false,
         ];
-        yield 'explicit grant' => [$access, [], 'access', true];
+
+        yield 'explicit grant' => [
+            $access,
+            [],
+            'access',
+            true,
+        ];
         yield 'empty rating cannot grant access' => [
             [
                 'access' => [
@@ -130,63 +154,88 @@ final class PermissionPolicyTest extends TestCase
             'access',
             false,
         ];
+
         yield 'explicit user' => [
             [
                 'access' => [
-                    'user' => ['editor'],
+                    'user' => [
+                        'editor',
+                    ],
                 ],
             ],
             [],
             'access',
             true,
         ];
+
         yield 'user exclusion overrides grant' => [
             [
                 'access' => [
-                    'user' => ['editor'],
-                    'except' => ['editor'],
+                    'user' => [
+                        'editor',
+                    ],
+                    'except' => [
+                        'editor',
+                    ],
                 ],
             ],
             [],
             'access',
             false,
         ];
+
         yield 'group membership' => [
             [
                 'access' => [
-                    'group' => ['editors'],
+                    'group' => [
+                        'editors',
+                    ],
                 ],
             ],
             [],
             'access',
             true,
         ];
+
         yield 'group exclusion overrides rating' => [
             [
                 'access' => [
                     'rating' => Rating::GUEST,
-                    'exceptGroup' => ['editors'],
+                    'exceptGroup' => [
+                        'editors',
+                    ],
                 ],
             ],
             [],
             'access',
             false,
         ];
+
         yield 'unrelated exclusion does not override rating' => [
             [
                 'access' => [
                     'rating' => Rating::GUEST,
-                    'exceptGroup' => ['others'],
+                    'exceptGroup' => [
+                        'others',
+                    ],
                 ],
             ],
             [],
             'access',
             true,
         ];
-        yield 'inherited grant' => [[], [new Permission([
-            'site_key' => 'default',
-            'name' => 'settings',
-            'grants' => $access,
-        ])], 'access', true];
+
+        yield 'inherited grant' => [
+            [],
+            [
+                new Permission([
+                    'site_key' => 'default',
+                    'name' => 'settings',
+                    'grants' => $access,
+                ]),
+            ],
+            'access',
+            true,
+        ];
     }
 }

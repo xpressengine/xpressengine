@@ -69,10 +69,14 @@ namespace Xpressengine\Tests\Frontend {
             $frontend->addTag('css', TagStub::class);
 
             self::assertSame(2, TagStub::$initCount);
-            self::assertSame([
-                'js' => TagStub::class,
-                'css' => TagStub::class,
-            ], $this->readProperty($frontend, 'tags'));
+
+            self::assertSame(
+                [
+                    'js' => TagStub::class,
+                    'css' => TagStub::class,
+                ],
+                $this->readProperty($frontend, 'tags'),
+            );
         }
 
         public function test_magic_method_creates_tag_instance(): void
@@ -128,7 +132,10 @@ namespace Xpressengine\Tests\Frontend {
         {
             $this->expectException(InvalidFrontendTagException::class);
             $this->expectExceptionMessage(
-                sprintf('Frontend tag ["%s"] must define init().', TagWithoutInitStub::class),
+                sprintf(
+                    'Frontend tag ["%s"] must define init().',
+                    TagWithoutInitStub::class,
+                ),
             );
 
             new FrontendHandler([
