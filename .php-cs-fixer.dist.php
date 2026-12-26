@@ -16,6 +16,8 @@ $finder = Finder::create()
     ->notName('*.blade.php');
 
 return (new Config)
+    // PHP-CS-Fixer 3.95 officially supports syntax through PHP 8.5.
+    ->setUnsupportedPhpVersionAllowed(PHP_VERSION_ID >= 80600 && PHP_VERSION_ID < 80700)
     ->setFinder($finder)
     ->setCacheFile(__DIR__.'/storage/framework/cache/.php-cs-fixer.cache')
     ->setRules([
