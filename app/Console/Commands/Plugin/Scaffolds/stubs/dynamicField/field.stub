@@ -57,11 +57,11 @@ final class DummyClass extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      *
      * @return string
      */
-    public function getSettingsView(ConfigEntity $config = null)
+    public function getSettingsView(?ConfigEntity $config = null)
     {
         return view('DummyPluginId::DummyFieldDirname/views/setting');
     }

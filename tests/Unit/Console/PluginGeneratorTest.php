@@ -15,6 +15,7 @@ namespace Tests\Unit\Console;
 
 use App\Console\Commands\Plugin\Make\PluginGeneratorMakeCommand;
 use App\Console\Commands\Plugin\Make\PluginMakeContext;
+use App\Console\Commands\Plugin\Scaffolds\DynamicFieldMake;
 use App\Console\Commands\Plugin\Scaffolds\ThemeMake;
 use Closure;
 use Illuminate\Database\SQLiteConnection;
@@ -159,6 +160,46 @@ final class PluginGeneratorTest extends TestCase
                 false,
             ],
         ];
+    }
+
+    public function test_generated_field_accepts_optional_settings_without_deprecations(): void
+    {
+        $handler = $this->app->make(PluginHandler::class);
+        $handler->shouldReceive('getAllPlugins')->with(true);
+        $command = new class(
+            $this->files,
+            new Operator($this->root.'/operations.json'),
+            $handler,
+            Mockery::mock(PluginProvider::class),
+        ) extends DynamicFieldMake
+        {
+            protected function refreshPluginAutoload(PluginEntity $plugin): int
+            {
+                return 0;
+            }
+        };
+        $command->setDefinition($this->app->make(DynamicFieldMake::class)->getDefinition());
+        $command->setLaravel($this->app);
+        $tester = new CommandTester($command);
+        $tester->setInputs(['yes']);
+        $result = $tester->execute(['plugin' => 'fixture', 'name' => 'Example']);
+        self::assertSame(0, $result, $tester->getDisplay());
+
+        $class = $this->namespace.'DynamicFields\\Example\\ExampleField';
+        $this->app['view']->addNamespace('fixture', $this->root);
+        set_error_handler(static function (int $level, string $message): never {
+            throw new RuntimeException($message);
+        }, E_DEPRECATED);
+
+        try {
+            $field = $this->app->make($class);
+        } finally {
+            restore_error_handler();
+        }
+
+        foreach ([[], [null], [new \Xpressengine\Config\ConfigEntity]] as $arguments) {
+            self::assertSame('fixture::src.DynamicFields.Example.views.setting', $field->getSettingsView(...$arguments)->name());
+        }
     }
 
     #[DataProvider('scaffoldRefreshOutcomes')]
