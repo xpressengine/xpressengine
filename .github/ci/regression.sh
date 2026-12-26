@@ -12,7 +12,13 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 mkdir "$work/site"
-git archive HEAD | tar -xf - -C "$work/site"
+if [[ ${XE_VALIDATE_RELEASE:-0} == 1 ]]; then
+    bash .github/ci/package-release.sh "$work/release.zip"
+    unzip -q "$work/release.zip" -d "$work/site"
+    git archive HEAD tests core/tests phpunit.xml core/phpunit.xml | tar -xf - -C "$work/site"
+else
+    git archive HEAD | tar -xf - -C "$work/site"
+fi
 cd "$work/site"
 export APP_ENV=production
 php --version
@@ -24,7 +30,9 @@ jq -es '.[0].packages == .[1].packages and .[0]["packages-dev"] == .[1]["package
     echo 'Composer changed the locked packages.' >&2
     exit 1
 }
-bash .github/ci/use-local-comment.sh "$repo" 2>&1 | tee -a "$work/composer.log"
+if [[ ${XE_VALIDATE_RELEASE:-0} != 1 ]]; then
+    bash .github/ci/use-local-comment.sh "$repo" 2>&1 | tee -a "$work/composer.log"
+fi
 composer check-platform-reqs 2>&1 | tee -a "$work/composer.log"
 if grep -Eq '^(Deprecation Notice:|PHP Deprecated:|Deprecated:)' "$work/composer.log"; then
     echo '::warning::Composer reported deprecations outside PHPUnit. See the installation log.'
@@ -96,6 +104,10 @@ export APP_ENV=testing
 
 # Run both suites even when the first fails. Preserve PHPUnit's exit status.
 status=0
+if [[ ${XE_VALIDATE_RELEASE:-0} == 1 ]]; then
+    ./vendor/bin/phpunit -c phpunit.xml --do-not-cache-result --fail-on-all-issues \
+        tests/Local/OfficialPluginsTest.php || status=1
+fi
 for suite in Core Application; do
     config=phpunit.xml
     if [[ $suite == Core ]]; then config=core/phpunit.xml; fi
