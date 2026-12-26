@@ -15,8 +15,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Plugin\Make;
 
+use App\Console\Commands\Plugin\Make\Concerns\HandlesVoidPluginGenerator;
 use App\Console\Commands\Plugin\Make\Concerns\ResolvesPluginMailView;
-use App\Console\Commands\Plugin\Make\Concerns\ResolvesPluginTarget;
 use Illuminate\Foundation\Console\MailMakeCommand as BaseCommand;
 
 /**
@@ -31,7 +31,7 @@ use Illuminate\Foundation\Console\MailMakeCommand as BaseCommand;
  */
 final class PluginMailMakeCommand extends BaseCommand
 {
-    use ResolvesPluginTarget;
+    use HandlesVoidPluginGenerator;
     use ResolvesPluginMailView;
 
     protected $name = 'plugin:make:mail';

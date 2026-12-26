@@ -49,6 +49,20 @@ final class ExceptionCompatibilityTest extends TestCase
         $this->assertSame($cause, $error->getPrevious());
     }
 
+    public function test_inherited_message_factory_preserves_the_exception_type(): void
+    {
+        $prototype = new class extends XpressengineException
+        {
+        };
+        $cause = new RuntimeException('original');
+        $error = $prototype::withMessage('Missing :plugin', ['plugin' => 'news'], 17, $cause);
+
+        self::assertSame($prototype::class, $error::class);
+        self::assertSame('Missing news', $error->getMessage());
+        self::assertSame(17, $error->getCode());
+        self::assertSame($cause, $error->getPrevious());
+    }
+
     public function test_custom_message_preserves_cause_and_headers(): void
     {
         $cause = new Error('offline');

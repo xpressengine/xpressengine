@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Plugin\Make;
 
-use App\Console\Commands\Plugin\Make\Concerns\ResolvesPluginTarget;
+use App\Console\Commands\Plugin\Make\Concerns\HandlesVoidPluginGenerator;
 use Illuminate\Foundation\Console\ResourceMakeCommand as BaseCommand;
 
 /**
@@ -30,7 +30,7 @@ use Illuminate\Foundation\Console\ResourceMakeCommand as BaseCommand;
  */
 final class PluginResourceMakeCommand extends BaseCommand
 {
-    use ResolvesPluginTarget;
+    use HandlesVoidPluginGenerator;
 
     protected $name = 'plugin:make:resource';
 }

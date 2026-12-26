@@ -1,6 +1,9 @@
 parameters:
     level: 0
     phpVersion: 80300
+    additionalConstructors:
+        - Illuminate\Foundation\Http\FormRequest::prepareForValidation
+        - App\Http\Requests\MediaLibrary\MediaUserRequest::authorize
     bootstrapFiles:
         - bootstrap/phpstan.php
     paths:

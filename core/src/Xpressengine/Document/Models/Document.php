@@ -70,6 +70,8 @@ use Xpressengine\Support\PurifierModules\Html5;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @phpstan-consistent-constructor
  */
 class Document extends DynamicModel
 {

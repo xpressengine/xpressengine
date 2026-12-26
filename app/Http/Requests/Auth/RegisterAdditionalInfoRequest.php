@@ -61,16 +61,11 @@ final class RegisterAdditionalInfoRequest extends FormRequest
             fn ($field) => $field->getRules(),
         )->collapse()->all();
 
-        $rules = array_diff_key(
+        return array_diff_key(
             $rules,
             $this->user()->filter($rules),
+            ['group_id' => true, 'profile_img_file' => true],
         );
-
-        unset(
-            $rules['group_id'], $rules['profile_img_file'],
-        );
-
-        return $rules;
     }
 
     public function rules(): array

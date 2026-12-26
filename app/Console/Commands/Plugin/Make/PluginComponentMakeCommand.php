@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Plugin\Make;
 
-use App\Console\Commands\Plugin\Make\Concerns\ResolvesPluginTarget;
+use App\Console\Commands\Plugin\Make\Concerns\HandlesVoidPluginGenerator;
 use Illuminate\Foundation\Console\ComponentMakeCommand as BaseCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Str;
@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
  */
 final class PluginComponentMakeCommand extends BaseCommand
 {
-    use ResolvesPluginTarget;
+    use HandlesVoidPluginGenerator;
 
     private const int VIEW_DIRECTORY_MODE = 0755;
 

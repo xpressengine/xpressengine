@@ -59,7 +59,7 @@ class ProxyManager
      *
      * @param Container $container register's container
      */
-    private function __construct(Container $container)
+    final private function __construct(Container $container)
     {
         $this->container = $container;
         $this->container->set(self::REGISTER_KEY, []);

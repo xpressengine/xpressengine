@@ -59,7 +59,7 @@ class XpressengineException extends RuntimeException
 
     /**
      * 기존 생성자 계약은 유지하면서, 커스텀 메시지를 주입한 새 인스턴스를 만든다.
-     * 하위 예외도 그대로 상속받아 사용할 수 있도록 late static binding을 사용한다.
+     * 생성자가 ($args, $code, $previous)를 받지 않는 하위 예외는 이 팩토리를 재정의해야 한다.
      *
      * @return static
      */
@@ -69,7 +69,8 @@ class XpressengineException extends RuntimeException
         int $code = 0,
         ?Throwable $previous = null,
     ) {
-        $exception = new static($args, $code, $previous);
+        $exceptionClass = static::class;
+        $exception = new $exceptionClass($args, $code, $previous);
         $exception->setMessage($message);
         $exception->interpolateMessage();
 

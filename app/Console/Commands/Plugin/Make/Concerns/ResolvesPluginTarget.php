@@ -59,9 +59,7 @@ trait ResolvesPluginTarget
 
     public function handle()
     {
-        // Artisan may run the same command instance against another plugin.
-        $this->pluginEntity = null;
-        $this->ensurePluginResolved();
+        $this->preparePluginTarget();
 
         return parent::handle();
     }
@@ -128,5 +126,12 @@ trait ResolvesPluginTarget
         $root = $this->rootNamespace();
 
         return str_starts_with($model, $root) ? $model : $root.'Models\\'.$model;
+    }
+
+    private function preparePluginTarget(): void
+    {
+        // Artisan may run the same command instance against another plugin.
+        $this->pluginEntity = null;
+        $this->ensurePluginResolved();
     }
 }

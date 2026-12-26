@@ -45,7 +45,7 @@ use Xpressengine\Widget\Models\Concerns\ResolvesWidgetPresenter;
  * @property array<string, mixed> $options
  * @property \Illuminate\Support\Carbon|null $created_at
  *
- * @method static whereWidgetbox(WidgetBox $widgetBox)
+ * @method static Builder whereWidgetbox(WidgetBox $widgetBox)
  */
 final class WidgetBoxHistory extends DynamicModel
 {

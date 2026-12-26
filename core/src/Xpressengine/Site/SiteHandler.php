@@ -152,7 +152,7 @@ class SiteHandler
      * @param string $menuId MenuEntity id
      * @param null|string $siteKey site key
      *
-     * @return string
+     * @return void
      */
     public function setDefaultMenuEntityId($menuId, $siteKey = null)
     {
@@ -185,7 +185,7 @@ class SiteHandler
      * @param string $instanceId menu item instance id
      * @param null|string $siteKey site key
      *
-     * @return string
+     * @return void
      */
     public function setHomeInstanceId($instanceId, $siteKey = null)
     {

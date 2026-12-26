@@ -15,7 +15,7 @@ namespace Xpressengine\Config\Repositories;
 
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigRepository;
-use XpressEngine\Database\VirtualConnectionInterface;
+use Xpressengine\Database\VirtualConnectionInterface;
 
 /**
  * Class DatabaseRepository

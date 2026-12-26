@@ -595,6 +595,36 @@ if (! function_exists('current_menu')) {
     }
 }
 
+if (! function_exists('removeInvisible')) {
+    /**
+     * 보기 권한이 없는 메뉴와 그 하위 메뉴를 제외한다.
+     *
+     * @param MenuItem $item
+     * @param Menu $menu
+     * @return null|MenuItem
+     */
+    function removeInvisible($item, $menu)
+    {
+        if (Gate::denies('visible', [$item, $menu])) {
+            return null;
+        }
+
+        $children = new Collection;
+
+        foreach ($item->getChildren() as $child) {
+            $visibleChild = removeInvisible($child, $menu);
+
+            if ($visibleChild) {
+                $children[] = $visibleChild;
+            }
+        }
+
+        $item->setChildren($children);
+
+        return $item;
+    }
+}
+
 if (! function_exists('menu_list')) {
 
     /**
@@ -628,44 +658,6 @@ if (! function_exists('menu_list')) {
         /** @var Menu $menu */
         if ($menu === null) {
             return new Collection;
-        }
-
-        if (! function_exists('removeInvisible')) {
-
-            /**
-             * 보이지 않는(보기 권한이 없는) 메뉴는 제외시킨다.
-             *
-             * @param MenuItem $item menu item
-             * @param Menu $menu menu
-             *
-             * @return null|MenuItem
-             */
-            function removeInvisible($item, $menu)
-            {
-
-                // resolve item
-                if (Gate::denies('visible', [
-                    $item,
-                    $menu,
-                ])) {
-                    return null;
-                }
-
-                // resolve child menuitems of item
-                $children = new Collection;
-
-                foreach ($item->getChildren() as $child) {
-                    $visibleChild = removeInvisible($child, $menu);
-
-                    if ($visibleChild) {
-                        $children[] = $visibleChild;
-                    }
-                }
-
-                $item->setChildren($children);
-
-                return $item;
-            }
         }
 
         $current = $selected ?: current_selected_instance_ids();
