@@ -34,6 +34,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Http\Request;
 use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Plugin\Dependencies\PluginDeactivator;
 use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
 use Xpressengine\Plugin\Dependencies\PluginDependencyGuard;
 use Xpressengine\Plugin\Exceptions\PluginDependencyException;
@@ -58,51 +59,81 @@ final class PluginManageController extends Controller
 
     public function __construct(private readonly Operator $operator)
     {
-        XePresenter::setSettingsSkinTargetId('plugins');
+        XePresenter::setSettingsSkinTargetId(
+            'plugins',
+        );
 
-        $this->middleware(function ($request, $next) {
-            if (! $request->user()?->isAdmin()) {
-                throw new AuthorizationException(xe_trans('xe::accessDenied'));
-            }
+        $this->middleware(
+            function ($request, $next) {
+                if (! $request->user()?->isAdmin()) {
+                    throw new AuthorizationException(
+                        xe_trans('xe::accessDenied'),
+                    );
+                }
 
-            return $next($request);
-        }, [
-            'only' => [
-                'getUpload',
-                'postUpload',
-                'download',
-                'renewPlugin',
-                // Activation and updates can both run the plugin's installer.
-                'activate',
-                'putActivatePlugin',
-                'putUpdatePlugin',
-                'makePlugin',
-                'makeTheme',
-                'makeSkin',
-            ],
-        ]);
-        $this->middleware(function ($request, $next) {
-            if (config('xe.plugin.web_upload_enabled') !== true) {
-                throw new AuthorizationException(xe_trans('xe::accessDenied'));
-            }
+                return $next($request);
+            },
+            [
+                'only' => [
+                    'getUpload',
+                    'postUpload',
+                    'download',
+                    'renewPlugin',
+                    // Activation and updates can both run the plugin's installer.
+                    'activate',
+                    'putActivatePlugin',
+                    'putUpdatePlugin',
+                    'makePlugin',
+                    'makeTheme',
+                    'makeSkin',
+                ],
+            ]
+        );
 
-            return $next($request);
-        }, ['only' => ['getUpload', 'postUpload']]);
-        $this->middleware(function ($request, $next) {
-            if ($this->operator->isLocked()) {
-                throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-            }
+        $this->middleware(
+            function ($request, $next) {
+                if (config('xe.plugin.web_upload_enabled') !== true) {
+                    throw new AuthorizationException(
+                        xe_trans('xe::accessDenied'),
+                    );
+                }
 
-            return $next($request);
-        }, ['only' => ['delete', 'postUpload', 'makePlugin', 'download']]);
+                return $next($request);
+            },
+            [
+                'only' => [
+                    'getUpload',
+                    'postUpload',
+                ],
+            ]
+        );
+
+        $this->middleware(
+            function ($request, $next) {
+                if ($this->operator->isLocked()) {
+                    throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
+                }
+
+                return $next($request);
+            },
+            [
+                'only' => [
+                    'delete',
+                    'postUpload',
+                    'makePlugin',
+                    'download',
+                ],
+            ]
+        );
     }
 
     /**
-     * @param string $pluginId plugin id
-     * @param PluginHandler $pluginHandler plugin handler
-     * @param PluginProvider $pluginProvider plugin provider
+     * @param  string  $pluginId  plugin id
+     * @param  PluginHandler  $pluginHandler  plugin handler
+     * @param  PluginProvider  $pluginProvider  plugin provider
      *
      * @return mixed
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -113,10 +144,11 @@ final class PluginManageController extends Controller
     ) {
         $storePluginItem = $pluginProvider->find($pluginId);
         $pluginEntity = $pluginHandler->getPlugin($pluginId);
+
         if ($storePluginItem === null && $pluginEntity === null) {
             throw new HttpException(
                 Response::HTTP_NOT_FOUND,
-                xe_trans('xe::pluginNotFound', ['plugin' => $pluginId])
+                xe_trans('xe::pluginNotFound', ['plugin' => $pluginId]),
             );
         }
 
@@ -143,9 +175,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param string $pluginId plugin id
-     * @param PluginHandler $handler plugin handler
-     * @param PluginProvider $provider plugin provider
+     * @param  string  $pluginId  plugin id
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  PluginProvider  $provider  plugin provider
      *
      * @return Presentable
      * @throws GuzzleException
@@ -170,6 +202,7 @@ final class PluginManageController extends Controller
         $provider->sync($plugin);
 
         $unresolvedComponents = $handler->getUnresolvedComponents($pluginId);
+
         XePresenter::share(
             'dependencyGraph',
             new PluginDependencyGraph($handler->getPlugins()),
@@ -183,7 +216,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
+     * @param  PluginHandler  $handler  plugin handler
      *
      * @return mixed
      */
@@ -193,8 +226,8 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
-     * @param InterceptionHandler $interceptionHandler intercept handler
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  InterceptionHandler  $interceptionHandler  intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -207,7 +240,12 @@ final class PluginManageController extends Controller
         $plugins = $this->selectedPlugins($request, $handler);
 
         try {
-            $this->checkDependencies($handler, $plugins, 'activate');
+            $this->checkDependencies(
+                $handler,
+                $plugins,
+                'activate',
+            );
+
             foreach ($plugins as $plugin) {
                 if (! $plugin->isActivated()) {
                     $handler->activatePlugin($plugin->getId());
@@ -216,7 +254,11 @@ final class PluginManageController extends Controller
 
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
-            throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
+            throw new HttpException(
+                Response::HTTP_FORBIDDEN,
+                $e->getMessage(),
+                $e,
+            );
         }
 
         return redirect()->back()->with('alert', [
@@ -226,18 +268,33 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
+     * @param  PluginHandler  $handler  plugin handler
      *
      * @return mixed
      */
     public function getDeactivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        return $this->confirmSelection($request, $handler, 'deactivate');
+        $plugins = $this->selectedPlugins($request, $handler);
+
+        $plan = (new PluginDeactivator($handler))->preflight(
+            $request->pluginIds(),
+        );
+
+        $orderedPlugins = [];
+
+        foreach ([...$plan->pending, ...$plan->skipped] as $pluginId) {
+            $orderedPlugins[] = $plugins[$pluginId];
+        }
+
+        return api_render('manage.deactivate', [
+            'plugins' => $orderedPlugins,
+            'dependencyError' => $plan->error,
+        ]);
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
-     * @param InterceptionHandler $interceptionHandler intercept handler
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  InterceptionHandler  $interceptionHandler  intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -247,31 +304,34 @@ final class PluginManageController extends Controller
         PluginHandler $handler,
         InterceptionHandler $interceptionHandler
     ) {
+        // The selection and dependency state can both change after the dialog opens.
         $plugins = $this->selectedPlugins($request, $handler);
 
-        try {
-            foreach ($plugins as $plugin) {
-                if ($plugin->isActivated()) {
-                    $handler->deactivatePlugin($plugin->getId());
-                }
-            }
+        $result = (new PluginDeactivator($handler))->deactivate(
+            array_keys($plugins),
+        );
 
+        if ($result->completed !== []) {
             $interceptionHandler->clearProxies();
-        } catch (XpressengineException $e) {
-            throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
         }
 
-        return redirect()->back()->with(
-            'alert',
-            [
-                'type' => 'success',
-                'message' => xe_trans('xe::pluginDeactivated'),
-            ],
-        );
+        if (! $result->succeeded()) {
+            throw new HttpException(
+                $result->failed === null
+                    ? Response::HTTP_FORBIDDEN
+                    : Response::HTTP_UNPROCESSABLE_ENTITY,
+                $result->message(),
+            );
+        }
+
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => $result->message(),
+        ]);
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
+     * @param  PluginHandler  $handler  plugin handler
      *
      * @return mixed
      */
@@ -281,7 +341,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
+     * @param  PluginHandler  $handler  plugin handler
      *
      * @return RedirectResponse
      * @throws HttpException
@@ -291,9 +351,17 @@ final class PluginManageController extends Controller
         $plugins = $this->selectedPlugins($request, $handler);
 
         try {
-            $this->checkDependencies($handler, $plugins, 'delete');
+            $this->checkDependencies(
+                $handler,
+                $plugins,
+                'delete',
+            );
         } catch (PluginDependencyException $e) {
-            throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
+            throw new HttpException(
+                Response::HTTP_FORBIDDEN,
+                $e->getMessage(),
+                $e,
+            );
         }
 
         $this->runArtisanOperation($this->operator->setPluginMode(false), 'plugin:uninstall', [
@@ -314,7 +382,7 @@ final class PluginManageController extends Controller
     /**
      * Update plugins.
      *
-     * @param PluginHandler $handler PluginHandler instance
+     * @param  PluginHandler  $handler  PluginHandler instance
      * @return RedirectResponse
      */
     public function download(DownloadPluginsRequest $request, PluginHandler $handler)
@@ -357,9 +425,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param string $pluginId plugin id
-     * @param PluginHandler $handler plugin handler
-     * @param InterceptionHandler $interceptionHandler intercept handler
+     * @param  string  $pluginId  plugin id
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  InterceptionHandler  $interceptionHandler  intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -380,9 +448,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param string $pluginId plugin id
-     * @param PluginHandler $handler plugin handler
-     * @param InterceptionHandler $interceptionHandler intercept handler
+     * @param  string  $pluginId  plugin id
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  InterceptionHandler  $interceptionHandler  intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -406,9 +474,9 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param string $pluginId plugin id
-     * @param PluginHandler $handler plugin handler
-     * @param InterceptionHandler $interceptionHandler intercept handler
+     * @param  string  $pluginId  plugin id
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  InterceptionHandler  $interceptionHandler  intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
@@ -432,8 +500,8 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginHandler $handler plugin handler
-     * @param string $pluginId plugin id
+     * @param  PluginHandler  $handler  plugin handler
+     * @param  string  $pluginId  plugin id
      *
      * @return RedirectResponse
      * @throws HttpException
@@ -483,7 +551,7 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginHandler $pluginHandler plugin handler
+     * @param  PluginHandler  $pluginHandler  plugin handler
      *
      * @return RedirectResponse
      */
@@ -563,15 +631,18 @@ final class PluginManageController extends Controller
     /**
      * Show the create form for the new theme.
      *
-     * @param PluginHandler $handler PluginHandler instance
+     * @param  PluginHandler  $handler  PluginHandler instance
      * @return Presentable
      */
     public function getMakeTheme(PluginHandler $handler)
     {
         $collection = $handler->getAllPlugins(true);
+
         $plugins = $collection->fetchByInstallType('self-installed');
 
-        return api_render('index.make-theme', ['plugins' => $plugins]);
+        return api_render('index.make-theme', [
+            'plugins' => $plugins,
+        ]);
     }
 
     /**
@@ -613,7 +684,7 @@ final class PluginManageController extends Controller
     /**
      * Show the create form for the new skin.
      *
-     * @param PluginHandler $handler PluginHandler instance
+     * @param  PluginHandler  $handler  PluginHandler instance
      * @return Presentable
      */
     public function getMakeSkin(PluginHandler $handler)
@@ -623,10 +694,12 @@ final class PluginManageController extends Controller
 
         $targets = [];
 
-        foreach ([
-            'widget',
-            'module',
-        ] as $type) {
+        foreach (
+            [
+                'widget',
+                'module',
+            ] as $type
+        ) {
             $targets = $targets + app('xe.register')->get($type);
         }
 
@@ -694,29 +767,51 @@ final class PluginManageController extends Controller
         ];
     }
 
-    private function confirmSelection(PluginConfirmationRequest $request, PluginHandler $handler, string $operation)
-    {
-        $plugins = $this->selectedPlugins($request, $handler);
+    private function confirmSelection(
+        PluginConfirmationRequest $request,
+        PluginHandler $handler,
+        string $operation,
+    ) {
+        $plugins = $this->selectedPlugins(
+            $request,
+            $handler,
+        );
+
         $dependencyError = null;
+
         try {
-            $this->checkDependencies($handler, $plugins, $operation);
+            $this->checkDependencies(
+                $handler,
+                $plugins,
+                $operation,
+            );
         } catch (PluginDependencyException $e) {
             $dependencyError = $e->getMessage();
         }
 
-        return api_render('manage.'.$operation, compact('plugins', 'dependencyError'));
+        return api_render(
+            'manage.'.$operation,
+            [
+                'plugins' => $plugins,
+                'dependencyError' => $dependencyError,
+            ],
+        );
     }
 
-    private function checkDependencies(PluginHandler $handler, array $plugins, string $operation): void
-    {
-        $guard = new PluginDependencyGuard(new PluginDependencyGraph($handler->getPlugins()));
-        foreach ($plugins as $id => $plugin) {
+    private function checkDependencies(
+        PluginHandler $handler,
+        array $plugins,
+        string $operation,
+    ): void {
+        $guard = new PluginDependencyGuard(
+            new PluginDependencyGraph($handler->getPlugins()),
+        );
+
+        foreach ($plugins as $pluginId => $plugin) {
             if ($operation === 'delete') {
-                $guard->assertCanUninstall($id);
+                $guard->assertCanUninstall($pluginId);
             } elseif ($operation === 'activate' && ! $plugin->isActivated()) {
-                $guard->assertCanActivate($id);
-            } elseif ($operation === 'deactivate' && $plugin->isActivated()) {
-                $guard->assertCanDeactivate($id);
+                $guard->assertCanActivate($pluginId);
             }
         }
     }

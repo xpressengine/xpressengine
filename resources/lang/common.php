@@ -2319,6 +2319,30 @@ return [
         'ko' => '플러그인을 켰습니다.',
         'en' => 'Plugin activated.',
     ],
+    'pluginDeactivationMissing' => [
+        'ko' => '찾을 수 없는 플러그인',
+        'en' => 'Plugin not found',
+    ],
+    'pluginDeactivationCycle' => [
+        'ko' => '순환 의존으로 비활성화 순서를 정할 수 없는 플러그인',
+        'en' => 'Cannot determine deactivation order due to a dependency cycle',
+    ],
+    'pluginDeactivationCompleted' => [
+        'ko' => '비활성화 완료',
+        'en' => 'Deactivation completed',
+    ],
+    'pluginDeactivationFailed' => [
+        'ko' => '비활성화 실패',
+        'en' => 'Deactivation failed',
+    ],
+    'pluginDeactivationPending' => [
+        'ko' => '미실행',
+        'en' => 'Not run',
+    ],
+    'pluginDeactivationSkipped' => [
+        'ko' => '건너뜀(이미 비활성화됨)',
+        'en' => 'Skipped (already deactivated)',
+    ],
     'pluginDeactivated' => [
         'ko' => '플러그인을 껐습니다.',
         'en' => 'Plugin deactivated.',
