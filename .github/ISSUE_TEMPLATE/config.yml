@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 보안 취약점 비공개 신고 / Report a vulnerability privately
+    url: https://github.com/xpressengine/xpressengine/security/advisories/new
+    about: 보안 문제는 공개 이슈 대신 여기로 신고해 주세요. Do not post security reports publicly.
