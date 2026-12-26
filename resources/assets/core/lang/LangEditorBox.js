@@ -172,7 +172,7 @@ class LangEditorBox {
           maxlength: this.$wrapper.data('maxlength'),
           'aria-label': `${field.ariaLabel || label.text().trim()} (${field.label})`
         })
-        .val(field.value)
+        .prop('defaultValue', field.value == null ? '' : field.value)
       const flag = $('<span class="flag-code">')
       if (!field.primary) flag.append($('<i>').addClass(`${code} xe-flag`))
       flag.append(document.createTextNode(field.label))
