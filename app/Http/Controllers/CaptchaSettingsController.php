@@ -59,6 +59,7 @@ final class CaptchaSettingsController extends Controller
         CaptchaSettingsService $captchaSettingsService,
     ): RedirectResponse {
         $settings = $request->validated();
+
         if (array_key_exists('driver', $settings) && blank($settings['driver'])
             && app(ConfigManager::class)->get('user.register')?->get('useCaptcha') === true
         ) {

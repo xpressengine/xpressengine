@@ -72,7 +72,7 @@ final class RoutingServiceProvider extends ServiceProvider
                 if ($routes instanceof MemoryDecorator) {
                     $routes->clear();
                 }
-            }
+            },
         );
 
         $this->app->make('events')->listen(
@@ -122,16 +122,16 @@ final class RoutingServiceProvider extends ServiceProvider
                     $selectedMenuItemIds = $selectedMenuItems->pluck('id')->toArray();
 
                     if (in_array(
-                            $instanceConfig->getInstanceId(),
-                            $selectedMenuItemIds,
-                            true,
-                        ) === false) {
+                        $instanceConfig->getInstanceId(),
+                        $selectedMenuItemIds,
+                        true,
+                    ) === false) {
                         $instanceConfig->removeSelectedInstanceId($instanceConfig->getInstanceId());
                     }
 
                     $instanceConfig->addSelectedInstanceId($selectedMenuItemIds);
                 }
-            }
+            },
         );
     }
 
@@ -149,7 +149,7 @@ final class RoutingServiceProvider extends ServiceProvider
                     new DatabaseRouteRepository(
                         $app['config'],
                         InstanceRoute::class,
-                    )
+                    ),
                 );
             },
         );
@@ -199,7 +199,7 @@ final class RoutingServiceProvider extends ServiceProvider
      * settings 로 호출할 수 있는 Router 매크로를 등록하여
      * 관리자 ui 의 진입경로를 일관되게 유지할 수 있다.
      *
-     * @param  Router  $router  to register macro
+     * @param Router $router to register macro
      *
      * @return void
      */
@@ -253,7 +253,6 @@ final class RoutingServiceProvider extends ServiceProvider
      * Register Router Macro called Instance
      * 플러그인에에서 등록한 route pattern 형태로 등록하여 instance route 를 찾을 수 있도록 하는
      * 매크로 등록
-     *
      */
     protected function registerInstanceMacro(Router $router): void
     {
@@ -285,7 +284,7 @@ final class RoutingServiceProvider extends ServiceProvider
 
                 if (isset($routeOptions['middleware'])) {
                     $attributes['middleware'] = array_merge(
-                        (array)$routeOptions['middleware'],
+                        (array) $routeOptions['middleware'],
                         $attributes['middleware'],
                     );
                 }

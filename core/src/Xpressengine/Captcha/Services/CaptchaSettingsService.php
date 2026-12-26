@@ -338,6 +338,7 @@ final readonly class CaptchaSettingsService
         if ($submittedDefaultDriver === null || $submittedDefaultDriver === '') {
             return '';
         }
+
         if (
             is_string($submittedDefaultDriver)
             && in_array($submittedDefaultDriver, $driverNames, true)

@@ -83,7 +83,7 @@ final class SeoBindServiceProvider extends ServiceProvider implements Deferrable
                 // The metadata resolver depends on the current public/settings route.
                 $app->forgetInstance(SeoHandler::class);
                 Facade::clearResolvedInstance(SeoHandler::class);
-            }
+            },
         );
     }
 

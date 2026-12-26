@@ -48,6 +48,7 @@ abstract class ExceptionRenderingTestCase extends TestCase
                 $table->text('value');
             });
             $messages = require resource_path('lang/common.php');
+
             foreach (['tryAfterLogin', 'goToHome', 'back'] as $item) {
                 $db->table('translation')->insert([
                     'namespace' => 'xe',

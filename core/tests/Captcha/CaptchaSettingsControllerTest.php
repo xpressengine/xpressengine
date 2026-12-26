@@ -233,6 +233,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $this->app->make('config')->set('app.debug', true);
         $provider = new CaptchaRuntimeServiceProvider($this->app);
         $provider->boot();
+
         foreach (['', null] as $empty) {
             $controller->update($this->settingsRequest(['driver' => $empty]), $this->settings);
             $this->app->make('config')->set('captcha.driver', 'google');

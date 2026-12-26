@@ -95,6 +95,7 @@ final class SettingsServiceProvider extends ServiceProvider
             $site = $this->app->make(SiteHandler::class);
             $config = $this->app->make(ConfigManager::class);
             $seoSetting = XeSEO::getSetting();
+
             try {
                 $captchaAvailable = $this->app->make(CaptchaManager::class)->available();
             } catch (MissingConfigurationException) {
