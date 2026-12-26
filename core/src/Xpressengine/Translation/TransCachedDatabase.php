@@ -184,7 +184,20 @@ class TransCachedDatabase implements Repository
     }
 
     /**
-     * Chunk the data of translation.
+     * @param array<array-key, string> $items
+     *
+     * @return iterable<object>
+     */
+    public function userLines(array $items): iterable
+    {
+        return $this->conn->table('translation')->useWritePdo()
+            ->where('namespace', 'user')
+            ->whereIn('item', $items)
+            ->get(['item', 'locale', 'value']);
+    }
+
+    /**
+     * Read only the shared catalog, not per-request user content.
      *
      * @param callable $callback callable
      * @param int $count count for chunking
@@ -193,6 +206,8 @@ class TransCachedDatabase implements Repository
      */
     public function chunk(callable $callback, $count = 100)
     {
-        $this->conn->table('translation')->useWritePdo()->orderBy('id')->chunk($count, $callback);
+        $this->conn->table('translation')->useWritePdo()
+            ->where('namespace', '<>', 'user')
+            ->chunkById($count, $callback);
     }
 }

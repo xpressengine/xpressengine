@@ -100,6 +100,35 @@ final class TransCacheTest extends TestCase
         self::assertSame('Latest title', $nextRequest->getLine('catalog', 'title', 'en'));
     }
 
+    public function test_user_keys_are_batched_and_never_published_in_the_catalog(): void
+    {
+        $store = new Repository(new ArrayStore);
+        $store->forever('translator', json_enc(['user' => ['a' => ['ko' => 'old']]]));
+        $cache = new TransCache($store, $this->repository);
+        $cache->putLine('user', 'a', 'ko', '첫째');
+        $cache->putLine('user', 'b', 'en', 'Second');
+        $cache->putLine('catalog', 'a', 'ko', '제목');
+        self::assertSame('제목', $cache->getLine('catalog', 'a', 'ko'));
+        $catalog = $store->get('translator.catalog');
+        self::assertSame(['catalog' => ['a' => ['ko' => '제목']]], json_dec($catalog, true));
+
+        $this->database->enableQueryLog();
+        $cache->preloadUsers(['user::a', 'user::b', 'user::a', 'user::missing', null, 'catalog::a']);
+        self::assertSame('첫째', $cache->getLine('user', 'a', 'ko'));
+        self::assertSame('Second', $cache->getLine('user', 'b', 'en'));
+        self::assertNull($cache->getLine('user', 'missing', 'ko'));
+        $cache->preloadUsers(['user::a', 'user::missing']);
+        self::assertCount(1, $this->database->getQueryLog());
+
+        $cache->putLine('user', 'a', 'ko', '변경');
+        self::assertSame('변경', $cache->getLine('user', 'a', 'ko'));
+        unset($cache);
+        self::assertSame($catalog, $store->get('translator.catalog'));
+
+        $this->repository->putLine('user', 'a', 'ko', '다음 요청', false, true);
+        self::assertSame('다음 요청', (new TransCache($store, $this->repository))->getLine('user', 'a', 'ko'));
+    }
+
     public function test_edits_keep_legacy_text_and_publish_on_commit(): void
     {
         $previous = Container::getInstance();
@@ -146,6 +175,15 @@ final class TransCacheTest extends TestCase
             self::assertStringStartsWith('user::', $key);
             self::assertSame('Camera', $product->title);
             self::assertSame('카메라', $product->trans('title', 'ko'));
+
+            $translator->save('user::other', 'ko', '기타');
+            $other = clone $product;
+            $other->setRawAttributes(['title' => 'user::other'], true);
+            $cache->flush();
+            $this->database->enableQueryLog();
+            $products = $product->newCollection([$product, $other]);
+            self::assertSame(['Camera', '기타'], $products->pluck('title')->all());
+            self::assertCount(1, $this->database->getQueryLog());
 
             $this->database->beginTransaction();
 

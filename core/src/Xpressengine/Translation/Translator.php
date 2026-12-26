@@ -223,6 +223,16 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         return $this->selector ??= new MessageSelector;
     }
 
+    /**
+     * @param iterable<string|null> $keys
+     */
+    public function preload(iterable $keys): void
+    {
+        if ($this->repo instanceof TransCache) {
+            $this->repo->preloadUsers($keys);
+        }
+    }
+
     public function genUserKey(): string
     {
         return $this->userKeyPrefix.'::'.$this->keyGen->generate();

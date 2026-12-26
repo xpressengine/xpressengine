@@ -130,7 +130,7 @@ final class TranslationServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(
+        $this->app->scoped(
             Translator::class,
             function ($app) {
                 $translationDatabase = new TransCachedDatabase($app[DatabaseHandler::class]->connection());

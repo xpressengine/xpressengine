@@ -34,16 +34,16 @@ class TransCache implements Repository
 
     private $repo;
 
-    private $transCacheKey = 'translator';
+    private $transCacheKey = 'translator.catalog';
 
-    private $fallbackKey = 'translator_fb';
+    private $fallbackKey = 'translator.catalog_fb';
 
     private $cachedLines = null;
 
     private $added = [];
 
-    /** @var array<string, true> */
-    private array $pendingUsers = [];
+    /** @var array<string, array<string, string>> Empty entries also cache misses for this request. */
+    private array $userLines = [];
 
     /**
      * Constructor
@@ -89,8 +89,19 @@ class TransCache implements Repository
      */
     public function getLine($namespace, $item, $locale)
     {
-        if (($this->cachedLines === null || ($namespace === 'user' && isset($this->pendingUsers[$item])))
-            && $this->repo->inTransaction()) {
+        if ($namespace === 'user') {
+            if ($this->repo->inTransaction()) {
+                return $this->repo->getLine($namespace, $item, $locale);
+            }
+
+            if (! isset($this->userLines[$item])) {
+                $this->loadUsers([$item]);
+            }
+
+            return $this->userLines[$item][$locale] ?? null;
+        }
+
+        if ($this->cachedLines === null && $this->repo->inTransaction()) {
             return $this->repo->getLine($namespace, $item, $locale);
         }
 
@@ -125,8 +136,8 @@ class TransCache implements Repository
     ) {
         $this->repo->putLine($namespace, $item, $locale, $value, $multiLine, true);
 
-        if ($namespace === 'user' && $this->repo->inTransaction()) {
-            $this->publishAfterCommit($item, [$locale => $value]);
+        if ($namespace === 'user') {
+            unset($this->userLines[$item]);
         } else {
             $this->add($namespace, $item, $locale, $value);
         }
@@ -143,7 +154,40 @@ class TransCache implements Repository
     public function writeUserLines(string $item, array $values, bool $multiline): void
     {
         $this->repo->writeUserLines($item, $values, $multiline);
-        $this->publishAfterCommit($item, $values);
+        unset($this->userLines[$item]);
+    }
+
+    /**
+     * @param iterable<string|null> $keys
+     */
+    public function preloadUsers(iterable $keys): void
+    {
+        if ($this->repo->inTransaction()) {
+            return;
+        }
+
+        $batch = [];
+
+        foreach ($keys as $key) {
+            if ($key === null || ! str_starts_with($key, 'user::')) {
+                continue;
+            }
+
+            $item = substr($key, 6);
+
+            if (! isset($this->userLines[$item])) {
+                $batch[$item] = $item;
+
+                if (count($batch) === 500) {
+                    $this->loadUsers($batch);
+                    $batch = [];
+                }
+            }
+        }
+
+        if ($batch !== []) {
+            $this->loadUsers($batch);
+        }
     }
 
     /**
@@ -157,6 +201,13 @@ class TransCache implements Repository
      */
     public function putLangData($namespace, LangData $langData, $force = false)
     {
+        if ($namespace === 'user') {
+            $this->userLines = [];
+            $this->repo->putLangData($namespace, $langData, $force);
+
+            return;
+        }
+
         $this->flush();
 
         $this->repo->putLangData($namespace, $langData, $force);
@@ -197,6 +248,7 @@ class TransCache implements Repository
 
         $this->cache->forget($this->transCacheKey);
         $this->cachedLines = null;
+        $this->userLines = [];
     }
 
     /**
@@ -275,16 +327,20 @@ class TransCache implements Repository
         return $data;
     }
 
-    private function publishAfterCommit(string $item, array $values): void
+    /**
+     * @param array<array-key, string> $items
+     */
+    private function loadUsers(array $items): void
     {
-        $this->pendingUsers[$item] = true;
-        $this->repo->afterCommit(function () use ($item, $values) {
-            unset($this->pendingUsers[$item]);
+        $lines = $this->repo->userLines($items);
 
-            foreach ($values as $locale => $value) {
-                $this->add('user', $item, $locale, $value);
-            }
-        });
+        foreach ($items as $item) {
+            $this->userLines[$item] = [];
+        }
+
+        foreach ($lines as $line) {
+            $this->userLines[$line->item][$line->locale] = $line->value;
+        }
     }
 
     /**

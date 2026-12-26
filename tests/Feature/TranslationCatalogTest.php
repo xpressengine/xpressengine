@@ -219,7 +219,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
         self::assertTrue($this->catalog()->isCurrent());
 
-        $this->cache->forever('translator', 'untouched');
+        $this->cache->forever('translator.catalog', 'untouched');
         $this->db->enableQueryLog();
         $this->db->flushQueryLog();
 
@@ -227,7 +227,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
 
         $this->catalog()->sync();
 
-        self::assertSame('untouched', $this->cache->get('translator'));
+        self::assertSame('untouched', $this->cache->get('translator.catalog'));
 
         $writes = array_filter(
             $this->db->getQueryLog(),

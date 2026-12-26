@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Database\Eloquent\Concerns;
 
+use Generator;
 use Illuminate\Database\Eloquent\Attributes\Initialize;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
@@ -59,6 +60,20 @@ trait HasTranslations
         }
 
         return in_array($column, $this->translatable, true);
+    }
+
+    #[Override]
+    public function newCollection(array $models = [])
+    {
+        if ($this->translatable !== [] && count($models) > 1) {
+            $keys = $this->translationKeys($models);
+
+            if ($keys->valid()) {
+                xe_trans()->preload($keys);
+            }
+        }
+
+        return parent::newCollection($models);
     }
 
     public function trans(string $field, ?string $locale = null): ?string
@@ -194,6 +209,24 @@ trait HasTranslations
         }
 
         return $appends;
+    }
+
+    /**
+     * @param array<array-key, Model> $models
+     *
+     * @return Generator<int, string>
+     */
+    private function translationKeys(array $models): Generator
+    {
+        foreach ($models as $model) {
+            foreach ($this->translatable as $field) {
+                $key = $model->getRawOriginal($field);
+
+                if (TranslationKeyCast::isKey($key)) {
+                    yield $key;
+                }
+            }
+        }
     }
 
     private function translationSource(string $field): ?string

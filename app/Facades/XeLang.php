@@ -40,6 +40,7 @@ use Xpressengine\Translation\Translator;
  * @method static string choice(string $key, int|array|Countable $number, array $replace = [], string|null $locale = null) 선택적 번역 조회
  * @method static string getOriginalLine(string $key) 원본 번역 라인 조회
  * @method static void putLangData(string $namespace, LangData $langData, bool $force = false) 다국어 데이터 저장
+ * @method static void preload(iterable $keys) 사용자 번역 일괄 조회
  * @method static string genUserKey() 사용자 정의 다국어 키 생성
  * @method static void save(string $key, string $locale, string|null $value, bool $multiLine = false) 다국어 라인 저장
  * @method static array|null parsePreprocessor(string $key) 미들웨어에서 생성된 다국어 참조 키 분해
