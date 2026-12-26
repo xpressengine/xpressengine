@@ -17,10 +17,10 @@ use Closure;
 use Exception;
 use Generator;
 use Illuminate\Contracts\Cache\Repository as CacheContract;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DetectsLostConnections;
-use Illuminate\Database\Query\Expression;
 use Throwable;
 
 /**
@@ -40,7 +40,7 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Framework connections supply grammar/schema APIs; custom implementations remain supported.
      *
-     * @var Connection|ConnectionInterface
+     * @var Connection
      */
     protected $connection;
 
@@ -73,7 +73,7 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Create instance
      *
-     * @param ConnectionInterface $connection connection instance
+     * @param Connection $connection connection instance
      * @param ProxyManager $proxy proxy manager instance
      */
     public function __construct(ConnectionInterface $connection, ProxyManager $proxy)
@@ -392,17 +392,17 @@ class VirtualConnection implements VirtualConnectionInterface
      */
     public function getSchema($table)
     {
-        if (! isset(static::$schemas[$table])) {
+        if (! isset(self::$schemas[$table])) {
             $cache = static::getCache();
 
             if ($cache->has($table) === false) {
                 $this->setSchemaCache($table);
             }
 
-            static::$schemas[$table] = $cache->get($table);
+            self::$schemas[$table] = $cache->get($table);
         }
 
-        return static::$schemas[$table];
+        return self::$schemas[$table];
     }
 
     /**

@@ -38,7 +38,7 @@ abstract class CustomizableMailNotification extends Notification
     /**
      * The subject resolver for message
      *
-     * @var callable
+     * @var callable|null
      */
     protected static $subjectResolver;
 
@@ -144,7 +144,7 @@ abstract class CustomizableMailNotification extends Notification
     /**
      * Get the subject resolver for message
      *
-     * @return callable
+     * @return callable|null
      */
     public static function getSubjectResolver()
     {

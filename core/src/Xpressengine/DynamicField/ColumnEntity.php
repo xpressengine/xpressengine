@@ -25,6 +25,13 @@ use Xpressengine\Support\Entity;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @property string $name
+ * @property string $dataType
+ * @property array $params
+ * @property bool $unsigned
+ * @property bool $nullAble
+ * @property string|null $description
  */
 class ColumnEntity extends Entity
 {

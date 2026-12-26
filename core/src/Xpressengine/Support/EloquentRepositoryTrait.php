@@ -16,6 +16,7 @@ namespace Xpressengine\Support;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 
 /**
  * Trait EloquentRepositoryTrait
@@ -26,6 +27,8 @@ use Illuminate\Database\Eloquent\Model;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @template TModel of Model = Model
  */
 trait EloquentRepositoryTrait
 {
@@ -105,7 +108,7 @@ trait EloquentRepositoryTrait
     /**
      * The name of model class
      *
-     * @return string
+     * @return class-string<TModel>|null
      */
     public static function getModel()
     {
@@ -115,7 +118,7 @@ trait EloquentRepositoryTrait
     /**
      * Set the name of model
      *
-     * @param string $model model class
+     * @param class-string<TModel> $model model class
      * @return void
      */
     public static function setModel($model)
@@ -126,11 +129,15 @@ trait EloquentRepositoryTrait
     /**
      * Create model instance
      *
-     * @return Model
+     * @return TModel
      */
     public function createModel()
     {
         $class = $this->getModel();
+
+        if ($class === null) {
+            throw new LogicException('No model configured for '.static::class);
+        }
 
         return new $class;
     }
@@ -138,7 +145,7 @@ trait EloquentRepositoryTrait
     /**
      * query
      *
-     * @return Builder
+     * @return Builder<TModel>
      */
     public function query()
     {

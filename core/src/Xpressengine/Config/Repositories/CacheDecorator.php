@@ -89,7 +89,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
-     * @return ConfigEntity
+     * @return ConfigEntity|null
      * @throws InvalidArgumentException
      */
     public function find($siteKey, $name)

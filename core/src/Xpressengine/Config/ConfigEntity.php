@@ -32,6 +32,9 @@ use Xpressengine\Support\Entity;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @property string $name
+ * @property string $site_key
  */
 class ConfigEntity extends Entity implements IteratorAggregate
 {
@@ -45,7 +48,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * parent by this config object
      *
-     * @var ConfigEntity
+     * @var ConfigEntity|null
      */
     protected $parent;
 
@@ -173,7 +176,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string $name variable name
      * @param mixed $value variable value
-     * @return void
+     * @return $this
      */
     public function set($name, $value)
     {
@@ -182,6 +185,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
         } else {
             $this->vo->{$name} = Caster::cast($value);
         }
+
+        return $this;
     }
 
     /**
@@ -217,7 +222,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * get adjacency parent
      *
-     * @return ConfigEntity
+     * @return ConfigEntity|null
      */
     public function getParent()
     {

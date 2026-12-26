@@ -67,7 +67,7 @@ class DraftRepository
      * 하나의 임시저장 객채를 반환
      *
      * @param string $id 임시저장 아이디
-     * @return DraftEntity
+     * @return DraftEntity|null
      */
     public function find($id)
     {

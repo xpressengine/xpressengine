@@ -23,9 +23,13 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Class Node
  *
+ * @implements NodeInterface<static>
+ *
  * Relations
- * @property Collection $ancestors
- * @property Collection $descendants
+ * @property Collection<int, static> $ancestors
+ * @property Collection<int, static> $descendants
+ * @property Aggregator $aggregator
+ * @property \Illuminate\Database\Eloquent\Relations\Pivot $pivot
  *
  * @category    Support
  * @package     Xpressengine\Support
@@ -39,14 +43,14 @@ abstract class Node extends DynamicModel implements NodeInterface
     use TreeMakerTrait;
 
     /**
-     * @var NodeInterface
+     * @var NodeInterface<static>|null
      */
     protected $parent;
 
     /**
      * children collection of model
      *
-     * @var Collection
+     * @var Collection<array-key, static>|null
      */
     protected $children;
 
@@ -127,7 +131,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get the parent identifier for the node
      *
-     * @return string|int
+     * @return string|int|null
      */
     public function getParentNodeIdentifier()
     {
@@ -137,7 +141,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get a model's parent node
      *
-     * @return Node|static
+     * @return NodeInterface<static>|null
      */
     public function getParent()
     {
@@ -153,7 +157,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Set parent node
      *
-     * @param NodeInterface $node parent node
+     * @param NodeInterface<static> $node parent node
      * @return void
      */
     public function setParent(NodeInterface $node)
@@ -164,7 +168,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get a children collection of model
      *
-     * @return Collection
+     * @return Collection<array-key, static>
      */
     public function getChildren()
     {
@@ -178,7 +182,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Set child nodes
      *
-     * @param NodeInterface[] $children children node interfaces
+     * @param iterable<static> $children children node interfaces
      * @return void
      */
     public function setChildren($children = [])
@@ -189,7 +193,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Add child node
      *
-     * @param NodeInterface $node child node
+     * @param static $node child node
      * @return void
      */
     public function addChild(NodeInterface $node)

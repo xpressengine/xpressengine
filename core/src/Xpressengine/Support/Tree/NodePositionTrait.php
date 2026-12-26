@@ -38,16 +38,17 @@ trait NodePositionTrait
      */
     public function setOrder(Node $item, $position = null)
     {
-        /** @var Node $parent */
-        if (! $parent = $item->getParent()) {
-            $children = $item->aggregator->getProgenitors();
-        } else {
-            $children = $parent->getChildren();
+        $parent = $item->getParent();
+        $children = $parent === null
+            ? $item->aggregator->getProgenitors()
+            : $parent->getChildren();
+
+        if (is_array($children)) {
+            $children = new Collection($children);
         }
 
         $position = $position !== null ? $position : count($children);
 
-        /** @var Collection $children */
         $children = $children->filter(function (Node $model) use ($item) {
             return $model->getKey() != $item->getKey();
         });

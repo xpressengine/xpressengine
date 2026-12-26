@@ -208,7 +208,7 @@ class ConfigManager
      * @param mixed $value the value to be set
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
-     * @param null $siteKey site key
+     * @param string|null $siteKey site key
      * @return void
      */
     public function setVal(
@@ -241,7 +241,7 @@ class ConfigManager
      * @param array $collection items and values to be set
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
-     * @param null $siteKey site key
+     * @param string|null $siteKey site key
      * @return ConfigEntity
      */
     public function set(
@@ -276,7 +276,7 @@ class ConfigManager
      * @param array $collection items and values to be set
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
-     * @param null $siteKey site key
+     * @param string|null $siteKey site key
      * @return ConfigEntity
      */
     public function put(

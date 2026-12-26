@@ -28,7 +28,6 @@ use Xpressengine\Support\Exceptions\XpressengineException;
 use Xpressengine\Support\Purifier;
 use Xpressengine\Translation\LangData;
 use Xpressengine\Translation\Translator;
-use Xpressengine\UIObject\AbstractUIObject;
 use Xpressengine\UIObject\Actions\RenderUIObjectAction;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
@@ -158,7 +157,7 @@ if (function_exists('bytes') === false) {
         if (in_array($unit, $size)) {
             $factor = array_search($unit, $size);
         } else {
-            $factor = (int) ((strlen($bytes) - 1) / 3);
+            $factor = (int) ((strlen((string) $bytes) - 1) / 3);
         }
 
         $dec = $factor == 0 ? 0 : $dec;
@@ -380,14 +379,14 @@ if (function_exists('locale_url') === false) {
 
 if (function_exists('uio') === false) {
     /**
-     * 주어진 타입의 AbstractUIObject 인스턴스를 생성하여 반환한다.
+     * 주어진 UIObject를 렌더링한다.
      *
      * @package Xpressengine\UIObject
      *
      * @param string $id UIObject의 id, 또는 alias
      * @param mixed $args UIObject를 생성할 때 전달할 argument
      *
-     * @return AbstractUIObject 생성된 AbstractUIObject
+     * @return HtmlString
      * @throws Exception
      */
     function uio($id, $args = [])
@@ -553,7 +552,7 @@ if (! function_exists('current_instance_id')) {
      *
      * @package Xpressengine\Menu
      *
-     * @return string
+     * @return string|null
      */
     function current_instance_id()
     {
@@ -569,7 +568,7 @@ if (! function_exists('current_selected_instance_ids')) {
      *
      * @package Xpressengine\Menu
      *
-     * @return string
+     * @return array
      */
     function current_selected_instance_ids()
     {
@@ -609,7 +608,7 @@ if (! function_exists('removeInvisible')) {
             return null;
         }
 
-        $children = new Collection;
+        $children = [];
 
         foreach ($item->getChildren() as $child) {
             $visibleChild = removeInvisible($child, $menu);
@@ -632,10 +631,10 @@ if (! function_exists('menu_list')) {
      *
      * @package Xpressengine\Menu
      *
-     * @param string $menuId 출력할 메뉴의 ID
+     * @param string|null $menuId 출력할 메뉴의 ID
      * @param string|callable|null $selected 선택된 아이템 지정
      *
-     * @return Collection 메뉴아이템 리스트
+     * @return list<MenuItem>|Collection 메뉴아이템 리스트
      */
     function menu_list($menuId, $selected = null)
     {
@@ -655,19 +654,14 @@ if (! function_exists('menu_list')) {
             );
         }
 
-        /** @var Menu $menu */
         if ($menu === null) {
             return new Collection;
         }
 
         $current = $selected ?: current_selected_instance_ids();
 
-        if ($current !== null) {
-            $current = is_array($current) === true ? $current : [$current];
-
-            foreach ($current as $value) {
-                $menu->setItemSelected($value);
-            }
+        foreach (is_array($current) ? $current : [$current] as $value) {
+            $menu->setItemSelected($value);
         }
 
         $tree = $menu->getTree()->getTreeNodes();
@@ -752,13 +746,13 @@ if (function_exists('widget') === false) {
      *
      * @param string $id widget id
      * @param array $args to render html arguments
-     * @param closure $callback if it need
+     * @param Closure|null $callback 하위 호환을 위해 유지하며 호출하지 않는다.
      *
-     * @return mixed
+     * @return HtmlString
      */
     function widget($id, $args = [], $callback = null)
     {
-        return new HtmlString(app(WidgetHandler::class)->render($id, $args, $callback));
+        return new HtmlString(app(WidgetHandler::class)->render($id, $args));
     }
 }
 
@@ -769,7 +763,7 @@ if (function_exists('df') === false) {
      * @param string $group group name
      * @param string $columnName dynamic field id
      *
-     * @return AbstractType
+     * @return AbstractType|null
      */
     function df($group, $columnName)
     {
@@ -935,7 +929,7 @@ if (! function_exists('config_file_generate')) {
      * Generate a config file.
      *
      * @param string $key key name
-     * @return void
+     * @return bool|null
      */
     function config_file_generate($key, array $data)
     {
@@ -953,6 +947,8 @@ if (! function_exists('config_file_generate')) {
             $file,
             '<?php'.str_repeat(PHP_EOL, 2).'return ['.PHP_EOL.$data.'];'.PHP_EOL,
         );
+
+        return null;
     }
 }
 
@@ -1072,7 +1068,7 @@ if (function_exists('email_masking') === false) {
      *
      * @param $email
      * @param int $offset
-     * @return bool|string
+     * @return string
      */
     function email_masking($email, $offset = 2)
     {
@@ -1095,7 +1091,7 @@ if (function_exists('str_masking') === false) {
      *
      * @param $str
      * @param int $offset
-     * @return bool|string
+     * @return string
      */
     function str_masking($str, $offset = 2)
     {
@@ -1127,7 +1123,7 @@ if (function_exists('phone_masking') === false) {
      *
      * @param $phone
      * @param int $offset
-     * @return bool|string
+     * @return string
      */
     function phone_masking($phone, $offset = 4)
     {
@@ -1187,7 +1183,7 @@ if (function_exists('phone_masking') === false) {
             }
         }
 
-        if ($prefixPosition !== false && $networkPrefix) {
+        if ($prefixPosition !== false) {
             $maskedDigitCount = $phoneLength - strlen($networkPrefix) - 4;
             $masking = str_repeat(string: '*', times: max(0, $maskedDigitCount));
 
@@ -1229,7 +1225,7 @@ if (function_exists('is_settings') === false) {
     /**
      * 현재 관리자 세팅 (settings) 페이지인지 확인합니다.
      *
-     * @return bool
+     * @return bool|null
      */
     function is_settings()
     {

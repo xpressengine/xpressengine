@@ -194,6 +194,7 @@ class DocumentHandler
         }
 
         $table = $this->pivotDivisionTable($doc, $config);
+        /** @var VirtualConnection $connection */
         $connection = $doc->getConnection();
         $divisionAttributes = $doc->filter($doc->getAttributes(), $connection->getSchema($table));
         $divisionAttributes['certify_key'] ??= '';
@@ -212,6 +213,7 @@ class DocumentHandler
 
             if ($originConfig->get('division') === true) {
                 $origin = $this->instanceManager->getDivisionTableName($originConfig);
+                /** @var VirtualConnection $connection */
                 $connection = $doc->getConnection();
 
                 if ($doc->getTable() === $origin) {
@@ -243,6 +245,7 @@ class DocumentHandler
         if ($instanceId != $original) {
             $this->addDivision($doc);
         } else {
+            /** @var \Xpressengine\Database\DynamicQuery $query */
             $query = $doc->newQuery()->getQuery();
             $clone = clone $query;
             $clone->useProxy(false);

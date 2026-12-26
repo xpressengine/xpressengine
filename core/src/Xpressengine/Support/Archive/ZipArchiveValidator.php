@@ -73,7 +73,7 @@ final class ZipArchiveValidator
                 || $entry['size'] > $maxFileBytes
                 || $entry['size'] > $remainingTotalBytes
                 || $entry['size'] > $entry['comp_size'] * $maxCompressionRatio
-                || ($entry['encryption_method'] ?? 0) !== ZipArchive::EM_NONE
+                || $entry['encryption_method'] !== ZipArchive::EM_NONE
                 || ! self::isSafeEntry($archive, $index, $entry['name'], $entry['size'])
                 || ! self::registerEntryPath(
                     $registeredPaths,

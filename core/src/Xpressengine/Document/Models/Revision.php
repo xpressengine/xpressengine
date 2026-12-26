@@ -79,7 +79,7 @@ class Revision extends DynamicModel
     public $incrementing = false;
 
     /**
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'revision_no',

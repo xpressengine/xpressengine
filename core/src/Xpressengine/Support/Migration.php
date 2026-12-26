@@ -16,10 +16,6 @@ namespace Xpressengine\Support;
 /**
  * Class Migration
  *
- * @property string id
- * @property string title
- * @property string parentId
- *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>

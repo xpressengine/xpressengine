@@ -38,7 +38,6 @@ class Caster
     {
         if (
             is_scalar($value) === false
-            || $value === null
             || $value === ''
         ) {
             return $value;
@@ -93,6 +92,8 @@ class Caster
         if ($c !== null && (string) $v === (string) $c) {
             return $c;
         }
+
+        return null;
     }
 
     /**

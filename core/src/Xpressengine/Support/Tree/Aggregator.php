@@ -20,6 +20,9 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Class Aggregator
  *
+ * @property \Illuminate\Database\Eloquent\Collection<int, Node> $items
+ * @method \Illuminate\Database\Eloquent\Collection<int, Node> getProgenitors()
+ *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
@@ -34,7 +37,7 @@ abstract class Aggregator extends DynamicModel
     /**
      * The tree instance consisting of item
      *
-     * @var Tree
+     * @var Tree|null
      */
     protected $tree;
 

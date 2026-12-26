@@ -295,7 +295,7 @@ class DynamicQuery extends Builder
         $deletedCount = parent::delete($id);
 
         if ($target === null || $deletedCount > 0) {
-            $this->getProxyManager()->delete($target === null ? ($this->wheres ?? []) : [$target]);
+            $this->getProxyManager()->delete($target === null ? $this->wheres : [$target]);
         }
 
         return $deletedCount;

@@ -13,7 +13,6 @@
 
 namespace Xpressengine\Database;
 
-use Illuminate\Database\Query\Builder;
 use Xpressengine\DynamicField\DatabaseProxy;
 
 /**
@@ -91,7 +90,7 @@ interface ProxyInterface
      *
      * @param DynamicQuery $query query builder
      * @param array $wheres parameters for where
-     * @return Builder
+     * @return DynamicQuery
      */
     public function wheres(DynamicQuery $query, array $wheres);
 

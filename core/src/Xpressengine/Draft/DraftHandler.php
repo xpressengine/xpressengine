@@ -14,6 +14,7 @@
 namespace Xpressengine\Draft;
 
 use Illuminate\Auth\AuthManager;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class DraftHandler
@@ -62,7 +63,7 @@ class DraftHandler
     public function get($key)
     {
         return $this->repo->fetch([
-            'user_id' => $this->auth->user()->getId(),
+            'user_id' => $this->userId(),
             'key' => $key,
         ]);
     }
@@ -71,7 +72,7 @@ class DraftHandler
      * 아이디에 해당 하는 데이터 반환
      *
      * @param string $id 임시저장 아이디
-     * @return DraftEntity
+     * @return DraftEntity|null
      */
     public function getById($id)
     {
@@ -82,12 +83,12 @@ class DraftHandler
      * 자동저장으로 저장된 데이터 반환
      *
      * @param string $key 구분할 수 있는 키
-     * @return DraftEntity
+     * @return DraftEntity|null
      */
     public function getAuto($key)
     {
         $drafts = $this->repo->fetch([
-            'user_id' => $this->auth->user()->getId(),
+            'user_id' => $this->userId(),
             'key' => $key,
             'is_auto' => 1,
         ]);
@@ -102,7 +103,7 @@ class DraftHandler
      * @param mixed $val 저장될 내용
      * @param array $etc 기타 값들
      * @param bool $isAuto 자동 저장 인지 여부
-     * @return DraftEntity
+     * @return DraftEntity|null
      */
     public function set(
         $key,
@@ -116,7 +117,7 @@ class DraftHandler
 
         $draft = new DraftEntity;
         $draft->fill([
-            'user_id' => $this->auth->user()->getId(),
+            'user_id' => $this->userId(),
             'key' => $key,
             'val' => $val,
             'etc' => serialize($etc),
@@ -132,7 +133,7 @@ class DraftHandler
      * @param string $id 임시저장 아이디
      * @param string $val 갱신될 data 값
      * @param array $etc 기타 값들
-     * @return DraftEntity
+     * @return DraftEntity|null
      */
     public function put($id, $val, array $etc = [])
     {
@@ -168,5 +169,13 @@ class DraftHandler
         $items = $this->get($key);
 
         return filled($items);
+    }
+
+    private function userId()
+    {
+        /** @var UserInterface $user */
+        $user = $this->auth->user();
+
+        return $user->getId();
     }
 }

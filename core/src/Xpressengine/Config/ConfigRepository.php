@@ -32,7 +32,7 @@ interface ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
-     * @return ConfigEntity
+     * @return ConfigEntity|null
      */
     public function find($siteKey, $name);
 

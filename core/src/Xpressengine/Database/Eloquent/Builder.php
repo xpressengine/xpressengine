@@ -13,6 +13,7 @@
 
 namespace Xpressengine\Database\Eloquent;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder as OriginBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use InvalidArgumentException;
@@ -28,6 +29,9 @@ use Xpressengine\Database\ProxyManager;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @template TModel of \Illuminate\Database\Eloquent\Model
+ * @extends OriginBuilder<TModel>
  */
 class Builder extends OriginBuilder
 {
@@ -114,7 +118,7 @@ class Builder extends OriginBuilder
     /**
      * @param list<string> $locales
      */
-    private function translatedValue(string $column, array $locales): QueryBuilder
+    private function translatedValue(string $column, array $locales): Closure
     {
         if ($locales === []) {
             throw new InvalidArgumentException('A locale priority is required.');
@@ -137,7 +141,7 @@ class Builder extends OriginBuilder
 
         $lines->limit(1);
 
-        return $this->query->newQuery()->selectRaw(
+        return static fn (QueryBuilder $query) => $query->selectRaw(
             "case when substr({$qualified}, 1, 6) = 'user::' then coalesce((".$lines->toSql()."), '') else {$qualified} end",
             $lines->getBindings(),
         );

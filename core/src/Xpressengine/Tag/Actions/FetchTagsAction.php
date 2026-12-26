@@ -49,9 +49,7 @@ readonly class FetchTagsAction
 
         $tagBuilder = $this->query()->whereWordsIn($words);
 
-        return $this->tagCollection(
-            $this->applyInstance($tagBuilder, $instanceId)->get(),
-        );
+        return $this->tagCollection($this->applyInstance($tagBuilder, $instanceId)->get());
     }
 
     /**
@@ -65,9 +63,7 @@ readonly class FetchTagsAction
             $take,
         );
 
-        return $this->tagCollection(
-            $this->applyInstance($tagBuilder, $instanceId)->get(),
-        );
+        return $this->tagCollection($this->applyInstance($tagBuilder, $instanceId)->get());
     }
 
     /**
@@ -103,9 +99,7 @@ readonly class FetchTagsAction
             $take,
         );
 
-        return $this->tagCollection(
-            $this->applyInstance($tagQuery, $instanceId)->get(),
-        );
+        return $this->tagCollection($this->applyInstance($tagQuery, $instanceId)->get());
     }
 
     /**
@@ -137,9 +131,7 @@ readonly class FetchTagsAction
             until: $until,
         );
 
-        return $this->tagCollection(
-            $this->applyInstance($tagQuery, $instanceId)->get(),
-        );
+        return $this->tagCollection($this->applyInstance($tagQuery, $instanceId)->get());
     }
 
     /**
@@ -174,9 +166,7 @@ readonly class FetchTagsAction
             ->select('tags.*')
             ->where('taggables.taggable_id', '=', $taggableId);
 
-        return $this->tagCollection(
-            $this->applyInstance($tagBuilder, $instanceId)->get(),
-        );
+        return $this->tagCollection($this->applyInstance($tagBuilder, $instanceId)->get());
     }
 
     /**
@@ -200,16 +190,14 @@ readonly class FetchTagsAction
     }
 
     /**
-     * XE 커스텀 Builder가 잃어버린 모델 컬렉션 타입을 store 경계에서 복원한다.
+     * @template TModel of Model
      *
-     * @param EloquentCollection<int, Model> $models
+     * @param EloquentCollection<int, TModel> $models
      * @return EloquentCollection<int, Tag>
      */
     private function tagCollection(EloquentCollection $models): EloquentCollection
     {
-        return $models
-            ->filter(static fn (Model $model): bool => $model instanceof Tag)
-            ->values();
+        return $models->whereInstanceOf(Tag::class)->values();
     }
 
     /**

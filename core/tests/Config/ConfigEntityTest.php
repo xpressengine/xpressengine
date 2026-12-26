@@ -94,6 +94,17 @@ final class ConfigEntityTest extends TestCase
         );
     }
 
+    public function test_chained_set_can_remove_an_override_and_reveal_the_parent_value(): void
+    {
+        $parent = new ConfigEntity(['name' => 'site']);
+        $parent->set('limit', 10);
+        $child = new ConfigEntity(['name' => 'site.page']);
+        $child->setParent($parent);
+
+        $this->assertSame(0, $child->set('limit', 0)->get('limit'));
+        $this->assertSame(10, $child->set('limit', null)->get('limit'));
+    }
+
     public function test_fill_updates_variables_and_preserves_name(): void
     {
         $config = new ConfigEntity([

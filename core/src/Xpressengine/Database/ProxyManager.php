@@ -201,7 +201,7 @@ class ProxyManager
     /**
      * 등록된 모든 proxy 의 get() interface 처리
      *
-     * @param Builder $query query builder
+     * @param DynamicQuery $query query builder
      * @return Builder
      */
     public function get(Builder $query)
@@ -218,7 +218,7 @@ class ProxyManager
     /**
      * 등록된 모든 proxy의 first()를 처리함.
      *
-     * @param Builder $query query builder
+     * @param DynamicQuery $query query builder
      * @return Builder
      */
     public function first(Builder $query)
@@ -235,7 +235,7 @@ class ProxyManager
     /**
      * 등록된 모든 proxy의 wheres()를 처리함.
      *
-     * @param Builder $query query builder
+     * @param DynamicQuery $query query builder
      * @param array $wheres parameters for where
      * @return Builder
      */
@@ -253,7 +253,7 @@ class ProxyManager
     /**
      * 등록된 모든 proxy의 orders()를 처리함.
      *
-     * @param Builder $query query builder
+     * @param DynamicQuery $query query builder
      * @param array $orders parameters for order
      * @return Builder
      */

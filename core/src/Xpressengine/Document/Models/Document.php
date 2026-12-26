@@ -30,8 +30,8 @@ use Xpressengine\Support\PurifierModules\Html5;
  *
  * Columns
  * @property string $id
- * @property string $parent_id
- * @property string $instance_id
+ * @property string|null $parent_id
+ * @property string|null $instance_id
  * @property string $type
  * @property string $user_type
  * @property string $user_id
@@ -306,7 +306,7 @@ class Document extends DynamicModel
             $timestamp = time();
         }
 
-        if ($this->parent_id == null || $this->parent_id == '') {
+        if ($this->parent_id === null || $this->parent_id === '') {
             $this->setAttribute('head', $timestamp.'-'.$this->id);
         } elseif ($this->parent_id !== $this->id) {
             $parent = static::find($this->parent_id);

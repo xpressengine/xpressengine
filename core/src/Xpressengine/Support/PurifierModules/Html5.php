@@ -13,6 +13,7 @@
 
 namespace Xpressengine\Support\PurifierModules;
 
+use HTMLPurifier_Config;
 use HTMLPurifier_HTMLModule;
 
 /**

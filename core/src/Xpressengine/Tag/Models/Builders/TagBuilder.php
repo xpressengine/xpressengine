@@ -17,6 +17,7 @@ namespace Xpressengine\Tag\Models\Builders;
 
 use XeSite;
 use Xpressengine\Database\Eloquent\Builder;
+use Xpressengine\Tag\Models\Tag;
 
 /**
  * Class TagBuilder
@@ -27,6 +28,8 @@ use Xpressengine\Database\Eloquent\Builder;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @extends Builder<Tag>
  */
 final class TagBuilder extends Builder
 {

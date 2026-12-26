@@ -37,13 +37,26 @@ trait IpMatch
      */
     protected function match($ip, $cidrs, &$match = null)
     {
+        $address = ip2long($ip);
+
+        if ($address === false) {
+            return false;
+        }
+
         foreach ((array) $cidrs as $cidr) {
             if (! str_contains($cidr, '/')) {
                 $cidr .= '/32';
             }
-            list($subnet, $mask) = explode('/', $cidr);
+            [$subnet, $prefix] = explode('/', $cidr, 2);
+            $network = ip2long($subnet);
 
-            if (((ip2long($ip) & ($mask = ~((1 << (32 - $mask)) - 1))) == (ip2long($subnet) & $mask))) {
+            if ($network === false || ! ctype_digit($prefix) || (int) $prefix > 32) {
+                continue;
+            }
+
+            $mask = -1 << (32 - (int) $prefix);
+
+            if (($address & $mask) === ($network & $mask)) {
                 $match = $cidr;
 
                 return true;
