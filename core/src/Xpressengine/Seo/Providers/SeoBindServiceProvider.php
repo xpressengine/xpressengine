@@ -76,11 +76,15 @@ final class SeoBindServiceProvider extends ServiceProvider implements Deferrable
     {
         $this->registerSeoHandler();
         $this->registerAliases();
-        RequestRebinding::listen($this->app, static function ($app): void {
-            // The metadata resolver depends on the current public/settings route.
-            $app->forgetInstance(SeoHandler::class);
-            Facade::clearResolvedInstance(SeoHandler::class);
-        });
+
+        RequestRebinding::listen(
+            $this->app,
+            static function ($app): void {
+                // The metadata resolver depends on the current public/settings route.
+                $app->forgetInstance(SeoHandler::class);
+                Facade::clearResolvedInstance(SeoHandler::class);
+            }
+        );
     }
 
     /**

@@ -54,7 +54,7 @@ final class RoutingServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $validator = Route::getValidators()['module'];
         $validator->boot(
@@ -62,71 +62,77 @@ final class RoutingServiceProvider extends ServiceProvider
             $this->app->make(SiteHandler::class),
         );
 
-        RequestRebinding::listen($this->app, static function ($app): void {
-            // Unmatched requests and failures never reach RouteMatched.
-            InstanceConfig::instance()->reset();
-            $routes = $app->make(RouteRepository::class);
+        RequestRebinding::listen(
+            $this->app,
+            static function ($app): void {
+                // Unmatched requests and failures never reach RouteMatched.
+                InstanceConfig::instance()->reset();
+                $routes = $app->make(RouteRepository::class);
 
-            if ($routes instanceof MemoryDecorator) {
-                $routes->clear();
+                if ($routes instanceof MemoryDecorator) {
+                    $routes->clear();
+                }
             }
-        });
+        );
 
-        $this->app->make('events')->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
-            $module = $event->route->getAction('module');
-            $instanceConfig = InstanceConfig::instance();
+        $this->app->make('events')->listen(
+            RouteMatched::class,
+            function (RouteMatched $event) use ($validator) {
+                $module = $event->route->getAction('module');
+                $instanceConfig = InstanceConfig::instance();
 
-            if ($instanceConfig->getTheme() !== null) {
-                $this->app->make(ThemeSelectionStore::class)->clear();
-            }
+                if ($instanceConfig->getTheme() !== null) {
+                    $this->app->make(ThemeSelectionStore::class)->clear();
+                }
 
-            $instanceConfig->reset();
+                $instanceConfig->reset();
 
-            $siteKey = $this->app->make(SiteHandler::class)->getCurrentSiteKey();
-            $menu = $this->app->make(MenuHandler::class);
-            $instanceRoute = $module === null ? null : $validator->getInstanceRoute($event->request);
+                $siteKey = $this->app->make(SiteHandler::class)->getCurrentSiteKey();
+                $menu = $this->app->make(MenuHandler::class);
+                $instanceRoute = $module === null ? null : $validator->getInstanceRoute($event->request);
 
-            if ($instanceRoute !== null && $instanceRoute->module === $module) {
-                $item = $menu->items()->find($instanceRoute->instance_id);
+                if ($instanceRoute !== null && $instanceRoute->module === $module) {
+                    $item = $menu->items()->find($instanceRoute->instance_id);
 
-                if ($item !== null && $item->site_key === $siteKey) {
-                    $instanceConfig->setInstanceId($instanceRoute->instance_id);
-                    $instanceConfig->setModule($module);
-                    $instanceConfig->setUrl($instanceRoute->url);
-                    $instanceConfig->setMenuItem($item);
-                    $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
+                    if ($item !== null && $item->site_key === $siteKey) {
+                        $instanceConfig->setInstanceId($instanceRoute->instance_id);
+                        $instanceConfig->setModule($module);
+                        $instanceConfig->setUrl($instanceRoute->url);
+                        $instanceConfig->setMenuItem($item);
+                        $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
 
-                    $menuConfig = $menu->getMenuItemTheme($item);
-                    $isMobile = $event->request instanceof Request && $event->request->isMobile();
-                    $theme = $menuConfig?->get($isMobile ? 'mobileTheme' : 'desktopTheme');
+                        $menuConfig = $menu->getMenuItemTheme($item);
+                        $isMobile = $event->request instanceof Request && $event->request->isMobile();
+                        $theme = $menuConfig?->get($isMobile ? 'mobileTheme' : 'desktopTheme');
 
-                    if (is_string($theme) && $theme !== '') {
-                        $instanceConfig->setTheme($theme);
-                        $this->app->make(ThemeHandler::class)->selectTheme($theme);
+                        if (is_string($theme) && $theme !== '') {
+                            $instanceConfig->setTheme($theme);
+                            $this->app->make(ThemeHandler::class)->selectTheme($theme);
+                        }
                     }
                 }
-            }
 
-            $requestUrl = $event->request->getSchemeAndHttpHost().$event->request->getRequestUri();
-            $selectedMenuItems = $menu->items()->fetchByUrl($requestUrl)->whereStrict(
-                'site_key',
-                $siteKey,
-            );
+                $requestUrl = $event->request->getSchemeAndHttpHost().$event->request->getRequestUri();
+                $selectedMenuItems = $menu->items()->fetchByUrl($requestUrl)->whereStrict(
+                    'site_key',
+                    $siteKey,
+                );
 
-            if ($selectedMenuItems->isNotEmpty() === true) {
-                $selectedMenuItemIds = $selectedMenuItems->pluck('id')->toArray();
+                if ($selectedMenuItems->isNotEmpty() === true) {
+                    $selectedMenuItemIds = $selectedMenuItems->pluck('id')->toArray();
 
-                if (in_array(
-                    $instanceConfig->getInstanceId(),
-                    $selectedMenuItemIds,
-                    true,
-                ) === false) {
-                    $instanceConfig->removeSelectedInstanceId($instanceConfig->getInstanceId());
+                    if (in_array(
+                            $instanceConfig->getInstanceId(),
+                            $selectedMenuItemIds,
+                            true,
+                        ) === false) {
+                        $instanceConfig->removeSelectedInstanceId($instanceConfig->getInstanceId());
+                    }
+
+                    $instanceConfig->addSelectedInstanceId($selectedMenuItemIds);
                 }
-
-                $instanceConfig->addSelectedInstanceId($selectedMenuItemIds);
             }
-        });
+        );
     }
 
     /**
@@ -134,15 +140,17 @@ final class RoutingServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
         $this->app->singleton(
             RouteRepository::class,
             function ($app) {
-                return new MemoryDecorator(new DatabaseRouteRepository(
-                    $app['config'],
-                    InstanceRoute::class,
-                ));
+                return new MemoryDecorator(
+                    new DatabaseRouteRepository(
+                        $app['config'],
+                        InstanceRoute::class,
+                    )
+                );
             },
         );
 
@@ -163,10 +171,8 @@ final class RoutingServiceProvider extends ServiceProvider
      *
      * Route 를 등록하고 matching 하는 과정에서 판별할 수 있는 validator 를 추가하는 부분
      * 특이점을 가지는 Xe 가 등록하는 Route 를 판별하기 위해서 Validator 를 추가함
-     *
-     * @return void
      */
-    public function setNewRouteValidator()
+    public function setNewRouteValidator(): void
     {
         Route::$validators = [
             'method' => new MethodValidator,
@@ -180,17 +186,12 @@ final class RoutingServiceProvider extends ServiceProvider
     /**
      * Register Route Macro
      * XE 구동에 필요한 Route Macro 들을 등록해준다.
-     *
-     * @param Router $router to register macro
-     *
-     * @return void
      */
-    public function registerMacro(Router $router)
+    public function registerMacro(Router $router): void
     {
         $this->registerFixedMacro($router);
         $this->registerSettingsMacro($router);
         $this->registerInstanceMacro($router);
-
     }
 
     /**
@@ -198,14 +199,13 @@ final class RoutingServiceProvider extends ServiceProvider
      * settings 로 호출할 수 있는 Router 매크로를 등록하여
      * 관리자 ui 의 진입경로를 일관되게 유지할 수 있다.
      *
-     * @param Router $router to register macro
+     * @param  Router  $router  to register macro
      *
      * @return void
      */
-    protected function registerSettingsMacro(Router $router)
+    protected function registerSettingsMacro(Router $router): void
     {
         $this->registerGroupMacro($router, 'settings', function ($key, Closure $callback, $routeOptions = null) {
-
             $key = str_replace('.', '/', $key);
 
             $attributes = [
@@ -229,15 +229,10 @@ final class RoutingServiceProvider extends ServiceProvider
      * Register Router Macro called Fixed
      * fixed 로 호출할 수 있는 Router 매크로를 등록하여
      * 플러그인 고유한 URL 을 가져갈 수 있도록 한다.
-     *
-     * @param Router $router to register macro
-     *
-     * @return void
      */
-    protected function registerFixedMacro(Router $router)
+    protected function registerFixedMacro(Router $router): void
     {
         $this->registerGroupMacro($router, 'fixed', function ($key, Closure $callback, $routeOptions = null) {
-
             $newKey = str_replace('@', '/', $key);
 
             $attributes = [
@@ -259,11 +254,8 @@ final class RoutingServiceProvider extends ServiceProvider
      * 플러그인에에서 등록한 route pattern 형태로 등록하여 instance route 를 찾을 수 있도록 하는
      * 매크로 등록
      *
-     * @param Router $router to register macro
-     *
-     * @return void
      */
-    protected function registerInstanceMacro(Router $router)
+    protected function registerInstanceMacro(Router $router): void
     {
         // Router가 매크로를 호출마다 다시 바인딩해도 같은 앱에서는 순번을 공유한다.
         $nextGroup = static function () {
@@ -293,7 +285,7 @@ final class RoutingServiceProvider extends ServiceProvider
 
                 if (isset($routeOptions['middleware'])) {
                     $attributes['middleware'] = array_merge(
-                        (array) $routeOptions['middleware'],
+                        (array)$routeOptions['middleware'],
                         $attributes['middleware'],
                     );
                 }
@@ -303,17 +295,12 @@ final class RoutingServiceProvider extends ServiceProvider
                 $this->group($attributes, $callback);
             });
         });
-
     }
 
     /**
      * Register the route collection to the router.
-     *
-     * @param Router $router to register macro
-     *
-     * @return void
      */
-    protected function registerRouteCollection(Router $router)
+    protected function registerRouteCollection(Router $router): void
     {
         $router->setRoutes(new RouteCollection);
 
