@@ -337,6 +337,7 @@ class FormImage extends AbstractUIObject implements NormalizesValue
             'hiddenFileId' => $this->hiddenFileId,
             'isAjaxEnabled' => $this->shouldUseAjax,
             'keepsValue' => (bool) Arr::get($this->arguments, key: 'keepValue', default: false),
+            'classic' => (bool) ($this->arguments['classic'] ?? false),
             'uploadUrl' => $this->shouldUseAjax ? self::DEFAULT_URL : null,
             'deleteFileMarker' => self::DELETE_FILE_MARKER,
             self::VALUE_KEY => $this->value,

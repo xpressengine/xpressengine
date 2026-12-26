@@ -56,6 +56,37 @@
         @endif
     </div>
 
+    @if ($args['classic'] ?? false)
+        <div class="__xe_imagebox_{{ $seq }} clearfix list-group-item">
+            <div class="btn-group" role="group" aria-label="{{ xe_trans('xe::image') }}" style="display: inline-flex">
+                <label class="btn btn-default fileinput-button" style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 68px">
+                    {{ xe_trans($hasExistingImage ? 'xe::change' : 'xe::register') }}
+                    <input
+                            class="__xe_file_{{ $seq }}"
+                            type="file"
+                            @unless ($isAjaxEnabled)
+                                name="{{ $inputName }}"
+                            @endunless
+                            accept="image/gif,image/jpeg,image/png"
+                            style="position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer"
+                    />
+                </label>
+                <label class="btn btn-default __xe_delete_button_{{ $seq }} @if (!$hasExistingImage) disabled @endif"
+                       style="display: flex; align-items: center; justify-content: center; min-width: 68px; gap: 4px">
+                    <input type="checkbox" class="__xe_delete_file_{{ $seq }}"
+                           value="{{ $deleteFileMarker }}" style="margin: 0" @disabled(!$hasExistingImage)>
+                    {{ xe_trans('xe::delete') }}
+                </label>
+            </div>
+            <div class="__xe_file_preview_{{ $seq }} text-center" style="padding: 10px 0">
+                @if ($previewImagePath)
+                    <img class="img-responsive center-block" src="{{ asset($previewImagePath) }}" alt="">
+                @endif
+            </div>
+            <div class="__xe_file_info_{{ $seq }} text-muted"></div>
+            <div class="__xe_file_error_{{ $seq }} text-danger" role="alert"></div>
+        </div>
+    @else
     <div @class(['xeuio-file __xe_imagebox_'.e($seq)])>
         <label
                 for="__xe_image_input_{{ $seq }}"
@@ -118,6 +149,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 <script>

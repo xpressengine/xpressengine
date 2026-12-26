@@ -54,6 +54,7 @@
         'image' => !empty($oldItemImages['menuImage']) ? null : $editingItem?->menuImage,
         'value' => $oldItemImages['menuImage'] ?? null,
         'keepValue' => true,
+        'classic' => true,
     ]) !!}
 </div>
 
@@ -78,6 +79,7 @@
                             'image' => !empty($oldItemImages[$name]) ? null : $editingItem?->{$name},
                             'value' => $oldItemImages[$name] ?? null,
                             'keepValue' => true,
+                            'classic' => true,
                         ]) !!}
                     </div>
                 @endforeach
