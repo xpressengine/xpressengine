@@ -25,6 +25,7 @@ use Mockery\MockInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Device\Enums\DeviceMode;
 use Xpressengine\Http\Request;
 use Xpressengine\Migrations\ThemeMigration;
 use Xpressengine\Plugin\PluginRegister;
@@ -35,6 +36,8 @@ use Xpressengine\Theme\Actions\ThemeSettingFileAction;
 use Xpressengine\Theme\Components\UIObjects\ThemeSelectUIObject;
 use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Constructs\GenericTheme;
+use Xpressengine\Theme\Stores\SiteThemeConfigStore;
+use Xpressengine\Theme\Stores\ThemeInstanceHierarchyStore;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\User\Models\User;
@@ -52,6 +55,49 @@ use Xpressengine\User\Models\User;
 final class ThemeInstanceTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function test_instance_sequence_uses_the_largest_numeric_suffix_after_gaps(): void
+    {
+        $component = 'theme/test@'.Str::random(12);
+        $store = app(ThemeInstanceHierarchyStore::class);
+        $handler = app(ThemeHandler::class);
+        self::assertSame($component.'.0', $store->resolveNextThemeInstanceId($component));
+
+        foreach ([0 => 1, 3 => 4, 7 => 8, 10 => 11, 2 => 11] as $number => $next) {
+            $handler->setThemeInstance($component.'.'.$number, ['title' => 'Example']);
+            self::assertSame($component.'.'.$next, $store->resolveNextThemeInstanceId($component));
+        }
+
+        self::assertSame(
+            array_map(static fn ($n) => $component.'.'.$n, [0, 2, 3, 7, 10]),
+            array_keys($store->loadThemeInstanceList($component)),
+        );
+    }
+
+    public function test_site_theme_modes_preserve_the_other_device_selection(): void
+    {
+        $site = 'modes-'.Str::uuid();
+        app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $site]));
+        (new ThemeMigration)->installed($site);
+        $store = app(SiteThemeConfigStore::class);
+        $initial = ['desktop' => 'theme/test@wide.0', 'mobile' => 'theme/test@small.1'];
+        $store->persistSiteTheme($initial);
+        self::assertSame($initial, $store->loadSiteThemeId());
+
+        $store->persistSiteTheme('theme/test@wide.2');
+        self::assertSame('theme/test@wide.2', $store->loadSiteThemeId(DeviceMode::DESKTOP));
+        self::assertSame($initial['mobile'], $store->loadSiteThemeId('mobile'));
+        $store->persistSiteTheme('theme/test@small.3', DeviceMode::MOBILE);
+        self::assertSame('theme/test@wide.2', $store->loadSiteThemeId('desktop'));
+        self::assertSame('theme/test@small.3', $store->loadSiteThemeId('mobile'));
+
+        $store->persistSiteTheme('theme/test@wide.4', 'unknown');
+        self::assertSame('theme/test@wide.4', $store->loadSiteThemeId('desktop'));
+        self::assertSame('theme/test@small.3', $store->loadSiteThemeId(DeviceMode::MOBILE));
+        self::assertSame($store->loadSiteThemeId(), $store->loadSiteThemeId('unknown'));
+        $store->persistSiteTheme(['desktop' => 'theme/test@wide.5']);
+        self::assertNull($store->loadSiteThemeId(DeviceMode::MOBILE));
+    }
 
     public function test_first_theme_setting_uses_index_zero(): void
     {
