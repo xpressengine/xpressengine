@@ -672,6 +672,7 @@ final class MediaLibraryAccessTest extends TestCase
     private function user(string $rating = Rating::USER): User
     {
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = (string) Str::uuid();
         $user->rating = $rating;
 

@@ -354,6 +354,7 @@ final class OperationRecoveryTest extends TestCase
         foreach ([null, Rating::USER, Rating::MANAGER] as $rating) {
             if ($rating !== null) {
                 $user = new User;
+                $user->status = User::STATUS_ACTIVATED;
                 $user->id = 'operation-member';
                 $user->rating = $rating;
                 $this->actingAs($user);
@@ -793,6 +794,7 @@ final class OperationRecoveryTest extends TestCase
     private function admin(): void
     {
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = 'operation-admin';
         $user->rating = Rating::SUPER;
         $this->actingAs($user);

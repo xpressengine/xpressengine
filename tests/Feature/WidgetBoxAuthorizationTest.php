@@ -108,6 +108,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
 
         if ($actor !== 'guest') {
             $user = new User;
+            $user->status = User::STATUS_ACTIVATED;
             $user->id = $actor;
             $user->rating = $actor === 'admin' ? Rating::SUPER : Rating::USER;
             $this->actingAs($user);
@@ -208,6 +209,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
     public function test_preview_and_update_require_known_presenters(): void
     {
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = 'editor';
         $user->rating = Rating::USER;
         $this->actingAs($user);
@@ -272,6 +274,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         $permissions->register('widgetbox.'.$id, $grant, 'other-'.$id);
 
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = 'editor';
         $user->rating = Rating::USER;
         $this->actingAs($user);
@@ -329,6 +332,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         ]);
 
         $editor = new User;
+        $editor->status = User::STATUS_ACTIVATED;
         $editor->id = 'editor';
         $editor->rating = Rating::USER;
         $this->actingAs($editor);
@@ -396,6 +400,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         $permissions->register('widgetbox.'.$id, new Grant);
 
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = 'editor';
         $user->rating = Rating::USER;
         $this->actingAs($user);

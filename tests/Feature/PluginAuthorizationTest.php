@@ -515,6 +515,7 @@ final class PluginAuthorizationTest extends TestCase
     private function loginAs(string $actor): void
     {
         $user = new User;
+        $user->status = User::STATUS_ACTIVATED;
         $user->id = $actor;
         $user->rating = $actor === 'admin' ? Rating::SUPER : Rating::USER;
         $this->actingAs($user);

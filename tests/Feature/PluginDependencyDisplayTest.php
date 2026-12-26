@@ -229,6 +229,7 @@ final class PluginDependencyDisplayTest extends TestCase
         parent::setUp();
 
         $admin = new User;
+        $admin->status = User::STATUS_ACTIVATED;
         $admin->id = 'dependency-display-admin';
         $admin->rating = Rating::SUPER;
         $admin->display_name = 'Plugin admin';
