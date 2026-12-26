@@ -70,6 +70,7 @@ final class StorageMimeFilterType
         ],
         'pht*' => 'application/x-httpd-php',
         'phar' => 'application/x-phar',
+        'shtml' => 'text/x-server-parsed-html',
     ];
 
     private function __construct()

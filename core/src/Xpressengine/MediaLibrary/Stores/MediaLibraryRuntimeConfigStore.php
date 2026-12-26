@@ -71,6 +71,13 @@ final class MediaLibraryRuntimeConfigStore
         return $this->mediaLibraryConfig()['max_size'] ?? null;
     }
 
+    public function allowedMimeTypes(string $extension): array
+    {
+        $map = config('filesystems.mimes.media', []);
+
+        return (array) ($map[$extension] ?? []);
+    }
+
     public function blockedExtensions(): mixed
     {
         return $this->mediaLibraryConfig()['disallow_extensions'] ?? null;

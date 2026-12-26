@@ -376,19 +376,30 @@ final class MediaLibraryAccessTest extends TestCase
         $this->actingAs($this->owner);
 
         $text = UploadedFile::fake()->createWithContent('note.txt', 'plain text attachment');
+        $uploadUrl = route('media_library.upload');
+        $invalidNames = [
+            'note.unknown',
+            'note',
+            'note.SHTML.txt',
+            'note.png',
+            'note.shtml',
+        ];
 
-        foreach (['note.unknown', 'note', 'note.SHTML.txt', 'note.png', 'note.shtml'] as $name) {
+        // 클라이언트가 PNG로 신고해도 실제 내용은 텍스트다.
+        foreach ($invalidNames as $name) {
             $file = new UploadedFile($text->getPathname(), $name, 'image/png', test: true);
-            $this->postJson(route('media_library.upload'), ['file' => $file])
+
+            $this->postJson($uploadUrl, ['file' => $file])
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors('file');
         }
 
         $this->assertSame([], Storage::disk('media')->allFiles());
 
-        $this->postJson(route('media_library.upload'), [
-            'file' => new UploadedFile($text->getPathname(), 'note.TXT', 'image/png', test: true),
-        ])->assertOk();
+        $file = new UploadedFile($text->getPathname(), 'note.TXT', 'image/png', test: true);
+
+        $this->postJson($uploadUrl, ['file' => $file])
+            ->assertOk();
     }
 
     public function test_comment_upload_keeps_owner_and_download(): void

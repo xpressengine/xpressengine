@@ -16,7 +16,15 @@
     RewriteRule ^\. - [L,R=404]
 
     # Keep uploaded scripts and nested dotfiles out of all handlers.
-    RewriteRule ^storage/app/public/(?:.*/)?(?:\.|[^/]*\.(?:php[0-9]*|phps|pht|phtml?|phar)(?:[./]|$)) - [NC,L,R=404]
+    RewriteRule ^storage/app/public/(?:.*/)?(?:\.|[^/]*\.(?:php[^./]*|pht[^./]*|phar|shtml)(?:[./]|$)) - [NC,L,R=404]
+
+    <If "%{REQUEST_URI} =~ m#^/storage/app/public/#">
+        Options -ExecCGI -Includes
+        SetHandler default-handler
+        <IfModule mod_headers.c>
+            Header always set X-Content-Type-Options "nosniff"
+        </IfModule>
+    </If>
 
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d

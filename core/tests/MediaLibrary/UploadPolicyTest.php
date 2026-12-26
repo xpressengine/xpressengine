@@ -57,7 +57,7 @@ final class UploadPolicyTest extends TestCase
         );
     }
 
-    public function test_numeric_zero_is_not_an_empty_extension(): void
+    public function test_upload_rejects_blocked_zero_and_missing_extensions(): void
     {
         $this->withConfig(['disallow_extensions' => ', 0, '], function () {
             $file = new UploadedFile(
@@ -77,7 +77,10 @@ final class UploadPolicyTest extends TestCase
                 test: true,
             );
 
-            self::assertSame(406, app(ValidateUploadAction::class)->validate($noExtension)['statusCode']);
+            self::assertSame(
+                406,
+                app(ValidateUploadAction::class)->validate($noExtension)['statusCode'],
+            );
         });
     }
 
