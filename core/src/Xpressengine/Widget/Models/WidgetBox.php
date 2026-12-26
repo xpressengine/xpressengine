@@ -14,6 +14,7 @@
 namespace Xpressengine\Widget\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use LogicException;
 use Xpressengine\Database\Eloquent\DynamicModel;
@@ -47,6 +48,10 @@ use Xpressengine\Widget\WidgetLayoutNormalizer;
 final class WidgetBox extends DynamicModel
 {
     use EnrichesWidgetBoxEditorData;
+
+    /** @use HasBuilder<\Xpressengine\Database\Eloquent\Builder<static>> */
+    use HasBuilder;
+
     use ResolvesWidgetPresenter;
 
     public $incrementing = false;

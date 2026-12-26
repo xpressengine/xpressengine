@@ -106,7 +106,7 @@ final class WidgetGeneratorUIObject extends AbstractUIObject
      */
     public function render(): string
     {
-        $arguments = is_array($this->arguments) ? $this->arguments : [];
+        $arguments = $this->arguments;
 
         $id = $this->resolveWidgetGeneratorId($arguments);
         $widgets = $this->resolveWidgetOptions();

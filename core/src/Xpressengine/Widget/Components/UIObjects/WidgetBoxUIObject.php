@@ -112,7 +112,7 @@ final class WidgetBoxUIObject extends AbstractUIObject
      */
     public function render(): string
     {
-        $arguments = is_array($this->arguments) ? $this->arguments : [];
+        $arguments = $this->arguments;
 
         $id = $this->resolveWidgetBoxId($arguments);
         $widgetBox = $this->resolveWidgetBox($arguments, $id);

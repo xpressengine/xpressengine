@@ -79,7 +79,7 @@ final class HttpServiceProvider extends ServiceProvider
      */
     private function bootstrapReboundRequest(Application $application, Request $request): void
     {
-        /** @var ConfigRepository $config */
+        /** @var ConfigRepository $configRepository */
         $configRepository = $application['config'];
 
         $request->setConfig(

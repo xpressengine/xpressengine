@@ -115,6 +115,9 @@ final class WidgetCommonBehaviorTest extends TestCase
         $guard->shouldReceive('user')->andReturn($user);
 
         app()->instance(PluginRegister::class, $register);
+        app()->instance(Guard::class, $guard);
+        app()->instance(ExceptionHandler::class, Mockery::mock(ExceptionHandler::class));
+        app()->instance(Factory::class, Mockery::mock(Factory::class));
 
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
@@ -160,6 +163,11 @@ final class WidgetCommonBehaviorTest extends TestCase
                 'visible',
                 app()->makeWith(WidgetRender::class, ['args' => $args])->render(),
             );
+
+            $html = widget('widget/test@locale', $args, function (): never {
+                $this->fail('The legacy callback must not run during rendering.');
+            });
+            $this->assertSame('visible', $html->toHtml());
 
             $args['locale'] = ['en', 'ja'];
 

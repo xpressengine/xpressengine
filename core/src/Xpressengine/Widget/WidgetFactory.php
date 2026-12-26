@@ -140,7 +140,12 @@ final readonly class WidgetFactory
             'config' => $args ?? [],
         ]);
 
-        // Container binding이 교체돼도 실제 반환 객체가 Widget 계약을 유지하는지 한 번 더 확인한다.
+        return $this->requireWidget($widget);
+    }
+
+    // Container binding이 교체돼도 실제 반환 객체가 Widget 계약을 유지하는지 한 번 더 확인한다.
+    private function requireWidget(mixed $widget): AbstractWidget
+    {
         if (! $widget instanceof AbstractWidget) {
             throw new InvalidWidgetClassException(AbstractWidget::class, get_debug_type($widget));
         }

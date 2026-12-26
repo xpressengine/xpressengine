@@ -41,7 +41,7 @@ class Counter
     /**
      * model class name
      *
-     * @var
+     * @var class-string<CounterLog>
      */
     protected $model = CounterLog::class;
 

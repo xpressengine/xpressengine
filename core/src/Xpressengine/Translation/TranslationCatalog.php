@@ -60,9 +60,6 @@ final class TranslationCatalog
         $this->revision = hash('sha256', serialize($defaults));
     }
 
-    /**
-     * @param array<string, array<string, string|list<string>>> $defaults
-     */
     public function previousDefaults(array $defaults): self
     {
         foreach ($defaults as $item => $lines) {

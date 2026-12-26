@@ -31,7 +31,7 @@ interface Repository
      * @param string $namespace 네임스페이스
      * @param string $item 아이템
      * @param string $locale 로케일
-     * @return string
+     * @return string|null
      */
     public function getLine($namespace, $item, $locale);
 

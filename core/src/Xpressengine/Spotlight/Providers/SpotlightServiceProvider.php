@@ -216,9 +216,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
             $isSuper = $user->getRating() === Rating::SUPER;
 
             foreach ($application->make(SettingsHandler::class)->getSettingsMenus($isSuper) as $menu) {
-                if ($menu instanceof SettingsMenu) {
-                    $this->appendSettingsMenu($container, $menu);
-                }
+                $this->appendSettingsMenu($container, $menu);
             }
         });
     }
@@ -234,9 +232,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
         }
 
         foreach ($menu->getChildren() as $child) {
-            if ($child instanceof SettingsMenu) {
-                $this->appendSettingsMenu($container, $child);
-            }
+            $this->appendSettingsMenu($container, $child);
         }
     }
 }

@@ -41,6 +41,8 @@ use Xpressengine\Support\LogMasker;
  * @link        https://www.xpressengine.com/
  *
  * @mixin Operation
+ * @method string|null getVersion()
+ * @method CoreOperation|null version(string $version)
  */
 final class Operator
 {
@@ -82,7 +84,7 @@ final class Operator
     private ?string $persisted;
 
     /**
-     * @var array<string, Operation>
+     * @var array{core?: CoreOperation, plugin?: PluginOperation, private?: PrivateOperation}
      */
     private array $cachedOperationsByType = [];
 
@@ -667,8 +669,7 @@ final class Operator
     /**
      * 저장된 상태와 프로세스 상태를 조합해 복구 가능 여부를 판단한다.
      *
-     * @param  string
-     * null  $process  잠금을 확보한 호출자가 확인한 프로세스 상태
+     * @param string|null $process 잠금을 확보한 호출자가 확인한 프로세스 상태
      *
      * @return array<string, mixed>
      */
@@ -1204,8 +1205,12 @@ final class Operator
         $this->persisted = $json;
         $this->operationFilePayload = $payload;
 
-        if ($operation !== null) {
-            $this->cachedOperationsByType[$this->getType()] = $operation;
+        if ($operation instanceof CoreOperation) {
+            $this->cachedOperationsByType[self::TYPE_CORE] = $operation;
+        } elseif ($operation instanceof PrivateOperation) {
+            $this->cachedOperationsByType[self::TYPE_PRIVATE] = $operation;
+        } elseif ($operation instanceof PluginOperation) {
+            $this->cachedOperationsByType[self::TYPE_PLUGIN] = $operation;
         }
     }
 

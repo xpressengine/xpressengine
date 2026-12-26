@@ -246,7 +246,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     }
 
     /**
-     * @param array<string, string|null> $values Only submitted locales are changed.
+     * @param array<array-key, mixed> $values Submitted locales are validated before saving.
      */
     public function saveUserLines(?string $key, array $values, bool $multiline = false): ?string
     {

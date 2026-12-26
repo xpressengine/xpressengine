@@ -78,6 +78,9 @@ final class BlankTheme extends AbstractTheme
 
     public function render(): View
     {
-        return view('themes.blank');
+        /** @var View $view */
+        $view = view('themes.blank');
+
+        return $view;
     }
 }

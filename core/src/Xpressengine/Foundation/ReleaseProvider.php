@@ -166,14 +166,9 @@ final class ReleaseProvider
         $this->assertSafeVersion($version);
         $maxBytes = ZipExtractionPolicy::maxArchiveBytes();
 
-        if (! $this->filesystem->isDirectory($downloadDirectory)
-            && ! $this->filesystem->makeDirectory(
-                $downloadDirectory,
-                self::DOWNLOAD_DIRECTORY_PERMISSION,
-                true,
-            )
-            && ! $this->filesystem->isDirectory($downloadDirectory)
-        ) {
+        $this->filesystem->ensureDirectoryExists($downloadDirectory, self::DOWNLOAD_DIRECTORY_PERMISSION);
+
+        if (! $this->filesystem->isDirectory($downloadDirectory)) {
             throw new RuntimeException("Cannot create release download directory [{$downloadDirectory}].");
         }
 

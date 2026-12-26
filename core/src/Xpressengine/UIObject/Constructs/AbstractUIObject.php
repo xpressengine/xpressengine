@@ -62,7 +62,7 @@ abstract class AbstractUIObject implements ComponentInterface, Htmlable, Rendera
     /**
      * UIObject를 문자열로 캐스팅할 때 렌더링 결과를 반환한다.
      *
-     * @throws Exception
+     * @throws Throwable
      */
     public function __toString(): string
     {
