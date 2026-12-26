@@ -14,7 +14,9 @@
             {{ xe_trans('xe::confirmed') }}
         </h2>
         <p class="user__text">
-            {!! xe_trans('xe::postEmailConfirmMessage', ['displayName' => $user->getDisplayName()]) !!}
+            {!! xe_trans('xe::postEmailConfirmMessage', [
+                'displayName' => e($user->getDisplayName())
+            ]) !!}
         </p>
         <div class="button-box">
             <a

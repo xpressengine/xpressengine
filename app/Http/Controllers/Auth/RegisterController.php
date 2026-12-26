@@ -84,6 +84,7 @@ final class RegisterController extends Controller
                 'getLogin',
                 'getLogout',
                 'getConfirm',
+                'postApproveEmail',
                 'getRegisterAddInfo',
                 'postRegisterAddInfo',
             ],
@@ -177,12 +178,20 @@ final class RegisterController extends Controller
 
     public function getSendApproveEmail(RegistrationEmailRequest $request): RedirectResponse
     {
-        $email = $this->handler->pendingEmails()->findByAddress($request->email());
-        abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
+        $user = $this->handler->users()
+            ->query()
+            ->where('email', $request->email())
+            ->where('status', User::STATUS_PENDING_EMAIL)
+            ->first();
 
-        $user = $email->user;
-        $this->handler->deleteEmail($email);
+        if ($user === null) {
+            return redirect('/')->with('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::userNotFound'),
+            ]);
+        }
 
+        $this->handler->pendingEmails()->deleteByUserIds($user->id);
         $this->sendApproveEmail($user);
 
         return redirect('/')->with('alert', [
@@ -201,11 +210,16 @@ final class RegisterController extends Controller
             throw new HttpException(400, xe_trans('xe::msgTokenIsInvalid'));
         }
 
-        $emailAddress = $token->value('email');
-        $email = $this->handler->pendingEmails()->findByAddress($emailAddress);
-        abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
-
         $code = $request->code();
+        $email = $this->handler->pendingEmails()
+            ->findByConfirmationCode($token->value('user_id'), $code);
+
+        if ($email === null || $email->getAddress() !== $token->value('email')) {
+            throw new HttpException(
+                Response::HTTP_FORBIDDEN,
+                xe_trans('xe::invalidConfirmationCode')
+            );
+        }
 
         XeDB::beginTransaction();
 
