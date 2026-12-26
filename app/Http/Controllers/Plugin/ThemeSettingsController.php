@@ -93,7 +93,7 @@ final class ThemeSettingsController extends Controller
             'dependencyGraph' => new PluginDependencyGraph($handler->getPlugins()),
         ]);
 
-        return XePresenter::make('theme.installed', [
+        return XePresenter::makeAll('theme.installed', [
             'themes' => $themes,
             'unresolvedComponents' => $unresolvedComponents,
         ]);

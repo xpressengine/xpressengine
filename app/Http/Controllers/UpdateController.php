@@ -187,7 +187,7 @@ final class UpdateController extends Controller
             return redirect()->to($this->resolveOperationDoneRoute($operator));
         }
 
-        return XePresenter::make(
+        return XePresenter::makeAll(
             'update.operation',
             ['status' => $this->localizeOperationStatus($status)],
         );

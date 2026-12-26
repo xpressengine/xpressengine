@@ -72,7 +72,7 @@ final class ExtensionSettingsController extends Controller
             'dependencyGraph' => new PluginDependencyGraph($handler->getPlugins()),
         ]);
 
-        return XePresenter::make('extension.installed', [
+        return XePresenter::makeAll('extension.installed', [
             'extensions' => $extensions,
             'unresolvedComponents' => $unresolvedComponents,
             'componentTypes' => $componentTypes,
@@ -90,7 +90,7 @@ final class ExtensionSettingsController extends Controller
         $listing = $this->loadStoreListing($request, $pluginProvider, 'extension');
         XePresenter::share('pluginHandler', $pluginHandler);
 
-        return XePresenter::make('extension.install', [
+        return XePresenter::makeAll('extension.install', [
             'saleType' => $listing['saleType'],
             'extensions' => $listing['paginator'],
             'extensionCategories' => $listing['categories'],
