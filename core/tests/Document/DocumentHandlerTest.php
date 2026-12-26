@@ -16,6 +16,7 @@ namespace Xpressengine\Tests\Document;
 use App\Facades\XeSite;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as m;
+use PDO;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -562,7 +563,7 @@ final class DocumentHandlerTest extends TestCase
      */
     public function test_lookup_keeps_the_instance_scope_on_a_real_builder(): void
     {
-        $db = new \Illuminate\Database\SQLiteConnection(new \PDO('sqlite::memory:'));
+        $db = new \Illuminate\Database\SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table documents (id text, instance_id text)');
         $db->table('documents')->insert(['id' => 'item', 'instance_id' => 'a']);
         $model = new class extends \Illuminate\Database\Eloquent\Model

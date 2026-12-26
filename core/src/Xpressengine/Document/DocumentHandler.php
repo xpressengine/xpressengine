@@ -305,6 +305,7 @@ class DocumentHandler
     public function get($id, $instanceId = null)
     {
         $query = $this->newModel()->where('id', '=', $id);
+
         if ($instanceId !== null) {
             $query->where('instance_id', '=', $instanceId);
         }

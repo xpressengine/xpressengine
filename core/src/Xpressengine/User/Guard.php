@@ -115,6 +115,7 @@ class Guard extends SessionGuard implements GuardInterface
     public function user()
     {
         $user = parent::user();
+
         if ($user instanceof User && $user->getStatus() !== User::STATUS_ACTIVATED) {
             $this->clearUserDataFromStorage();
             $this->clearAdminAuth();

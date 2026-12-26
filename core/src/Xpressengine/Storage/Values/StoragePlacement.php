@@ -51,6 +51,7 @@ final readonly class StoragePlacement
         if (($options['visibility'] ?? null) === 'private') {
             $diskName = 'private';
         }
+
         if ($diskName === 'private') {
             $options['visibility'] = 'private';
         }

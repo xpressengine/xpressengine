@@ -166,6 +166,7 @@ final class RegisterController extends Controller
             switch ($user->status) {
                 case User::STATUS_ACTIVATED:
                     $this->auth->login($user);
+
                     break;
 
                 case User::STATUS_PENDING_ADMIN:

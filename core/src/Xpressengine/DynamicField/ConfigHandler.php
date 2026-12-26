@@ -14,6 +14,7 @@
 namespace Xpressengine\DynamicField;
 
 use App\Facades\XeSite;
+use InvalidArgumentException;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Database\VirtualConnectionInterface;
@@ -151,7 +152,7 @@ class ConfigHandler
     public static function fieldId(mixed $id): string
     {
         if (! is_string($id) || ! preg_match('/\A[A-Za-z0-9_-]+\z/', $id)) {
-            throw new \InvalidArgumentException('Invalid dynamic field identifier.');
+            throw new InvalidArgumentException('Invalid dynamic field identifier.');
         }
 
         return $id;

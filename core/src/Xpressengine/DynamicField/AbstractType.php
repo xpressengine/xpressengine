@@ -383,6 +383,7 @@ abstract class AbstractType implements ComponentInterface
         }
 
         $columns = [$baseTable.'.*'];
+
         foreach ($type->getColumns() as $column) {
             $columns[] = $fieldId.'.'.$column->name.' as '.$fieldId.'_'.$column->name;
         }

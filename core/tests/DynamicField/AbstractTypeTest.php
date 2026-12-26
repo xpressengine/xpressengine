@@ -23,6 +23,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\Fluent;
+use InvalidArgumentException;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as m;
 use PDO;
@@ -819,10 +820,11 @@ final class AbstractTypeTest extends TestCase
         $this->assertSame('Alice', $user->nickname_text);
 
         $config->set('id', 'invalid field');
+
         try {
             $type->join($connection->table('users'), $config);
             self::fail('An invalid field identifier must be rejected.');
-        } catch (\InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException $exception) {
             self::assertStringContainsString('identifier', $exception->getMessage());
         }
         $config->set('id', 'nickname');

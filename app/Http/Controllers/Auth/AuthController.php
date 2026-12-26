@@ -244,12 +244,15 @@ final class AuthController extends Controller
 
             return false;
         };
+
         if ($guard->attemptWhen($credentials, $active, $request->rememberLogin())) {
             return redirect()->intended($this->redirectPath());
         }
+
         if ($pending?->getStatus() === User::STATUS_PENDING_EMAIL) {
             return redirect()->route('auth.pending_email')->with('pending_email', $pending->email);
         }
+
         if ($pending?->getStatus() === User::STATUS_PENDING_ADMIN) {
             return redirect()->route('auth.pending_admin')->with('pending_admin', true);
         }
@@ -292,6 +295,7 @@ final class AuthController extends Controller
     public function pendingEmail(Request $request)
     {
         $email = $request->session()->pull('pending_email');
+
         if (! $email) {
             return redirect('/');
         }

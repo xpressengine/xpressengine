@@ -24,6 +24,7 @@ final class AccountOriginTest extends TestCase
         $container = new Container;
         $routes = new RouteCollection;
         $names = ['auth.confirm', 'auth.password', 'auth.approve_email'];
+
         foreach ($names as $name) {
             $routes->add((new Route('GET', '/'.$name, static fn () => null))->name($name));
         }
@@ -33,6 +34,7 @@ final class AccountOriginTest extends TestCase
         $sites->method('getCurrentSite')->willReturn(new Site(['host' => 'members.test:8443/xe']));
         $origin = new AccountOrigin($sites, new Repository(['app' => ['url' => 'https://default.test']]));
         Container::setInstance($container);
+
         try {
             foreach ($names as $name) {
                 self::assertSame('https://members.test:8443/xe/'.$name.'?key=value', $origin->route($name, ['key' => 'value']));
