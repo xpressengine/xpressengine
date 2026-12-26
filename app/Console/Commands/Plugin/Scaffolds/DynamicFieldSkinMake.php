@@ -173,7 +173,7 @@ class DynamicFieldSkinMake extends ComponentScaffoldCommand
     /**
      * 생성될 DynamicFieldSkin 정보를 출력하고 사용자 확인을 받는다.
      */
-    private function confirmDynamicFieldSkinScaffold(Fluent $dynamicFieldSkinScaffoldAttributes): ?bool
+    private function confirmDynamicFieldSkinScaffold(Fluent $dynamicFieldSkinScaffoldAttributes): bool
     {
         $this->displayDynamicFieldSkinScaffoldPreview($dynamicFieldSkinScaffoldAttributes);
 

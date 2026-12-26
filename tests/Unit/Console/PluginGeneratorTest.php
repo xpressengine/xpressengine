@@ -632,6 +632,18 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
+    public function test_duplicate_seeder_fails_without_overwriting_plugin_code(): void
+    {
+        $arguments = ['plugin' => 'fixture', 'name' => 'ArticleSeeder'];
+        $this->artisan('plugin:make:seeder', $arguments)->assertSuccessful();
+
+        $path = $this->root.'/database/seeds/ArticleSeeder.php';
+        $this->files->append($path, "\n// Custom seeding logic\n");
+
+        $this->artisan('plugin:make:seeder', $arguments)->assertFailed();
+        self::assertStringEndsWith("// Custom seeding logic\n", $this->files->get($path));
+    }
+
     public function test_generates_plugin_models_and_factories(): void
     {
         $this->artisan(

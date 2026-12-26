@@ -105,7 +105,7 @@ final class CacheSchemaCommand extends Command
 
         $tableNames = explode(',', $tableNamesOption);
         $trimmedTableNames = array_map('trim', $tableNames);
-        $filteredTableNames = array_filter($trimmedTableNames, 'strlen');
+        $filteredTableNames = array_filter($trimmedTableNames, static fn (string $name): bool => $name !== '');
         $uniqueTableNames = array_unique($filteredTableNames);
 
         return array_values($uniqueTableNames);

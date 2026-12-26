@@ -45,9 +45,7 @@ class WidgetboxRepairCommand extends Command
 
         // MariaDB의 DDL은 암묵적으로 커밋되므로 데이터 보정과 분리한다.
         if (! $migration->checkUpdated()) {
-            $migration->update();
-
-            if (! $migration->checkUpdated()) {
+            if (! $this->repairSchema($migration)) {
                 $this->error('Widget schema repair failed.');
 
                 return self::FAILURE;
@@ -60,5 +58,12 @@ class WidgetboxRepairCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    private function repairSchema(WidgetboxMigration $migration): bool
+    {
+        $migration->update();
+
+        return $migration->checkUpdated();
     }
 }

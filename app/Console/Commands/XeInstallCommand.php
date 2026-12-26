@@ -143,7 +143,7 @@ final class XeInstallCommand extends Command
     /**
      * 애플리케이션 암호화 키.
      *
-     * @var string
+     * @var string|null
      */
     protected $appKey;
 
@@ -592,7 +592,7 @@ final class XeInstallCommand extends Command
      * @param string $question 질문
      * @param string $default 기본 응답
      * @param callable|null $validator 응답 검증 함수
-     * @return string
+     * @return mixed 검증 함수가 변환한 응답
      */
     private function askValidation($question, $default = null, ?callable $validator = null)
     {
@@ -1097,7 +1097,7 @@ final class XeInstallCommand extends Command
      * 설정 파일을 생성한다.
      *
      * @param string $key 설정 키
-     * @param array $data 설정 데이터
+     * @param array $configData 설정 데이터
      */
     private function writeConfigFile(
         string $key,
@@ -1123,9 +1123,6 @@ final class XeInstallCommand extends Command
 
     /**
      * 디렉터리를 생성한다.
-     *
-     * @param string $dir 디렉터리 경로
-     * @return bool
      */
     private function ensureDirectoryExists(string $directory): void
     {
@@ -1149,7 +1146,7 @@ final class XeInstallCommand extends Command
     /**
      * 배열을 문자열로 변환한다.
      *
-     * @param array $arr 변환할 배열
+     * @param array $configItems 변환할 배열
      */
     private function encodeConfigArray(
         #[SensitiveParameter]

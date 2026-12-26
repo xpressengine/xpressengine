@@ -100,7 +100,6 @@ abstract class ShouldOperationCommand extends Command
     public function run(InputInterface $input, OutputInterface $output): int
     {
         $this->operationId = null;
-        /** @var Logger $logger */
         $logger = Log::getLogger();
 
         if (! $logger instanceof Logger) {

@@ -63,35 +63,39 @@ final class PluginPrivateUpdateCommand extends PluginOperationCommand
         $plugin = $this->resolvePrivatePlugin();
         $name = $plugin->getId();
         $path = $plugin->getPath();
-        $deactivated = false;
-        $unlinked = false;
+        $state = new class
+        {
+            public bool $deactivated = false;
 
-        $this->startPrivate(function () use ($plugin, $name, $path, &$deactivated, &$unlinked) {
+            public bool $unlinked = false;
+        };
+
+        $this->startPrivate(function () use ($plugin, $name, $path, $state) {
             if ($plugin->isActivated()) {
                 $this->components->task('Deactivate plugin before update', fn () => $this->deactivatePlugin($name));
-                $deactivated = true;
+                $state->deactivated = true;
             }
 
             $this->components->task(
                 'Unlink private plugin',
-                function () use ($path, &$unlinked) {
+                function () use ($path, $state) {
                     $this->whileOperationIsOwned(fn () => $this->unlinkPrivatePlugin($path));
-                    $unlinked = true;
+                    $state->unlinked = true;
                 },
             );
 
             $this->installPrivatePluginPackage($name);
-        }, function () use ($name, $path, &$deactivated, &$unlinked) {
-            if ($unlinked && ! is_link($path) && ! file_exists($path)) {
+        }, function () use ($name, $path, $state) {
+            if ($state->unlinked && ! is_link($path) && ! file_exists($path)) {
                 $this->filesystem->link(app('path.privates').DIRECTORY_SEPARATOR.$name, $path);
             }
 
-            if ($deactivated) {
+            if ($state->deactivated) {
                 $this->activatePlugin($name);
             }
         });
 
-        if ($deactivated) {
+        if ($state->deactivated) {
             $this->components->task('Reactivate plugin', fn () => $this->activatePlugin($name));
         }
 

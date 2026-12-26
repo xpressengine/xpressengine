@@ -75,15 +75,18 @@ class PluginMake extends PluginScaffoldCommand
             $pluginScaffoldAttributes['name'],
         );
 
-        $created = false;
+        $state = new class
+        {
+            public bool $created = false;
+        };
         $this->startPrivate(
-            callback: function () use ($pluginScaffoldAttributes, &$created) {
+            callback: function () use ($pluginScaffoldAttributes, $state) {
                 $this->components->task(
                     'Generate plugin files',
-                    function () use ($pluginScaffoldAttributes, &$created): void {
-                        $this->whileOperationIsOwned(function () use ($pluginScaffoldAttributes, &$created): void {
+                    function () use ($pluginScaffoldAttributes, $state): void {
+                        $this->whileOperationIsOwned(function () use ($pluginScaffoldAttributes, $state): void {
                             $this->copyStubDirectory($pluginScaffoldAttributes['path']);
-                            $created = true;
+                            $state->created = true;
                             $this->buildPluginScaffold($pluginScaffoldAttributes);
                         });
                     },
@@ -93,8 +96,8 @@ class PluginMake extends PluginScaffoldCommand
                     $pluginScaffoldAttributes['name'],
                 );
             },
-            onError: function () use ($pluginScaffoldAttributes, &$created) {
-                if ($created && ! $this->composerSucceeded) {
+            onError: function () use ($pluginScaffoldAttributes, $state) {
+                if ($state->created && ! $this->composerSucceeded) {
                     $this->filesystem->deleteDirectory(
                         $pluginScaffoldAttributes['path'],
                         $this->preserveStubDirectory,

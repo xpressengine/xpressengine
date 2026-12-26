@@ -39,7 +39,8 @@ trait ResolvesPluginTarget
 
     public function __construct(Filesystem $files, PluginMakeContext $pluginMakeContext)
     {
-        // Laravel's fluent signature can replace the subclass name and arguments.
+        // Signature-only commands have no name until Laravel parses their signature.
+        /** @var string|null $name */
         $name = $this->name;
         $this->initPluginTarget($pluginMakeContext);
         parent::__construct($files);

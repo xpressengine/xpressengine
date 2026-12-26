@@ -139,7 +139,7 @@ class Kernel extends ConsoleKernel
     /**
      * The bootstrap classes for the application.
      *
-     * @var array
+     * @var array<string>
      */
     protected $bootstrappers = [
         LoadEnvironmentVariables::class,

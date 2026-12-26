@@ -68,20 +68,15 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
-    public function handle(): int
+    public function handle(): ?bool
     {
         $this->pluginEntity = $this->resolvePlugin();
 
-        // Laravel의 SeederMakeCommand는 중복 생성 실패를 반환하지 않는다.
         if ($this->alreadyExists($this->getNameInput())) {
-            $this->error('Seeder already exists.');
-
-            return self::FAILURE;
+            $this->fail('Seeder already exists.');
         }
 
-        parent::handle();
-
-        return self::SUCCESS;
+        return parent::handle();
     }
 
     /**

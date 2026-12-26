@@ -84,7 +84,7 @@ class MultipleOutput implements OutputInterface
     /**
      * Sets the verbosity of the output.
      *
-     * @param int $level The level of verbosity (one of the VERBOSITY constants)
+     * @param OutputInterface::VERBOSITY_* $level
      */
     public function setVerbosity(int $level): void
     {

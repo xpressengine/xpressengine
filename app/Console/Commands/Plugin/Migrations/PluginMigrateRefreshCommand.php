@@ -93,11 +93,6 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
         return $this->seedPluginDatabase($database);
     }
 
-    /**
-     * 명령 입력에서 플러그인 식별자만 분리해 조회한다.
-     *
-     * @return string
-     */
     private function rollbackPluginMigrations(?string $database, int $step): int
     {
         return $this->call('plugin:migrate:rollback', [
