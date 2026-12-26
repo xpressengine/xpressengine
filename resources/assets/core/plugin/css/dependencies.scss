@@ -1,18 +1,46 @@
 // Shared by the installed lists, store cards and plugin detail dialog.
+.list-card.list-theme > li,
+.list-card.list-extension > li {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-width: 0;
+
+  .list-card-footer {
+    margin-top: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.list-card__dependencies {
+  padding: 0 17px 12px;
+  overflow-wrap: anywhere;
+
+  .xe-plugin-relations__unknown {
+    margin: 0;
+  }
+}
+
 .xe-plugin-relations,
 .xe-plugin-paths,
 .xe-plugin-blockers {
   min-width: 0;
-  color: #344054;
+  color: #666;
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 
   a {
-    color: #1759a7;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    color: #337ab7;
+    font-weight: normal;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      color: #23527c;
+      text-decoration: underline;
+    }
 
     &:focus-visible {
       outline: 2px solid #1759a7;
@@ -25,19 +53,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
-  margin: 8px 0;
+  gap: 2px 10px;
+  margin: 5px 0 0;
 
   &__label {
-    flex: 0 1 140px;
-    font-weight: 600;
+    flex: 0 1 132px;
+    color: #666;
+    font-weight: normal;
   }
 
   &__items {
     display: flex;
     flex: 1 1 190px;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px 0;
     min-width: 0;
   }
 
@@ -45,12 +74,14 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: 2px 5px;
     max-width: 100%;
-    padding: 3px 6px;
-    border: 1px solid #dce2ea;
-    border-radius: 5px;
-    background: #fff;
+
+    + .xe-plugin-relations__item {
+      margin-left: 10px;
+      padding-left: 10px;
+      border-left: 1px solid #ddd;
+    }
   }
 
   &__unknown {
@@ -62,33 +93,44 @@
 
 .xe-plugin-state {
   display: inline-block;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: #485365;
-  background: #e9edf3;
+  color: #666;
   font-size: 12px;
-  font-weight: 600;
   line-height: 1.5;
 
-  &--active {
-    color: #10603e;
-    background: #dcf5e8;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: #aaa;
+    vertical-align: 2px;
   }
 
-  &--notInstalledYet {
-    color: #8a3709;
-    background: #ffebce;
+  &--active::before {
+    background: #36a36b;
+  }
+
+  &--notInstalledYet::before {
+    background: #e39129;
   }
 }
 
 .xe-plugin-paths {
-  margin: 12px 0;
+  margin: 20px 0;
 
   &__heading {
     display: block;
     padding-bottom: 8px;
-    border-bottom: 1px solid #cbd4e0;
+    border-bottom: 1px solid #ddd;
+    color: #333;
     font-size: 14px;
+
+    span {
+      color: #777;
+      font-weight: normal;
+    }
   }
 
   &__row {
@@ -109,11 +151,12 @@
   }
 
   &__kind {
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: #eef3fa;
-    color: #344e71;
-    font-weight: 600;
+    padding: 0 6px;
+    border: 1px solid #ddd;
+    border-radius: 2px;
+    background: #fafafa;
+    color: #555;
+    font-size: 12px;
   }
 
   &__arrow {
@@ -123,7 +166,7 @@
   &__meta {
     margin-top: 6px;
     column-gap: 16px;
-    color: #526075;
+    color: #666;
     font-variant-numeric: tabular-nums;
   }
 }

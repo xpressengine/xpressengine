@@ -283,17 +283,19 @@
                                                 {{ xe_trans('xe::supportingComponents') }}
                                             </th>
                                             <td>
-                                                @foreach ($componentTypes as $type => $typeText)
-                                                    @foreach ($plugin->getComponentList($type) as $key => $component)
-                                                        <span
-                                                                @class(['label label-'.e($color[$type])])
-                                                                title="{{ $component['name'] }}"
-                                                                data-toggle="tooltip"
-                                                        >
-                                                            {{ $typeText }}
-                                                        </span>
+                                                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                                                    @foreach ($componentTypes as $type => $typeText)
+                                                        @foreach ($plugin->getComponentList($type) as $key => $component)
+                                                            <span
+                                                                    @class(['label label-'.e($color[$type])])
+                                                                    title="{{ $component['name'] }}"
+                                                                    data-toggle="tooltip"
+                                                            >
+                                                                {{ $typeText }}
+                                                            </span>
+                                                        @endforeach
                                                     @endforeach
-                                                @endforeach
+                                                </div>
                                             </td>
                                             </tr>
                                             {{-- <tr> --}}

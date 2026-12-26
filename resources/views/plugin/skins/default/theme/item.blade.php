@@ -23,6 +23,7 @@
     <a
             href="{{ route('settings.plugins.detail', ['pluginId' => $pluginId]) }}"
             data-toggle="xe-page-modal"
+            class="list-card__link"
             aria-label="{{ $theme->title }} {{ xe_trans('xe::pluginDetails') }}"
     >
         <span class="blind">
@@ -72,7 +73,7 @@
         </div>
     </a>
 
-    <div style="padding: 0 17px; overflow-wrap: anywhere">
+    <div class="list-card__dependencies">
         @if ($isInstalled)
             @include('plugin.skins.default.common.pluginRelations')
         @else
