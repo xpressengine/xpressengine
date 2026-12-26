@@ -256,7 +256,8 @@ class PluginProvider
                 'Accept' => 'application/json',
             ],
             'query' => $queries,
-            //            'http_errors' => false,
+            'connect_timeout' => 1.0,
+            'timeout' => 2.0,
         ];
 
         // Keep the token out of trace arguments without hiding the other search filters.

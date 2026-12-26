@@ -35,7 +35,14 @@ final class PluginDetailsTest extends TestCase
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('search')->once()->andReturn((object) [
             'items' => (object) [
-                'data' => [(object) ['plugin_id' => 'example']],
+                'data' => [(object) [
+                    'plugin_id' => 'example',
+                    'title' => 'Example',
+                    'icon' => 'https://example.invalid/icon.png',
+                    'author' => 'Example author',
+                    'price' => 0,
+                    'downloadeds' => 12,
+                ]],
                 'total' => 1,
                 'per_page' => 10,
                 'current_page' => 1,
@@ -52,6 +59,25 @@ final class PluginDetailsTest extends TestCase
             ->assertJsonPath('extensionCategories', [])
             ->assertJsonPath('storeError', null)
             ->assertDontSee('private-value');
+    }
+
+    public function test_incomplete_store_page_displays_an_error_instead_of_an_empty_search(): void
+    {
+        $provider = $this->mock(PluginProvider::class);
+        $provider->shouldReceive('search')->once()->andReturn((object) [
+            'items' => (object) [
+                'data' => [(object) ['plugin_id' => 'board']],
+                'total' => 1,
+                'per_page' => 6,
+                'current_page' => 1,
+            ],
+        ]);
+        $provider->shouldNotReceive('getPluginCategories');
+
+        $this->withoutMiddleware()->getJson(route('settings.extension.install', [], false))
+            ->assertOk()
+            ->assertJsonPath('extensions.data', [])
+            ->assertJsonPath('storeError', xe_trans('xe::failToLoadStorePlugins'));
     }
 
     public function test_listing_failure_returns_public_error_without_transport_details(): void

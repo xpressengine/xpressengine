@@ -86,8 +86,21 @@ trait LoadsStoreListing
                 throw new UnexpectedValueException('Invalid store listing.');
             }
 
+            $cards = $items->data;
+
+            foreach ($cards as $index => $card) {
+                if (! $this->isValidStoreCard($card)) {
+                    unset($cards[$index]);
+                }
+            }
+
+            if (count($cards) !== count($items->data)) {
+                $storeError = xe_trans('xe::failToLoadStorePlugins');
+                $cards = array_values($cards);
+            }
+
             $paginator = new LengthAwarePaginator(
-                $items->data,
+                $cards,
                 (int) $total,
                 (int) $perPage,
                 (int) $currentPage,
@@ -102,7 +115,7 @@ trait LoadsStoreListing
             $paginator = new LengthAwarePaginator([], 0, 6, $page);
         }
 
-        if ($storeError === null) {
+        if ($storeError === null || $paginator->isNotEmpty()) {
             try {
                 $categoryResponse = $provider->getPluginCategories($collection);
 
@@ -135,5 +148,21 @@ trait LoadsStoreListing
             'orderTypes' => $orderTypes,
             'storeError' => $storeError,
         ];
+    }
+
+    private function isValidStoreCard(mixed $item): bool
+    {
+        return $item instanceof stdClass
+            && is_string($item->plugin_id ?? null)
+            && trim($item->plugin_id) !== ''
+            && is_string($item->title ?? null)
+            && trim($item->title) !== ''
+            && is_string($item->icon ?? null)
+            && is_string($item->author ?? null)
+            && is_numeric($item->price ?? null)
+            && is_numeric($item->downloadeds ?? null)
+            && is_array($item->category_titles ?? [])
+            && is_string($item->category_titles[0] ?? '')
+            && is_string($item->link ?? '');
     }
 }

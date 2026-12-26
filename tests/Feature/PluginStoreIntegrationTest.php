@@ -223,6 +223,46 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         );
     }
 
+    public function test_invalid_store_cards_do_not_hide_valid_results(): void
+    {
+        $listing = $this->pluginStoreListing(1);
+        $invalid = clone $listing->items->data[0];
+        unset($invalid->title);
+        $badDownloads = clone $listing->items->data[0];
+        $badDownloads->downloadeds = [];
+        array_unshift($listing->items->data, $invalid, null, $badDownloads);
+
+        $provider = $this->mock(PluginProvider::class);
+        $provider->shouldReceive('search')->once()->andReturn($listing);
+        $provider->shouldReceive('getPluginCategories')->once()->andReturn([]);
+
+        $this->withoutMiddleware()->getJson(route('settings.extension.install', [], false))
+            ->assertOk()
+            ->assertJsonPath('storeError', xe_trans('xe::failToLoadStorePlugins'))
+            ->assertJsonCount(2, 'extensions.data')
+            ->assertJsonPath('extensions.data.0.plugin_id', 'listing-fixture')
+            ->assertJsonPath('extensions.total', 13);
+    }
+
+    public function test_unresponsive_store_returns_a_safe_listing_error(): void
+    {
+        // The listening socket completes TCP connections but never sends an HTTP response.
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        try {
+            $this->app->instance(PluginProvider::class, new PluginProvider(
+                'http://'.stream_socket_get_name($server, false)
+            ));
+
+            $this->withoutMiddleware()->getJson(route('settings.extension.install', [], false))
+                ->assertOk()
+                ->assertJsonPath('storeError', xe_trans('xe::failToLoadStorePlugins'))
+                ->assertJsonPath('extensions.data', [])
+                ->assertDontSee('127.0.0.1');
+        } finally {
+            fclose($server);
+        }
+    }
+
     public function test_store_pagination_preserves_sort_without_exposing_credentials(): void
     {
         $config = app(ConfigManager::class)->get('plugin');
@@ -369,6 +409,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
                         'icon' => 'https://example.invalid/plugin.png',
                         'title' => 'Marketplace contract fixture',
                         'author' => 'Fixture author',
+                        'price' => 0,
                         'latest_release' => (object) ['description' => 'Store response schema fixture'],
                         'downloadeds' => 12,
                         'category_titles' => ['Extensions'],
@@ -380,6 +421,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
                         'icon' => 'https://example.invalid/plugin.png',
                         'title' => 'Unreleased marketplace fixture',
                         'author' => 'Fixture author',
+                        'price' => 0,
                         'latest_release' => null,
                         'downloadeds' => 0,
                         'category_titles' => ['Extensions'],
