@@ -27,6 +27,7 @@ use App\Http\Middleware\ShareLocalizeSession;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Http\Middleware\XeThrottleRequests;
+use App\Queue\FailedJobProvider;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\AuthenticateWithBasicAuth;
 use Illuminate\Auth\Middleware\Authorize;
@@ -168,6 +169,21 @@ $app->singleton(
     ExceptionHandler::class,
     Handler::class,
 );
+
+// Framework-only console boots also need access to failures from numeric-ID queues.
+$app->extend('queue.failer', static function ($provider, Application $app) {
+    if (! $provider instanceof Illuminate\Queue\Failed\DatabaseUuidFailedJobProvider) {
+        return $provider;
+    }
+
+    $config = $app->make('config')->get('queue.failed');
+
+    return new FailedJobProvider(
+        $app->make('db'),
+        $config['database'],
+        $config['table'],
+    );
+});
 
 // 서비스 프로바이더 없이 부팅하는 xe:doctor도 같은 작업 상태를 조회한다.
 $app->singleton(
