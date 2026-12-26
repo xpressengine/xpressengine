@@ -36,6 +36,9 @@ final class Composer
 
     private static ?string $pluginRepositoryToken = null;
 
+    // Composer's post-install and post-update events do not carry the command options.
+    private static bool $skipPluginSync = false;
+
     private function __construct()
     {
     }
@@ -53,8 +56,12 @@ final class Composer
     public static function command(CommandEvent $commandEvent): void
     {
         $command = $commandEvent->getCommandName();
+        $input = $commandEvent->getInput();
+        self::$skipPluginSync = ($input->hasOption('dry-run') && $input->getOption('dry-run'))
+            || ($input->hasOption('no-install') && $input->getOption('no-install'))
+            || ($input->hasOption('download-only') && $input->getOption('download-only'));
 
-        if (! in_array($command, ['install', 'update'], true)) {
+        if (self::$skipPluginSync || ! in_array($command, ['install', 'update'], true)) {
             return;
         }
 
@@ -77,7 +84,9 @@ final class Composer
     {
         MergedRequirementValidator::validate($event);
 
-        PluginRequirementSynchronizer::syncInstalled();
+        if (! self::$skipPluginSync) {
+            PluginRequirementSynchronizer::syncInstalled();
+        }
     }
 
     public static function postAutoloadDump(Event $event): void
