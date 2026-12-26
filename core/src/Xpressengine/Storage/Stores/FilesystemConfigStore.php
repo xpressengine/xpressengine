@@ -92,6 +92,10 @@ final readonly class FilesystemConfigStore
 
     public function isPublicPath(string $disk, string $path): bool
     {
+        if ($disk === 'private') {
+            return false;
+        }
+
         $config = $this->disk($disk);
 
         if (isset($config['visibility'])) {

@@ -41,8 +41,20 @@ final readonly class StoragePlacement
         Distributor $distributor,
         string $basePath,
         ?string $diskName = null,
-        array $options = [],
+        array|string $options = [],
     ): self {
+        if (is_string($options)) {
+            $options = ['visibility' => $options];
+        }
+
+        // Persist the private policy in the file's disk, not just in a transient write option.
+        if (($options['visibility'] ?? null) === 'private') {
+            $diskName = 'private';
+        }
+        if ($diskName === 'private') {
+            $options['visibility'] = 'private';
+        }
+
         return new self(
             distributor: $distributor,
             basePath: $basePath,

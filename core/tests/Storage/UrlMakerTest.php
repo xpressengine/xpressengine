@@ -67,6 +67,14 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('/url/path/1', $url);
     }
 
+    public function test_private_disk_cannot_be_published_by_configuration(): void
+    {
+        $config = new FilesystemConfigStore(new ConfigRepository([
+            'filesystems' => ['disks' => ['private' => ['visibility' => 'public', 'url' => '/media']]],
+        ]));
+        self::assertFalse($config->isPublicPath('private', 'public/posts/note.txt'));
+    }
+
     public function test_private_route_overrides_disk_url(): void
     {
         [$urls, $config] = $this->getMocks();

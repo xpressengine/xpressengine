@@ -336,6 +336,22 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
+    public function test_private_upload_uses_private_storage_and_persists_the_disk(): void
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $storage = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+        $guest = m::mock(Guest::class);
+        $guest->shouldReceive('getId')->andReturnNull();
+        $handler->shouldReceive('store')->once()
+            ->with('text', m::type('string'), 'private', ['visibility' => 'private'])
+            ->andReturnTrue();
+        $repo->shouldReceive('create')->once()
+            ->with(m::subset(['disk' => 'private']), 'made-key')
+            ->andReturn(m::mock(\Xpressengine\Storage\Models\File::class));
+
+        $storage->create('text', 'public/posts', 'note.txt', 'public', null, $guest, ['visibility' => 'private']);
+    }
+
     public function test_create_file()
     {
         [
