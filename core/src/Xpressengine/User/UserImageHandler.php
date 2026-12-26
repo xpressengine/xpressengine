@@ -33,20 +33,17 @@ class UserImageHandler
 {
     private $storage;
 
-    private $mediaManager;
-
     private $imageManagerResolver;
 
     private $profileImgConfig;
 
     public function __construct(
         Storage $storage,
-        MediaManager $mediaManager,
+        protected MediaManager $mediaManager,
         Closure $imageManagerResolver,
         array $profileImgConfig,
     ) {
         $this->storage = $storage;
-        $this->mediaManager = $mediaManager;
         $this->imageManagerResolver = $imageManagerResolver;
         $this->profileImgConfig = $profileImgConfig;
     }

@@ -142,7 +142,7 @@ final class GuardTest extends TestCase
             ])
             ->getMock();
 
-        $mock->setCookieJar(m::mock(CookieJar::class));
+        $mock->setCookieJar(new CookieJar);
 
         /** @var Authenticatable&MockInterface $user */
         $user = m::mock(Authenticatable::class);
@@ -163,7 +163,11 @@ final class GuardTest extends TestCase
         $mock->setUser($user);
         $mock->logout();
 
-        $this->assertInstanceOf(Guest::class, $mock->getUser());
+        $this->assertNull($mock->getUser());
+        $this->assertFalse($mock->hasUser());
+        $this->assertFalse($mock->check());
+        $this->assertNull($mock->id());
+        $this->assertInstanceOf(Guest::class, $mock->user());
     }
 
     protected function getGuard()
@@ -187,9 +191,14 @@ final class GuardTest extends TestCase
      */
     protected function getMocks()
     {
+        /** @var Session&MockInterface $session */
+        $session = m::mock(Session::class);
+        /** @var UserProvider&MockInterface $provider */
+        $provider = m::mock(UserProvider::class);
+
         return [
-            m::mock(Session::class),
-            m::mock(UserProvider::class),
+            $session,
+            $provider,
             [
                 'session' => 'auth.admin',
                 'expire' => 30,

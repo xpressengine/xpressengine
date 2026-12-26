@@ -58,7 +58,7 @@ class UserTermAgree extends DynamicModel
     protected $keyType = 'string';
 
     /**
-     * @var string[]
+     * @var array<int, string>
      */
     protected $fillable = [
         'user_id',

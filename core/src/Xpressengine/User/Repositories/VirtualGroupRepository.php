@@ -93,6 +93,8 @@ class VirtualGroupRepository implements VirtualGroupRepositoryInterface
                 return $entity;
             }
         }
+
+        return null;
     }
 
     /**

@@ -28,7 +28,7 @@ interface RouteRepository
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function all();
 
@@ -37,7 +37,7 @@ interface RouteRepository
      *
      * @param string $url first segment of url
      * @param string $siteKey site key
-     * @return InstanceRoute
+     * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey);
 
@@ -45,7 +45,7 @@ interface RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
-     * @return InstanceRoute
+     * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId);
 
@@ -53,7 +53,7 @@ interface RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchBySiteKey($siteKey);
 
@@ -61,7 +61,7 @@ interface RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchByModule($module);
 

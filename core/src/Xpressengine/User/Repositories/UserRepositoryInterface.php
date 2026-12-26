@@ -26,6 +26,9 @@ use Xpressengine\User\UserInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @method \Xpressengine\User\Models\User update(\Xpressengine\User\Models\User $user, array $data = [])
+ * @method \Illuminate\Database\Eloquent\Builder<\Xpressengine\User\Models\User> query()
  */
 interface UserRepositoryInterface
 {
@@ -43,7 +46,7 @@ interface UserRepositoryInterface
      *
      * @param string $emailPrefix 조회할 이메일의 이름영역
      *
-     * @return UserInterface
+     * @return \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User>
      */
     public function searchByEmailPrefix($emailPrefix);
 }

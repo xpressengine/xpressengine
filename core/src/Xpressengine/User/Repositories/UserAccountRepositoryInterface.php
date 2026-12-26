@@ -32,7 +32,7 @@ interface UserAccountRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return array
+     * @return \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserAccount>
      */
     public function findByUserId($userId);
 

@@ -14,9 +14,9 @@
 namespace Xpressengine\User\Repositories;
 
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use SensitiveParameter;
 use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\Models\UserAccount;
 use Xpressengine\User\UserInterface;
 
@@ -31,15 +31,18 @@ use Xpressengine\User\UserInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<UserAccount>
  */
 class UserAccountRepository implements UserAccountRepositoryInterface
 {
+    /** @use EloquentRepositoryTrait<UserAccount> */
     use EloquentRepositoryTrait;
 
     /**
      * create
      *
-     * @param UserInterface&Model $user user
+     * @param User $user user
      *
      * @return UserAccount
      */
@@ -59,7 +62,7 @@ class UserAccountRepository implements UserAccountRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return Collection
+     * @return Collection<int, UserAccount>
      */
     public function findByUserId($userId)
     {

@@ -39,16 +39,7 @@ final class CaptchaValidationRuleProvider extends ServiceProvider
             'validator',
             function (ValidationFactory $validator): void {
                 $validator->extendImplicit(self::RULE_NAME, function (string $attribute, mixed $value, array $parameters): bool {
-                    $valid = true;
-                    CaptchaVerificationRule::make($this->resolveDriverName($parameters))->validate(
-                        $attribute,
-                        $value,
-                        function () use (&$valid): void {
-                            $valid = false;
-                        },
-                    );
-
-                    return $valid;
+                    return CaptchaVerificationRule::make($this->resolveDriverName($parameters))->passes();
                 }, xe_trans('xe::msgFailToPassCAPTCHA'));
             },
         );

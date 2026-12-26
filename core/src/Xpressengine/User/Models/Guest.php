@@ -154,7 +154,7 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     * @return AccountEntity|null
+     * @return null
      */
     public function getAccountByProvider(string $provider)
     {
@@ -186,7 +186,7 @@ class Guest implements UserInterface, AuthorizableContract
      *
      * @param mixed $groups groups
      *
-     * @return void
+     * @return never
      */
     public function joinGroups($groups)
     {
@@ -196,7 +196,7 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * leave groups
      *
-     * @return void
+     * @return never
      */
     public function leaveGroups(array $groups)
     {
@@ -229,7 +229,7 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * throw NotSupportedException
      *
-     * @return void
+     * @return never
      */
     private function throwNotSupportedException()
     {

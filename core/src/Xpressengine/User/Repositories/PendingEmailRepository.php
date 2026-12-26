@@ -18,6 +18,7 @@ use SensitiveParameter;
 use Xpressengine\Support\EloquentRepositoryTrait;
 use Xpressengine\User\EmailInterface;
 use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
+use Xpressengine\User\Models\PendingEmail;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\UserInterface;
 
@@ -32,17 +33,20 @@ use Xpressengine\User\UserInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<PendingEmail>
  */
 class PendingEmailRepository implements PendingEmailRepositoryInterface
 {
+    /** @use EloquentRepositoryTrait<PendingEmail> */
     use EloquentRepositoryTrait;
 
     /**
      * create
      *
-     * @param User&UserInterface $user user
+     * @param User $user user
      *
-     * @return EmailInterface
+     * @return PendingEmail
      */
     public function create(UserInterface $user, array $data)
     {
@@ -71,7 +75,7 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      *
      * @param string $address 조회할 이메일 주소
      *
-     * @return EmailInterface|null
+     * @return PendingEmail|null
      */
     public function findByAddress($address)
     {
@@ -85,7 +89,7 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return EmailInterface|null
+     * @return PendingEmail|null
      */
     public function findByUserId($userId)
     {
@@ -112,7 +116,7 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      * @param string $userId user id
      * @param string $code mail confirmation code
      *
-     * @return EmailInterface|null
+     * @return PendingEmail|null
      */
     public function findByConfirmationCode(
         $userId,

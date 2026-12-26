@@ -16,12 +16,9 @@ namespace Xpressengine\Settings;
 use Exception;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Routing\Route;
-use Illuminate\Routing\RouteCollectionInterface;
 use Illuminate\Routing\Router;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Permission\Instance;
-use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Register\Container;
 use Xpressengine\Routing\RouteCollection;
 use Xpressengine\Settings\Exceptions\PermissionIDNotFoundException;
@@ -73,11 +70,6 @@ class SettingsHandler
     private $configManager;
 
     /**
-     * @var GateContract
-     */
-    private $gate;
-
-    /**
      * constructor
      * render 필드가 있을 경우 메뉴를 출력할 때, render에 지정된 closure가 반환하는 문자열을 그대로 출력한다.
      *
@@ -89,12 +81,11 @@ class SettingsHandler
         Container $container,
         Router $router,
         ConfigManager $configManger,
-        GateContract $gate,
+        protected GateContract $gate,
     ) {
         $this->container = $container;
         $this->router = $router;
         $this->configManager = $configManger;
-        $this->gate = $gate;
     }
 
     /**
@@ -157,7 +148,7 @@ class SettingsHandler
      *
      * @param boolean $isSuper 최고관리자 여부
      *
-     * @return SettingsMenu[]
+     * @return \Illuminate\Support\Collection<array-key, SettingsMenu>
      */
     public function getSettingsMenus($isSuper)
     {
@@ -209,7 +200,7 @@ class SettingsHandler
         $this->menuList = new Tree($menus);
 
         // menu가 지정된 route 목록을 가져온다.
-        /** @var RouteCollection|RouteCollectionInterface $routes */
+        /** @var RouteCollection $routes */
         $routes = $router->getRoutes();
         $routes = $routes->getSettingsMenuRoutes();
 
@@ -217,34 +208,6 @@ class SettingsHandler
         foreach ($routes as $route) {
             /** @var Route $route */
             $menuIds = array_get($route->getAction(), 'settings_menu', []);
-
-            // 만약 route에 permission 정보가 있고, 그 permission을 현재 user가 통과하지 못하면 display=false로 지정한다.
-            $permissions = array_get($route->getAction(), 'permission', []);
-            $visible = false;
-
-            if (false && ! $isSuper) {
-                foreach ((array) $permissions as $permissionId) {
-                    // todo: implementing
-                    $instance = new Instance('settings.'.$permissionId);
-
-                    $perm = app(PermissionHandler::class)->get(
-                        $instance->getName(),
-                        $instance->getSiteKey(),
-                    );
-
-                    if ($perm === null) {
-                        $visible = false;
-
-                        continue;
-                    }
-
-                    if ($this->gate->allows('access', $instance)) {
-                        $visible = true;
-                    }
-                }
-            } else {
-                $visible = true;
-            }
 
             // 메뉴에 route 지정,
             foreach ((array) $menuIds as $menuId) {
@@ -255,10 +218,6 @@ class SettingsHandler
                 }
 
                 $menu->route = $route;
-
-                if ($visible === false) {
-                    $menu->display = false;
-                }
             }
         }
 

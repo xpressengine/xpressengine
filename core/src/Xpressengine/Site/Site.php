@@ -64,7 +64,7 @@ class Site extends DynamicModel
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'site_key',

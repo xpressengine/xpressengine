@@ -86,7 +86,7 @@ final readonly class InspectFactory
     /**
      * 컨테이너로 생성한 객체가 검사기 계약을 준수하는지 런타임에서 검증한다.
      *
-     * @param class-string<PermissionInspectInterface> $inspect
+     * @param class-string $inspect
      *
      * @throws BindingResolutionException
      * @throws PermissionInspectException

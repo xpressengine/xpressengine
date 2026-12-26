@@ -163,6 +163,8 @@ final class Grant extends Fluent
 
     /**
      * 액션의 최상위 payload를 교체한다.
+     *
+     * @return $this
      */
     public function setAction(int|string $action, mixed $payload): self
     {
@@ -174,6 +176,8 @@ final class Grant extends Fluent
 
     /**
      * 액션 내 특정 타입의 payload를 배열 값으로 저장한다.
+     *
+     * @return $this
      */
     public function setActionOption(int|string $action, string $type, mixed $payload): self
     {

@@ -50,7 +50,7 @@ final class ExceptGroupInspect implements PermissionInspectInterface
         }
 
         $userGroupKeys = $this->extractGroupKeys(
-            $user->getGroups() ?? [],
+            $user->getGroups(),
         );
 
         return collect($userGroupKeys)

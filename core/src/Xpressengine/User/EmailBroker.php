@@ -218,7 +218,7 @@ class EmailBroker
      * 주어진 등록 대기 이메일의 인증코드가 주어진 인증코드와 동일하면
      * 해당 이메일을 해당회원의 실제 이메일로 등록하고, 본 등록대기 이메일은 삭제한다.
      *
-     * @param EmailInterface $email 인증할 이메일
+     * @param Models\PendingEmail $email 인증할 이메일
      * @param string $code 인증코드
      *
      * @return bool 주어진 이메일의 인증처리가 성공하면 true를 반환한다.
@@ -247,7 +247,7 @@ class EmailBroker
     /**
      * 이메일 인증 후 가입 옵션을 사용할 때 메일 인증 처리
      *
-     * @param EmailInterface $email 인증할 이메일
+     * @param Models\PendingEmail $email 인증할 이메일
      * @param string $code 인증코드
      *
      * @return bool

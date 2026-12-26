@@ -72,7 +72,7 @@ final class AccessMiddleware
         $user = Auth::user();
 
         $rating = $user instanceof UserInterface
-            ? $user->getRating()
+            ? $user->getRating() ?? Rating::GUEST
             : Rating::GUEST;
 
         if (! $menuItem->activated) {

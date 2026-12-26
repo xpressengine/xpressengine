@@ -70,7 +70,7 @@ class MemoryDecorator implements RouteRepository
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function all()
     {
@@ -88,7 +88,7 @@ class MemoryDecorator implements RouteRepository
      *
      * @param string $url first segment of url
      * @param string $siteKey site key
-     * @return InstanceRoute
+     * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey)
     {
@@ -110,7 +110,7 @@ class MemoryDecorator implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
-     * @return InstanceRoute
+     * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId)
     {

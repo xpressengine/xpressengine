@@ -55,7 +55,7 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * The route model
      *
-     * @var string
+     * @var class-string<InstanceRoute>
      */
     protected $model;
 
@@ -63,7 +63,7 @@ class DatabaseRouteRepository implements RouteRepository
      * DatabaseRouteRepository constructor.
      *
      * @param IlluminateConfig $configs Laravel config instance
-     * @param string $model The route model
+     * @param class-string<InstanceRoute> $model The route model
      */
     public function __construct(IlluminateConfig $configs, $model)
     {
@@ -74,7 +74,7 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * Returns all route items
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return \Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function all()
     {
@@ -86,7 +86,7 @@ class DatabaseRouteRepository implements RouteRepository
      *
      * @param string $url first segment of url
      * @param string $siteKey site key
-     * @return \Illuminate\Database\Eloquent\Model|null
+     * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey)
     {
@@ -99,7 +99,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
-     * @return \Illuminate\Database\Eloquent\Model|null
+     * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId)
     {
@@ -112,7 +112,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return \Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchBySiteKey($siteKey)
     {
@@ -125,7 +125,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return \Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchByModule($module)
     {
@@ -180,7 +180,7 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * Create a new instance of the model.
      *
-     * @return \Illuminate\Database\Eloquent\Model
+     * @return InstanceRoute
      */
     public function createModel()
     {
@@ -192,7 +192,7 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * Gets the name of the Eloquent user model.
      *
-     * @return string
+     * @return class-string<InstanceRoute>
      */
     public function getModel()
     {
@@ -202,7 +202,7 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * Sets the name of the Eloquent user model.
      *
-     * @param string $model model class
+     * @param class-string<InstanceRoute> $model model class
      * @return $this
      */
     public function setModel($model)

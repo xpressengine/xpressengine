@@ -13,7 +13,6 @@
 
 namespace Xpressengine\Site;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Xpressengine\Site\Exceptions\CanNotUseDomainException;
 use Xpressengine\Support\EloquentRepositoryTrait;
@@ -27,9 +26,12 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @method Site|null find(string|int $id, array $columns = ['*'])
  */
 class SiteRepository
 {
+    /** @use EloquentRepositoryTrait<Site> */
     use EloquentRepositoryTrait;
 
     /**
@@ -68,7 +70,7 @@ class SiteRepository
      *
      * @param string $column column name
      * @param string $value value
-     * @return Model|null|static
+     * @return Site|null
      */
     public function findBy($column, $value)
     {

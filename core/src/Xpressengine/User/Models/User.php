@@ -39,7 +39,7 @@ use Xpressengine\User\UserInterface;
  * @property string|null $email
  * @property string $login_id
  * @property string|null $password
- * @property string $rating
+ * @property string|null $rating
  * @property string $status
  * @property string|null $introduction
  * @property string|null $profile_image_id
@@ -51,6 +51,7 @@ use Xpressengine\User\UserInterface;
  *
  * Accessors
  * @property-read string|null $profile_image
+ * @property-read string|null $profileImage
  * @property-read string|null $profile_image_url
  *
  * Relations

@@ -30,12 +30,12 @@ use Xpressengine\Support\Singleton;
 class InstanceConfig extends Singleton
 {
     /**
-     * @var string $theme
+     * @var string|null $theme
      */
     private $theme;
 
     /**
-     * @var string $instanceId
+     * @var string|null $instanceId
      */
     private $instanceId;
 
@@ -45,17 +45,17 @@ class InstanceConfig extends Singleton
     private $selectedInstanceIds = [];
 
     /**
-     * @var string $url
+     * @var string|null $url
      */
     private $url;
 
     /**
-     * @var string $module
+     * @var string|null $module
      */
     private $module;
 
     /**
-     * @var MenuItem $menuItem
+     * @var MenuItem|null $menuItem
      */
     private $menuItem;
 
@@ -75,7 +75,7 @@ class InstanceConfig extends Singleton
     /**
      * Get theme component id
      *
-     * @return string
+     * @return string|null
      */
     public function getTheme()
     {
@@ -96,7 +96,7 @@ class InstanceConfig extends Singleton
     /**
      * Get instance id
      *
-     * @return string
+     * @return string|null
      */
     public function getInstanceId()
     {
@@ -117,7 +117,7 @@ class InstanceConfig extends Singleton
     /**
      * Get first url segment
      *
-     * @return string
+     * @return string|null
      */
     public function getUrl()
     {
@@ -138,7 +138,7 @@ class InstanceConfig extends Singleton
     /**
      * Get module id
      *
-     * @return string
+     * @return string|null
      */
     public function getModule()
     {
@@ -159,7 +159,7 @@ class InstanceConfig extends Singleton
     /**
      * Get menu item instance
      *
-     * @return MenuItem
+     * @return MenuItem|null
      */
     public function getMenuItem()
     {
@@ -182,7 +182,7 @@ class InstanceConfig extends Singleton
      */
     public function getSelectedInstanceIds()
     {
-        return $this->selectedInstanceIds ?? [];
+        return $this->selectedInstanceIds;
     }
 
     /**

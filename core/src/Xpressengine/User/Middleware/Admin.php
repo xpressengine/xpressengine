@@ -15,7 +15,7 @@ namespace Xpressengine\User\Middleware;
 
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
-use Illuminate\Http\Request;
+use Xpressengine\Http\Request;
 use Xpressengine\User\Guard as UserGuard;
 
 /**

@@ -14,6 +14,7 @@
 namespace Xpressengine\User\Repositories;
 
 use Xpressengine\User\GroupInterface;
+use Xpressengine\User\Models\UserGroup;
 use Xpressengine\User\UserInterface;
 
 /**
@@ -27,6 +28,11 @@ use Xpressengine\User\UserInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<UserGroup>
+ * @method \Illuminate\Database\Eloquent\Builder<UserGroup> query()
+ * @method UserGroup update(UserGroup $group, array $data = [])
+ * @method bool|null delete(UserGroup $group)
  */
 interface UserGroupRepositoryInterface
 {

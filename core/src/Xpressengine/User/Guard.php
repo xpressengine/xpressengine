@@ -146,7 +146,7 @@ class Guard extends SessionGuard implements GuardInterface
         if (isset($this->events)) {
             $this->events->dispatch(new Logout($this->name, $user));
         }
-        $this->user = $this->makeGuest();
+        $this->user = null;
         $this->loggedOut = true;
     }
 

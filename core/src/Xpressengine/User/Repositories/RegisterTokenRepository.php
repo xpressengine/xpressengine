@@ -116,8 +116,8 @@ class RegisterTokenRepository
         $data,
     ) {
         $token = new Fluent($data);
-        $token->id = $id;
-        $token->guard = $guard;
+        $token->set('id', $id);
+        $token->set('guard', $guard);
 
         return $token;
     }

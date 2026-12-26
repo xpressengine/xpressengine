@@ -39,7 +39,7 @@ final class GroupInspect implements PermissionInspectInterface
             return false;
         }
 
-        $userGroupKeys = $this->extractGroupKeys($user->getGroups() ?? []);
+        $userGroupKeys = $this->extractGroupKeys($user->getGroups());
 
         return collect($userGroupKeys)->intersect($criterion)->isNotEmpty();
     }

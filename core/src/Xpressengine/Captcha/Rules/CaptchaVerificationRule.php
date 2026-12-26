@@ -51,13 +51,18 @@ final readonly class CaptchaVerificationRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        if (! $this->passes()) {
+            $fail(xe_trans('xe::msgFailToPassCAPTCHA'));
+        }
+    }
+
+    public function passes(): bool
+    {
         try {
-            if ($this->captchaManager->verify($this->driverName)) {
-                return;
-            }
+            return $this->captchaManager->verify($this->driverName);
         } catch (CaptchaException|InvalidArgumentException|RuntimeException) {
             // An unavailable verification service must not authorize the request.
+            return false;
         }
-        $fail(xe_trans('xe::msgFailToPassCAPTCHA'));
     }
 }

@@ -18,7 +18,6 @@ use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Contracts\Validation\Factory as Validator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Events\Dispatcher;
-use Illuminate\Validation\Factory;
 use Illuminate\Validation\Rule;
 use SensitiveParameter;
 use Xpressengine\Config\ConfigManager;
@@ -49,6 +48,9 @@ use Xpressengine\User\Repositories\UserRepositoryInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin UserRepository
+ * @method \Xpressengine\Database\VirtualConnectionInterface getConnection()
  */
 class UserHandler
 {
@@ -67,7 +69,7 @@ class UserHandler
     protected static $container;
 
     /**
-     * @var Factory
+     * @var Validator
      */
     private $validator;
 
@@ -161,6 +163,9 @@ class UserHandler
         return $this->pendingEmails;
     }
 
+    /**
+     * @return User
+     */
     public function create(#[SensitiveParameter] array $data)
     {
         $data['rating'] = $data['rating'] ?? Rating::USER;
@@ -247,6 +252,10 @@ class UserHandler
         return $user;
     }
 
+    /**
+     * @param User $user
+     * @return User
+     */
     public function update(
         UserInterface $user,
         #[SensitiveParameter]
@@ -294,9 +303,8 @@ class UserHandler
             'groups',
             'emails',
         ])->get();
-        $ratings = array_pluck($users, 'rating');
 
-        if (in_array(Rating::SUPER, $ratings)) {
+        if ($users->contains('rating', Rating::SUPER)) {
             throw new CannotDeleteUserHavingSuperRatingException;
         }
 
@@ -371,7 +379,9 @@ class UserHandler
         $this->validator->make(
             ['display_name' => $name],
             ['display_name' => $displayNameRules],
-        )->setAttributeNames(['display_name' => $displayNameCaption])->validate();
+            [],
+            ['display_name' => $displayNameCaption],
+        )->validate();
 
         return true;
     }
@@ -401,6 +411,9 @@ class UserHandler
         return $this->validateEmailAddress($address, usedAsLoginId: false);
     }
 
+    /**
+     * @param User $user
+     */
     public function validateForUpdate(
         UserInterface $user,
         #[SensitiveParameter]
@@ -439,13 +452,17 @@ class UserHandler
         return $group;
     }
 
+    /**
+     * @param Models\UserGroup $group
+     */
     public function deleteGroup(GroupInterface $group)
     {
         return $this->groups()->delete($group);
     }
 
     /**
-     * @return EmailInterface
+     * @param User $user
+     * @return Models\UserEmail|Models\PendingEmail
      */
     public function createEmail(UserInterface $user, array $data, $confirmed = true)
     {
@@ -473,6 +490,9 @@ class UserHandler
         return $email;
     }
 
+    /**
+     * @param Models\PendingEmail|Models\UserEmail $email
+     */
     public function deleteEmail(EmailInterface $email)
     {
         if ($email->isConfirmed()) {
@@ -482,6 +502,10 @@ class UserHandler
         }
     }
 
+    /**
+     * @param User $user
+     * @return Models\UserAccount
+     */
     public function createAccount(
         UserInterface $user,
         #[SensitiveParameter]

@@ -13,8 +13,9 @@
 
 namespace Xpressengine\User\Events;
 
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use SensitiveParameter;
-use Xpressengine\User\Models\User;
 
 /**
  * Class UserRetrievedEvent
@@ -34,7 +35,7 @@ class UserRetrievedEvent
 
     /**
      * UserRetrievedEvent constructor.
-     * @param User|null $user user
+     * @param (Authenticatable&Model)|null $user user
      * @param array $credentials credentials
      */
     public function __construct(

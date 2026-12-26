@@ -19,7 +19,7 @@ use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Http\Request;
 use Xpressengine\Translation\Translator;
-use Xpressengine\User\Models\UserEmail;
+use Xpressengine\User\Models\PendingEmail;
 use Xpressengine\User\Repositories\RegisterTokenRepository;
 use Xpressengine\User\UserHandler;
 
@@ -113,13 +113,13 @@ class EmailVerifyPart extends RegisterFormPart
             $this->getValidationFactory()->extend(
                 'email_verify',
                 function ($attr, #[SensitiveParameter] $value) use ($token) {
-                    return $this->verify($token->email, $value);
+                    return $this->verify($token->get('email'), $value);
                 },
                 $lang->trans('xe::invalidConfirmationCode'),
             );
             $this->traitValidate($this->request, ['code' => 'required|email_verify']);
 
-            $returns['id'] = $this->getEmail($token->email)->user_id;
+            $returns['id'] = $this->getEmail($token->get('email'))->user_id;
         }
 
         return $returns;
@@ -188,7 +188,7 @@ class EmailVerifyPart extends RegisterFormPart
      * Get the email object for the given address
      *
      * @param string $address email address
-     * @return UserEmail|null
+     * @return PendingEmail|null
      */
     protected function getEmail($address)
     {

@@ -54,7 +54,7 @@ class UserAccount extends DynamicModel implements AccountInterface
     protected $table = 'user_account';
 
     /**
-     * @var string[]
+     * @var array<int, string>
      */
     protected $fillable = [
         'user_id',

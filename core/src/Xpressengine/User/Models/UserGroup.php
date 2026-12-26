@@ -60,7 +60,7 @@ class UserGroup extends DynamicModel implements GroupInterface
     protected $table = 'user_group';
 
     /**
-     * @var string[]
+     * @var array<int, string>
      */
     protected $fillable = [
         'name',

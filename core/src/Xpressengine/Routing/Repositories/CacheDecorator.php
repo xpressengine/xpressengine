@@ -75,7 +75,7 @@ class CacheDecorator implements RouteRepository
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      * @throws InvalidArgumentException
      */
     public function all()
@@ -138,7 +138,7 @@ class CacheDecorator implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      * @throws InvalidArgumentException
      */
     public function fetchBySiteKey($siteKey)
@@ -160,7 +160,7 @@ class CacheDecorator implements RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      * @throws InvalidArgumentException
      */
     public function fetchByModule($module)

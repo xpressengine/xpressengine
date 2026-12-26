@@ -74,14 +74,10 @@ class UserProvider extends EloquentUserProvider
 
             if ($user !== null) {
                 foreach ($where as $key => $value) {
-                    if ($key === 'status') {
-                        if (in_array($user->status, $value)) {
-                            continue;
-                        }
-                    } else {
-                        if ($user->$key === $value) {
-                            continue;
-                        }
+                    $actual = $user->$key;
+
+                    if ($key === 'status' ? in_array($actual, $value) : $actual === $value) {
+                        continue;
                     }
                     $user = null;
 

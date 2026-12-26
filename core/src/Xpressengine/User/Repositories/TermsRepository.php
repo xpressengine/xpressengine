@@ -15,8 +15,8 @@ namespace Xpressengine\User\Repositories;
 
 use App\Facades\XeSite;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\User\Models\Term;
 
 /**
  * Class TermsRepository
@@ -27,15 +27,18 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<Term>
  */
 class TermsRepository
 {
+    /** @use EloquentRepositoryTrait<Term> */
     use EloquentRepositoryTrait;
 
     /**
      * Return all terms
      *
-     * @return Collection
+     * @return Collection<int, Term>
      */
     public function all()
     {
@@ -74,7 +77,7 @@ class TermsRepository
     /**
      * Return enabled terms item
      *
-     * @return Collection
+     * @return Collection<int, Term>
      */
     public function fetchEnabled()
     {
@@ -90,7 +93,7 @@ class TermsRepository
     /**
      * Return enabled, required terms.
      *
-     * @return Collection
+     * @return Collection<int, Term>
      */
     public function fetchRequireEnabled()
     {
@@ -113,7 +116,7 @@ class TermsRepository
      * Create new item
      *
      * @param array $attributes attributes
-     * @return Model
+     * @return Term
      */
     public function create($attributes)
     {

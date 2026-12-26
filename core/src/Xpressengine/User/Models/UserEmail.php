@@ -51,7 +51,7 @@ class UserEmail extends DynamicModel implements EmailInterface
     protected $dynamic = false;
 
     /**
-     * @var string[]
+     * @var array<int, string>
      */
     protected $fillable = [
         'user_id',
@@ -95,7 +95,7 @@ class UserEmail extends DynamicModel implements EmailInterface
     /**
      * 메일의 인증코드를 반환한다.
      *
-     * @return bool
+     * @return never
      */
     public function getConfirmationCode()
     {

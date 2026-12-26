@@ -46,7 +46,7 @@ interface UserInterface
     /**
      * Get the rating of user
      *
-     * @return string
+     * @return string|null
      */
     public function getRating();
 
@@ -81,21 +81,21 @@ interface UserInterface
     /**
      * Get groups a user belongs
      *
-     * @return array
+     * @return GroupInterface[]|Collection<int, Models\UserGroup>
      */
     public function getGroups();
 
     /**
      * Get Pending Email of current user
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function getPendingEmail();
 
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     * @return AccountInterface
+     * @return AccountInterface|null
      */
     public function getAccountByProvider(string $provider);
 

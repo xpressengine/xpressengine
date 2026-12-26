@@ -185,7 +185,7 @@ class UnknownUser implements UserInterface
      *
      * @param mixed $groups groups
      *
-     * @return void
+     * @return never
      */
     public function joinGroups($groups)
     {
@@ -195,7 +195,7 @@ class UnknownUser implements UserInterface
     /**
      * leave groups
      *
-     * @return void
+     * @return never
      */
     public function leaveGroups(array $groups)
     {
@@ -215,7 +215,7 @@ class UnknownUser implements UserInterface
     /**
      * throw NotSupportedException
      *
-     * @return void
+     * @return never
      */
     private function throwNotSupportedException()
     {

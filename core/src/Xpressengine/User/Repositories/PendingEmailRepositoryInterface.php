@@ -34,7 +34,7 @@ interface PendingEmailRepositoryInterface extends UserEmailRepositoryInterface
      *
      * @param string $address 조회할 이메일 주소
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByAddress($address);
 
@@ -43,7 +43,7 @@ interface PendingEmailRepositoryInterface extends UserEmailRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByUserId($userId);
 

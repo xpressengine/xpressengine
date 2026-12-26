@@ -78,7 +78,7 @@ class PasswordValidator
     /**
      * Get message for validate
      *
-     * @param null $level level
+     * @param string|null $level level
      * @return string
      * @throws BindingResolutionException
      */
@@ -100,7 +100,7 @@ class PasswordValidator
     /**
      * Get the rule for given level
      *
-     * @param string $level level
+     * @param string|null $level level
      * @return string|array
      */
     public function getRule($level)
@@ -207,7 +207,7 @@ class PasswordValidator
      * Get determiner for minimum length
      *
      * @param int $len length
-     * @return __anonymous
+     * @return object
      */
     protected function getMinRequired($len)
     {
@@ -241,7 +241,7 @@ class PasswordValidator
     /**
      * Get determiner for letters
      *
-     * @return __anonymous
+     * @return object
      */
     protected function getAlphaRequired()
     {
@@ -267,7 +267,7 @@ class PasswordValidator
     /**
      * Get determiner for numbers
      *
-     * @return __anonymous
+     * @return object
      */
     protected function getNumericRequired()
     {
@@ -293,7 +293,7 @@ class PasswordValidator
     /**
      * Get determiner for special characters
      *
-     * @return __anonymous
+     * @return object
      */
     protected function getSpecialCharRequired()
     {

@@ -25,6 +25,8 @@ use Xpressengine\User\Repositories\TermsRepository;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin TermsRepository
  */
 class TermsHandler
 {

@@ -32,7 +32,7 @@ class AddEmail extends CustomizableMailNotification
     /**
      * The mail information for user.
      *
-     * @var string
+     * @var EmailInterface
      */
     public $mail;
 

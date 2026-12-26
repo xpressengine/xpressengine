@@ -31,9 +31,12 @@ use Xpressengine\User\UserInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<User>
  */
 class UserRepository implements UserRepositoryInterface
 {
+    /** @use EloquentRepositoryTrait<User> */
     use EloquentRepositoryTrait;
 
     /**
@@ -57,9 +60,9 @@ class UserRepository implements UserRepositoryInterface
     /**
      * update
      *
-     * @param UserInterface&Model $user user
+     * @param User $user user
      *
-     * @return UserInterface&Model
+     * @return User
      */
     public function update(
         UserInterface $user,
@@ -89,7 +92,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @param string $address 이메일 주소
      *
-     * @return UserInterface|null
+     * @return User|null
      */
     public function findByEmail($address)
     {
@@ -108,7 +111,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @param string $emailPrefix 조회할 이메일의 이름영역
      *
-     * @return Collection
+     * @return Collection<int, User>
      */
     public function searchByEmailPrefix($emailPrefix)
     {

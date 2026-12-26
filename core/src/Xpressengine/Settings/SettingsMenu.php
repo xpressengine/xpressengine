@@ -13,6 +13,7 @@
 
 namespace Xpressengine\Settings;
 
+use Closure;
 use Exception;
 use Illuminate\Routing\Route;
 use JsonSerializable;
@@ -31,6 +32,11 @@ use Xpressengine\Support\Tree\NodeInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @property int|string $id
+ * @property int|string|null $parentId
+ * @property bool|null $display
+ * @property string|Closure|null $link
  */
 class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
 {
@@ -65,7 +71,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     protected $hasVisibleChild = null;
 
     /**
-     * @var Route
+     * @var Route|null
      */
     public $route;
 
@@ -180,7 +186,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * Get the parent identifier for the node
      *
-     * @return string|int
+     * @return string|int|null
      */
     public function getParentNodeIdentifier()
     {
@@ -190,7 +196,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * setParent
      *
-     * @param NodeInterface $item parent menu item
+     * @param SettingsMenu $item parent menu item
      *
      * @return void
      */
@@ -212,7 +218,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * addChild
      *
-     * @param NodeInterface $item one child node - menu item
+     * @param SettingsMenu $item one child node - menu item
      *
      * @return void
      */
@@ -238,7 +244,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * setChildren
      *
-     * @param NodeInterface[] $children set array of menuItems
+     * @param SettingsMenu[] $children set array of menuItems
      *
      * @return void
      */
@@ -250,7 +256,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * getChildren
      *
-     * @return NodeInterface[]
+     * @return SettingsMenu[]
      */
     public function getChildren()
     {

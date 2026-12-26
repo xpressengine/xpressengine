@@ -29,9 +29,12 @@ use Xpressengine\User\UserInterface;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<UserGroup>
  */
 class UserGroupRepository implements UserGroupRepositoryInterface
 {
+    /** @use EloquentRepositoryTrait<UserGroup> */
     use EloquentRepositoryTrait;
 
     /**

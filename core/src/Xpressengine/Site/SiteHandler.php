@@ -26,6 +26,8 @@ use Xpressengine\Config\Exceptions\InvalidArgumentException;
  * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
+ *
+ * @mixin SiteRepository
  */
 class SiteHandler
 {
@@ -40,7 +42,7 @@ class SiteHandler
     protected $config;
 
     /**
-     * @var Site
+     * @var Site|null
      */
     protected $currentSite;
 
@@ -74,7 +76,7 @@ class SiteHandler
     /**
      * getCurrentSite
      *
-     * @return Site
+     * @return Site|null
      */
     public function getCurrentSite()
     {
@@ -168,7 +170,7 @@ class SiteHandler
      *
      * @param null|string $siteKey site key
      *
-     * @return string
+     * @return string|null
      */
     public function getHomeInstanceId($siteKey = null)
     {
@@ -202,7 +204,7 @@ class SiteHandler
      * @param string $key value key
      * @param string|null $siteKey site key
      *
-     * @return string
+     * @return mixed
      */
     public function getSiteConfigValue($key, $siteKey = null)
     {

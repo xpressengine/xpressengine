@@ -90,7 +90,7 @@ class PendingEmail extends DynamicModel implements EmailInterface
     /**
      * 메일의 인증코드를 반환한다.
      *
-     * @return bool
+     * @return string|null
      */
     public function getConfirmationCode()
     {
