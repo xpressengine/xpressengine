@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 return [
     'status' => '작업 상태',
+    'topLine' => '첫 오류 줄',
+    'doctorChecks' => '진단 항목',
+    'checkWarning' => '경고',
+    'checkError' => '오류',
+    'checkRecommendation' => '권장 조치',
     'refreshHint' => '상태를 새로고침해도 잠금이 해제되거나 작업이 다시 시작되지는 않습니다. 제한 시간이 지났다고 해서 프로세스가 종료된 것은 아닙니다.',
     'idType' => '작업 ID / 유형',
     'statusProcess' => '작업 상태 / 프로세스 상태',

@@ -6,6 +6,11 @@ use Xpressengine\Foundation\Operations\OperationDiagnostic;
 
 return [
     'status' => 'Operation status',
+    'topLine' => 'First error line',
+    'doctorChecks' => 'Diagnostic checks',
+    'checkWarning' => 'Warning',
+    'checkError' => 'Error',
+    'checkRecommendation' => 'Recommended action',
     'refreshHint' => 'Refreshing status does not release the lock or restart the operation. Exceeding the time limit does not prove the process has ended.',
     'idType' => 'Operation ID / type',
     'statusProcess' => 'Operation status / process state',

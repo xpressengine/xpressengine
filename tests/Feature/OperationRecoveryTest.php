@@ -211,6 +211,10 @@ final class OperationRecoveryTest extends TestCase
             ->assertJsonPath('data.recoverable', expect: true)
             ->assertJsonPath('data.succeed', expect: false)
             ->assertJsonPath('data.last_error', 'Failure: token=[REDACTED]')
+            ->assertJsonStructure(['data' => ['error' => [
+                'top_line',
+                'doctor_checks' => [['name', 'status', 'detail', 'recommendation']],
+            ]]])
             ->assertJsonFragment([
                 'name' => 'XE installed marker',
                 'status' => 'warning',
@@ -234,6 +238,8 @@ final class OperationRecoveryTest extends TestCase
             ->assertSee($heading)
             ->assertSee($refresh)
             ->assertSee($recover)
+            ->assertSee($locale === 'ko' ? '첫 오류 줄' : 'First error line')
+            ->assertSee($locale === 'ko' ? '진단 항목' : 'Diagnostic checks')
             ->assertSee('<code>php artisan xe:operation:status</code>', escape: false)
             ->assertSee('<code>php artisan xe:operation:log</code>', escape: false)
             ->assertDontSee('private-value');

@@ -4,6 +4,9 @@
     /** @var array<string, mixed> $status */
     $messages = [
         'unknown' => xe_trans('operation.state.unknown'),
+        'checkWarning' => xe_trans('operation.checkWarning'),
+        'checkError' => xe_trans('operation.checkError'),
+        'checkRecommendation' => xe_trans('operation.checkRecommendation'),
         'expired' => xe_trans('operation.state.expired'),
         'noError' => xe_trans('operation.noError'),
         'recoverable' => xe_trans('operation.recoverable'),
@@ -73,11 +76,21 @@
         <section
                 id="__xe-operation-failure"
                 class="alert alert-danger"
+                aria-labelledby="__xe-operation-failure-title"
+                style="overflow-wrap: anywhere; white-space: normal;"
                 hidden
         >
-            <h4></h4>
+            <h4 id="__xe-operation-failure-title"></h4>
             <p class="description"></p>
+            <div class="top-line" hidden>
+                <h5>{{ xe_trans('operation.topLine') }}</h5>
+                <code style="white-space: pre-wrap;"></code>
+            </div>
             <p class="recommendation"></p>
+            <div class="doctor-checks" hidden>
+                <h5>{{ xe_trans('operation.doctorChecks') }}</h5>
+                <ul></ul>
+            </div>
         </section>
         <button
                 type="button"
@@ -136,6 +149,32 @@
         let timer = null;
         let busy = false;
 
+        function displayFailure(failure) {
+            const $failure = $('#__xe-operation-failure');
+            $failure.prop('hidden', !failure);
+            $failure.find('h4').text(failure?.title || '');
+            $failure.find('.description').text(failure?.description || '');
+            $failure.find('.recommendation').text(failure?.recommendation || '');
+
+            const topLine = failure?.top_line || '';
+            $failure.find('.top-line').prop('hidden', !topLine).find('code').text(topLine);
+
+            const checks = Array.isArray(failure?.doctor_checks) ? failure.doctor_checks : [];
+            const $checks = $failure.find('.doctor-checks').prop('hidden', !checks.length);
+            const $list = $checks.find('ul').empty();
+            for (const check of checks) {
+                const status = check.status === 'warning' ? messages.checkWarning
+                    : check.status === 'error' ? messages.checkError : messages.unknown;
+                const $item = $('<li>');
+                $('<strong>').text(status + ': ' + check.name).appendTo($item);
+                $('<p>').text(check.detail).appendTo($item);
+                if (check.recommendation) {
+                    $('<p>').text(messages.checkRecommendation + ': ' + check.recommendation).appendTo($item);
+                }
+                $list.append($item);
+            }
+        }
+
         function display(data) {
             current = data;
 
@@ -159,13 +198,7 @@
                 data.recovery_reason || messages.recoverable
             );
 
-            const failure = data.error;
-            const $failure = $('#__xe-operation-failure');
-
-            $failure.prop('hidden', !failure);
-            $failure.find('h4').text(failure ? failure.title : '');
-            $failure.find('.description').text(failure ? failure.description : '');
-            $failure.find('.recommendation').text(failure ? failure.recommendation : '');
+            displayFailure(data.error);
 
             $('#__xe-operation-recover').prop('disabled', busy || !data.recoverable);
             $('#__xe-operation-retry')
@@ -185,7 +218,7 @@
                 .text(message);
             $('#__xe-operation-retry').prop('hidden', true);
             $('#__xe-operation-retry-reason, #__xe-operation-reason').text('');
-            $('#__xe-operation-failure').prop('hidden', true);
+            displayFailure(null);
         }
 
         function refresh() {
