@@ -27,7 +27,6 @@ use App\Http\Requests\Editor\EditorToolSettingRequest;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as IlluminateResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
@@ -38,12 +37,12 @@ use Xpressengine\Media\MediaManager;
 use Xpressengine\Permission\Instance as PermissionInstance;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Presentable;
+use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Policies\AttachmentAccess;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
 use Xpressengine\Tag\TagHandler;
-use Xpressengine\User\Models\Guest;
-use Xpressengine\User\Models\User;
 use Xpressengine\User\UserHandler;
 
 /**
@@ -66,6 +65,7 @@ final class EditorController extends Controller
         private readonly Storage $storage,
         private readonly EditorHandler $editorHandler,
         private readonly MediaManager $mediaManager,
+        private readonly ?AttachmentAccess $attachments = null,
     ) {
     }
 
@@ -362,10 +362,13 @@ final class EditorController extends Controller
      */
     public function fileUpload(EditorFileUploadRequest $request): Presentable
     {
+        $private = $this->attachments?->requiresPrivateStorage($request->route('instanceId')) ?? false;
+        $disk = $private ? 'private' : null;
         // 업로드된 원본 파일을 먼저 저장한 뒤, 필요하면 미디어 메타 정보와 썸네일 세트를 응답에 덧붙인다.
         $storedFile = $this->storage->upload(
             $request->uploadedFile(),
-            EditorHandler::FILE_UPLOAD_PATH,
+            $private ? 'editor' : EditorHandler::FILE_UPLOAD_PATH,
+            disk: $disk,
         );
 
         $media = null;
@@ -378,6 +381,8 @@ final class EditorController extends Controller
             $thumbnails = $this->mediaManager->createThumbnails(
                 media: $media,
                 type: EditorHandler::THUMBNAIL_TYPE,
+                path: $private ? 'editor/thumbnails' : null,
+                disk: $disk,
             );
         }
 
@@ -397,14 +402,7 @@ final class EditorController extends Controller
      */
     public function fileSource(EditorFileRequest $request, string $instanceId): IlluminateResponse
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
-
-        $permissionKey = $this->editorHandler->getPermKey($instanceId);
-        $editorPermissionInstance = new PermissionInstance($permissionKey);
-
-        if (Gate::denies('download', $editorPermissionInstance)) {
-            throw new AccessDeniedHttpException;
-        }
+        $resolvedEditorFile = $this->resolveReadableEditorFile($request->fileId(), $instanceId, 'view');
 
         // 썸네일 소스 응답은 미디어로 판별되는 첨부 파일에 대해서만 허용한다.
         if ($this->mediaManager->is($resolvedEditorFile) !== true) {
@@ -420,10 +418,14 @@ final class EditorController extends Controller
             $dimension,
         );
 
-        return response($media->getContent(), HttpFoundationResponse::HTTP_OK)->header(
-            'Content-Type',
-            $media->mime,
-        );
+        if ($media->site_key !== $resolvedEditorFile->site_key) {
+            throw new NotFoundHttpException;
+        }
+
+        return response($media->getContent(), HttpFoundationResponse::HTTP_OK, [
+            'Content-Type' => $media->mime,
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     /**
@@ -433,18 +435,12 @@ final class EditorController extends Controller
      */
     public function fileDownload(EditorFileRequest $request, string $instanceId): BinaryFileResponse
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
+        $file = $this->resolveReadableEditorFile($request->fileId(), $instanceId, 'download');
 
-        $permissionKey = $this->editorHandler->getPermKey($instanceId);
-        $editorPermissionInstance = new PermissionInstance($permissionKey);
+        $response = $this->storage->download($file);
+        $response->headers->set('Cache-Control', 'private, no-store');
 
-        if (Gate::denies('download', $editorPermissionInstance)) {
-            throw new AccessDeniedHttpException;
-        }
-
-        return $this->storage->download(
-            $resolvedEditorFile,
-        );
+        return $response;
     }
 
     /**
@@ -456,13 +452,7 @@ final class EditorController extends Controller
     {
         $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
 
-        /** @var User|Guest $currentUser */
-        $currentUser = Auth::user();
-
-        // 첨부 파일 삭제는 업로더 본인이나 관리자에게만 허용한다.
-        if ($resolvedEditorFile->user_id !== $currentUser->getId() && ! $currentUser->isAdmin()) {
-            throw new AccessDeniedHttpException;
-        }
+        $this->authorize('delete', $resolvedEditorFile);
 
         try {
             $deleted = $this->storage->delete(
@@ -564,20 +554,23 @@ final class EditorController extends Controller
         );
     }
 
-    /**
-     * 에디터 첨부 파일을 조회하고, 없으면 즉시 실패시킨다.
-     *
-     * @noinspection PhpUndefinedMethodInspection
-     */
-    private function resolveEditorFileOrFail(string $fileId)
+    private function resolveReadableEditorFile(string $fileId, string $instanceId, string $ability): File
     {
-        $fileModel = $this->storage->find($fileId);
-
-        if ($fileModel === null) {
-            throw new NotFoundHttpException;
+        $permission = new PermissionInstance($this->editorHandler->getPermKey($instanceId));
+        if (Gate::denies('download', $permission)) {
+            throw new AccessDeniedHttpException;
         }
 
-        return $fileModel;
+        // 에디터 권한은 추가 조건이며 파일 자체의 열람 권한을 대신하지 않는다.
+        $file = $this->resolveEditorFileOrFail($fileId);
+        $this->authorize($ability, [$file, $instanceId]);
+
+        return $file;
+    }
+
+    private function resolveEditorFileOrFail(string $fileId): File
+    {
+        return $this->storage->find($fileId) ?? throw new NotFoundHttpException;
     }
 
     /**

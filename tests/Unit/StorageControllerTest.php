@@ -16,9 +16,10 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Http\Controllers\StorageController;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Access\Gate;
 use Illuminate\Config\Repository;
-use Illuminate\Contracts\Auth\Factory;
-use Illuminate\Contracts\Auth\Guard;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Response;
@@ -29,12 +30,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Providers\StoragePolicyServiceProvider;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
 use Xpressengine\User\Rating;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class StorageControllerTest
@@ -58,6 +60,9 @@ final class StorageControllerTest extends TestCase
         yield 'guest' => ['private', null, 'site', false];
         yield 'other user' => ['private', 'other', 'site', false];
         yield 'owner' => ['private', 'owner', 'site', true];
+        yield 'private non-editor image' => ['private', 'owner', 'site', true, 'image/png'];
+        yield 'private editor image' => ['private', 'owner', 'site', true, 'image/png', false, 'editor/thumbnails'];
+        yield 'private editor SVG' => ['private', 'owner', 'site', true, 'image/svg+xml', true, 'editor'];
         yield 'site mismatch' => ['private', 'owner', 'other', false];
         yield 'super' => ['private', 'super', 'site', true];
 
@@ -87,6 +92,7 @@ final class StorageControllerTest extends TestCase
         bool $allowed,
         string $mime = 'text/plain',
         bool $download = false,
+        string $path = '',
     ): void {
         $app = new Application;
         Facade::setFacadeApplication($app);
@@ -109,48 +115,42 @@ final class StorageControllerTest extends TestCase
             ],
         ]));
 
-        /** @var Factory&\Mockery\MockInterface $auth */
-        $auth = Mockery::mock(Factory::class);
-        /** @var Guard&\Mockery\MockInterface $guard */
-        $guard = Mockery::mock(Guard::class);
-        $auth->shouldReceive('guard')->andReturn($guard);
-        $guard->shouldReceive('user')->andReturn($id === null ? null : Mockery::mock([
+        $user = $id === null ? null : Mockery::mock(UserInterface::class, [
             'getId' => $id,
             'getRating' => $id === 'super' ? Rating::SUPER : Rating::USER,
-        ]));
+        ]);
+        $gate = new Gate($app, fn () => $user);
+        $app->instance(GateContract::class, $gate);
+        $app->instance(FilesystemConfigStore::class, $filesystemConfig);
+        (new StoragePolicyServiceProvider($app))->boot($gate);
 
-        /** @var File&MockInterface $file */
-        $file = Mockery::mock(File::class);
-        $file->shouldReceive('hasMacro')->andReturn(false);
-        $file->shouldReceive('getAttribute')->andReturnUsing(fn ($key) => [
+        $file = (new File)->setRawAttributes([
             'disk' => $disk,
+            'origin_id' => null,
             'site_key' => $site,
             'user_id' => 'owner',
             'mime' => $mime,
-        ][$key]);
-        $file->shouldReceive('getPathname')->andReturn('report.txt');
+            'path' => $path,
+            'filename' => 'report.txt',
+        ]);
 
+        /** @var Storage&\Mockery\MockInterface $storage */
         $storage = Mockery::mock(Storage::class);
         $storage->shouldReceive('find')
             ->with('file')
             ->andReturn($file);
 
-        $controller = new StorageController($storage, $filesystemConfig, $auth);
+        $controller = new StorageController($storage, $filesystemConfig);
 
         if (! $allowed) {
-            $file->shouldNotReceive('getContent');
-
-            $this->expectException(NotFoundHttpException::class);
-
+            File::setContentReader(static fn () => self::fail('Denied content was read'));
+            $this->expectException(AuthorizationException::class);
             $controller->file('file');
 
             return;
         }
 
-        $file->shouldReceive('getContent')
-            ->once()
-            ->andReturn('data');
-
+        File::setContentReader(static fn () => 'data');
         $responses = $this->createStub(ResponseFactory::class);
         $responses->method('make')
             ->willReturnCallback(fn (...$args) => new Response(...$args));
@@ -162,7 +162,7 @@ final class StorageControllerTest extends TestCase
         self::assertSame('data', $response->getContent());
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
 
-        if ($download || $disk === 'private') {
+        if ($download || ($disk === 'private' && $path === '')) {
             self::assertSame(
                 'application/octet-stream',
                 $response->headers->get('Content-Type'),
