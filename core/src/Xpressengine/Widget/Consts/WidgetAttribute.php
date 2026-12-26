@@ -139,6 +139,7 @@ final class WidgetAttribute
      * Widget payload의 attributes 루트를 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $widgetPayload
+     *
      * @return array<string, mixed>
      */
     public static function resolveAttributes(array $widgetPayload): array
@@ -156,6 +157,7 @@ final class WidgetAttribute
      *
      * @param array<string, mixed> $widgetPayload
      * @param array<string> $default
+     *
      * @return array<string>
      */
     public static function getLocales(array $widgetPayload, array $default = []): array
@@ -183,6 +185,7 @@ final class WidgetAttribute
      * Widget payload의 locale 값을 배열 표현으로 정규화해 다시 기록한다.
      *
      * @param array<string, mixed> $widgetPayload
+     *
      * @return array<string, mixed>
      */
     public static function normalizeLocales(array $widgetPayload): array
@@ -201,6 +204,7 @@ final class WidgetAttribute
      *
      * @param array<string, mixed> $widgetPayload
      * @param array<string> $locales
+     *
      * @return array<string, mixed>
      */
     public static function withLocales(array $widgetPayload, array $locales): array
@@ -248,6 +252,7 @@ final class WidgetAttribute
      * Widget payload에 activate 값이 없으면 기본 활성값을 채운다.
      *
      * @param array<string, mixed> $widgetPayload
+     *
      * @return array<string, mixed>
      */
     public static function ensureActivateValue(array $widgetPayload): array
@@ -277,6 +282,7 @@ final class WidgetAttribute
 
     /**
      * @param array<array-key, mixed> $locales
+     *
      * @return array<string>
      */
     private static function normalizeLocaleList(array $locales): array

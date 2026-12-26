@@ -73,6 +73,7 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
      * 관리자 페이지는 항상 'website' 타입으로 설정됩니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string SEO 타입 ('website')
      */
     protected function type(?SeoUsable $seoUsable): string
@@ -106,6 +107,7 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
      * "섹션 타이틀 | 관리자 | 사이트 타이틀" 형식으로 구성됩니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string 생성된 브라우저 타이틀
      */
     protected function browserTitle(?SeoUsable $seoUsable): string
@@ -128,6 +130,7 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
      * SeoUsable 객체 또는 프론트엔드 설정에서 타이틀을 추출합니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string|null 페이지 타이틀
      */
     protected function pageTitle(?SeoUsable $seoUsable): ?string
@@ -141,6 +144,7 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
      * SeoUsable 이미지와 사이트 대표 이미지를 수집하여 반환합니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return array<int, array{
      *     url: string,
      *     width?: int|null,
@@ -175,6 +179,7 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
      * 없으면 SeoUsable 객체의 getTitle()을 사용합니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string|null 해결된 타이틀
      */
     private function resolveSeoUsableTitle(?SeoUsable $seoUsable): ?string

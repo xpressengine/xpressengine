@@ -180,6 +180,7 @@ final class PluginManageController extends Controller
      * @param PluginProvider $provider plugin provider
      *
      * @return Presentable
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -230,6 +231,7 @@ final class PluginManageController extends Controller
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function activate(
@@ -297,6 +299,7 @@ final class PluginManageController extends Controller
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function deactivate(
@@ -344,6 +347,7 @@ final class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      *
      * @return RedirectResponse
+     *
      * @throws HttpException
      */
     public function delete(PluginSelectionRequest $request, PluginHandler $handler)
@@ -383,6 +387,7 @@ final class PluginManageController extends Controller
      * Update plugins.
      *
      * @param PluginHandler $handler PluginHandler instance
+     *
      * @return RedirectResponse
      */
     public function download(DownloadPluginsRequest $request, PluginHandler $handler)
@@ -430,6 +435,7 @@ final class PluginManageController extends Controller
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function putActivatePlugin($pluginId, PluginHandler $handler, InterceptionHandler $interceptionHandler)
@@ -453,6 +459,7 @@ final class PluginManageController extends Controller
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function putDeactivatePlugin($pluginId, PluginHandler $handler, InterceptionHandler $interceptionHandler)
@@ -479,6 +486,7 @@ final class PluginManageController extends Controller
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function putUpdatePlugin($pluginId, PluginHandler $handler, InterceptionHandler $interceptionHandler)
@@ -504,6 +512,7 @@ final class PluginManageController extends Controller
      * @param string $pluginId plugin id
      *
      * @return RedirectResponse
+     *
      * @throws HttpException
      */
     public function renewPlugin(PluginHandler $handler, $pluginId)
@@ -632,6 +641,7 @@ final class PluginManageController extends Controller
      * Show the create form for the new theme.
      *
      * @param PluginHandler $handler PluginHandler instance
+     *
      * @return Presentable
      */
     public function getMakeTheme(PluginHandler $handler)
@@ -685,6 +695,7 @@ final class PluginManageController extends Controller
      * Show the create form for the new skin.
      *
      * @param PluginHandler $handler PluginHandler instance
+     *
      * @return Presentable
      */
     public function getMakeSkin(PluginHandler $handler)

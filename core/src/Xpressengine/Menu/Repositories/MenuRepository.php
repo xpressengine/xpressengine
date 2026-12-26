@@ -93,6 +93,7 @@ class MenuRepository
      *
      * @param string $id identifier
      * @param string|array $with relation name
+     *
      * @return Menu|null
      */
     public function findWith($id, $with = [])
@@ -105,6 +106,7 @@ class MenuRepository
      *
      * @param string $siteKey site key
      * @param string|array $with relation name
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, Menu>
      */
     public function fetchBySiteKey($siteKey, $with = [])

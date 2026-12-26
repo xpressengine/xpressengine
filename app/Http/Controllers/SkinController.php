@@ -67,6 +67,7 @@ final class SkinController extends Controller
      * Show the setting form for the skin of instance.
      *
      * @param SkinHandler $skinHandler SkinHandler instance
+     *
      * @return Presentable
      *
      * @throws BindingResolutionException
@@ -91,6 +92,7 @@ final class SkinController extends Controller
      * Save the setting for the skin of instance.
      *
      * @param SkinHandler $skinHandler SkinHandler instance
+     *
      * @return Response
      *
      * @throws BindingResolutionException

@@ -130,6 +130,7 @@ final class MenuController extends Controller
      * Store new menu.
      *
      * @return RedirectResponse
+     *
      * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function store(SaveMenuRequest $request)
@@ -169,6 +170,7 @@ final class MenuController extends Controller
      * Show the edit form for the menu.
      *
      * @param string $menuId menu id
+     *
      * @return Presentable
      */
     public function edit($menuId)
@@ -186,7 +188,9 @@ final class MenuController extends Controller
      * Update a menu.
      *
      * @param string $menuId menu id
+     *
      * @return RedirectResponse
+     *
      * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function update(SaveMenuRequest $request, $menuId)
@@ -224,6 +228,7 @@ final class MenuController extends Controller
      * Show the permit form for the menu.
      *
      * @param string $menuId menu id
+     *
      * @return Presentable
      */
     public function permit($menuId)
@@ -237,7 +242,9 @@ final class MenuController extends Controller
      * Delete a menu.
      *
      * @param string $menuId menu id
+     *
      * @return RedirectResponse
+     *
      * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function destroy($menuId)
@@ -272,6 +279,7 @@ final class MenuController extends Controller
      * Show the edit form for the menu permission.
      *
      * @param string $menuId menu id
+     *
      * @return Presentable
      */
     public function editMenuPermission($menuId)
@@ -290,7 +298,9 @@ final class MenuController extends Controller
      * Update menu permission
      *
      * @param string $menuId menu id
+     *
      * @return RedirectResponse
+     *
      * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function updateMenuPermission(MenuPermissionRequest $request, $menuId)
@@ -327,6 +337,7 @@ final class MenuController extends Controller
      * Show the type select form for the menu item.
      *
      * @param string $menuId menu id
+     *
      * @return Presentable
      */
     public function selectType(SelectMenuTypeRequest $request, $menuId)
@@ -343,7 +354,9 @@ final class MenuController extends Controller
      * Show the form for creating a menu item.
      *
      * @param string $menuId menu id
+     *
      * @return Presentable
+     *
      * @throws NotFoundModuleException
      * @throws BindingResolutionException
      */
@@ -375,7 +388,9 @@ final class MenuController extends Controller
      * Store a new menu item.
      *
      * @param string $menuId where to store
+     *
      * @return RedirectResponse
+     *
      * @throws HttpException
      * @throws NotFoundModuleException
      * @throws BindingResolutionException
@@ -515,7 +530,9 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @param string $itemId item id
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentHttpException
      * @throws BindingResolutionException
      */
@@ -564,7 +581,9 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @param string $itemId item id
+     *
      * @return RedirectResponse
+     *
      * @throws InvalidArgumentHttpException
      * @throws HttpException
      * @throws NotFoundModuleException
@@ -704,7 +723,9 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @param string $itemId item id
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentHttpException
      * @throws NotFoundModuleException
      * @throws BindingResolutionException
@@ -735,7 +756,9 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @param string $itemId item id
+     *
      * @return RedirectResponse
+     *
      * @throws InvalidArgumentHttpException
      * @throws HttpException
      * @throws Throwable If starting, rolling back or committing the transaction fails.
@@ -788,7 +811,9 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @param string $itemId item id
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentHttpException
      * @throws BindingResolutionException
      */
@@ -827,7 +852,9 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @param string $itemId menu item id
+     *
      * @return RedirectResponse
+     *
      * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function updateItemPermission(MenuPermissionRequest $request, $menuId, $itemId)
@@ -870,6 +897,7 @@ final class MenuController extends Controller
      * Move a menu item to another position.
      *
      * @return Presentable
+     *
      * @throws Throwable If the transaction fails.
      */
     public function moveItem(MoveMenuItemRequest $request)
@@ -917,6 +945,7 @@ final class MenuController extends Controller
      * Set given menu item to home.
      *
      * @return Presentable
+     *
      * @throws ModelNotFoundException
      */
     public function setHome(SetHomeRequest $request)
@@ -937,7 +966,9 @@ final class MenuController extends Controller
      * Determine if the given keyword is available for url
      *
      * @param string $keyword url name
+     *
      * @return string
+     *
      * @throws HttpException
      */
     protected function urlAvailable($keyword)
@@ -958,6 +989,7 @@ final class MenuController extends Controller
      * Returns key string for the image of menu item.
      *
      * @param string $name image field name
+     *
      * @return string
      */
     protected function getItemImageKeyName($name)
@@ -970,6 +1002,7 @@ final class MenuController extends Controller
      *
      * @param MenuItem $item menu item
      * @param string $name image field name
+     *
      * @return string|null
      */
     protected function registerItemImage(SaveMenuItemRequest $request, MenuItem $item, $name)
@@ -1000,6 +1033,7 @@ final class MenuController extends Controller
      * 입력값이 이 세션의 임시 업로드 이미지 id면 그 파일을 돌려준다.
      *
      * @param string $name image field name
+     *
      * @return File|null
      */
     protected function pullPendingItemImage(SaveMenuItemRequest $request, $name)

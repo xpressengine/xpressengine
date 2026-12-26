@@ -63,6 +63,7 @@ class SiteHandler
      *
      * @param string $name method name
      * @param array $arguments arguments
+     *
      * @return mixed
      */
     public function __call($name, $arguments)
@@ -125,6 +126,7 @@ class SiteHandler
      * @param ConfigEntity $config site config entity
      *
      * @return void
+     *
      * @throws InvalidArgumentException
      */
     public function putSiteConfig(ConfigEntity $config)

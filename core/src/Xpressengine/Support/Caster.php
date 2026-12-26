@@ -32,6 +32,7 @@ class Caster
      * To cast a value
      *
      * @param mixed $value original value
+     *
      * @return mixed
      */
     public static function cast($value)
@@ -66,6 +67,7 @@ class Caster
      * To boolean cast a value
      *
      * @param mixed $v original value
+     *
      * @return bool|null
      */
     protected static function castBool($v)
@@ -83,6 +85,7 @@ class Caster
      * To Integer cast a value
      *
      * @param mixed $v original value
+     *
      * @return int|null
      */
     protected static function castInt($v)
@@ -100,6 +103,7 @@ class Caster
      * To float cast a value
      *
      * @param mixed $v original value
+     *
      * @return float|null
      */
     protected static function castFloat($v)

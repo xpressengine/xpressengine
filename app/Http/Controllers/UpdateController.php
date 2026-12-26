@@ -168,6 +168,7 @@ final class UpdateController extends Controller
      * 현재 작업 상태를 표시한다.
      *
      * @param Operator $operator 작업 관리자
+     *
      * @return Presentable|RedirectResponse
      *
      * @noinspection PhpUnused
@@ -294,6 +295,7 @@ final class UpdateController extends Controller
 
     /**
      * @param array<string, mixed> $status
+     *
      * @return array<string, mixed>
      */
     private function localizeOperationStatus(array $status): array

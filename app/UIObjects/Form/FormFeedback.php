@@ -387,6 +387,7 @@ final class FormFeedback extends AbstractUIObject
      * 일반 props를 기본값 + args 병합 후 Vue 바인딩 문자열용 포맷으로 변환한다.
      *
      * @param array<string, mixed> $arguments
+     *
      * @return array<string, mixed>
      */
     private function resolveGeneralProps(array $arguments): array

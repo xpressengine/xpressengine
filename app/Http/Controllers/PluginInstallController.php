@@ -54,6 +54,7 @@ final class PluginInstallController extends Controller
      * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
+     *
      * @throws HttpException
      */
     public function index(PluginProvider $provider, PluginHandler $handler)
@@ -89,6 +90,7 @@ final class PluginInstallController extends Controller
      * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
+     *
      * @throws HttpException
      */
     public function items(

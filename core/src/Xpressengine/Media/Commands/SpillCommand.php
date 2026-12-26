@@ -69,6 +69,7 @@ class SpillCommand extends AbstractCommand implements CommandInterface
      * @param int $srcHeight original height
      * @param int $dstWidth be resize width
      * @param int $dstHeight be resize height
+     *
      * @return array
      */
     private function remakeDimensionAsRatio($srcWidth, $srcHeight, $dstWidth, $dstHeight)

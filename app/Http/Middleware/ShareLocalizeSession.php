@@ -53,7 +53,9 @@ final class ShareLocalizeSession
      *
      * @param Request $request request
      * @param Closure $next to be called next
+     *
      * @return mixed
+     *
      * @throws BindingResolutionException
      * @throws DecryptException
      */
@@ -78,7 +80,9 @@ final class ShareLocalizeSession
      * Get the session id for shared
      *
      * @param Request $request request
+     *
      * @return null|string
+     *
      * @throws BindingResolutionException
      * @throws DecryptException
      */
@@ -95,7 +99,9 @@ final class ShareLocalizeSession
      * Determine if the session id should be shared
      *
      * @param Request $request request
+     *
      * @return bool
+     *
      * @throws BindingResolutionException
      */
     protected function isShouldSessionBeShared($request)

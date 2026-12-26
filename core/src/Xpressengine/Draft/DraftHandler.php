@@ -58,6 +58,7 @@ class DraftHandler
      * 임시저장 데이터들을 반환 함
      *
      * @param string $key 구분할 수 있는 키(중복가능)
+     *
      * @return DraftEntity[]
      */
     public function get($key)
@@ -72,6 +73,7 @@ class DraftHandler
      * 아이디에 해당 하는 데이터 반환
      *
      * @param string $id 임시저장 아이디
+     *
      * @return DraftEntity|null
      */
     public function getById($id)
@@ -83,6 +85,7 @@ class DraftHandler
      * 자동저장으로 저장된 데이터 반환
      *
      * @param string $key 구분할 수 있는 키
+     *
      * @return DraftEntity|null
      */
     public function getAuto($key)
@@ -103,6 +106,7 @@ class DraftHandler
      * @param mixed $val 저장될 내용
      * @param array $etc 기타 값들
      * @param bool $isAuto 자동 저장 인지 여부
+     *
      * @return DraftEntity|null
      */
     public function set(
@@ -133,6 +137,7 @@ class DraftHandler
      * @param string $id 임시저장 아이디
      * @param string $val 갱신될 data 값
      * @param array $etc 기타 값들
+     *
      * @return DraftEntity|null
      */
     public function put($id, $val, array $etc = [])
@@ -151,6 +156,7 @@ class DraftHandler
      * 임시저장 데이터 삭제
      *
      * @param DraftEntity $draft 임시저장 객체
+     *
      * @return void
      */
     public function remove(DraftEntity $draft)
@@ -162,6 +168,7 @@ class DraftHandler
      * 키 값에 해당하는 임시저장 데이터 존재 유무 판별
      *
      * @param string $key 구분할 수 있는 키(중복가능)
+     *
      * @return bool
      */
     public function exists($key)

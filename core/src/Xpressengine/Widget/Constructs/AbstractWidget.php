@@ -170,6 +170,7 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
      * Widget 구현체가 선언한 setting view 또는 setting schema를 설정 UI로 변환한다.
      *
      * @param array<string, mixed> $args
+     *
      * @return View|HtmlString|string
      *
      * 문자열 view 경로와 배열 schema 두 표현을 모두 허용해
@@ -205,6 +206,7 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
      * 사용자가 입력한 설정값을 `<xe-widget>` XML로 저장하기 전에 보정한다.
      *
      * @param array<string, mixed> $inputs
+     *
      * @return array<string, mixed>
      *
      * 기본 구현은 no-op이며, 개별 widget이 저장 전 정규화 규칙이 필요할 때만 override한다.
@@ -218,6 +220,7 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
      * 현재 Widget 설정값을 조회하거나 새 설정값으로 교체한다.
      *
      * @param array<string, mixed>|null $config
+     *
      * @return array<string, mixed>|null
      *
      * getter/setter를 한 메서드로 유지하는 것은 기존 widget 구현체가 따르던 레거시 계약을 보존하기 위한 선택이다.

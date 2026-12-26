@@ -162,6 +162,7 @@ class DirectLink extends AbstractModule
      * Get menu type's item object
      *
      * @param string $id item id of menu type
+     *
      * @return mixed
      */
     public function getTypeItem($id)

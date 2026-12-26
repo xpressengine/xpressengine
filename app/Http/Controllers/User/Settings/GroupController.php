@@ -60,6 +60,7 @@ final class GroupController extends Controller
      * Show group list
      *
      * @return Presentable
+     *
      * @throws BindingResolutionException
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
@@ -84,6 +85,7 @@ final class GroupController extends Controller
      * Show group creation page
      *
      * @return Presentable
+     *
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
      */
@@ -96,6 +98,7 @@ final class GroupController extends Controller
      * Store group
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function store(StoreGroupRequest $request)
@@ -122,7 +125,9 @@ final class GroupController extends Controller
      * Show group editing page
      *
      * @param string $id identifier
+     *
      * @return Presentable
+     *
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
      */
@@ -137,7 +142,9 @@ final class GroupController extends Controller
      * Update group information.
      *
      * @param string $id identifier
+     *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function update(UpdateGroupRequest $request, $id)
@@ -166,6 +173,7 @@ final class GroupController extends Controller
      * Set the group to be registered when the user registered.
      *
      * @return Presentable
+     *
      * @throws BindingResolutionException
      * @throws NotExistsException
      * @throws ValidationException
@@ -192,6 +200,7 @@ final class GroupController extends Controller
      * Delete a group
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function destroy(DeleteGroupsRequest $request)
@@ -227,7 +236,9 @@ final class GroupController extends Controller
      * Search group
      *
      * @param string|null $keyword keyword
+     *
      * @return Presentable
+     *
      * @throws ValidationException
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException

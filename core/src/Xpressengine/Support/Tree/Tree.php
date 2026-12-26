@@ -62,6 +62,7 @@ class Tree implements ArrayAccess, JsonSerializable
      * Make Tree instance
      *
      * @param iterable<NodeInterface> $rawNodes nodes
+     *
      * @return static
      */
     public static function make($rawNodes = [])
@@ -217,6 +218,7 @@ class Tree implements ArrayAccess, JsonSerializable
      * sort all nodes
      *
      * @param iterable<NodeInterface> $items nodes
+     *
      * @return Collection
      */
     protected function fullSort($items = [])

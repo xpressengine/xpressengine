@@ -193,6 +193,7 @@ final class StorageSpace extends AbstractWidget
      * disk 설정 목록을 순회하며 스킨에 전달할 storage 사용량 payload를 만든다.
      *
      * @param array<string, mixed> $disks
+     *
      * @return array{
      *     list: array<string, array{
      *         bytes: array<string, int|float>,

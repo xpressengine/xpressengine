@@ -93,7 +93,9 @@ class VideoHandler extends AbstractHandler
      * 미디어에서 사진 추출
      *
      * @param Media $media media instance
+     *
      * @return null|string 이미지 content
+     *
      * @throws WrongInstanceException
      */
     public function getPicture(Media $media)
@@ -111,7 +113,9 @@ class VideoHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
+     *
      * @return Video
+     *
      * @throws NotAvailableException
      */
     public function make(File $file)
@@ -142,6 +146,7 @@ class VideoHandler extends AbstractHandler
      * Extract file meta data
      *
      * @param Video $video video file instance
+     *
      * @return array
      */
     protected function extractInformation(Video $video)

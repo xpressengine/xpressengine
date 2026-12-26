@@ -64,6 +64,7 @@ final class ExceptGroupInspect implements PermissionInspectInterface
      * 객체/배열/스칼라 입력을 모두 수용해 최종적으로 필터링 가능한 식별자 목록만 남긴다.
      *
      * @param array<int, mixed> $groups
+     *
      * @return array<int, mixed>
      */
     private function extractGroupKeys(iterable $groups): array

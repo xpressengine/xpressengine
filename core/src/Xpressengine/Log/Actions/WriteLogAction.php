@@ -78,6 +78,7 @@ final readonly class WriteLogAction
      * 원천 네트워크 값을 payload data 안에 보조 증거로 남긴다.
      *
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function securityContext(array $data, ?Request $request): array

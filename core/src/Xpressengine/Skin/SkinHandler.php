@@ -97,6 +97,7 @@ class SkinHandler
      * target에 등록된 Skin component class 목록을 반환한다.
      *
      * @param string|string[] $target
+     *
      * @return array<string, string>
      */
     public function getClassList(array|string $target, bool $isSettings = false): array
@@ -113,6 +114,7 @@ class SkinHandler
      * target에 등록된 Skin component 목록을 entity 목록으로 반환한다.
      *
      * @param string|string[] $target
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException
@@ -131,6 +133,7 @@ class SkinHandler
      * target에 등록된 Skin 중 mobile 출력을 지원하는 항목만 반환한다.
      *
      * @param string|string[] $target
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException
@@ -152,6 +155,7 @@ class SkinHandler
      * target에 등록된 Skin 중 desktop 출력을 지원하는 항목만 반환한다.
      *
      * @param string|string[] $target
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException
@@ -312,6 +316,7 @@ class SkinHandler
      * target 기준 Skin 목록 조회의 시장형 별칭이다.
      *
      * @param string|string[] $target
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException
@@ -327,6 +332,7 @@ class SkinHandler
      * settings Skin 목록 조회의 시장형 별칭이다.
      *
      * @param string|string[] $target
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException
@@ -375,6 +381,7 @@ class SkinHandler
      *
      * @param string|string[] $target
      * @param array<int, string> $deviceModes
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException
@@ -451,6 +458,7 @@ class SkinHandler
      * target에 optional instance id를 결합해 assigned-skin 조회 입력을 구성한다.
      *
      * @param string|string[] $target
+     *
      * @return string|string[]
      */
     protected function buildAssignedSkinTarget(array|string $target, ?string $instanceId): array|string

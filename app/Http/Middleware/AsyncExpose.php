@@ -38,6 +38,7 @@ final class AsyncExpose
      * Handle an incoming request.
      *
      * @param Closure $next to be called next
+     *
      * @return mixed
      */
     public function handle(Request $request, Closure $next)

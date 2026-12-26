@@ -51,6 +51,7 @@ interface PermissionRepository
      * 지정한 권한명 목록을 한 번에 조회해 Permission 컬렉션으로 반환한다.
      *
      * @param array<int, string> $permissionNames
+     *
      * @return Collection<int, Permission>
      *
      * @throws JsonException 권한 grants 데이터 파싱 실패 시.

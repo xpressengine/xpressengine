@@ -59,6 +59,7 @@ final class SafeModeController extends Controller
      * Attempt to log the user into the application.
      *
      * @return RedirectResponse
+     *
      * @throws RouteNotFoundException
      */
     public function login(LoginRequest $request)
@@ -77,6 +78,7 @@ final class SafeModeController extends Controller
      * Log the user out of the application.
      *
      * @return RedirectResponse
+     *
      * @throws RouteNotFoundException
      */
     public function logout()
@@ -90,6 +92,7 @@ final class SafeModeController extends Controller
      * Show the dashboard for safe mode.
      *
      * @return View
+     *
      * @throws JsonException
      */
     public function dashboard()
@@ -130,7 +133,9 @@ final class SafeModeController extends Controller
      * Clear cache.
      *
      * @param CacheManager $cache CacheManager instance
+     *
      * @return RedirectResponse
+     *
      * @throws RouteNotFoundException
      */
     public function doCacheClear(CacheManager $cache)
@@ -152,6 +157,7 @@ final class SafeModeController extends Controller
      * Delete log files.
      *
      * @return RedirectResponse
+     *
      * @throws RouteNotFoundException
      */
     public function doLogClear()
@@ -198,6 +204,7 @@ final class SafeModeController extends Controller
      * Turn on the plugins.
      *
      * @return RedirectResponse
+     *
      * @throws JsonException
      * @throws RouteNotFoundException
      */

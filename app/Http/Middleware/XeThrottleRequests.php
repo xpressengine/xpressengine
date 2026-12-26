@@ -34,7 +34,9 @@ class XeThrottleRequests extends ThrottleRequests
      * Resolve request signature.
      *
      * @param Request $request
+     *
      * @return string
+     *
      * @throws RuntimeException
      */
     protected function resolveRequestSignature($request)

@@ -130,6 +130,7 @@ final readonly class UIObjectErrorDisplayRatingStore
      * 등급 정책은 순서 유지와 중복 제거가 필요하므로 문자열 등급만 map key로 축약한다.
      *
      * @param array<array-key, mixed> $ratings
+     *
      * @return array<int, string>
      *
      * @noinspection DuplicatedCode

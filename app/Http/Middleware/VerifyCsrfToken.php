@@ -51,7 +51,9 @@ class VerifyCsrfToken extends Middleware
      *
      * @param Request $request request
      * @param Closure $next to be called next
+     *
      * @return Response
+     *
      * @throws OriginMismatchException
      * @throws TokenMismatchException
      */
@@ -75,6 +77,7 @@ class VerifyCsrfToken extends Middleware
      * Register the route for excepted.
      *
      * @param string $path route path
+     *
      * @return void
      */
     public static function setExcept($path)
@@ -93,6 +96,7 @@ class VerifyCsrfToken extends Middleware
      * Unregister the route for excepted.
      *
      * @param string $path route path
+     *
      * @return void
      */
     public static function unsetExcept($path)

@@ -116,6 +116,7 @@ class TermsRepository
      * Create new item
      *
      * @param array $attributes attributes
+     *
      * @return Term
      */
     public function create($attributes)

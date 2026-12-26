@@ -96,6 +96,7 @@ abstract class Entity extends Fluent
      *
      * @param string|null $key key name
      * @param mixed $default default value when not exists
+     *
      * @return array
      */
     public function getOriginal($key = null, $default = null)
@@ -105,6 +106,7 @@ abstract class Entity extends Fluent
 
     /**
      * @param iterable $attributes attributes
+     *
      * @return $this
      */
     public function fill($attributes)
@@ -122,6 +124,7 @@ abstract class Entity extends Fluent
      * Determine if the given attribute may be mass assigned.
      *
      * @param string $key key name
+     *
      * @return bool
      */
     public function isFillable($key)
@@ -141,6 +144,7 @@ abstract class Entity extends Fluent
      * Determine if the given key is guarded.
      *
      * @param string $key key name
+     *
      * @return bool
      */
     public function isGuarded($key)

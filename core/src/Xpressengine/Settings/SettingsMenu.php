@@ -91,6 +91,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
      * 그 다음으로 메뉴에 연결된 route정보를 사용하여 링크를 생성한다.
      *
      * @return Route|mixed|string
+     *
      * @throws Exception
      */
     public function link()

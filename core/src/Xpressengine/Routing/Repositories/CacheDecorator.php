@@ -76,6 +76,7 @@ class CacheDecorator implements RouteRepository
      * Returns all route items
      *
      * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
+     *
      * @throws InvalidArgumentException
      */
     public function all()
@@ -98,7 +99,9 @@ class CacheDecorator implements RouteRepository
      *
      * @param string $url first segment of url
      * @param string $siteKey site key
+     *
      * @return InstanceRoute|null
+     *
      * @throws InvalidArgumentException
      */
     public function findByUrlAndSiteKey($url, $siteKey)
@@ -118,7 +121,9 @@ class CacheDecorator implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
+     *
      * @return InstanceRoute|null
+     *
      * @throws InvalidArgumentException
      */
     public function findByInstanceId($instanceId)
@@ -138,7 +143,9 @@ class CacheDecorator implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
+     *
      * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
+     *
      * @throws InvalidArgumentException
      */
     public function fetchBySiteKey($siteKey)
@@ -160,7 +167,9 @@ class CacheDecorator implements RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
+     *
      * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
+     *
      * @throws InvalidArgumentException
      */
     public function fetchByModule($module)
@@ -182,6 +191,7 @@ class CacheDecorator implements RouteRepository
      * Save a new route item and return the instance
      *
      * @param array $input route item attributes
+     *
      * @return InstanceRoute
      */
     public function create(array $input)
@@ -196,6 +206,7 @@ class CacheDecorator implements RouteRepository
      * Save the route item
      *
      * @param InstanceRoute $route route instance
+     *
      * @return InstanceRoute
      */
     public function put(InstanceRoute $route)
@@ -210,6 +221,7 @@ class CacheDecorator implements RouteRepository
      * Delete the route item from the repository
      *
      * @param InstanceRoute $route route instance
+     *
      * @return bool|null
      */
     public function delete(InstanceRoute $route)
@@ -224,6 +236,7 @@ class CacheDecorator implements RouteRepository
      * Do caching a route item
      *
      * @param InstanceRoute $route route instance
+     *
      * @return void
      */
     protected function cachingItem(InstanceRoute $route)

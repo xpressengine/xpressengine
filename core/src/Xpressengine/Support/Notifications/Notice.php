@@ -77,6 +77,7 @@ class Notice extends CustomizableMailNotification
      * Get the default subject for message.
      *
      * @param mixed $notifiable notifiable
+     *
      * @return string
      */
     public function getDefaultSubject($notifiable)
@@ -98,6 +99,7 @@ class Notice extends CustomizableMailNotification
      * Get data for message
      *
      * @param mixed $notifiable notifiable
+     *
      * @return array
      */
     protected function getData($notifiable)

@@ -68,6 +68,7 @@ class PluginMigrator extends Migrator
      * Rollback for Plugin
      *
      * @param array|string $paths
+     *
      * @return array
      */
     public function rollbackForPlugin($paths = [], array $options = [], array $fileList = [])
@@ -90,6 +91,7 @@ class PluginMigrator extends Migrator
      * Reset for Plugin
      *
      * @param array|string $paths
+     *
      * @return array
      */
     public function resetForPlugin($paths = [], bool $pretend = false, array $fileList = [])

@@ -136,6 +136,7 @@ abstract class AbstractRequestLogger implements LoggerInterface
      *   해당 로거에서 이 메서드를 오버라이드하거나 공통 정책으로 승격하는 리팩토링이 필요하다.
      *
      * @param array<string, mixed> $payload
+     *
      * @return array<string, mixed>
      */
     protected function appendMetadata(Request $request, array $payload, string $summary): array
@@ -257,6 +258,7 @@ abstract class AbstractRequestLogger implements LoggerInterface
      *
      * @param array<string, mixed> $truncatedParameters
      * @param array<int, int|string> $keys
+     *
      * @return array<int, int|string>
      */
     private function fitRetainedKeys(array $truncatedParameters, array $keys): array
@@ -290,6 +292,7 @@ abstract class AbstractRequestLogger implements LoggerInterface
      * - 현재 라우트 이름을 `data.route`로 기록한다.
      *
      * @param array<string, mixed> $payload
+     *
      * @return array<string, mixed>
      */
     private function appendRouteContext(Request $request, array $payload): array

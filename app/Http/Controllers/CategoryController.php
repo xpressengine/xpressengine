@@ -60,7 +60,9 @@ final class CategoryController extends Controller
      * Show category.
      *
      * @param string $id identifier
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentHttpException
      */
     public function show($id)
@@ -80,7 +82,9 @@ final class CategoryController extends Controller
      * Store an item in the category.
      *
      * @param string $id identifier
+     *
      * @return Presentable
+     *
      * @throws Throwable If the transaction fails.
      */
     public function storeItem(StoreCategoryItemRequest $request, $id)

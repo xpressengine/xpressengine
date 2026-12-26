@@ -68,6 +68,7 @@ class AudioHandler extends AbstractHandler
      * 미디어에서 사진 추출
      *
      * @param Media $media audio instance
+     *
      * @return null
      */
     public function getPicture(Media $media)
@@ -79,7 +80,9 @@ class AudioHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
+     *
      * @return Audio
+     *
      * @throws NotAvailableException
      */
     public function make(File $file)
@@ -109,6 +112,7 @@ class AudioHandler extends AbstractHandler
      * Extract file meta data
      *
      * @param Audio $audio audio file instance
+     *
      * @return array
      */
     protected function extractInformation(Audio $audio)

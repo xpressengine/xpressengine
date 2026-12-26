@@ -86,6 +86,7 @@ final class Address extends AbstractType
      * return html tag string
      *
      * @param ConfigEntity|null $config config entity
+     *
      * @return string
      */
     public function getSettingsView(?ConfigEntity $config = null)
@@ -100,6 +101,7 @@ final class Address extends AbstractType
      *
      * @param DynamicQuery $query query builder
      * @param array $params parameters for search
+     *
      * @return Builder
      */
     public function wheres(DynamicQuery $query, array $params)

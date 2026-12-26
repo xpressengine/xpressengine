@@ -59,6 +59,7 @@ trait PermissionSupport
      * @param string $key 권한 식별자
      * @param array<int, string>|string $abilities 화면에서 조작 가능한 액션 목록
      * @param string|null $siteKey 현재 사이트가 기본값인 사이트 키
+     *
      * @return array<string, array<string, mixed>> 액션 키 기준으로 정규화된 화면 전달값
      */
     public function getPermArguments(string $key, array|string $abilities, ?string $siteKey = null): array
@@ -207,6 +208,7 @@ trait PermissionSupport
      * 상속 모드는 저장하지 않아 부모 권한 설정값 상속이 유지되도록 null을 반환한다.
      *
      * @param array<string, mixed> $inputs
+     *
      * @return array<string, mixed>|null
      */
     protected function makeGrantData(array $inputs, string $ability): ?array

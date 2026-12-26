@@ -75,6 +75,7 @@ class CropCommand extends AbstractCommand implements CommandInterface
      * Set a position object
      *
      * @param Position $position Position instance
+     *
      * @return void
      */
     public function setPosition(Position $position)

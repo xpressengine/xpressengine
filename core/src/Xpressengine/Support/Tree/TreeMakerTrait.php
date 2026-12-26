@@ -29,6 +29,7 @@ trait TreeMakerTrait
      * Make Tree instance
      *
      * @param iterable<NodeInterface> $nodes node items
+     *
      * @return Tree
      */
     protected function makeTree($nodes = [])

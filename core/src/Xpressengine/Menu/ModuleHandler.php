@@ -97,6 +97,7 @@ class ModuleHandler
      * @param string $moduleId module id to get module object
      *
      * @return mixed
+     *
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     public function getModuleObject($moduleId)

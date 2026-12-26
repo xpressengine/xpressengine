@@ -45,6 +45,7 @@ final class PublicMetadataResolver extends BaseMetadataResolver
      * SeoUsable 객체가 있으면 'article', 없으면 'website'로 설정합니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체 또는 null
+     *
      * @return string SEO 타입 ('article' 또는 'website')
      */
     protected function type(?SeoUsable $seoUsable): string
@@ -79,6 +80,7 @@ final class PublicMetadataResolver extends BaseMetadataResolver
      * 메뉴 타이틀은 SeoUsable(게시물 등) 페이지에서만 추가됩니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string 생성된 브라우저 타이틀
      */
     protected function browserTitle(?SeoUsable $seoUsable): string
@@ -104,6 +106,7 @@ final class PublicMetadataResolver extends BaseMetadataResolver
      * SeoUsable 객체, 메뉴 아이템, 또는 프론트엔드 설정에서 타이틀을 추출합니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string|null 페이지 타이틀
      */
     protected function pageTitle(?SeoUsable $seoUsable): ?string
@@ -119,6 +122,7 @@ final class PublicMetadataResolver extends BaseMetadataResolver
      * SeoUsable 이미지, 메뉴 아이템 이미지, 사이트 대표 이미지를 수집하여 반환합니다.
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return array<int, array{
      *     url: string,
      *     width?: int|null,
@@ -206,6 +210,7 @@ final class PublicMetadataResolver extends BaseMetadataResolver
      * 3. 프론트엔드 핸들러의 'title' 출력값
      *
      * @param SeoUsable|null $seoUsable SeoUsable 객체
+     *
      * @return string|null 해결된 타이틀
      */
     private function seoUsableTitle(?SeoUsable $seoUsable): ?string
@@ -268,6 +273,7 @@ final class PublicMetadataResolver extends BaseMetadataResolver
      * 같은 문자열이 반복되면 한 번만 출력한다.
      *
      * @param array<int, string|null> $titles
+     *
      * @return array<int, string>
      */
     private function uniqueTitles(array $titles): array

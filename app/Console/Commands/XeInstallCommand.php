@@ -246,6 +246,7 @@ final class XeInstallCommand extends Command
      * 설치 단계를 순서대로 실행한다.
      *
      * @return void
+     *
      * @throws Exception
      */
     protected function runInstallation()
@@ -308,6 +309,7 @@ final class XeInstallCommand extends Command
      * 설치 요구 사항을 확인한다.
      *
      * @return void
+     *
      * @throws Exception
      */
     protected function stepRequirement()
@@ -374,6 +376,7 @@ final class XeInstallCommand extends Command
      * 데이터베이스 연결 정보를 설정한다.
      *
      * @return void
+     *
      * @throws Exception
      */
     protected function stepDB()
@@ -420,6 +423,7 @@ final class XeInstallCommand extends Command
      * 관리자 정보를 설정한다.
      *
      * @return void
+     *
      * @throws Exception
      */
     protected function stepAdmin()
@@ -516,6 +520,7 @@ final class XeInstallCommand extends Command
      * 프레임워크를 설치한다.
      *
      * @return void
+     *
      * @throws Exception
      * @throws Throwable
      */
@@ -542,7 +547,9 @@ final class XeInstallCommand extends Command
      * 관리자 계정을 만들고 로그인한다.
      *
      * @param array $config 관리자 계정 설정
+     *
      * @return void
+     *
      * @throws Exception
      */
     protected function createAdminAndLogin(#[SensitiveParameter] $config)
@@ -561,6 +568,7 @@ final class XeInstallCommand extends Command
      * @param string $question 질문
      * @param bool $fallback 입력을 숨길 수 없을 때 일반 입력을 허용할지 여부
      * @param string $default 기본 응답
+     *
      * @return string
      */
     private function secretDefault(
@@ -592,6 +600,7 @@ final class XeInstallCommand extends Command
      * @param string $question 질문
      * @param string $default 기본 응답
      * @param callable|null $validator 응답 검증 함수
+     *
      * @return mixed 검증 함수가 변환한 응답
      */
     private function askValidation($question, $default = null, ?callable $validator = null)
@@ -1025,6 +1034,7 @@ final class XeInstallCommand extends Command
      * 데이터베이스 연결 정보를 검증한다.
      *
      * @param array $dbInfo 데이터베이스 연결 정보
+     *
      * @throws Exception
      */
     private function validateDatabaseConnection(#[SensitiveParameter] array $dbInfo): void
@@ -1198,6 +1208,7 @@ final class XeInstallCommand extends Command
      * 깊이에 맞춰 들여쓰기를 생성한다.
      *
      * @param int $depth 들여쓰기 깊이
+     *
      * @return string
      */
 
@@ -1301,6 +1312,7 @@ final class XeInstallCommand extends Command
      * 임의의 암호화 키를 생성한다.
      *
      * @param string $cipher 암호화 알고리즘
+     *
      * @return string
      * @see \Illuminate\Foundation\Console\KeyGenerateCommand
      */
@@ -1317,6 +1329,7 @@ final class XeInstallCommand extends Command
      * 프레임워크를 부팅한다.
      *
      * @param bool $withXE XE 서비스 프로바이더를 등록할지 여부
+     *
      * @throws RuntimeException
      */
     private function bootstrapFramework(bool $withXE = false): Application
@@ -1438,6 +1451,7 @@ final class XeInstallCommand extends Command
      * 인증에 사용할 관리자 비밀번호를 받는다.
      *
      * @param array $adminInfo 관리자 정보
+     *
      * @return string
      */
     private function askAdminPassword(#[SensitiveParameter] $adminInfo)

@@ -32,6 +32,7 @@ interface MediaHandler
      * 각 미디어 타입에서 사용가능한 확장자 인지 판별
      *
      * @param string $mime mime type
+     *
      * @return bool
      */
     public function isAvailable($mime);
@@ -47,6 +48,7 @@ interface MediaHandler
      * media 객체로 반환
      *
      * @param File $file file instance
+     *
      * @return mixed
      */
     public function make(File $file);
@@ -55,6 +57,7 @@ interface MediaHandler
      * 미디어에서 사진 추출
      *
      * @param Media $media media instance
+     *
      * @return string|null 이미지 content
      */
     public function getPicture(Media $media);
@@ -63,6 +66,7 @@ interface MediaHandler
      * Make model
      *
      * @param File $file file instance
+     *
      * @return Media
      */
     public function makeModel(File $file);

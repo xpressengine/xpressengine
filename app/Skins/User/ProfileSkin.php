@@ -65,6 +65,7 @@ class ProfileSkin extends GenericSkin
      * Get the evaluated contents of the object.
      *
      * @return string
+     *
      * @throws Exception
      */
     public function render()

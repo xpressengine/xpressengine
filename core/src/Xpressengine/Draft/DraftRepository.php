@@ -67,6 +67,7 @@ class DraftRepository
      * 하나의 임시저장 객채를 반환
      *
      * @param string $id 임시저장 아이디
+     *
      * @return DraftEntity|null
      */
     public function find($id)
@@ -84,6 +85,7 @@ class DraftRepository
      * 임시저장 데이터 목록을 반환
      *
      * @param array $options 검색할 조건
+     *
      * @return array
      */
     public function fetch(array $options)
@@ -108,6 +110,7 @@ class DraftRepository
      * 새로운 임시저장 데이터 레코드를 삽입
      *
      * @param DraftEntity $draft 임시저장 객체
+     *
      * @return DraftEntity
      */
     public function insert(DraftEntity $draft)
@@ -126,6 +129,7 @@ class DraftRepository
      * 임시저장 데이터를 수정
      *
      * @param DraftEntity $draft 임시저장 객체
+     *
      * @return DraftEntity
      */
     public function update(DraftEntity $draft)
@@ -141,6 +145,7 @@ class DraftRepository
      * 임시저장 데이터 삭제
      *
      * @param DraftEntity $draft 임시저장 객체
+     *
      * @return int 삭제된 레코드 수(정상적인 경우 '1')
      */
     public function delete(DraftEntity $draft)
@@ -152,6 +157,7 @@ class DraftRepository
      * 임시저장 객체를 생성
      *
      * @param array $attributes 객체 속성 값들
+     *
      * @return DraftEntity
      */
     protected function createItem(array $attributes)

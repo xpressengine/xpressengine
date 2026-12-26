@@ -113,6 +113,7 @@ final readonly class WidgetErrorResponseAction
      * 설정/런타임 registry 값이 섞여 들어오므로 문자열 등급만 중복 없이 남긴다.
      *
      * @param array<array-key, mixed> $values
+     *
      * @return array<int, string>
      *
      * @noinspection DuplicatedCode

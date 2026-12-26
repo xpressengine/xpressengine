@@ -585,6 +585,7 @@ final class EditorController extends Controller
      *
      * @param array<string, class-string> $tools
      * @param array<int, string> $toolIds
+     *
      * @return array<string, array{
      *     class: int|string,
      *     activated: bool

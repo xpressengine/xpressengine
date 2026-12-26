@@ -115,6 +115,7 @@ final class UIObjectViewComponent extends Component
      * Blade가 전달한 component data를 UIObject payload로 변환한다.
      *
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function uiObjectData(array $data): array
@@ -127,6 +128,7 @@ final class UIObjectViewComponent extends Component
 
     /**
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function attributes(array $data): array
@@ -139,6 +141,7 @@ final class UIObjectViewComponent extends Component
 
     /**
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function slots(array $data): array

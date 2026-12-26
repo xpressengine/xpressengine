@@ -71,6 +71,7 @@ class WidgetHandler
      * filter가 없으면 전체 widget registry를 반환하고, 있을 경우 caller가 필요한 subset만 남긴다.
      *
      * @param (callable(class-string<AbstractWidget>): bool)|null $filter
+     *
      * @return array<string, class-string<AbstractWidget>>
      */
     public function getAll(?callable $filter = null): array
@@ -165,6 +166,7 @@ class WidgetHandler
      *
      * @param callable(): mixed $callback
      * @param \Xpressengine\User\UserInterface $user
+     *
      * @throws Throwable
      */
     private function executeWithErrorPolicy(callable $callback, UserInterface $user): mixed

@@ -170,6 +170,7 @@ trait SortTrait
      *
      * @param array<int, string> $sortableKeys
      * @param array<int, string> $itemKeys
+     *
      * @return array<int, string>
      */
     private function insertBeforeTargets(array $sortableKeys, array $itemKeys): array
@@ -190,6 +191,7 @@ trait SortTrait
      *
      * @param array<int, string> $sortableKeys
      * @param array<int, string> $itemKeys
+     *
      * @return array<int, string>
      */
     private function appendWithoutBeforeTargets(array $sortableKeys, array $itemKeys): array
@@ -204,6 +206,7 @@ trait SortTrait
      *
      * @param array<int, string> $sortableKeys
      * @param array<int, string> $itemKeys
+     *
      * @return array<int, string>
      */
     private function insertAfterTargets(array $sortableKeys, array $itemKeys): array
@@ -227,6 +230,7 @@ trait SortTrait
      * @param array<int, string> $list
      * @param array<int, string> $matches
      * @param array<int, string> $values
+     *
      * @return array<int, string>
      */
     private function insertAfterLastMatch(array $list, array $matches, array $values): array
@@ -254,6 +258,7 @@ trait SortTrait
      * @param array<int, string> $list
      * @param array<int, string> $matches
      * @param array<int, string> $values
+     *
      * @return array<int, string>
      */
     private function insertBeforeFirstMatch(array $list, array $matches, array $values): array
@@ -277,6 +282,7 @@ trait SortTrait
      * 정렬 목록의 중복을 제거하고 numeric index를 재정렬한다.
      *
      * @param array<int, string> $list
+     *
      * @return array<int, string>
      */
     private function uniqueList(array $list): array

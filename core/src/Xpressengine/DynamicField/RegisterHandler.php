@@ -59,6 +59,7 @@ class RegisterHandler
      * register dynamic field type class
      *
      * @param AbstractType $class class name of dynamic field type
+     *
      * @return void
      */
     public function add($class)
@@ -72,6 +73,7 @@ class RegisterHandler
      *
      * @param Handler $handler dynamic field handler
      * @param string $id type id
+     *
      * @return AbstractType
      */
     public function getType(Handler $handler, $id)
@@ -86,6 +88,7 @@ class RegisterHandler
      *
      * @param Handler $handler dynamic field handler
      * @param string $id skin id
+     *
      * @return AbstractSkin
      */
     public function getSkin(Handler $handler, $id)
@@ -100,6 +103,7 @@ class RegisterHandler
      * AbstractType class instance
      *
      * @param Handler $handler dynamic field handler
+     *
      * @return array
      */
     public function getTypes(Handler $handler)
@@ -119,6 +123,7 @@ class RegisterHandler
      * AbstractSkin class instance
      *
      * @param Handler $handler dynamic field handler
+     *
      * @return array
      */
     public function getSkins(Handler $handler)
@@ -141,6 +146,7 @@ class RegisterHandler
      *
      * @param Handler $handler dynamic field handler
      * @param string $id field type id
+     *
      * @return array
      */
     public function getSkinsByType(Handler $handler, $id)
@@ -171,6 +177,7 @@ class RegisterHandler
      * @param string|object $event event
      * @param mixed $payload payload
      * @param bool $halt stop event firing when response is not null
+     *
      * @return void
      */
     public function fireEvent($event, $payload = [], $halt = false)
@@ -184,6 +191,7 @@ class RegisterHandler
      *
      * @param Handler $handler dynamic field handler
      * @param string $id field type id or skin id
+     *
      * @return AbstractType|AbstractSkin
      */
     protected function get(Handler $handler, $id)

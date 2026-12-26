@@ -249,6 +249,7 @@ final class RoutingServiceProvider extends ServiceProvider
      * 매크로 등록
      *
      * @param Router $router to register macro
+     *
      * @return void
      */
     protected function registerInstanceMacro(Router $router)
@@ -298,6 +299,7 @@ final class RoutingServiceProvider extends ServiceProvider
      * Register the route collection to the router.
      *
      * @param Router $router to register macro
+     *
      * @return void
      */
     protected function registerRouteCollection(Router $router)

@@ -94,6 +94,7 @@ class SettingsHandler
      * @param bool $groupByTab tab별로 group by할지의 여부
      *
      * @return array
+     *
      * @throws PermissionIDNotFoundException
      */
     public function getPermissionList($groupByTab = true)
@@ -257,6 +258,7 @@ class SettingsHandler
      * getRegisteredMenus
      *
      * @return array
+     *
      * @throws Exception
      */
     private function getRegisteredMenus()

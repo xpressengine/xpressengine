@@ -44,6 +44,7 @@ trait ValidatesRequestsTrait
      *
      * @param array $rules validation rules
      * @param array $customAttributes custom attributes
+     *
      * @return array
      */
     public function validate(
@@ -70,6 +71,7 @@ trait ValidatesRequestsTrait
      * Set the namespace for translation
      *
      * @param string $namespace namespace
+     *
      * @return void
      */
     public function setValidateTranslationNamespace($namespace)

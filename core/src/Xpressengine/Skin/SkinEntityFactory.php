@@ -60,6 +60,7 @@ final readonly class SkinEntityFactory
      *
      * @param array<string, string> $skinClassesById
      * @param array<string, array<string, mixed>|null> $skinConfigsById
+     *
      * @return array<string, SkinEntity>
      *
      * @throws BindingResolutionException

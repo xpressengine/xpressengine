@@ -310,6 +310,7 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
      * view 식별자를 동적 render method로 해석하고 호출 가능한지 검증한다.
      *
      * @param string|null $view
+     *
      * @return (Closure(): (Renderable|string))|null
      */
     protected function resolveViewRenderMethod(?string $view): ?Closure

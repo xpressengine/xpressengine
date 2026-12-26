@@ -79,6 +79,7 @@ final class FormWidgetBoxRadio extends FormRadio
      * 위젯 박스 컬렉션을 FormRadio 옵션 배열로 변환한다.
      *
      * @param EloquentCollection<int, WidgetBoxModel> $widgetBoxes
+     *
      * @return array<int|string, mixed>
      */
     private function mapOptionItems(EloquentCollection $widgetBoxes): array
@@ -103,6 +104,7 @@ final class FormWidgetBoxRadio extends FormRadio
      * Eloquent query나 외부 인자에서 넘어온 컬렉션을 WidgetBoxModel 컬렉션으로 좁힌다.
      *
      * @param EloquentCollection<int, Model> $widgetBoxes
+     *
      * @return EloquentCollection<int, WidgetBoxModel>
      */
     private function filterWidgetBoxCollection(EloquentCollection $widgetBoxes): EloquentCollection

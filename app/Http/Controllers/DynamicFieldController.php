@@ -153,6 +153,7 @@ final class DynamicFieldController extends Controller
      * Store dynamic field
      *
      * @param Translator $translator Translator instance
+     *
      * @return Presentable
      *
      * @throws AlreadyExistException
@@ -199,6 +200,7 @@ final class DynamicFieldController extends Controller
      * Update dynamic field.
      *
      * @param Translator $translator Translator instance
+     *
      * @return Presentable
      *
      * @throws NotExistsException

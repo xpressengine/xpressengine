@@ -41,6 +41,7 @@ trait CacheableEloquentRepositoryTrait
      *
      * @param string $name method name
      * @param array $arguments arguments
+     *
      * @return mixed
      */
     public function __call($name, $arguments)
@@ -58,6 +59,7 @@ trait CacheableEloquentRepositoryTrait
      *
      * @param string $method method name
      * @param array $arguments arguments
+     *
      * @return mixed
      */
     public function cacheCall($method, $arguments, Closure $closure)
@@ -107,6 +109,7 @@ trait CacheableEloquentRepositoryTrait
      * delete
      *
      * @return bool|null
+     *
      * @throws Exception
      */
     public function delete(Model $item)
@@ -123,6 +126,7 @@ trait CacheableEloquentRepositoryTrait
      *
      * @param string $class class name
      * @param string $cacheKey cache key
+     *
      * @return void
      */
     protected function storeCacheKey($class, $cacheKey)
@@ -170,6 +174,7 @@ trait CacheableEloquentRepositoryTrait
      * Make hash string
      *
      * @param array $args arguments
+     *
      * @return string
      */
     protected function makeHash($args)

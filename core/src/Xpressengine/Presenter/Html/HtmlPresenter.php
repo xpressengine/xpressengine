@@ -177,6 +177,7 @@ class HtmlPresenter implements Presentable
      * skin view에 현재 theme wrapper를 적용한다.
      *
      * @param \Illuminate\Contracts\Support\Renderable|string $skinView
+     *
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      * @throws Throwable
      */

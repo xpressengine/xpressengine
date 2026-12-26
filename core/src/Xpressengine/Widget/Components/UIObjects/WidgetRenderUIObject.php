@@ -147,6 +147,7 @@ final class WidgetRenderUIObject extends AbstractUIObject
      * 필수 widget 메타값을 공백 없는 문자열로 정규화한다.
      *
      * @param array<string, mixed> $arguments
+     *
      * @return array<string, string>
      *
      * @throws InvalidArgumentException
@@ -183,6 +184,7 @@ final class WidgetRenderUIObject extends AbstractUIObject
      * top-level locale 입력을 안전한 문자열 목록으로 정규화한다.
      *
      * @param array<string, mixed> $arguments
+     *
      * @return array<int, string>
      *
      * @noinspection DuplicatedCode
@@ -218,6 +220,7 @@ final class WidgetRenderUIObject extends AbstractUIObject
      * 예약 메타 키를 제거한 뒤 widget 설정 data만 남긴다.
      *
      * @param array<string, mixed> $arguments
+     *
      * @return array<string, mixed>
      */
     private function resolveWidgetData(array $arguments): array
@@ -235,6 +238,7 @@ final class WidgetRenderUIObject extends AbstractUIObject
      * @param array<string, string> $attributes
      * @param array<int, string> $locale
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function assembleWidgetPayload(array $attributes, array $locale, array $data): array

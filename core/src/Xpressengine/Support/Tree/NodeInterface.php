@@ -54,6 +54,7 @@ interface NodeInterface
      * Set parent node
      *
      * @param NodeInterface<TNode> $node parent node
+     *
      * @return void
      */
     public function setParent(NodeInterface $node);
@@ -69,6 +70,7 @@ interface NodeInterface
      * Add child node
      *
      * @param TNode $node child node
+     *
      * @return void
      */
     public function addChild(NodeInterface $node);
@@ -84,6 +86,7 @@ interface NodeInterface
      * Set child nodes
      *
      * @param iterable<TNode> $children children node interfaces
+     *
      * @return void
      */
     public function setChildren($children = []);

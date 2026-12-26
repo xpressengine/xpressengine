@@ -85,7 +85,9 @@ class CategoryItemRepository
      * Delete a category item
      *
      * @param CategoryItem $item category item
+     *
      * @return bool|null
+     *
      * @throws Exception
      */
     public function delete(CategoryItem $item)
@@ -107,6 +109,7 @@ class CategoryItemRepository
      *
      * @param CategoryItem $item category item
      * @param CategoryItem $excluded to be excluded category item
+     *
      * @return void
      */
     public function exclude(CategoryItem $item, CategoryItem $excluded)
@@ -187,6 +190,7 @@ class CategoryItemRepository
      * Set the name of Category model
      *
      * @param string $model model class
+     *
      * @return void
      */
     public static function setModel(string $model)
@@ -201,6 +205,7 @@ class CategoryItemRepository
      * Set category model class provider
      *
      * @param callable $provider callable
+     *
      * @return void
      */
     public static function setCategoryModelProvider(callable $provider)
@@ -222,6 +227,7 @@ class CategoryItemRepository
      * Set aggregator to model
      *
      * @param string $aggregator aggregator class
+     *
      * @return void
      */
     protected static function setAggregator(string $aggregator)

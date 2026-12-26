@@ -168,6 +168,7 @@ abstract class ShouldOperationCommand extends Command
      *
      * @param string $mode operation mode
      * @param callable|null $onError callback for error
+     *
      * @throws Throwable
      */
     protected function start(string $mode, callable $callback, ?callable $onError = null): void
@@ -269,6 +270,7 @@ abstract class ShouldOperationCommand extends Command
      *
      * @param Throwable $e exception
      * @param callable|null $callback callback
+     *
      * @throws Throwable
      */
     protected function errorHandle(Throwable $e, ?callable $callback = null): void
@@ -297,6 +299,7 @@ abstract class ShouldOperationCommand extends Command
      * Start the core operation
      *
      * @param callable|null $onError callback for error
+     *
      * @throws Throwable
      */
     protected function startCore(callable $callback, ?callable $onError = null): void
@@ -308,6 +311,7 @@ abstract class ShouldOperationCommand extends Command
      * Start the plugin operation
      *
      * @param callable|null $onError callback for error
+     *
      * @throws Throwable
      */
     protected function startPlugin(callable $callback, ?callable $onError = null): void
@@ -319,6 +323,7 @@ abstract class ShouldOperationCommand extends Command
      * Start the private plugin operation
      *
      * @param callable|null $onError callback for error
+     *
      * @throws Throwable
      */
     protected function startPrivate(callable $callback, ?callable $onError = null): void
@@ -330,6 +335,7 @@ abstract class ShouldOperationCommand extends Command
      * Run cache clear.
      *
      * @param bool $exceptProxy except proxy when clears the cache
+     *
      * @throws Exception
      */
     protected function clearCache(bool $exceptProxy = false): int

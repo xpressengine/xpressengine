@@ -32,6 +32,7 @@ final class SelectMenuTypeRequest extends FormRequest
     /**
      * @template T
      * @param T $default
+     *
      * @return string|T|null
      */
     public function parentId(mixed $default): mixed

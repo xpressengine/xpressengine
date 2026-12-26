@@ -44,6 +44,7 @@ class RedirectResponse extends BaseRedirectResponse
      * redirect 응답에 함께 전달할 presenter 데이터를 병합한다.
      *
      * @param array<string, mixed> $data presenter data
+     *
      * @return $this
      */
     public function setData(array $data = []): static

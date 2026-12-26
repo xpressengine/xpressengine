@@ -104,6 +104,7 @@ final class PermissionSupportTestStub
 
     /**
      * @param array<string, mixed> $inputs
+     *
      * @return array<string, mixed>|null
      */
     public function makeGrantDataForTest(array $inputs, string $ability): ?array

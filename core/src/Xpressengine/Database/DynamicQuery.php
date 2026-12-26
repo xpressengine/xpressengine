@@ -92,6 +92,7 @@ class DynamicQuery extends Builder
      * dynamic filter 처리 유무
      *
      * @param bool $use use dynamic flag
+     *
      * @return $this
      */
     public function useDynamic($use = true)
@@ -105,6 +106,7 @@ class DynamicQuery extends Builder
      * 프록시 처리 유무 설정
      *
      * @param bool $use proxy use
+     *
      * @return $this
      */
     public function useProxy($use = true)
@@ -119,6 +121,7 @@ class DynamicQuery extends Builder
      *
      * @param array $options proxy option
      * @param bool $merge merge options or not
+     *
      * @return $this
      */
     public function setProxyOption(array $options, $merge = true)
@@ -136,6 +139,7 @@ class DynamicQuery extends Builder
      * set dynamic join table information
      *
      * @param string $table table name
+     *
      * @return $this
      */
     public function setDynamicTable($table)
@@ -151,6 +155,7 @@ class DynamicQuery extends Builder
      * has dynamic join table
      *
      * @param string $table table name
+     *
      * @return bool
      */
     public function hasDynamicTable($table)
@@ -189,6 +194,7 @@ class DynamicQuery extends Builder
      * insert data
      *
      * @param array $args insert data
+     *
      * @return bool
      */
     #[Override]
@@ -217,6 +223,7 @@ class DynamicQuery extends Builder
      *
      * @param array $args insert data
      * @param string $sequence sequence
+     *
      * @return int
      */
     #[Override]
@@ -244,6 +251,7 @@ class DynamicQuery extends Builder
      * update data
      *
      * @param array $args update data
+     *
      * @return int
      */
     #[Override]
@@ -271,7 +279,9 @@ class DynamicQuery extends Builder
      * Delete a record from the database.
      *
      * @param mixed $id ID
+     *
      * @return int
+     *
      * @throws LogicException If the proxy cannot identify a single row in a joined delete.
      */
     #[Override]
@@ -305,6 +315,7 @@ class DynamicQuery extends Builder
      * get list
      *
      * @param string $columns get columns list
+     *
      * @return int
      */
     #[Override]
@@ -325,6 +336,7 @@ class DynamicQuery extends Builder
      * get list
      *
      * @param array $columns get columns list
+     *
      * @return Collection<int, stdClass>
      */
     #[Override]
@@ -345,6 +357,7 @@ class DynamicQuery extends Builder
      * get first row
      *
      * @param array $columns get columns list
+     *
      * @return mixed|static
      */
     #[Override]
@@ -366,6 +379,7 @@ class DynamicQuery extends Builder
      *
      * @param int $id ID
      * @param array $columns get columns
+     *
      * @return mixed|static
      */
     #[Override]
@@ -496,6 +510,7 @@ class DynamicQuery extends Builder
      *
      * @param array $args insert, update data
      * @param array $columns table columns
+     *
      * @return array
      */
     private function filter(array $args, array $columns)

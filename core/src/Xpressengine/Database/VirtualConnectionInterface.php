@@ -47,6 +47,7 @@ interface VirtualConnectionInterface extends ConnectionInterface
      * @param string $table table name
      * @param array $options use by proxy fire id
      * @param bool $proxy use proxy
+     *
      * @return DynamicQuery
      */
     public function dynamic($table, array $options = [], $proxy = true);
@@ -55,6 +56,7 @@ interface VirtualConnectionInterface extends ConnectionInterface
      * return database table schema
      *
      * @param string $table table name
+     *
      * @return array
      */
     public function getSchema($table);
@@ -64,6 +66,7 @@ interface VirtualConnectionInterface extends ConnectionInterface
      *
      * @param string $table table name
      * @param bool $force force
+     *
      * @return bool
      */
     public function setSchemaCache($table, $force = false);

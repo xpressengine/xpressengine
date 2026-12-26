@@ -53,6 +53,7 @@ final class ProfileController extends Controller
      *
      * @param string $user user id
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
+     *
      * @return Presentable
      */
     public function index($user, WidgetBoxHandler $handler)
@@ -73,6 +74,7 @@ final class ProfileController extends Controller
      * Update user profile.
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function update(UpdateProfileRequest $request)

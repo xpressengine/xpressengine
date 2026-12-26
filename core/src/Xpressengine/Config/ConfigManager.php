@@ -77,6 +77,7 @@ class ConfigManager
      * @param string $group the name of target
      * @param array $collection entity value list
      * @param string $siteKey site key
+     *
      * @return ConfigEntity
      *
      * @throws DuplicateException
@@ -111,6 +112,7 @@ class ConfigManager
      * @param mixed $default if not exists, be return
      * @param bool $pure Do not see the parents
      * @param string $siteKey site key
+     *
      * @return mixed
      */
     public function getVal(
@@ -142,6 +144,7 @@ class ConfigManager
      * @param string $key the name of target including entity name
      * @param mixed $default if not exists, be return
      * @param string $siteKey site key
+     *
      * @return mixed
      */
     public function getPureVal($key, $default = null, $siteKey = null)
@@ -157,6 +160,7 @@ class ConfigManager
      * @param string $group the name of target
      * @param bool $create if not exists, create new entity object
      * @param string $siteKey site key
+     *
      * @return ($create is true ? ConfigEntity : ConfigEntity|null)
      */
     public function get($group, $create = false, $siteKey = null)
@@ -192,6 +196,7 @@ class ConfigManager
      *
      * @param string $group the name of target
      * @param string $siteKey site key
+     *
      * @return ConfigEntity
      */
     public function getOrNew($group, $siteKey = null)
@@ -209,6 +214,7 @@ class ConfigManager
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
      * @param string|null $siteKey site key
+     *
      * @return void
      */
     public function setVal(
@@ -242,6 +248,7 @@ class ConfigManager
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
      * @param string|null $siteKey site key
+     *
      * @return ConfigEntity
      */
     public function set(
@@ -277,6 +284,7 @@ class ConfigManager
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
      * @param string|null $siteKey site key
+     *
      * @return ConfigEntity
      */
     public function put(
@@ -311,6 +319,7 @@ class ConfigManager
      * modify config information
      *
      * @param ConfigEntity $config config entity instance
+     *
      * @return ConfigEntity
      *
      * @throws NotExistsException
@@ -328,6 +337,7 @@ class ConfigManager
      * remove config
      *
      * @param ConfigEntity $config config instance
+     *
      * @return void
      */
     public function remove(ConfigEntity $config)
@@ -340,6 +350,7 @@ class ConfigManager
      *
      * @param string $name config group name
      * @param string $siteKey site key
+     *
      * @return void
      */
     public function removeByName($name, $siteKey = null)
@@ -355,6 +366,7 @@ class ConfigManager
      * get next level configs
      *
      * @param ConfigEntity $config config instance
+     *
      * @return array
      */
     public function children(ConfigEntity $config)
@@ -378,6 +390,7 @@ class ConfigManager
      *
      * @param ConfigEntity $config config object
      * @param string|null $to parent name
+     *
      * @return ConfigEntity
      *
      * @throws InvalidArgumentException
@@ -417,6 +430,7 @@ class ConfigManager
      * @param ConfigEntity $config config instance
      * @param string $item configure key
      * @param mixed $value configure value
+     *
      * @return ConfigEntity
      */
     protected function share(ConfigEntity $config, $item, $value)
@@ -436,6 +450,7 @@ class ConfigManager
      * build config object
      *
      * @param ConfigEntity $config config instance
+     *
      * @return ConfigEntity
      */
     protected function build(ConfigEntity $config)
@@ -449,6 +464,7 @@ class ConfigManager
      * binding registered closure to config
      *
      * @param ConfigEntity $config config instance
+     *
      * @return void
      */
     protected function bindClosure(ConfigEntity &$config)
@@ -467,6 +483,7 @@ class ConfigManager
      * @param ConfigEntity $config config instance
      * @param callable|null $filter filter function
      * @param array|null $items item key list
+     *
      * @return void
      */
     protected function convey(ConfigEntity $config, ?callable $filter = null, ?array $items = null)
@@ -499,6 +516,7 @@ class ConfigManager
      * validation config
      *
      * @param ConfigEntity $config config instance
+     *
      * @return void
      *
      * @throws ValidationException
@@ -526,6 +544,7 @@ class ConfigManager
      * parse a key into group and item
      *
      * @param string $key key string
+     *
      * @return array
      *
      * @throws InvalidArgumentException
@@ -550,6 +569,7 @@ class ConfigManager
      * ancestors setter
      *
      * @param ConfigEntity $config config instance
+     *
      * @return ConfigEntity
      */
     private function setAncestors(ConfigEntity $config)
@@ -572,6 +592,7 @@ class ConfigManager
      *
      * @param array $configs config instance list
      * @param string $flag asc or desc
+     *
      * @return array
      */
     private function sort(array $configs, $flag = 'asc')

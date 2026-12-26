@@ -125,6 +125,7 @@ final class OpenGraphRenderer extends BaseRenderer
      */
     /**
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function normalize(array $data): array
@@ -152,6 +153,7 @@ final class OpenGraphRenderer extends BaseRenderer
      * - 다중 이미지 지원을 위한 전처리 단계.
      *
      * @param array<string, mixed> $data
+     *
      * @return array<int, array<string, mixed>>
      */
     private function extractImages(array $data): array

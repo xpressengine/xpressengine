@@ -622,6 +622,7 @@ final class ThemeHandlerTest extends TestCase
 
     /**
      * @param string $id
+     *
      * @return class-string<TestTheme>
      */
     protected function makeThemeMock($id)

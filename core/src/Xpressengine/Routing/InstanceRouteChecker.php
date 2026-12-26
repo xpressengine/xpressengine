@@ -31,6 +31,7 @@ trait InstanceRouteChecker
      * Determine the given route is for the instance.
      *
      * @param Route $route illuminate route
+     *
      * @return bool
      */
     public function isInstance(Route $route)

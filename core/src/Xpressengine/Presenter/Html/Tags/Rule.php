@@ -184,6 +184,7 @@ final class Rule
      * 이후 컴파일 단계는 배열 입력만 다루도록 경계를 좁힌다.
      *
      * @param array<string, mixed>|Collection<string, mixed> $rules
+     *
      * @return array<string, mixed>
      */
     private function normalizeRules(array|Collection $rules): array
@@ -200,6 +201,7 @@ final class Rule
      * 실행 가능한 규칙 객체는 브라우저용 문자열로 변환하지 않고 서버에서 검증한다.
      *
      * @param array<string, mixed> $rules
+     *
      * @return array<string, string>
      */
     private function compileRules(array $rules): array

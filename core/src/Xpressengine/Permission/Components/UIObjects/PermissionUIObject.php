@@ -250,6 +250,7 @@ final class PermissionUIObject extends AbstractUIObject
      * 권한 payload의 스키마에 맞는 배열을 조립한다.
      *
      * @param array<string, mixed> $grant
+     *
      * @return array<string, mixed>
      */
     private function buildPermissionPayloadValues(array $grant, ?string $inheritMode): array

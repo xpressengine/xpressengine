@@ -394,6 +394,7 @@ final class CounterTest extends TestCase
      *
      * @param string $name counter name
      * @param array $options counter options
+     *
      * @return Counter&MockInterface
      */
     private function getCounter($name, array $options = [])

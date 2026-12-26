@@ -134,6 +134,7 @@ final readonly class PluginDeactivator
 
     /**
      * @param list<string> $activeIds
+     *
      * @return list<string> Plugins that can be ordered, dependents first.
      */
     private function deactivationOrder(PluginDependencyGraph $graph, array $activeIds): array

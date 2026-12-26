@@ -87,6 +87,7 @@ final class PasswordController extends Controller
      * Display the form to request a password reset link.
      *
      * @return Presentable
+     *
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
      */
@@ -106,6 +107,7 @@ final class PasswordController extends Controller
      * Send a reset link to the given user.
      *
      * @return RedirectResponse
+     *
      * @throws ValidationException
      * @throws UnexpectedValueException If the user does not support password resets.
      */
@@ -139,6 +141,7 @@ final class PasswordController extends Controller
      * Display the password reset view for the given token.
      *
      * @return Presentable
+     *
      * @throws NotFoundHttpException If no reset token was supplied.
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
@@ -162,6 +165,7 @@ final class PasswordController extends Controller
      * Reset the given user's password.
      *
      * @return RedirectResponse
+     *
      * @throws BindingResolutionException
      * @throws ValidationException
      * @throws UnexpectedValueException If the user does not support password resets.

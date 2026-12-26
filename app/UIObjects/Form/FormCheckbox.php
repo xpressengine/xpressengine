@@ -358,6 +358,7 @@ class FormCheckbox extends AbstractUIObject
      * checkbox/option 인자를 정규화한다.
      *
      * @param array<string, mixed> $args
+     *
      * @return array<int|string, mixed>
      */
     private function resolveCheckboxes(array $args): array

@@ -92,6 +92,7 @@ final class TwitterCardRenderer extends BaseRenderer
      */
     /**
      * @param array<string, mixed> $data
+     *
      * @return array<string, mixed>
      */
     private function normalize(array $data): array

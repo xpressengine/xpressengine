@@ -653,6 +653,7 @@ final class FormFile extends AbstractUIObject implements NormalizesValue
      * 사용자 지정 업로드 옵션에 기본값과 width/height/types 규칙을 병합한다.
      *
      * @param array<string, mixed> $uploadOptions
+     *
      * @return array<string, mixed>
      */
     private function resolveUploadOptions(array $uploadOptions): array

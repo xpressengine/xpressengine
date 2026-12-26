@@ -88,6 +88,7 @@ class Counter
      * 비회원 지원 설정
      *
      * @param bool $use guest support flag
+     *
      * @return void
      */
     public function setGuest($use = true)
@@ -120,6 +121,7 @@ class Counter
      *
      * @param string $targetId targetId
      * @param UserInterface|null $user user instance
+     *
      * @return bool
      */
     public function hasByName($targetId, ?UserInterface $user = null)
@@ -133,6 +135,7 @@ class Counter
      * @param string $targetId target id
      * @param UserInterface|null $user user instance
      * @param string $option counter option
+     *
      * @return bool
      */
     public function has($targetId, ?UserInterface $user = null, $option = '')
@@ -147,6 +150,7 @@ class Counter
      * @param UserInterface|null $user user instance
      * @param string $option counter option
      * @param int $point point
+     *
      * @return void
      */
     public function add(
@@ -182,6 +186,7 @@ class Counter
      * @param string $targetId target id
      * @param UserInterface|null $user user instance
      * @param string $option counter option
+     *
      * @return void
      */
     public function remove($targetId, ?UserInterface $user = null, $option = '')
@@ -220,6 +225,7 @@ class Counter
      * @param string $targetId target id
      * @param UserInterface|null $user user instance
      * @param string $option counter option
+     *
      * @return CounterLog|null
      */
     public function get($targetId, ?UserInterface $user = null, $option = '')
@@ -254,6 +260,7 @@ class Counter
      *
      * @param string $targetId target id
      * @param UserInterface|null $user user instance
+     *
      * @return CounterLog|null
      */
     public function getByName($targetId, ?UserInterface $user = null)
@@ -285,6 +292,7 @@ class Counter
      *
      * @param string $targetId target id
      * @param string $option counter option
+     *
      * @return int
      */
     public function getPoint($targetId, $option = '')
@@ -302,6 +310,7 @@ class Counter
      * @param UserInterface|null $user user instance
      * @param string $option counter option
      * @param int $point point
+     *
      * @return void
      */
     public function putPoint(
@@ -336,6 +345,7 @@ class Counter
      *
      * @param string $targetId target id
      * @param string $option counter option
+     *
      * @return array
      */
     public function getUsers($targetId, $option = '')
@@ -380,7 +390,9 @@ class Counter
      * check option
      *
      * @param string $option counter option
+     *
      * @return void
+     *
      * @throws InvalidOptionException
      */
     protected function checkOption($option)
@@ -402,7 +414,9 @@ class Counter
      * check support guest
      *
      * @param UserInterface|null $user user
+     *
      * @return void
+     *
      * @throws GuestNotSupportException
      */
     protected function checkGuest(?UserInterface $user = null)

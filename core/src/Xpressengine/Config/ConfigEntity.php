@@ -84,6 +84,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string $key key
      * @param mixed $value value
+     *
      * @return void
      */
     public function __set($key, $value)
@@ -95,6 +96,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Fill all attributes
      *
      * @param iterable $attributes attributes in object
+     *
      * @return $this
      */
     public function fill($attributes)
@@ -117,6 +119,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string|null $name variable name
      * @param mixed $default default value
+     *
      * @return mixed
      */
     public function get($name, $default = null)
@@ -151,6 +154,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string $name variable name
      * @param mixed $default default value
+     *
      * @return mixed
      */
     public function getPure($name, $default = null)
@@ -176,6 +180,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string $name variable name
      * @param mixed $value variable value
+     *
      * @return $this
      */
     public function set($name, $value)
@@ -203,7 +208,9 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * make hierarchy to upper
      *
      * @param ConfigEntity $ancestor config object
+     *
      * @return void
+     *
      * @throws NoParentException
      */
     public function setParent(ConfigEntity $ancestor)
@@ -322,6 +329,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Set value object
      *
      * @param array $attributes name and variables
+     *
      * @return void
      */
     private function setValueObject(array $attributes)
@@ -337,6 +345,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string $ancestorName higher level target name
      * @param string $descendantName lower level target name
+     *
      * @return boolean
      */
     private function isAdjacency($ancestorName, $descendantName)

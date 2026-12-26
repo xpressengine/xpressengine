@@ -88,6 +88,7 @@ final class UserController extends Controller
      * Show section for user setting.
      *
      * @param string $section section
+     *
      * @return Presentable
      */
     public function show(ShowSettingsRequest $request, $section = 'settings')
@@ -118,6 +119,7 @@ final class UserController extends Controller
      * Update display name of user.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function updateDisplayName(UpdateDisplayNameRequest $request)
@@ -150,6 +152,7 @@ final class UserController extends Controller
      * Validate display name of user.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function validateDisplayName(ValidateDisplayNameRequest $request)
@@ -172,6 +175,7 @@ final class UserController extends Controller
      * Update the password of the user.
      *
      * @return Presentable
+     *
      * @throws Throwable
      */
     public function updatePassword(UpdatePasswordRequest $request)
@@ -240,6 +244,7 @@ final class UserController extends Controller
      * Validate the password of the user.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function validatePassword(ValidatePasswordRequest $request)
@@ -257,6 +262,7 @@ final class UserController extends Controller
      * Update user's main email address.
      *
      * @return Presentable
+     *
      * @throws InvalidArgumentException
      */
     public function updateMainMail(MailAddressRequest $request)
@@ -326,6 +332,7 @@ final class UserController extends Controller
      * Add email to a user.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function addMail(AddMailRequest $request)
@@ -365,6 +372,7 @@ final class UserController extends Controller
      * Confirm email by given code.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function confirmMail(ConfirmMailRequest $request)
@@ -400,6 +408,7 @@ final class UserController extends Controller
      * Resend pending email.
      *
      * @return Presentable
+     *
      * @throws PendingEmailNotExistsException
      */
     public function resendPendingMail(Request $request)
@@ -419,6 +428,7 @@ final class UserController extends Controller
      * Delete a email.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function deleteMail(MailAddressRequest $request)
@@ -475,6 +485,7 @@ final class UserController extends Controller
      * Delete user's pending email
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function deletePendingMail(MailAddressRequest $request)
@@ -486,6 +497,7 @@ final class UserController extends Controller
      * Leave the application.
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function leave(LeaveRequest $request)
@@ -519,7 +531,9 @@ final class UserController extends Controller
      * Show additional field for the user.
      *
      * @param string $field field id
+     *
      * @return Presentable
+     *
      * @throws NotFoundHttpException
      */
     public function showAdditionField(Request $request, $field)
@@ -540,7 +554,9 @@ final class UserController extends Controller
      * Show an edit form for an additional field for the user.
      *
      * @param string $field field id
+     *
      * @return Presentable
+     *
      * @throws NotFoundHttpException
      */
     public function editAdditionField(Request $request, $field)
@@ -561,6 +577,7 @@ final class UserController extends Controller
      * Update additional field for user.
      *
      * @param string $field field id
+     *
      * @return Presentable
      */
     public function updateAdditionField(UpdateAdditionFieldRequest $request, $field)

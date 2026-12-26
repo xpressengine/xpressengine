@@ -147,6 +147,7 @@ final readonly class RenderWidgetAction
      * 외부 설정값에는 공백/중복/비문자열 값이 섞일 수 있으므로 비교 전 안전한 문자열 목록으로 축소한다.
      *
      * @param array<array-key, mixed> $values
+     *
      * @return array<int, string>
      *
      * @noinspection DuplicatedCode

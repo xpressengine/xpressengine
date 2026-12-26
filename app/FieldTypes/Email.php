@@ -82,6 +82,7 @@ final class Email extends AbstractType
      * return html tag string
      *
      * @param ConfigEntity|null $config config entity
+     *
      * @return string
      */
     public function getSettingsView(?ConfigEntity $config = null)

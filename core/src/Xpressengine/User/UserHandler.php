@@ -254,6 +254,7 @@ class UserHandler
 
     /**
      * @param User $user
+     *
      * @return User
      */
     public function update(
@@ -443,6 +444,7 @@ class UserHandler
 
     /**
      * @param GroupInterface&Model $group
+     *
      * @return GroupInterface&Model
      */
     public function updateGroup(GroupInterface $group, array $data = [])
@@ -462,6 +464,7 @@ class UserHandler
 
     /**
      * @param User $user
+     *
      * @return Models\UserEmail|Models\PendingEmail
      */
     public function createEmail(UserInterface $user, array $data, $confirmed = true)
@@ -477,6 +480,7 @@ class UserHandler
 
     /**
      * @param EmailInterface&Model $email
+     *
      * @return EmailInterface&Model
      */
     public function updateEmail(EmailInterface $email, array $data = [])
@@ -504,6 +508,7 @@ class UserHandler
 
     /**
      * @param User $user
+     *
      * @return Models\UserAccount
      */
     public function createAccount(
@@ -516,6 +521,7 @@ class UserHandler
 
     /**
      * @param AccountInterface&Model $account
+     *
      * @return AccountInterface&Model
      */
     public function updateAccount(

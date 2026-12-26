@@ -43,6 +43,7 @@ final class TermsController extends Controller
      * Show terms.
      *
      * @param string $id identifier
+     *
      * @return Presentable
      */
     public function index($id)

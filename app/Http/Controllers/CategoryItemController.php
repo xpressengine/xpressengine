@@ -42,7 +42,9 @@ final class CategoryItemController extends Controller
      * Get children of an item.
      *
      * @param int $id identifier
+     *
      * @return Presentable
+     *
      * @throws BindingResolutionException
      */
     public function getChildren(CategoryItemChildrenRequest $request, Translator $translator, int $id)

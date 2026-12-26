@@ -87,6 +87,7 @@ final class CategoryRadioSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
+     *
      * @return View
      */
     public function edit(array $args)
@@ -103,6 +104,7 @@ final class CategoryRadioSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args arguments
+     *
      * @return View
      */
     public function show(array $args)
@@ -129,6 +131,7 @@ final class CategoryRadioSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args arguments
+     *
      * @return string
      */
     public function search(array $args)

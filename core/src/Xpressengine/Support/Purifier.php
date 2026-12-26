@@ -98,6 +98,7 @@ class Purifier
      *
      * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
      * @param string $module module
+     *
      * @return void
      */
     public function allowModule($module)
@@ -117,6 +118,7 @@ class Purifier
      *
      * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
      * @param string $module module
+     *
      * @return void
      */
     public function disallowModule($module)
@@ -182,6 +184,7 @@ class Purifier
      * purify
      *
      * @param string $content content
+     *
      * @return string
      */
     public function purify($content)
@@ -247,6 +250,7 @@ class Purifier
      * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
      *
      * @param string $module module class
+     *
      * @return void
      */
     private function addHtmlDefinition($module)
@@ -261,6 +265,7 @@ class Purifier
      * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
      *
      * @param string $module module
+     *
      * @return void
      */
     private function removeHtmlDefinition($module)

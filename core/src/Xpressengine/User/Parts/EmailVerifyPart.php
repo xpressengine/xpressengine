@@ -151,6 +151,7 @@ class EmailVerifyPart extends RegisterFormPart
      * Get a token for register
      *
      * @param string $id id
+     *
      * @return Fluent|null
      */
     protected function getToken(#[SensitiveParameter] $id)
@@ -174,6 +175,7 @@ class EmailVerifyPart extends RegisterFormPart
      *
      * @param string $address email address
      * @param string $code code for verify
+     *
      * @return bool
      */
     protected function verify(
@@ -188,6 +190,7 @@ class EmailVerifyPart extends RegisterFormPart
      * Get the email object for the given address
      *
      * @param string $address email address
+     *
      * @return PendingEmail|null
      */
     protected function getEmail($address)

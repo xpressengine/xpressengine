@@ -163,6 +163,7 @@ final class CSSFile
      *
      * @param string $location CSS 출력 위치
      * @param bool $minified minified 파일 반환 여부
+     *
      * @return string[]
      *
      * @noinspection DuplicatedCode

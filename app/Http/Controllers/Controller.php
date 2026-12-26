@@ -42,7 +42,9 @@ class Controller extends BaseController
      *
      * @param string $ability ability name
      * @param string $instanceId instance id
+     *
      * @return Response
+     *
      * @throws AuthorizationException
      */
     public function authorizeInstance($ability, $instanceId)

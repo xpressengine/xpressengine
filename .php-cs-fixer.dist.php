@@ -2,8 +2,56 @@
 
 declare(strict_types=1);
 
+use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
+use PhpCsFixer\FixerDefinition\CodeSample;
+use PhpCsFixer\FixerDefinition\FixerDefinition;
+use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Token;
+use PhpCsFixer\Tokenizer\Tokens;
+
+// Separate only these tag groups, including methods without @return.
+$tagSpacing = new class extends AbstractFixer {
+    public function getName(): string
+    {
+        return 'Xpressengine/phpdoc_tag_spacing';
+    }
+
+    public function getDefinition(): FixerDefinitionInterface
+    {
+        return new FixerDefinition('Separate @param, @return and @throws groups with blank lines.', [
+            new CodeSample("<?php\n/**\n * @param int \$id\n * @return int\n * @throws Exception\n */\nfunction id(\$id) { return \$id; }\n"),
+        ]);
+    }
+
+    public function isCandidate(Tokens $tokens): bool
+    {
+        return $tokens->isTokenKindFound(T_DOC_COMMENT);
+    }
+
+    protected function applyFix(SplFileInfo $file, Tokens $tokens): void
+    {
+        foreach ($tokens as $index => $token) {
+            if (! $token->isGivenKind(T_DOC_COMMENT)) {
+                continue;
+            }
+
+            $doc = $token->getContent();
+            $formatted = preg_replace(
+                [
+                    '/^(\h*\*\h*@param\h[^\r\n]*)(\r?\n)(\h*\*)(?=\h*@(?:return|throws)\h)/m',
+                    '/^(\h*\*\h*@return\h[^\r\n]*)(\r?\n)(\h*\*)(?=\h*@throws\h)/m',
+                ],
+                '$1$2$3$2$3',
+                $doc,
+            );
+            if ($formatted !== $doc) {
+                $tokens[$index] = new Token([T_DOC_COMMENT, $formatted]);
+            }
+        }
+    }
+};
 
 $finder = Finder::create()
     ->in([
@@ -19,6 +67,7 @@ return (new Config)
     // PHP-CS-Fixer 3.95 officially supports syntax through PHP 8.5.
     ->setUnsupportedPhpVersionAllowed(PHP_VERSION_ID >= 80600 && PHP_VERSION_ID < 80700)
     ->setFinder($finder)
+    ->registerCustomFixers([$tagSpacing])
     ->setCacheFile(__DIR__.'/storage/framework/cache/.php-cs-fixer.cache')
     ->setRules([
         'encoding' => true,
@@ -73,6 +122,7 @@ return (new Config)
             'method' => 'multi',
             'function' => 'multi',
         ],
+        $tagSpacing->getName() => true,
         'phpdoc_trim' => true,
         'phpdoc_trim_consecutive_blank_line_separation' => true,
         'no_blank_lines_after_phpdoc' => true,

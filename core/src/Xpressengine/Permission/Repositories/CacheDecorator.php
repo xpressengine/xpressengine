@@ -99,6 +99,7 @@ final class CacheDecorator implements PermissionRepository
      * 다건 조회는 내부적으로 단건 조회를 재사용한다.
      *
      * @param array<int, string> $permissionNames
+     *
      * @return Collection<int, Permission>
      */
     public function getByNames(?string $siteKey, array $permissionNames): Collection

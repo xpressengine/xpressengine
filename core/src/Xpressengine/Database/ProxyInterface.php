@@ -33,6 +33,7 @@ interface ProxyInterface
      * set connection
      *
      * @param array $options table name
+     *
      * @return void
      */
     public function set(VirtualConnectionInterface $connection, array $options);
@@ -41,6 +42,7 @@ interface ProxyInterface
      * insert
      *
      * @param array $args parameters
+     *
      * @return void
      * @see Builder::insert()
      */
@@ -51,6 +53,7 @@ interface ProxyInterface
      *
      * @param array $args parameters
      * @param array $wheres Builder's wheres attribute
+     *
      * @return void
      * @see Builder::update()
      */
@@ -60,6 +63,7 @@ interface ProxyInterface
      * delete
      *
      * @param array $wheres Builder's wheres attribute
+     *
      * @return void
      * @see Builder::delete()
      */
@@ -71,6 +75,7 @@ interface ProxyInterface
      * 하나의 row 를 처리할 때 join 이 다를 수 있기때문에 joinFirst()로 두가지 제공.
      *
      * @param DynamicQuery $query query builder
+     *
      * @return DynamicQuery
      * @see Builder::get()
      */
@@ -80,6 +85,7 @@ interface ProxyInterface
      * DynamicQuery 에서 first() method 실행 시 join 처리
      *
      * @param DynamicQuery $query query builder
+     *
      * @return DynamicQuery
      * @see Builder::first()
      */
@@ -90,6 +96,7 @@ interface ProxyInterface
      *
      * @param DynamicQuery $query query builder
      * @param array $wheres parameters for where
+     *
      * @return DynamicQuery
      */
     public function wheres(DynamicQuery $query, array $wheres);
@@ -99,6 +106,7 @@ interface ProxyInterface
      *
      * @param DynamicQuery $query query builder
      * @param array $orders parameters for order
+     *
      * @return DynamicQuery
      */
     public function orders(DynamicQuery $query, array $orders);

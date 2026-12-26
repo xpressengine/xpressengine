@@ -470,6 +470,7 @@ abstract class AbstractWidgetLayoutPresenter implements PresenterInterface
      * column 데이터에서 활성 상태인 widget payload만 반환한다.
      *
      * @param array<string, mixed> $column
+     *
      * @return array<int, array<string, mixed>>
      *
      * 저장 데이터에는 비활성 widget도 남아 있을 수 있으므로, 실제 렌더 단계에서는 활성 항목만 필터링한다.
@@ -525,6 +526,7 @@ abstract class AbstractWidgetLayoutPresenter implements PresenterInterface
      * widget 속성을 XML generator가 기대하는 `@key` 형식으로 변환한다.
      *
      * @param array<string, mixed> $raw
+     *
      * @return array<string, mixed>
      *
      * parser가 만든 `@attributes` 구조와 generator 입력 계약 사이의 차이를 presenter 경계에서 흡수한다.

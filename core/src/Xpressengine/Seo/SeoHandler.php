@@ -119,6 +119,7 @@ class SeoHandler
      * - 없으면 null 반환
      *
      * @param array<int, mixed>|SeoUsable $items 추출 대상 아이템
+     *
      * @return SeoUsable|null 추출된 SeoUsable 객체
      */
     public function extractSeoUsable(array|SeoUsable $items): ?SeoUsable

@@ -62,6 +62,7 @@ final class WidgetXmlSerializer
      * `@` 접두사가 있는 키는 attribute로 처리하고, 나머지 키는 child node로 직렬화한다.
      *
      * @param array<string, mixed> $inputs
+     *
      * @return array{
      *     0: array<string, string>,
      *     1: list<string>

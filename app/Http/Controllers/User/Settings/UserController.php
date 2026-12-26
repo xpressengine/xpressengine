@@ -63,6 +63,7 @@ final class UserController extends Controller
      * Show user list
      *
      * @return Presentable
+     *
      * @throws InvalidArgumentException
      */
     public function index(Request $request)
@@ -200,6 +201,7 @@ final class UserController extends Controller
      * Store user.
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function store(StoreUserRequest $request)
@@ -231,7 +233,9 @@ final class UserController extends Controller
      * Show user editing page.
      *
      * @param string $id identifier
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentHttpException
      */
     public function edit($id)
@@ -309,6 +313,7 @@ final class UserController extends Controller
      * Update user.
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function update(UpdateUserRequest $request)
@@ -378,6 +383,7 @@ final class UserController extends Controller
      * Add email.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function postAddMail(AddMailRequest $request)
@@ -415,6 +421,7 @@ final class UserController extends Controller
      * Confirm email
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function postConfirmMail(ConfirmMailRequest $request)
@@ -453,6 +460,7 @@ final class UserController extends Controller
      * Delete a mail.
      *
      * @return Presentable
+     *
      * @throws Exception
      */
     public function postDeleteMail(DeleteMailRequest $request)
@@ -509,6 +517,7 @@ final class UserController extends Controller
      * Delete a user.
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function destroy(DeleteUsersRequest $request)
@@ -536,7 +545,9 @@ final class UserController extends Controller
      * Search user.
      *
      * @param string|null $keyword keyword
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentException
      */
     public function search($keyword = null)
@@ -589,6 +600,7 @@ final class UserController extends Controller
      * Get group information
      *
      * @param iterable<UserGroup> $groupList groups
+     *
      * @return array
      */
     protected function getGroupInfo($groupList)

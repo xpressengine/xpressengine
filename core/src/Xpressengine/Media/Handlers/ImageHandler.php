@@ -62,7 +62,9 @@ class ImageHandler extends AbstractHandler
      * 미디어에서 사진 추출
      *
      * @param Media $media image instance
+     *
      * @return string 이미지 content
+     *
      * @throws WrongInstanceException
      */
     public function getPicture(Media $media)
@@ -84,6 +86,7 @@ class ImageHandler extends AbstractHandler
      * @param null|string $path saved path
      * @param null|string $originId origin file id
      * @param mixed $option disk option (ex. aws s3 'visibility: public')
+     *
      * @return Image
      */
     public function createThumbnails(
@@ -136,7 +139,9 @@ class ImageHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
+     *
      * @return Image
+     *
      * @throws NotAvailableException
      */
     public function make(File $file)
@@ -156,6 +161,7 @@ class ImageHandler extends AbstractHandler
      *
      * @param Image $image image instance
      * @param array $addInfo additional information
+     *
      * @return void
      */
     protected function setMetaData(Image $image, array $addInfo = [])
@@ -176,6 +182,7 @@ class ImageHandler extends AbstractHandler
      * Extract file meta data
      *
      * @param Image $image file instance
+     *
      * @return array
      */
     protected function extractDimension(Image $image)

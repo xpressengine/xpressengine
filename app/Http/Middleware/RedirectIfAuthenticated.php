@@ -35,6 +35,7 @@ final class RedirectIfAuthenticated
      * @param Request $request request
      * @param Closure $next to be called next
      * @param string|null $guard guard name
+     *
      * @return mixed
      */
     public function handle($request, Closure $next, $guard = null)

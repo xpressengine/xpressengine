@@ -90,6 +90,7 @@ class SettingsSkin extends GenericSkin
      * Show the view for setting.
      *
      * @param string $view view name
+     *
      * @return View
      */
     public function edit($view)

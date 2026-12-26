@@ -56,6 +56,7 @@ final class MenuSelect extends FormSelect
      * 메뉴 목록을 select options로 변환해 args에 주입한다.
      *
      * @param array<string, mixed> $args
+     *
      * @return array<string, mixed>
      */
     private function initializeArguments(array $args): array

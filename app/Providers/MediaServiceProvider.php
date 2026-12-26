@@ -125,6 +125,7 @@ final class MediaServiceProvider extends ServiceProvider
      * Returns DummyExtension
      *
      * @param array $config config data
+     *
      * @return DummyExtension
      */
     private function createDummyExtension($config)
@@ -136,6 +137,7 @@ final class MediaServiceProvider extends ServiceProvider
      * Returns FFMpegExtension
      *
      * @param array $config config data
+     *
      * @return FFMpegExtension
      */
     private function createFfmpegExtension($config)

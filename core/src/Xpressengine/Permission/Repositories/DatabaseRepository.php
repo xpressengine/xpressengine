@@ -78,7 +78,9 @@ final readonly class DatabaseRepository implements PermissionRepository
      *
      * @param string|null $siteKey
      * @param array<int, string> $permissionNames
+     *
      * @return Collection<int, Permission>
+     *
      * @throws JsonException
      */
     public function getByNames(?string $siteKey, array $permissionNames): Collection
@@ -176,7 +178,9 @@ final readonly class DatabaseRepository implements PermissionRepository
      * 현재 이름의 상위 계층을 조회한다. 자기 자신은 제외한다.
      *
      * @param string|null $siteKey
+     *
      * @return array<int, Permission>
+     *
      * @throws JsonException
      */
     public function fetchAncestor(?string $siteKey, string $permissionName): array
@@ -204,7 +208,9 @@ final readonly class DatabaseRepository implements PermissionRepository
      * 현재 이름 아래의 하위 권한 전체를 조회한다. 자기 자신은 제외한다.
      *
      * @param string|null $siteKey
+     *
      * @return array<int, Permission>
+     *
      * @throws JsonException
      */
     public function fetchDescendant(?string $siteKey, string $permissionName): array

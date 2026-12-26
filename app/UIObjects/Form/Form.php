@@ -204,6 +204,7 @@ final class Form extends LegacyAbstractUIObject
      * 인자를 생략하면 현재 Form 인자에 들어 있는 기본 value payload를 기준으로 정규화한다.
      *
      * @param array<string, mixed>|null $values
+     *
      * @return array<string, mixed>
      */
     public function toNormalizeValues(?array $values = null): array
@@ -465,6 +466,7 @@ final class Form extends LegacyAbstractUIObject
      *
      * @param array<string, mixed> $arg
      * @param array<string, mixed> $values
+     *
      * @return array{
      *     name: string,
      *     type: string,
@@ -507,6 +509,7 @@ final class Form extends LegacyAbstractUIObject
      *
      * @param array<string, mixed> $arg
      * @param array<string, mixed> $values
+     *
      * @return array{
      *     name: string,
      *     value: mixed

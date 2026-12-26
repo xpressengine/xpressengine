@@ -61,6 +61,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      *
      * @param string $method method name
      * @param array $parameters parameters
+     *
      * @return mixed
      */
     public function __call($method, $parameters)
@@ -75,6 +76,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      * Get a database connection instance.
      *
      * @param null|string $name connection name
+     *
      * @return VirtualConnectionInterface
      */
     public function connection($name = null)
@@ -86,6 +88,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      * Disconnect from the given database and remove from local cache.
      *
      * @param string $name connection name
+     *
      * @return void
      */
     public function purge($name = null)
@@ -97,6 +100,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      * Disconnect from the given database.
      *
      * @param string $name connection name
+     *
      * @return void
      */
     public function disconnect($name = null)
@@ -108,6 +112,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      * Reconnect to the given database.
      *
      * @param string $name connection name
+     *
      * @return VirtualConnection
      */
     public function reconnect($name = null)
@@ -129,6 +134,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      * Illuminate\Database\ConnectionResolverInterface
      *
      * @param string $connectionName connection 이름
+     *
      * @return void
      */
     public function setDefaultConnection($connectionName)
@@ -161,6 +167,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      *
      * @param string $name connection name
      * @param callable $resolver connection resolver
+     *
      * @return void
      */
     public function extend($name, callable $resolver)
@@ -182,6 +189,7 @@ class DatabaseHandler implements ConnectionResolverInterface
      * Wrap connection instance
      *
      * @param Connection $connection connection instance
+     *
      * @return VirtualConnection
      */
     protected function wrap($connection)

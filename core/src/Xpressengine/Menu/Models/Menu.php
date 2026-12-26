@@ -104,6 +104,7 @@ class Menu extends Category
      * Set selected to item has given key
      *
      * @param string|callable $itemKey item key
+     *
      * @return void
      */
     public function setItemSelected($itemKey)

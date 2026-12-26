@@ -113,6 +113,7 @@ final readonly class SeoMetadata
      * 이미지 컬렉션 필드가 배열일 때만 유지하고, 그 외 입력은 빈 목록으로 정규화한다.
      *
      * @param array<string, mixed> $data
+     *
      * @return array<int, array{
      *     url: string,
      *     width?: int|null,

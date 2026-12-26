@@ -193,6 +193,7 @@ readonly class FetchTagsAction
      * @template TModel of Model
      *
      * @param EloquentCollection<int, TModel> $models
+     *
      * @return EloquentCollection<int, Tag>
      */
     private function tagCollection(EloquentCollection $models): EloquentCollection

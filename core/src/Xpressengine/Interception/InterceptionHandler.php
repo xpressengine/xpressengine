@@ -200,6 +200,7 @@ class InterceptionHandler
      * 문자열 또는 PointCut 입력을 값 객체 배열로 통일한다.
      *
      * @param PointCut|string|array<int, PointCut|string> $pointCut
+     *
      * @return array<int, PointCut>
      */
     private function normalizePointCuts(PointCut|string|array $pointCut): array

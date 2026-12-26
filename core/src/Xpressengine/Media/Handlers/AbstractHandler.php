@@ -53,6 +53,7 @@ abstract class AbstractHandler implements MediaHandler
      *
      * @param string $name method name
      * @param array $arguments arguments
+     *
      * @return mixed
      */
     public function __call($name, $arguments)
@@ -67,6 +68,7 @@ abstract class AbstractHandler implements MediaHandler
      * 각 미디어 타입에서 사용가능한 확장자 인지 판별
      *
      * @param string $mime mime type
+     *
      * @return bool
      */
     public function isAvailable($mime)
@@ -90,6 +92,7 @@ abstract class AbstractHandler implements MediaHandler
      * Make model
      *
      * @param File $file file instance
+     *
      * @return TMedia
      */
     public function makeModel(File $file)

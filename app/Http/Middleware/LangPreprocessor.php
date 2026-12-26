@@ -54,7 +54,9 @@ final class LangPreprocessor
      * Handle an incoming request.
      *
      * @param Closure $next to be called next
+     *
      * @return Response
+     *
      * @throws BindingResolutionException
      */
     public function handle(Request $request, Closure $next)
@@ -76,6 +78,7 @@ final class LangPreprocessor
      * Indicate it is available.
      *
      * @return bool
+     *
      * @throws BindingResolutionException
      */
     private function available(Request $request)
@@ -94,6 +97,7 @@ final class LangPreprocessor
      * Pair the editor fields by sequence before merging their persistent keys.
      *
      * @return array
+     *
      * @throws BindingResolutionException
      */
     private function prepare(Request $request)

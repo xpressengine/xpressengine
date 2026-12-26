@@ -34,6 +34,7 @@ class LangData
 
     /**
      * @param array $data 다국어 데이터
+     *
      * @return void
      */
     public function setData($data)
@@ -50,6 +51,7 @@ class LangData
      * @param string $item 아이템
      * @param string $locale 로케일
      * @param string $value 번역문
+     *
      * @return void
      */
     public function setLine($item, $locale, $value)
@@ -59,6 +61,7 @@ class LangData
 
     /**
      * @param Closure $closure 반복자
+     *
      * @return void
      */
     public function each(Closure $closure)

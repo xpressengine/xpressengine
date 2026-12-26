@@ -91,6 +91,7 @@ final class TermsController extends Controller
      * Show edit form for the term
      *
      * @param string $id identifier
+     *
      * @return Presentable
      */
     public function edit($id)

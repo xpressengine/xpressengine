@@ -62,6 +62,7 @@ final readonly class SupportedCaptchaDriverStore
      * 지원하지 않는 드라이버 설정을 제거한 뒤 반환한다.
      *
      * @param array<string, array<string, mixed>> $driverConfigs
+     *
      * @return array<string, array<string, mixed>>
      */
     public function filterDriverConfigs(#[SensitiveParameter] array $driverConfigs): array

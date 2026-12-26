@@ -211,6 +211,7 @@ final readonly class CaptchaSettingsService
      * 제출된 설정과 현재 저장된 설정을 합쳐 persist payload를 만든다.
      *
      * @param array<string, mixed> $input
+     *
      * @return array{
      *     driver: string,
      *     apis: array<string, array<string, mixed>>
@@ -270,6 +271,7 @@ final readonly class CaptchaSettingsService
      * 현재 저장된 드라이버 설정에서 시크릿 필드의 configured 상태를 수집한다.
      *
      * @param array<string, array<string, mixed>> $drivers
+     *
      * @return array<string, array<string, bool>>
      */
     private function collectConfiguredSecrets(#[SensitiveParameter] array $drivers): array
@@ -295,6 +297,7 @@ final readonly class CaptchaSettingsService
      *
      * @param array<string, mixed> $submittedDriverConfig
      * @param array<string, mixed> $existingDriverConfig
+     *
      * @return array<string, mixed>
      *
      * @noinspection DuplicatedCode

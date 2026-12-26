@@ -62,6 +62,7 @@ final class Kernel extends HttpKernel
 
     /**
      * @param HttpRequest $request
+     *
      * @return Response
      */
     public function handle($request)

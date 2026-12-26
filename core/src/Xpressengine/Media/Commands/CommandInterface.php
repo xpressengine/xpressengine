@@ -47,6 +47,7 @@ interface CommandInterface
      * Set a dimension
      *
      * @param Dimension $dimension Dimension interface
+     *
      * @return void
      */
     public function setDimension(Dimension $dimension);
@@ -55,6 +56,7 @@ interface CommandInterface
      * Set origin dimension
      *
      * @param Dimension $dimension dimension instance
+     *
      * @return void
      */
     public function setOriginDimension(Dimension $dimension);

@@ -63,6 +63,7 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      * @param EmailInterface&Model $email email
      *
      * @return mixed
+     *
      * @throws CannotDeleteMainEmailOfUserException
      */
     public function delete(EmailInterface $email)

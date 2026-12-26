@@ -77,6 +77,7 @@ readonly class PermissionHandler
      * 상속 해석이 동일한 전제를 유지한다.
      *
      * @param array<int, string> $names
+     *
      * @return Collection<string, Permission>
      *
      * @throws PermissionException 권한 조회/상속 조립 과정에서 저장소 예외가 발생한 경우.

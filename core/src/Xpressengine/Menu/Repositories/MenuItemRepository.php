@@ -119,7 +119,9 @@ class MenuItemRepository
      * Delete a menu item
      *
      * @param MenuItem $item menu item
+     *
      * @return bool|null
+     *
      * @throws Exception
      */
     public function delete(MenuItem $item)
@@ -137,6 +139,7 @@ class MenuItemRepository
      *
      * @param array $ids identifier list
      * @param string|array $with relation name
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, MenuItem>
      */
     public function fetchIn(array $ids, $with = [])
@@ -216,6 +219,7 @@ class MenuItemRepository
      * Set the name of Menu model
      *
      * @param string $model model class
+     *
      * @return void
      */
     public static function setModel($model)
@@ -230,6 +234,7 @@ class MenuItemRepository
      * Set menu model class provider
      *
      * @param callable $provider callable
+     *
      * @return void
      */
     public static function setMenuModelProvider(callable $provider)
@@ -259,6 +264,7 @@ class MenuItemRepository
      * Set aggregator to model
      *
      * @param string $aggregator aggregator class
+     *
      * @return void
      */
     protected static function setAggregator(string $aggregator)

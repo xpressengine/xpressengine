@@ -107,6 +107,7 @@ class BootstrapPresenter extends AbstractWidgetLayoutPresenter
      * 저장된 breakpoint => column count 맵에서 유효한 값만 Bootstrap class 조각으로 변환한다.
      *
      * @param array<string, mixed> $grid
+     *
      * @return array<int, string>
      */
     private function resolveColumnGridClasses(array $grid): array

@@ -47,6 +47,7 @@ final readonly class ManageSeoSettingAction
      *
      * @param string $name 설정 키
      * @param mixed|null $default 기본값
+     *
      * @return mixed 설정 값
      */
     public function retrieve(string $name, mixed $default = null): mixed

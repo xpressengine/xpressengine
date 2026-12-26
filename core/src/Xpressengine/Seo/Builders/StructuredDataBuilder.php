@@ -164,6 +164,7 @@ final readonly class StructuredDataBuilder
      * - 향후 멀티 사이트 대응 시 이 메서드에서 확장.
      *
      * @param array<string, mixed> $data
+     *
      * @return array<string, string|null>
      */
     private function extractIsPartOf(array $data): array

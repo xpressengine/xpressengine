@@ -51,6 +51,7 @@ class EventListener
      * Register event listener
      *
      * @param Dispatcher $dispatcher dispatcher instance
+     *
      * @return void
      */
     public function subscribe(Dispatcher $dispatcher)
@@ -74,7 +75,9 @@ class EventListener
      * Listen to item created
      *
      * @param CategoryItem $item category item
+     *
      * @return void
+     *
      * @throws BindingResolutionException
      */
     protected function categoryItemCreated(CategoryItem $item)
@@ -88,7 +91,9 @@ class EventListener
      * Listen to item deleted
      *
      * @param CategoryItem $item category item
+     *
      * @return void
+     *
      * @throws BindingResolutionException
      */
     protected function categoryItemDeleted(CategoryItem $item)

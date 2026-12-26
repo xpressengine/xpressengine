@@ -120,6 +120,7 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Execute composer update.
      *
      * @param array $packages specific package name. no need version
+     *
      * @throws Throwable
      */
     protected function composerUpdate(array $packages): void
@@ -180,6 +181,7 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Run composer dump command.
      *
      * @param string $path working directory
+     *
      * @throws Exception
      */
     protected function composerDump(string $path): int

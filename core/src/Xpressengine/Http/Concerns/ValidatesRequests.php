@@ -47,6 +47,7 @@ trait ValidatesRequests
      * @param array<string, mixed> $rules
      * @param array<string, string> $messages
      * @param array<string, string> $customAttributes
+     *
      * @return array<string, mixed>
      *
      * @throws BindingResolutionException
@@ -85,6 +86,7 @@ trait ValidatesRequests
      * @param array<string, mixed> $rules
      * @param array<string, string> $messages
      * @param array<string, string> $customAttributes
+     *
      * @return array<string, mixed>
      *
      * @throws BindingResolutionException
@@ -110,6 +112,7 @@ trait ValidatesRequests
      *
      * @param array<string, mixed> $rules
      * @param array<string, string> $customAttributes
+     *
      * @return array<string, string>
      *
      * @throws BindingResolutionException

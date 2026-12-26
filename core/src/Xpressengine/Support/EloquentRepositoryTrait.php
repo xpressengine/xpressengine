@@ -46,6 +46,7 @@ trait EloquentRepositoryTrait
      *
      * @param string $name method name
      * @param array $arguments arguments
+     *
      * @return mixed
      */
     public function __call($name, $arguments)
@@ -74,6 +75,7 @@ trait EloquentRepositoryTrait
      * delete
      *
      * @return bool|null
+     *
      * @throws Exception
      */
     public function delete(Model $item)
@@ -86,6 +88,7 @@ trait EloquentRepositoryTrait
      *
      * @param string $column column
      * @param int $amount amount
+     *
      * @return int
      */
     public function increment(Model $item, $column, $amount = 1)
@@ -98,6 +101,7 @@ trait EloquentRepositoryTrait
      *
      * @param string $column column
      * @param int $amount amount
+     *
      * @return int
      */
     public function decrement(Model $item, $column, $amount = 1)
@@ -119,6 +123,7 @@ trait EloquentRepositoryTrait
      * Set the name of model
      *
      * @param class-string<TModel> $model model class
+     *
      * @return void
      */
     public static function setModel($model)

@@ -89,7 +89,9 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return ConfigEntity|null
+     *
      * @throws InvalidArgumentException
      */
     public function find($siteKey, $name)
@@ -110,7 +112,9 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return array
+     *
      * @throws InvalidArgumentException
      */
     public function fetchAncestor($siteKey, $name)
@@ -131,7 +135,9 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return array
+     *
      * @throws InvalidArgumentException
      */
     public function fetchDescendant($siteKey, $name)
@@ -151,6 +157,7 @@ class CacheDecorator implements ConfigRepository
      * save
      *
      * @param ConfigEntity $config config object
+     *
      * @return ConfigEntity
      */
     public function save(ConfigEntity $config)
@@ -165,6 +172,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param ConfigEntity $config config object
      * @param array $excepts target to the except
+     *
      * @return void
      */
     public function clearLike(ConfigEntity $config, $excepts = [])
@@ -179,6 +187,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return void
      */
     public function remove($siteKey, $name)
@@ -193,6 +202,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param ConfigEntity $config config object
      * @param string $to to config prefix
+     *
      * @return void
      */
     public function foster(ConfigEntity $config, $to)
@@ -208,6 +218,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param ConfigEntity $config config object
      * @param string $to parent name
+     *
      * @return void
      */
     public function affiliate(ConfigEntity $config, $to)
@@ -223,7 +234,9 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $head root name
+     *
      * @return array
+     *
      * @throws InvalidArgumentException
      */
     protected function getData($siteKey, $head)
@@ -258,6 +271,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name config name
+     *
      * @return void
      */
     protected function erase($siteKey, $name)
@@ -280,6 +294,7 @@ class CacheDecorator implements ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name config name
+     *
      * @return string
      */
     protected function makeKey($siteKey, $name)
@@ -291,6 +306,7 @@ class CacheDecorator implements ConfigRepository
      * String for cache key
      *
      * @param string $keyword keyword
+     *
      * @return string
      */
     protected function getCacheKey($keyword)
@@ -302,6 +318,7 @@ class CacheDecorator implements ConfigRepository
      * parse name to head and segments
      *
      * @param string $name the name
+     *
      * @return string
      */
     private function getHead($name)

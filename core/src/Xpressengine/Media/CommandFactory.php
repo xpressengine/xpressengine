@@ -34,7 +34,9 @@ class CommandFactory
      * Returns command
      *
      * @param string $type command type
+     *
      * @return CommandInterface
+     *
      * @throws UnknownCommandException
      */
     public function make($type)

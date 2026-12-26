@@ -48,6 +48,7 @@ final class ThemeController extends Controller
      * Show the edit form for the theme.
      *
      * @param ThemeHandler $themeHandler ThemeHandler instance
+     *
      * @return Presentable
      */
     public function edit(EditLegacyThemeFileRequest $request, ThemeHandler $themeHandler)
@@ -99,6 +100,7 @@ final class ThemeController extends Controller
      * Update theme.
      *
      * @param ThemeHandler $themeHandler ThemeHandler instance
+     *
      * @return RedirectResponse
      */
     public function update(UpdateThemeFileRequest $request, ThemeHandler $themeHandler)
@@ -138,6 +140,7 @@ final class ThemeController extends Controller
      * Create new setting for the theme.
      *
      * @param ThemeSettingsAction $settingAction setting action
+     *
      * @return RedirectResponse
      */
     public function createSetting(CreateThemeSettingRequest $request, ThemeSettingsAction $settingAction)
@@ -157,6 +160,7 @@ final class ThemeController extends Controller
      * Show the edit form for the setting.
      *
      * @param ThemeHandler $themeHandler ThemeHandler instance
+     *
      * @return Presentable
      */
     public function editSetting(ThemeRequest $request, ThemeHandler $themeHandler)
@@ -183,6 +187,7 @@ final class ThemeController extends Controller
      * Update setting.
      *
      * @param ThemeSettingsAction $settingAction setting action
+     *
      * @return RedirectResponse
      */
     public function updateSetting(ThemeRequest $request, ThemeSettingsAction $settingAction)
@@ -203,6 +208,7 @@ final class ThemeController extends Controller
      * Delete setting.
      *
      * @param ThemeSettingsAction $settingAction setting action
+     *
      * @return RedirectResponse
      */
     public function deleteSetting(ThemeRequest $request, ThemeSettingsAction $settingAction)

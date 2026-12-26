@@ -86,6 +86,7 @@ class InstanceConfig extends Singleton
      * Set theme component id
      *
      * @param string $theme theme of instanceRoute
+     *
      * @return void
      */
     public function setTheme(string $theme)
@@ -107,6 +108,7 @@ class InstanceConfig extends Singleton
      * Set instance id
      *
      * @param string $instanceId instance id
+     *
      * @return void
      */
     public function setInstanceId(string $instanceId)
@@ -128,6 +130,7 @@ class InstanceConfig extends Singleton
      * Set first url segment
      *
      * @param string $url url of instanceRoute
+     *
      * @return void
      */
     public function setUrl(string $url)
@@ -149,6 +152,7 @@ class InstanceConfig extends Singleton
      * Set module id
      *
      * @param string $module module id
+     *
      * @return void
      */
     public function setModule(string $module)
@@ -170,6 +174,7 @@ class InstanceConfig extends Singleton
      * Set menu item instance
      *
      * @param MenuItem $item menu item instance
+     *
      * @return void
      */
     public function setMenuItem(MenuItem $item)
@@ -187,6 +192,7 @@ class InstanceConfig extends Singleton
 
     /**
      * @param array|string $selectedInstanceId
+     *
      * @return void
      */
     public function addSelectedInstanceId($selectedInstanceId)
@@ -200,6 +206,7 @@ class InstanceConfig extends Singleton
 
     /**
      * @param array|string $selectedInstanceId
+     *
      * @return void
      */
     public function removeSelectedInstanceId($selectedInstanceId)

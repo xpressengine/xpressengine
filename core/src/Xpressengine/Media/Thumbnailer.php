@@ -70,6 +70,7 @@ class Thumbnailer
      * Set Intervention image manager
      *
      * @param ImageManager $manager ImageManager instance
+     *
      * @return void
      */
     public static function setManager(ImageManager $manager)
@@ -91,6 +92,7 @@ class Thumbnailer
      * Set target image
      *
      * @param string $image image content
+     *
      * @return $this
      */
     public function setOrigin($image)
@@ -104,6 +106,7 @@ class Thumbnailer
      * Add command
      *
      * @param CommandInterface $command command instance
+     *
      * @return $this
      */
     public function addCommand(CommandInterface $command)
@@ -117,6 +120,7 @@ class Thumbnailer
      * Generate thumbnail image
      *
      * @return string image content
+     *
      * @throws PropertyNotSetException
      */
     public function generate()

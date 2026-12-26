@@ -47,6 +47,7 @@ class TransCachedDatabase implements Repository
      * @param string $namespace 네임스페이스
      * @param LangData $langData 추가하려는 LangData
      * @param bool $force force update
+     *
      * @return void
      */
     public function putLangData($namespace, LangData $langData, $force = false)
@@ -67,6 +68,7 @@ class TransCachedDatabase implements Repository
      * @param string $value 번역문
      * @param bool $multiLine 멀티라인 지원 여부
      * @param bool $force force update
+     *
      * @return void
      */
     public function putLine(
@@ -111,6 +113,7 @@ class TransCachedDatabase implements Repository
      * @param string $namespace 네임스페이스
      * @param string $item 아이템
      * @param string $locale 로케일
+     *
      * @return string|null
      */
     public function getLine($namespace, $item, $locale)
@@ -185,6 +188,7 @@ class TransCachedDatabase implements Repository
      *
      * @param callable $callback callable
      * @param int $count count for chunking
+     *
      * @return void
      */
     public function chunk(callable $callback, $count = 100)

@@ -86,6 +86,7 @@ class DatabaseRouteRepository implements RouteRepository
      *
      * @param string $url first segment of url
      * @param string $siteKey site key
+     *
      * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey)
@@ -99,6 +100,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
+     *
      * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId)
@@ -112,6 +114,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchBySiteKey($siteKey)
@@ -125,6 +128,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchByModule($module)
@@ -138,6 +142,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Save a new route item and return the instance
      *
      * @param array $input route item attributes
+     *
      * @return InstanceRoute
      */
     public function create(array $input)
@@ -153,6 +158,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Save the route item
      *
      * @param InstanceRoute $route route instance
+     *
      * @return InstanceRoute
      */
     public function put(InstanceRoute $route)
@@ -170,6 +176,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Delete the route item from the repository
      *
      * @param InstanceRoute $route route instance
+     *
      * @return bool|null
      */
     public function delete(InstanceRoute $route)
@@ -203,6 +210,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Sets the name of the Eloquent user model.
      *
      * @param class-string<InstanceRoute> $model model class
+     *
      * @return $this
      */
     public function setModel($model)
@@ -218,6 +226,7 @@ class DatabaseRouteRepository implements RouteRepository
      * @param string $siteKey site key
      * @param string $url first segment of url
      * @param bool $isNew if create new route then given true
+     *
      * @return bool
      */
     protected function validateUrl($siteKey, $url, $isNew)

@@ -60,6 +60,7 @@ class ResetPassword extends CustomizableMailNotification
      * Get the default subject for message.
      *
      * @param mixed $notifiable notifiable
+     *
      * @return string
      */
     public function getDefaultSubject($notifiable)
@@ -71,6 +72,7 @@ class ResetPassword extends CustomizableMailNotification
      * Get data for message
      *
      * @param mixed $notifiable notifiable
+     *
      * @return array
      */
     protected function getData($notifiable)

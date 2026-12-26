@@ -348,6 +348,7 @@ if (function_exists('locale_url') === false) {
      *
      * @param string $locale 국가 코드
      * @param array $params 추가할 파라메터
+     *
      * @return string
      */
     function locale_url($locale, array $params = [])
@@ -387,6 +388,7 @@ if (function_exists('uio') === false) {
      * @param mixed $args UIObject를 생성할 때 전달할 argument
      *
      * @return HtmlString
+     *
      * @throws Exception
      */
     function uio($id, $args = [])
@@ -446,6 +448,7 @@ if (! function_exists('expose_route')) {
      *
      * @param string $routeName Route name
      * @param array $params route parameter
+     *
      * @return void
      */
     function expose_route($routeName, $params = [])
@@ -481,6 +484,7 @@ if (! function_exists('expose_instance_route')) {
      * @param string $routeName Route name
      * @param array $params route parameter
      * @param string $instanceId instance ID
+     *
      * @return void
      */
     function expose_instance_route($routeName, $params = [], $instanceId = null)
@@ -538,6 +542,7 @@ if (! function_exists('expose_trans')) {
      * front-end에서 사용할 수 있도록 지정한 Translation 정보를 노출
      *
      * @param string $keys trans ID
+     *
      * @return void
      */
     function expose_trans($keys)
@@ -600,6 +605,7 @@ if (! function_exists('removeInvisible')) {
      *
      * @param MenuItem $item
      * @param Menu $menu
+     *
      * @return null|MenuItem
      */
     function removeInvisible($item, $menu)
@@ -889,6 +895,7 @@ if (! function_exists('purify')) {
      * @package Xpressengine\Editor
      *
      * @param string $content content
+     *
      * @return Purifier|string
      */
     function purify($content = null)
@@ -908,7 +915,9 @@ if (! function_exists('xe_error')) {
     /**
      * @param string $message error message
      * @param int $statusCode error status code
+     *
      * @return void
+     *
      * @throws XpressengineException
      */
     function xe_error($message = null, $statusCode = 500)
@@ -929,6 +938,7 @@ if (! function_exists('config_file_generate')) {
      * Generate a config file.
      *
      * @param string $key key name
+     *
      * @return bool|null
      */
     function config_file_generate($key, array $data)
@@ -958,6 +968,7 @@ if (! function_exists('encode_arr2str')) {
      *
      * @param array $arr array
      * @param int $depth depth
+     *
      * @return string
      */
     function encode_arr2str(array $arr, $depth = 0)
@@ -990,6 +1001,7 @@ if (! function_exists('encode_arr2str')) {
 if (! function_exists('unescape')) {
     /**
      * @param $str
+     *
      * @return string
      */
     function unescape($str)
@@ -1027,6 +1039,7 @@ if (! function_exists('str_indent')) {
      * Get indent.
      *
      * @param int $depth depth
+     *
      * @return string
      */
     function str_indent($depth, $len = 4)
@@ -1068,6 +1081,7 @@ if (function_exists('email_masking') === false) {
      *
      * @param $email
      * @param int $offset
+     *
      * @return string
      */
     function email_masking($email, $offset = 2)
@@ -1091,6 +1105,7 @@ if (function_exists('str_masking') === false) {
      *
      * @param $str
      * @param int $offset
+     *
      * @return string
      */
     function str_masking($str, $offset = 2)
@@ -1123,6 +1138,7 @@ if (function_exists('phone_masking') === false) {
      *
      * @param $phone
      * @param int $offset
+     *
      * @return string
      */
     function phone_masking($phone, $offset = 4)

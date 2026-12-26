@@ -35,6 +35,7 @@ class NamespacedItemResolver
      * Parse a key into namespace and item
      *
      * @param string $key 다국어 키
+     *
      * @return array
      */
     public function parseKey($key)

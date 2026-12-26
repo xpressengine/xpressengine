@@ -103,6 +103,7 @@ class ProxyManager
      * register proxy
      *
      * @param ProxyInterface $proxy proxy instance
+     *
      * @return void
      */
     public function register(ProxyInterface $proxy)
@@ -124,7 +125,9 @@ class ProxyManager
      * get registered proxy
      *
      * @param string $name proxy name
+     *
      * @return ProxyInterface
+     *
      * @throws NotExistsProxyException
      */
     public function getProxy($name)
@@ -144,6 +147,7 @@ class ProxyManager
      * DynamicQuery 에서 주입 받음
      *
      * @param VirtualConnectionInterface $conn connection
+     *
      * @return void
      */
     public function set(VirtualConnectionInterface $conn, array $options)
@@ -156,6 +160,7 @@ class ProxyManager
      * insert
      *
      * @param array $args parameters
+     *
      * @return void
      */
     public function insert(array $args)
@@ -172,6 +177,7 @@ class ProxyManager
      *
      * @param array $args parameters
      * @param array|null $wheres Builder's wheres attribute
+     *
      * @return void
      */
     public function update(array $args, ?array $wheres = null)
@@ -187,6 +193,7 @@ class ProxyManager
      * delete
      *
      * @param array $wheres Builder's wheres attribute
+     *
      * @return void
      */
     public function delete(array $wheres)
@@ -202,6 +209,7 @@ class ProxyManager
      * 등록된 모든 proxy 의 get() interface 처리
      *
      * @param DynamicQuery $query query builder
+     *
      * @return Builder
      */
     public function get(Builder $query)
@@ -219,6 +227,7 @@ class ProxyManager
      * 등록된 모든 proxy의 first()를 처리함.
      *
      * @param DynamicQuery $query query builder
+     *
      * @return Builder
      */
     public function first(Builder $query)
@@ -237,6 +246,7 @@ class ProxyManager
      *
      * @param DynamicQuery $query query builder
      * @param array $wheres parameters for where
+     *
      * @return Builder
      */
     public function wheres(Builder $query, array $wheres)
@@ -255,6 +265,7 @@ class ProxyManager
      *
      * @param DynamicQuery $query query builder
      * @param array $orders parameters for order
+     *
      * @return Builder
      */
     public function orders(Builder $query, array $orders)

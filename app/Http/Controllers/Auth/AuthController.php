@@ -107,7 +107,9 @@ final class AuthController extends Controller
      * Show terms
      *
      * @param string $id term id
+     *
      * @return Presentable
+     *
      * @throws BindingResolutionException
      */
     public function terms($id)
@@ -123,6 +125,7 @@ final class AuthController extends Controller
      * 이메일 인증 페이지. 사용자가 개인 설정에서 이메일을 추가했을 때, 전송되는 이메일의 링크를 통해 이 페이지에 접근한다.
      *
      * @return RedirectResponse
+     *
      * @throws Exception
      */
     public function getConfirm(ConfirmEmailRequest $request)
@@ -256,6 +259,7 @@ final class AuthController extends Controller
      * 관리자 승인 대기 상태인 회원이 로그인 했을 떄 처리
      *
      * @return RedirectResponse|Redirector|Presentable
+     *
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
      * @throws RuntimeException If the request has no session.
@@ -281,6 +285,7 @@ final class AuthController extends Controller
      * 이메일 인증 대기 상태인 회원이 로그인 했을 떄 처리
      *
      * @return RedirectResponse|Redirector|Presentable
+     *
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
      * @throws RuntimeException If the request has no session.
@@ -308,6 +313,7 @@ final class AuthController extends Controller
      * Log the user out of the application.
      *
      * @return RedirectResponse
+     *
      * @throws RuntimeException If the request has no session.
      */
     public function getLogout(Request $request)
@@ -349,6 +355,7 @@ final class AuthController extends Controller
      * Attempt to authenticate the administrator.
      *
      * @return RedirectResponse
+     *
      * @throws ValidationException
      */
     public function postAdminAuth(AdminAuthRequest $request)

@@ -82,6 +82,7 @@ class EmailBroker
              * Invoke the instance
              *
              * @param mixed $token confirm token
+             *
              * @return void
              */
             public function __invoke(#[SensitiveParameter] $token)
@@ -93,6 +94,7 @@ class EmailBroker
              * Get the notification routing information for the given driver.
              *
              * @param string $driver driver
+             *
              * @return mixed
              */
             public function routeNotificationFor($driver)
@@ -140,6 +142,7 @@ class EmailBroker
              * Get the notification routing information for the given driver.
              *
              * @param string $driver driver
+             *
              * @return mixed
              */
             public function routeNotificationFor($driver)
@@ -188,6 +191,7 @@ class EmailBroker
              * Get the notification routing information for the given driver.
              *
              * @param string $driver driver
+             *
              * @return mixed
              */
             public function routeNotificationFor($driver)
@@ -222,6 +226,7 @@ class EmailBroker
      * @param string $code 인증코드
      *
      * @return bool 주어진 이메일의 인증처리가 성공하면 true를 반환한다.
+     *
      * @throws Exception
      */
     public function confirmEmail(

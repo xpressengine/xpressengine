@@ -69,6 +69,7 @@ class Rating
      * @param string $criterion criterion keyword
      *
      * @return int
+     *
      * @throws UnknownCriterionException
      */
     public static function compare($type, $criterion)

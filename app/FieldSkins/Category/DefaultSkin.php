@@ -67,6 +67,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
+     *
      * @return View
      */
     public function create(array $args)
@@ -83,6 +84,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
+     *
      * @return View
      */
     public function edit(array $args)
@@ -99,6 +101,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args arguments
+     *
      * @return View
      */
     public function show(array $args)
@@ -125,6 +128,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args arguments
+     *
      * @return string
      */
     public function search(array $args)
@@ -141,6 +145,7 @@ class DefaultSkin extends AbstractSkin
      *
      * @param string $name field name
      * @param array $args arguments
+     *
      * @return null|string
      */
     public function output($name, array $args)

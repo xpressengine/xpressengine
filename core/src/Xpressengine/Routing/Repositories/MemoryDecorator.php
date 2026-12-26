@@ -88,6 +88,7 @@ class MemoryDecorator implements RouteRepository
      *
      * @param string $url first segment of url
      * @param string $siteKey site key
+     *
      * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey)
@@ -110,6 +111,7 @@ class MemoryDecorator implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
+     *
      * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId)
@@ -129,6 +131,7 @@ class MemoryDecorator implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
+     *
      * @return InstanceRoute[]
      */
     public function fetchBySiteKey($siteKey)
@@ -148,6 +151,7 @@ class MemoryDecorator implements RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
+     *
      * @return InstanceRoute[]
      */
     public function fetchByModule($module)
@@ -167,6 +171,7 @@ class MemoryDecorator implements RouteRepository
      * Save a new route item and return the instance
      *
      * @param array $input route item attributes
+     *
      * @return InstanceRoute
      */
     public function create(array $input)
@@ -181,6 +186,7 @@ class MemoryDecorator implements RouteRepository
      * Save the route item
      *
      * @param InstanceRoute $route route instance
+     *
      * @return InstanceRoute
      */
     public function put(InstanceRoute $route)
@@ -197,6 +203,7 @@ class MemoryDecorator implements RouteRepository
      * Delete the route item from the repository
      *
      * @param InstanceRoute $route route instance
+     *
      * @return bool|null
      */
     public function delete(InstanceRoute $route)
@@ -210,6 +217,7 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToMap(InstanceRoute $route)
@@ -223,6 +231,7 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to site key map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToSiteKeyMap(InstanceRoute $route)
@@ -238,6 +247,7 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to module map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToModuleMap(InstanceRoute $route)
@@ -253,6 +263,7 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to instance map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToInstanceIdMap(InstanceRoute $route)
@@ -264,6 +275,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromMap(InstanceRoute $route)
@@ -277,6 +289,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from site key map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromSiteKeyMap(InstanceRoute $route)
@@ -290,6 +303,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from module map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromModuleMap(InstanceRoute $route)
@@ -303,6 +317,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from instance map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromInstanceIdMap(InstanceRoute $route)

@@ -157,6 +157,7 @@ final class ThemeSettingsController extends Controller
      * @param ThemeSettingsActionService $themeSettingsActionService theme settings service
      *
      * @return RedirectResponse
+     *
      * @throws ThemeNotSupportedException
      */
     public function createConfig(
@@ -178,6 +179,7 @@ final class ThemeSettingsController extends Controller
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return mixed|Presentable
+     *
      * @throws ThemeNotSupportedException
      */
     public function editConfig(ThemeRequest $request, ThemeHandler $themeHandler)
@@ -208,6 +210,7 @@ final class ThemeSettingsController extends Controller
      * @param ThemeSettingsActionService $themeSettingsActionService theme settings service
      *
      * @return RedirectResponse
+     *
      * @throws ThemeNotSupportedException
      */
     public function updateConfig(ThemeRequest $request, ThemeSettingsActionService $themeSettingsActionService)
@@ -228,6 +231,7 @@ final class ThemeSettingsController extends Controller
      * @param ThemeSettingsActionService $themeSettingsActionService theme settings service
      *
      * @return Presentable
+     *
      * @throws ThemeNotSupportedException
      */
     public function deleteConfig(ThemeRequest $request, ThemeSettingsActionService $themeSettingsActionService)

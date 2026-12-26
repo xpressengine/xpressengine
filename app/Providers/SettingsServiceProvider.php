@@ -70,6 +70,7 @@ final class SettingsServiceProvider extends ServiceProvider
      * Bootstrap the application events.
      *
      * @return void
+     *
      * @throws BindingResolutionException
      */
     public function boot()

@@ -39,6 +39,7 @@ class ImageRepository extends MediaRepository
      * @param string $dimension dimension code
      * @param bool $defaultSelf if set true, returns self when thumbnail not exists
      * @param bool $strict use strict
+     *
      * @return Image|Media|null
      */
     public function getThumbnail(
@@ -70,6 +71,7 @@ class ImageRepository extends MediaRepository
      *
      * @param Media $media media instance
      * @param null|string $type thumbnail make type
+     *
      * @return Collection<int, Image>
      */
     public function getThumbnails(Media $media, $type = null)

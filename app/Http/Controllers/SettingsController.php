@@ -81,6 +81,7 @@ final class SettingsController extends Controller
      * Update setting.
      *
      * @return RedirectResponse
+     *
      * @throws InvalidConfigArgumentException
      * @throws InvalidFileException
      * @throws MissingConfigurationException
@@ -106,7 +107,9 @@ final class SettingsController extends Controller
      * Show the edit form for the site permission.
      *
      * @param PermissionHandler $permissionHandler PermissionHandler instance
+     *
      * @return Presentable
+     *
      * @throws PermissionIDNotFoundException
      * @throws PermissionException
      */
@@ -139,7 +142,9 @@ final class SettingsController extends Controller
      *
      * @param PermissionHandler $permissionHandler PermissionHandler instance
      * @param string $permissionId identifier
+     *
      * @return RedirectResponse
+     *
      * @throws PermissionException
      */
     public function updatePermission(
@@ -163,7 +168,9 @@ final class SettingsController extends Controller
      * Show the list of logs.
      *
      * @param UserHandler $userHandler UserHandler instance
+     *
      * @return Presentable
+     *
      * @throws InvalidArgumentException
      */
     public function indexLog(
@@ -276,6 +283,7 @@ final class SettingsController extends Controller
      * Show log information by given id.
      *
      * @param string $id identifier
+     *
      * @return mixed
      */
     public function showLog(LogPersistenceService $logPersistenceService, $id)
@@ -345,6 +353,7 @@ final class SettingsController extends Controller
      * @param array $inputs default setting inputs
      *
      * @return void
+     *
      * @throws InvalidConfigArgumentException
      * @throws InvalidFileException
      * @throws NotExistsException
@@ -398,6 +407,7 @@ final class SettingsController extends Controller
      * @param array $inputs SEO setting inputs
      *
      * @return void
+     *
      * @throws InvalidFileException
      * @throws NotExistsException
      * @throws UnknownTypeException
@@ -425,6 +435,7 @@ final class SettingsController extends Controller
      * @param array $inputs Webmaster setting inputs
      *
      * @return void
+     *
      * @throws NotExistsException
      */
     protected function updateWebmasterSetting($inputs)
@@ -446,6 +457,7 @@ final class SettingsController extends Controller
      * @param array $inputs plugin install inputs
      *
      * @return void
+     *
      * @throws NotExistsException
      */
     protected function updatePluginInstallSetting($inputs)
@@ -509,7 +521,9 @@ final class SettingsController extends Controller
      * @param string $key config field key
      * @param string $path path
      * @param string $disk disk name
+     *
      * @return array
+     *
      * @throws InvalidFileException
      */
     protected function saveFile(
@@ -545,6 +559,7 @@ final class SettingsController extends Controller
      * Create the grant of access
      *
      * @param array $inputs to create grant params array
+     *
      * @return Grant
      */
     protected function createAccessGrant(array $inputs)
@@ -568,6 +583,7 @@ final class SettingsController extends Controller
      * Parse the given parameter.
      *
      * @param string $param parameter
+     *
      * @return array
      */
     protected function innerParamParsing($param)

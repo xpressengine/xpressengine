@@ -260,6 +260,7 @@ final class WidgetBindServiceProvider extends ServiceProvider
      * interception proxy class-string을 해석하고 실패하면 원본 handler class로 되돌린다.
      *
      * @param class-string $targetClass
+     *
      * @return class-string
      */
     private function resolveProxyClass(Application $application, string $targetClass, string $interceptionName): string
@@ -283,6 +284,7 @@ final class WidgetBindServiceProvider extends ServiceProvider
      * interception component가 반환한 proxy 후보가 target class 계약을 만족하는지 확인한다.
      *
      * @param class-string $targetClass
+     *
      * @return class-string|null
      */
     private function normalizeProxyClass(mixed $proxyClass, string $targetClass): ?string

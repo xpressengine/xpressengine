@@ -205,6 +205,7 @@ class CategoryItem extends Node
      * Set the aggregator model name for model
      *
      * @param string $model model name
+     *
      * @return void
      */
     public static function setAggregatorModel($model)

@@ -57,6 +57,7 @@ class UserEmailRepository implements UserEmailRepositoryInterface
      * @param UserEmail $email email
      *
      * @return bool|null
+     *
      * @throws CannotDeleteMainEmailOfUserException
      */
     public function delete(EmailInterface $email)

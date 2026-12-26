@@ -157,6 +157,7 @@ abstract class AbstractModule implements ComponentInterface
      * Get menu type's item object
      *
      * @param string $id item id of menu type
+     *
      * @return mixed
      */
     abstract public function getTypeItem($id);

@@ -53,6 +53,7 @@ class WidgetException extends XpressengineException
      * null, scalar id, context 배열을 모두 동일한 id context 규칙으로 축소한다.
      *
      * @param array<string, mixed>|string|int|null $context
+     *
      * @return array<string, mixed>
      */
     protected function normalizeIdContext(array|string|int|null $context): array
@@ -70,6 +71,7 @@ class WidgetException extends XpressengineException
      * 배열 context에 id가 포함된 경우에만 id 값을 메시지 치환 가능한 문자열로 보정한다.
      *
      * @param array<string, mixed> $context
+     *
      * @return array<string, mixed>
      */
     private function normalizeArrayContext(array $context): array

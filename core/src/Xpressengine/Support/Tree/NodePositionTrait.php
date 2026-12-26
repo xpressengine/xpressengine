@@ -34,6 +34,7 @@ trait NodePositionTrait
      *
      * @param Node $item item object
      * @param int|null $position sequence value
+     *
      * @return void
      */
     public function setOrder(Node $item, $position = null)
@@ -68,6 +69,7 @@ trait NodePositionTrait
      *
      * @param Node $item child item instance
      * @param Node $parent parent item instance
+     *
      * @return bool
      */
     protected function linkHierarchy(Node $item, Node $parent)
@@ -104,6 +106,7 @@ trait NodePositionTrait
      *
      * @param Node $item child item instance
      * @param Node $parent parent item instance
+     *
      * @return int affected row count
      */
     protected function unlinkHierarchy(Node $item, Node $parent)

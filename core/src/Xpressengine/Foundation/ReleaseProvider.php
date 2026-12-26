@@ -106,6 +106,7 @@ final class ReleaseProvider
      * Get released core versions.
      *
      * @return list<string>
+     *
      * @throws GuzzleException
      */
     public function coreVersions(): array

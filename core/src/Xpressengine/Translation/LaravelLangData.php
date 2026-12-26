@@ -31,6 +31,7 @@ class LaravelLangData extends LangData
 
     /**
      * @param array $data 다국어 데이터
+     *
      * @return void
      */
     public function setData($data)
@@ -48,6 +49,7 @@ class LaravelLangData extends LangData
      * Set current locale.
      *
      * @param string $locale locale
+     *
      * @return $this
      */
     public function setLocale($locale)

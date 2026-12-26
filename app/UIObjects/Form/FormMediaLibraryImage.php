@@ -413,6 +413,7 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
      * 위젯이 사용할 미리보기 payload로 files 또는 value를 정규화한다.
      *
      * @param array<string, mixed> $args
+     *
      * @return array<int, MediaLibraryImageFilePayload>|null
      */
     private function resolveFiles(array $args): ?array
@@ -443,6 +444,7 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
      * files가 비어 있지 않으면 value보다 우선해서 사용한다.
      *
      * @param array<string, mixed> $args
+     *
      * @return array<array-key, mixed>
      */
     private function extractInputFiles(array $args): array
@@ -494,6 +496,7 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
      * 배열 형태의 파일 정보를 문자열 타입으로 정규화한다.
      *
      * @param array<string, mixed> $fileInfo
+     *
      * @return MediaLibraryImageFilePayload|null
      */
     private function extractFileInfo(array $fileInfo): ?array
@@ -558,6 +561,7 @@ final class FormMediaLibraryImage extends AbstractUIObject implements Normalizes
      * 단일 파일 데이터를 UI용 배열로 변환한다.
      *
      * @param array<string, mixed>|string|int|File $file
+     *
      * @return MediaLibraryImageFilePayload|null
      *
      * @throws Throwable

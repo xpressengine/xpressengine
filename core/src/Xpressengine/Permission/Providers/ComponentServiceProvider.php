@@ -124,6 +124,7 @@ final class ComponentServiceProvider extends ServiceProvider
      * 등록 후보를 문자열 정규화·유일성·클래스 존재성 기준으로 걸러낸다.
      *
      * @param array<array-key, mixed> $componentClasses
+     *
      * @return list<class-string>
      */
     private function resolveComponents(array $componentClasses): array

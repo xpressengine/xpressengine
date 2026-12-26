@@ -52,6 +52,7 @@ class TermsHandler
      *
      * @param string $name method name
      * @param array $arguments arguments
+     *
      * @return mixed
      */
     public function __call($name, $arguments)
@@ -67,6 +68,7 @@ class TermsHandler
      *
      * @param Term|Term[] $terms terms
      * @param int $order order number
+     *
      * @return void
      */
     public function enable($terms, $order = 0)
@@ -90,6 +92,7 @@ class TermsHandler
      * Set item to disable
      *
      * @param Term|Term[] $terms terms
+     *
      * @return void
      */
     public function disable($terms)
@@ -109,6 +112,7 @@ class TermsHandler
      *
      * @param iterable $terms 정렬된 약관 목록
      * @param array $enabledIds 사용할 약관 id 목록
+     *
      * @return void
      */
     public function arrange(iterable $terms, array $enabledIds)

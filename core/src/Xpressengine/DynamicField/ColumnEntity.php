@@ -62,6 +62,7 @@ class ColumnEntity extends Entity
      * set params
      *
      * @param array $params param's value
+     *
      * @return $this
      */
     public function setParams($params)
@@ -99,6 +100,7 @@ class ColumnEntity extends Entity
      * set default attribute
      *
      * @param string $default table's default value
+     *
      * @return $this
      */
     public function setDefault($default)
@@ -112,6 +114,7 @@ class ColumnEntity extends Entity
      * set description attribute
      *
      * @param string $description description
+     *
      * @return $this
      */
     public function setDescription($description)
@@ -126,6 +129,7 @@ class ColumnEntity extends Entity
      *
      * @param Blueprint $table schema builder
      * @param string $prefix column 이름 앞에 붙일 문자열
+     *
      * @return void
      */
     public function add(Blueprint $table, $prefix = '')
@@ -165,6 +169,7 @@ class ColumnEntity extends Entity
      *
      * @param Blueprint $table schema builder
      * @param string $prefix column 이름 앞에 붙일 문자열
+     *
      * @return void
      */
     public function drop(Blueprint $table, $prefix = '')

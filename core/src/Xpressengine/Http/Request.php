@@ -263,6 +263,7 @@ class Request extends HttpRequest
      * 생성 시점 원본 입력에서 지정 키만 반환한다.
      *
      * @param array<int, string|int>|string|int $keys
+     *
      * @return array<string, mixed>
      */
     public function originOnly(array|string|int $keys): array
@@ -287,6 +288,7 @@ class Request extends HttpRequest
      * 생성 시점 원본 입력에서 지정 키를 제외하고 반환한다.
      *
      * @param array<int, string|int>|string|int $keys
+     *
      * @return array<string, mixed>
      */
     public function originExcept(array|string|int $keys): array

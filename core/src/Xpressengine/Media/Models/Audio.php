@@ -62,6 +62,7 @@ class Audio extends Media
      * Rendered media
      *
      * @param array $option rendering option
+     *
      * @return string
      */
     public function render(array $option = [])

@@ -55,6 +55,7 @@ class PasswordValidator
      *
      * @param string $password password string
      * @param string|null $level level
+     *
      * @return bool
      */
     public function handle(
@@ -79,7 +80,9 @@ class PasswordValidator
      * Get message for validate
      *
      * @param string|null $level level
+     *
      * @return string
+     *
      * @throws BindingResolutionException
      */
     public function getMessage($level = null)
@@ -101,6 +104,7 @@ class PasswordValidator
      * Get the rule for given level
      *
      * @param string|null $level level
+     *
      * @return string|array
      */
     public function getRule($level)
@@ -125,7 +129,9 @@ class PasswordValidator
      *
      * @param string $rule class name
      * @param string $password password string
+     *
      * @return bool
+     *
      * @throws BindingResolutionException
      */
     protected function doClassRule(
@@ -141,6 +147,7 @@ class PasswordValidator
      *
      * @param array $rule callback and description
      * @param string $password password string
+     *
      * @return bool
      */
     protected function doArrayCallbackRule(
@@ -156,6 +163,7 @@ class PasswordValidator
      *
      * @param string $rule rule keywords
      * @param string $password password string
+     *
      * @return bool
      */
     protected function doRequiresRule(
@@ -187,6 +195,7 @@ class PasswordValidator
      * Parse a string based rule.
      *
      * @param string $rule rule
+     *
      * @return array
      */
     protected function parseRule($rule)
@@ -207,6 +216,7 @@ class PasswordValidator
      * Get determiner for minimum length
      *
      * @param int $len length
+     *
      * @return object
      */
     protected function getMinRequired($len)
@@ -229,6 +239,7 @@ class PasswordValidator
              * Handle validate.
              *
              * @param string $password password
+             *
              * @return bool
              */
             public function handle(#[SensitiveParameter] $password)
@@ -251,6 +262,7 @@ class PasswordValidator
              * Handle validate.
              *
              * @param string $password password
+             *
              * @return bool
              */
             public function handle(#[SensitiveParameter] $password)
@@ -277,6 +289,7 @@ class PasswordValidator
              * Handle validate.
              *
              * @param string $password password
+             *
              * @return bool
              */
             public function handle(#[SensitiveParameter] $password)
@@ -303,6 +316,7 @@ class PasswordValidator
              * Handle validate.
              *
              * @param string $password password
+             *
              * @return bool
              */
             public function handle(#[SensitiveParameter] $password)
@@ -320,6 +334,7 @@ class PasswordValidator
      * Build message for validate
      *
      * @param array $rules require rules
+     *
      * @return string
      */
     protected function buildMessage($rules)
@@ -351,6 +366,7 @@ class PasswordValidator
      *
      * @param string $key message keyword
      * @param array $param parameters
+     *
      * @return string
      */
     protected function trans($key, $param = [])

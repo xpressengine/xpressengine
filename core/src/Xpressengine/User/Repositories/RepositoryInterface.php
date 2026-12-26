@@ -44,6 +44,7 @@ interface RepositoryInterface
      * @param Model $item item
      *
      * @return bool|null
+     *
      * @throws Exception
      */
     public function delete($item);
@@ -59,6 +60,7 @@ interface RepositoryInterface
      * Set the name of Category model
      *
      * @param string $model model class
+     *
      * @return void
      */
     public function setModel($model);

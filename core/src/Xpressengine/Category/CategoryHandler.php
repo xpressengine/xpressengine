@@ -84,6 +84,7 @@ class CategoryHandler
      *
      * @param Category $category category instance
      * @param array $data attributes
+     *
      * @return Model
      */
     public function updateCate(Category $category, array $data = [])
@@ -95,7 +96,9 @@ class CategoryHandler
      * Delete category
      *
      * @param Category $category category instance
+     *
      * @return bool
+     *
      * @throws Exception
      */
     public function deleteCate(Category $category)
@@ -112,6 +115,7 @@ class CategoryHandler
      *
      * @param Category $category category instance
      * @param array $attributes item attributes for created
+     *
      * @return CategoryItem
      */
     public function createItem(Category $category, array $attributes)
@@ -183,6 +187,7 @@ class CategoryHandler
      *
      * @param CategoryItem $item item object
      * @param array $data attribute data
+     *
      * @return Model
      */
     public function updateItem(CategoryItem $item, array $data = [])
@@ -203,7 +208,9 @@ class CategoryHandler
      *
      * @param CategoryItem $item item object
      * @param bool $force if true then remove all descendant
+     *
      * @return bool
+     *
      * @throws Exception
      */
     public function deleteItem(CategoryItem $item, $force = true)
@@ -232,6 +239,7 @@ class CategoryHandler
      *
      * @param CategoryItem $item item object
      * @param CategoryItem|null $parent new parent item object
+     *
      * @return CategoryItem
      */
     public function moveTo(CategoryItem $item, ?CategoryItem $parent = null)
@@ -292,6 +300,7 @@ class CategoryHandler
      * Set hierarchy information for new item
      *
      * @param CategoryItem $item item object
+     *
      * @return void
      */
     protected function setHierarchy(CategoryItem $item)

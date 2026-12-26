@@ -97,6 +97,7 @@ class Category extends Aggregator
      * Set the category item model
      *
      * @param string $model model name
+     *
      * @return void
      */
     public static function setItemModel($model)

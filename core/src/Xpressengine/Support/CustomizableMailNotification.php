@@ -63,6 +63,7 @@ abstract class CustomizableMailNotification extends Notification
      * Get the notification's channels.
      *
      * @param mixed $notifiable notifiable
+     *
      * @return array|string
      */
     public function via($notifiable)
@@ -74,6 +75,7 @@ abstract class CustomizableMailNotification extends Notification
      * Build the mail representation of the notification.
      *
      * @param mixed $notifiable notifiable
+     *
      * @return MailMessage
      */
     public function toMail($notifiable)
@@ -85,6 +87,7 @@ abstract class CustomizableMailNotification extends Notification
      * Set the message resolver
      *
      * @param callable $resolver message resolver
+     *
      * @return void
      */
     public static function setMessageResolver(callable $resolver)
@@ -106,6 +109,7 @@ abstract class CustomizableMailNotification extends Notification
      * Set the view name for message
      *
      * @param string $view view
+     *
      * @return void
      */
     public static function setView($view)
@@ -134,6 +138,7 @@ abstract class CustomizableMailNotification extends Notification
      * Set the subject resolver for message
      *
      * @param callable $resolver subject resolver
+     *
      * @return void
      */
     public static function setSubjectResolver(callable $resolver)
@@ -155,6 +160,7 @@ abstract class CustomizableMailNotification extends Notification
      * Get the default subject for message.
      *
      * @param mixed $notifiable notifiable
+     *
      * @return string
      */
     abstract public function getDefaultSubject($notifiable);
@@ -173,6 +179,7 @@ abstract class CustomizableMailNotification extends Notification
      * Set the array of notification channels
      *
      * @param string|array $channels channels
+     *
      * @return void
      */
     public static function setChannel($channels)
@@ -186,6 +193,7 @@ abstract class CustomizableMailNotification extends Notification
      * Add channels to the notification.
      *
      * @param string|array $channels channels
+     *
      * @return void
      */
     public static function addChannel($channels)
@@ -209,6 +217,7 @@ abstract class CustomizableMailNotification extends Notification
      * Set the array of notification default channels
      *
      * @param string|array $channels channels
+     *
      * @return void
      */
     public static function setDefaultChannel($channels)
@@ -220,6 +229,7 @@ abstract class CustomizableMailNotification extends Notification
      * Resolve a message of the notification
      *
      * @param mixed $notifiable notifiable
+     *
      * @return MailMessage
      */
     protected function resolveMessage($notifiable)
@@ -240,6 +250,7 @@ abstract class CustomizableMailNotification extends Notification
      * Get data for message
      *
      * @param mixed $notifiable notifiable
+     *
      * @return array
      */
     abstract protected function getData($notifiable);
@@ -248,6 +259,7 @@ abstract class CustomizableMailNotification extends Notification
      * Get a subject for message
      *
      * @param mixed $notifiable notifiable
+     *
      * @return string
      */
     protected function subject($notifiable)

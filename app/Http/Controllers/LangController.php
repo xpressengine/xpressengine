@@ -77,6 +77,7 @@ final class LangController extends Controller
      * Search languages by a given keyword.
      *
      * @param string $locale locale
+     *
      * @return Presentable
      */
     public function searchKeyword(LanguageKeywordRequest $request, $locale)
@@ -95,6 +96,7 @@ final class LangController extends Controller
      * Get language by a given key.
      *
      * @param string $key key
+     *
      * @return Presentable
      */
     public function getLinesWithKey($key)
@@ -192,6 +194,7 @@ final class LangController extends Controller
      * Make a query by given conditions.
      *
      * @param array $conditions conditions
+     *
      * @return DynamicQuery
      */
     private function search($conditions = [])
@@ -246,6 +249,7 @@ final class LangController extends Controller
      * 조회 결과의 각 번역 항목에 언어별 문구를 붙인다.
      *
      * @param array $searchList search list
+     *
      * @return void
      */
     private function withLines($searchList)

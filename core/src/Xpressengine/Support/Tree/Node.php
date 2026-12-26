@@ -68,6 +68,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Ancestors relationship
      *
      * @param bool $without without self node when value is true
+     *
      * @return BelongsToMany
      */
     public function ancestors($without = true)
@@ -90,6 +91,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Descendants relationship
      *
      * @param bool $without without self node when value is true
+     *
      * @return BelongsToMany
      */
     public function descendants($without = true)
@@ -158,6 +160,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Set parent node
      *
      * @param NodeInterface<static> $node parent node
+     *
      * @return void
      */
     public function setParent(NodeInterface $node)
@@ -183,6 +186,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Set child nodes
      *
      * @param iterable<static> $children children node interfaces
+     *
      * @return void
      */
     public function setChildren($children = [])
@@ -194,6 +198,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Add child node
      *
      * @param static $node child node
+     *
      * @return void
      */
     public function addChild(NodeInterface $node)
@@ -215,6 +220,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Get a descendant tree collection of model
      *
      * @param bool $withSelf flag for descendant tree with self
+     *
      * @return Tree
      */
     public function getDescendantTree($withSelf = false)
@@ -288,6 +294,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Scope for get node items of root
      *
      * @param Builder $query query builder
+     *
      * @return Builder
      */
     public function scopeRoots(Builder $query)
@@ -303,6 +310,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      *
      * @param Builder $query query builder
      * @param Aggregator $aggregator category instance
+     *
      * @return Builder
      */
     public function scopeProgenitors(Builder $query, $aggregator)

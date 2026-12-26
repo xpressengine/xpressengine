@@ -54,6 +54,7 @@ class SiteRepository
      * Delete object by host name
      *
      * @param string $host host
+     *
      * @return bool|int
      */
     public function deleteByHost($host)
@@ -70,6 +71,7 @@ class SiteRepository
      *
      * @param string $column column name
      * @param string $value value
+     *
      * @return Site|null
      */
     public function findBy($column, $value)

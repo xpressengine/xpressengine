@@ -102,6 +102,7 @@ final class Operator
      * 현재 작업의 메서드를 호출한다.
      *
      * @param string $name 메서드 이름
+     *
      * @return mixed
      */
     public function __call(string $name, array $arguments)

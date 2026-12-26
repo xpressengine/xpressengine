@@ -60,6 +60,7 @@ final class WidgetBoxController extends Controller
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param FrontendHandler $frontend FrontendHandler instance
+     *
      * @return Presentable
      *
      * @throws IDAlreadyExistsException
@@ -83,6 +84,7 @@ final class WidgetBoxController extends Controller
      * Store the new widget box.
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
+     *
      * @return Presentable
      *
      * @throws IDAlreadyExistsException
@@ -111,6 +113,7 @@ final class WidgetBoxController extends Controller
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param string $id identifier
+     *
      * @return Presentable
      */
     public function edit(WidgetBoxHandler $handler, $id)
@@ -136,6 +139,7 @@ final class WidgetBoxController extends Controller
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param string $id identifier
+     *
      * @return Presentable
      *
      * @throws Exception
@@ -179,6 +183,7 @@ final class WidgetBoxController extends Controller
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param string $id identifier
+     *
      * @return Presentable
      *
      * @throws AccessDeniedHttpException widgetbox 편집 권한이 없는 경우
@@ -202,6 +207,7 @@ final class WidgetBoxController extends Controller
      * Preview the widget box by given id
      *
      * @param WidgetParser $parser WidgetParser instance
+     *
      * @return Presentable
      *
      * @throws AccessDeniedHttpException
@@ -231,6 +237,7 @@ final class WidgetBoxController extends Controller
      * Save the permission information for the widget box.
      *
      * @param string $id identifier
+     *
      * @return Presentable
      */
     public function storePermission(WidgetBoxPermissionRequest $request, WidgetBoxHandler $handler, $id)

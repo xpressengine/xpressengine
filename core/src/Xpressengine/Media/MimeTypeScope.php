@@ -34,6 +34,7 @@ class MimeTypeScope implements Scope
      *
      * @param Builder $builder query builder instance
      * @param Models\Media $model model instance
+     *
      * @return void
      */
     public function apply(Builder $builder, Model $model)

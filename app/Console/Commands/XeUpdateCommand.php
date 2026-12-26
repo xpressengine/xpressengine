@@ -416,6 +416,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
      * 업데이트에 필요한 프로젝트 파일을 복제한다.
      *
      * @param string $destination 대상 디렉터리
+     *
      * @throws Exception
      */
     private function cloneProjectForUpdate(string $destination): void
@@ -473,6 +474,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
      * @param string $targetVersion 업데이트할 버전
      * @param string $destination 대상 디렉터리
      * @param string $updatesPath 현재 작업 전용 다운로드 디렉터리
+     *
      * @throws Exception|GuzzleException
      */
     private function downloadReleaseFiles(string $targetVersion, string $destination, string $updatesPath): void

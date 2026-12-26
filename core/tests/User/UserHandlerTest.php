@@ -479,6 +479,7 @@ namespace Xpressengine\Tests\User {
 
         /**
          * @return UserAccountRepositoryInterface&MockInterface
+         *
          * @throws \Throwable
          */
         protected function getAccounts()
@@ -488,6 +489,7 @@ namespace Xpressengine\Tests\User {
 
         /**
          * @return UserEmailRepositoryInterface&MockInterface
+         *
          * @throws \Throwable
          */
         protected function getMails()
@@ -497,6 +499,7 @@ namespace Xpressengine\Tests\User {
 
         /**
          * @return PendingEmailRepositoryInterface&MockInterface
+         *
          * @throws \Throwable
          */
         protected function getPendingMails()
@@ -506,6 +509,7 @@ namespace Xpressengine\Tests\User {
 
         /**
          * @return Hasher&MockInterface
+         *
          * @throws \Throwable
          */
         protected function getHasher()
@@ -515,6 +519,7 @@ namespace Xpressengine\Tests\User {
 
         /**
          * @return Factory&MockInterface
+         *
          * @throws \Throwable
          */
         protected function getValidator()
@@ -524,6 +529,7 @@ namespace Xpressengine\Tests\User {
 
         /**
          * @return ConfigManager&MockInterface
+         *
          * @throws \Throwable
          */
         protected function getConfigManager()
@@ -612,6 +618,7 @@ namespace Xpressengine\Tests\User {
          * makeEmail
          *
          * @return UserEmail&MockInterface
+         *
          * @throws \Throwable
          */
         private function makeEmail()

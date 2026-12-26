@@ -90,6 +90,7 @@ class PluginRepository
      * Register the xpressengine plugins.
      *
      * @param bool $force re-build the manifest
+     *
      * @return array
      */
     public function load($force = false)
@@ -105,7 +106,9 @@ class PluginRepository
      * Load the cached PHP manifest and create the plugin entities.
      *
      * @param bool $force re-build the manifest
+     *
      * @return void
+     *
      * @throws FileNotFoundException
      */
     protected function loadManifest($force)
@@ -135,7 +138,9 @@ class PluginRepository
      * Write the given manifest array to disk.
      *
      * @param array $manifest manifest array
+     *
      * @return void
+     *
      * @throws Exception
      */
     protected function write($manifest)
@@ -176,6 +181,7 @@ class PluginRepository
      * @param string $path the path of plugin.php
      * @param string $class the class name of plugin.php
      * @param array $meta the meta data for plugin
+     *
      * @return PluginEntity
      */
     protected function createEntity(

@@ -84,6 +84,7 @@ class FitCommand extends AbstractCommand implements CommandInterface
      * Set fit position
      *
      * @param string $position fit position(center, left and right)
+     *
      * @return void
      */
     public function setPosition($position)

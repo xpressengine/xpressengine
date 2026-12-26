@@ -68,6 +68,7 @@ class PluginProvider
      * @param int $count limit
      *
      * @return mixed|null
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -124,7 +125,9 @@ class PluginProvider
      * Get category
      *
      * @param string $collection collection keyword
+     *
      * @return mixed|null
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -142,6 +145,7 @@ class PluginProvider
      * @param string $site_token site_token
      *
      * @return mixed|null
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -158,6 +162,7 @@ class PluginProvider
      * @param string $id plugin id
      *
      * @return object|null
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -175,6 +180,7 @@ class PluginProvider
      * @param array $ids list of plugin id
      *
      * @return array
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -195,6 +201,7 @@ class PluginProvider
      * @param string $version version of release
      *
      * @return array|null
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -212,6 +219,7 @@ class PluginProvider
      * @param PluginEntity|PluginEntity[] $plugins list of plugins
      *
      * @return bool 성공여부
+     *
      * @throws GuzzleException
      * @throws HttpException
      */
@@ -243,6 +251,7 @@ class PluginProvider
      * @param array $queries list of query string
      *
      * @return mixed
+     *
      * @throws GuzzleException
      * @throws HttpException
      */

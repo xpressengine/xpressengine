@@ -110,6 +110,7 @@ final class HtmlWidget extends AbstractWidget
      * 렌더링 시 다시 decode하므로 HTML 직접 입력 위젯의 raw HTML 출력 계약은 유지된다.
      *
      * @param array<string, mixed> $inputs 저장 전 설정 입력값
+     *
      * @return array<string, mixed>
      */
     public function resolveSetting(array $inputs = []): array

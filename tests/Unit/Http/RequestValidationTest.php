@@ -163,6 +163,7 @@ final class TestableRequest extends Request
     /**
      * @param array<string, mixed> $rules
      * @param array<string, string> $customAttributes
+     *
      * @return array<string, string>
      */
     protected function validationAttributes(array $rules, array $customAttributes = []): array

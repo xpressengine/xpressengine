@@ -83,6 +83,7 @@ abstract class DynamicModel extends Model
      *
      * @param string $method method
      * @param array $parameters parameters
+     *
      * @return mixed
      */
     #[Override]
@@ -99,6 +100,7 @@ abstract class DynamicModel extends Model
      * Dynamically retrieve attributes on the model.
      *
      * @param string $key key
+     *
      * @return mixed
      */
     #[Override]
@@ -118,6 +120,7 @@ abstract class DynamicModel extends Model
      *
      * @param array $args insert, update data
      * @param array $columns table columns
+     *
      * @return array
      */
     public function filter(array $args, array $columns = [])
@@ -168,6 +171,7 @@ abstract class DynamicModel extends Model
      * Set key generator
      *
      * @param Keygen $keyGenerator key generator
+     *
      * @return void
      */
     public static function setKeyGen(Keygen $keyGenerator)
@@ -179,6 +183,7 @@ abstract class DynamicModel extends Model
      * dynamic query 사용하도록 설정
      *
      * @param bool $use use dynamic query
+     *
      * @return $this
      */
     public function setDynamic($use)
@@ -192,6 +197,7 @@ abstract class DynamicModel extends Model
      * proxy option 설정
      *
      * @param array $options proxy options
+     *
      * @return $this
      */
     public function setProxyOptions(array $options)
@@ -241,6 +247,7 @@ abstract class DynamicModel extends Model
      * Determine if the model or given attribute(s) have been modified.
      *
      * @param array|string|null $attributes attributes
+     *
      * @return bool
      */
     #[Override]
@@ -258,6 +265,7 @@ abstract class DynamicModel extends Model
      *
      * @param string $name macro name
      * @param callable $macro callable
+     *
      * @return void
      */
     public static function macro($name, callable $macro)
@@ -269,6 +277,7 @@ abstract class DynamicModel extends Model
      * Checks if macro is registered.
      *
      * @param string $name macro name
+     *
      * @return callable|null
      */
     public static function hasMacro($name)
@@ -280,6 +289,7 @@ abstract class DynamicModel extends Model
      * call macro
      * @param string $name macro name
      * @param array $parameters parameters
+     *
      * @return mixed
      */
     public function callMacro($name, $parameters = [])
@@ -297,6 +307,7 @@ abstract class DynamicModel extends Model
      * get macro value
      *
      * @param string $name macro name
+     *
      * @return mixed
      */
     public function getMacroValue($name)
@@ -333,6 +344,7 @@ abstract class DynamicModel extends Model
 
     /**
      * @param OriginBuilder $query Eloquent query builder
+     *
      * @return bool
      */
     #[Override]

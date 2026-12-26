@@ -32,6 +32,7 @@ interface ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return ConfigEntity|null
      */
     public function find($siteKey, $name);
@@ -41,6 +42,7 @@ interface ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return array
      */
     public function fetchAncestor($siteKey, $name);
@@ -50,6 +52,7 @@ interface ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return array
      */
     public function fetchDescendant($siteKey, $name);
@@ -58,6 +61,7 @@ interface ConfigRepository
      * save
      *
      * @param ConfigEntity $config config object
+     *
      * @return ConfigEntity
      */
     public function save(ConfigEntity $config);
@@ -67,6 +71,7 @@ interface ConfigRepository
      *
      * @param ConfigEntity $config config object
      * @param array $excepts target to the except
+     *
      * @return void
      */
     public function clearLike(ConfigEntity $config, $excepts = []);
@@ -76,6 +81,7 @@ interface ConfigRepository
      *
      * @param string $siteKey site key
      * @param string $name the name
+     *
      * @return void
      */
     public function remove($siteKey, $name);
@@ -85,6 +91,7 @@ interface ConfigRepository
      *
      * @param ConfigEntity $config config object
      * @param string $to to config prefix
+     *
      * @return void
      */
     public function foster(ConfigEntity $config, $to);
@@ -94,6 +101,7 @@ interface ConfigRepository
      *
      * @param ConfigEntity $config config object
      * @param string $to parent name
+     *
      * @return void
      */
     public function affiliate(ConfigEntity $config, $to);

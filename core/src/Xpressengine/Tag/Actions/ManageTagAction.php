@@ -88,6 +88,7 @@ readonly class ManageTagAction
      * 기존 태그를 먼저 읽고, 없는 단어만 새 태그로 생성해 합친다.
      *
      * @param array<int, string> $words
+     *
      * @return EloquentCollection<int, Tag>
      */
     private function resolveByWords(array $words, ?string $instanceId = null): EloquentCollection
@@ -148,6 +149,7 @@ readonly class ManageTagAction
      *
      * @param array<int, string> $words
      * @param EloquentCollection<int, Tag> $tags
+     *
      * @return EloquentCollection<int, Tag>
      */
     private function sortTags(array $words, EloquentCollection $tags): EloquentCollection

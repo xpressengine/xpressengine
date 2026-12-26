@@ -245,6 +245,7 @@ class FormEditor extends AbstractUIObject
      * editor 헬퍼에 전달할 인자만 정리한다.
      *
      * @param array<string, mixed> $arguments
+     *
      * @return array<string, mixed>
      */
     private function onlyEditorArguments(array $arguments): array

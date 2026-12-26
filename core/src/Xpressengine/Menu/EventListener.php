@@ -50,6 +50,7 @@ class EventListener
      * Register event listener
      *
      * @param Dispatcher $dispatcher dispatcher instance
+     *
      * @return void
      */
     public function subscribe(Dispatcher $dispatcher)
@@ -72,7 +73,9 @@ class EventListener
      * Listen to item created
      *
      * @param MenuItem $item menu item
+     *
      * @return void
+     *
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     protected function menuItemCreated(MenuItem $item)
@@ -86,7 +89,9 @@ class EventListener
      * Listen to item deleted
      *
      * @param MenuItem $item menu item
+     *
      * @return void
+     *
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     protected function menuItemDeleted(MenuItem $item)

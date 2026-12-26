@@ -18,6 +18,7 @@ class Kernel
     /**
      * @param string $signature
      * @param-closure-this ClosureCommand $callback
+     *
      * @return ClosureCommand
      */
     public function command($signature, \Closure $callback) {}

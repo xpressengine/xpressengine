@@ -63,6 +63,7 @@ class FFMpegExtension implements ExtensionInterface
      *
      * @param string $content media content
      * @param int $fromSecond 영상에서의 시간(초 단위)
+     *
      * @return string|null
      */
     public function getSnapshot($content, $fromSecond = 10)

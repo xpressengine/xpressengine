@@ -119,6 +119,7 @@ final class ToggleMenuController extends Controller
      * 개별 구현체의 `allows()` 결과를 마지막 노출 게이트로 사용해, 권한상 표시하면 안 되는 항목은 응답에서 제거한다.
      *
      * @param iterable<AbstractToggleMenu> $toggleMenuItems
+     *
      * @return array<int, array{
      *     text: string,
      *     type: string,

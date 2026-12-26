@@ -61,6 +61,7 @@ class TransCache implements Repository
      * Destructor
      *
      * @return void
+     *
      * @throws JsonException
      */
     public function __destruct()
@@ -83,6 +84,7 @@ class TransCache implements Repository
      * @param string $namespace 네임스페이스
      * @param string $item 아이템
      * @param string $locale 로케일
+     *
      * @return string|null
      */
     public function getLine($namespace, $item, $locale)
@@ -110,6 +112,7 @@ class TransCache implements Repository
      * @param string $value 번역문
      * @param bool $multiLine 멀티라인 지원 여부
      * @param bool $force force update
+     *
      * @return void
      */
     public function putLine(
@@ -149,6 +152,7 @@ class TransCache implements Repository
      * @param string $namespace 네임스페이스
      * @param LangData $langData 추가하려는 LangData
      * @param bool $force force update
+     *
      * @return void
      */
     public function putLangData($namespace, LangData $langData, $force = false)
@@ -167,6 +171,7 @@ class TransCache implements Repository
      * @param string $item 아이템
      * @param string $locale 로케일
      * @param string $value 번역문
+     *
      * @return void
      */
     public function set(
@@ -212,6 +217,7 @@ class TransCache implements Repository
      * Build cache data
      *
      * @return void
+     *
      * @throws JsonException
      */
     protected function build()
@@ -235,6 +241,7 @@ class TransCache implements Repository
      * @param string $item 아이템
      * @param string $locale 로케일
      * @param string $value 번역문
+     *
      * @return void
      */
     protected function add(
@@ -256,6 +263,7 @@ class TransCache implements Repository
      * Merge added lines to the given data
      *
      * @param array $data data array
+     *
      * @return array
      */
     protected function merge(array $data)
@@ -283,6 +291,7 @@ class TransCache implements Repository
      * 캐시를 로드합니다
      *
      * @return void
+     *
      * @throws JsonException
      */
     private function load()

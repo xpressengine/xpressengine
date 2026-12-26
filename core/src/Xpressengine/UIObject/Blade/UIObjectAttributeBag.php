@@ -67,6 +67,7 @@ final readonly class UIObjectAttributeBag
 
     /**
      * @param array<string, mixed> $attributes
+     *
      * @return array<string, mixed>
      */
     private function normalizeAttributes(array $attributes): array

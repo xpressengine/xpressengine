@@ -33,6 +33,7 @@ final class Purifying
      * Handle an incoming request.
      *
      * @param Request $request
+     *
      * @return mixed
      */
     public function handle($request, Closure $next)
@@ -54,6 +55,7 @@ final class Purifying
      * Run the purifier for a given inputs.
      *
      * @param mixed $input inputs
+     *
      * @return mixed
      */
     protected function execute($input)

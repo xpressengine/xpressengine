@@ -40,6 +40,7 @@ class Factory
      * Factory constructor.
      *
      * @param InterceptionHandler $interception intercption handler
+     *
      * @throws Throwable
      */
     public function __construct(InterceptionHandler $interception)
@@ -52,6 +53,7 @@ class Factory
      *
      * @param string $name counter name
      * @param array $options counter options
+     *
      * @return Counter
      */
     public function make(Request $request, $name, $options = [])

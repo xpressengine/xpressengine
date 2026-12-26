@@ -276,6 +276,7 @@ abstract class Operation
      * 작업 로그 파일 경로를 설정한다.
      *
      * @param string $path 로그 파일 경로
+     *
      * @return $this
      */
     public function log(string $path): static
@@ -301,6 +302,7 @@ abstract class Operation
      * 작업 만료 시각을 설정한다.
      *
      * @param string|null $datetime 만료 시각
+     *
      * @return $this
      */
     public function expiresAt(?string $datetime): static
@@ -314,6 +316,7 @@ abstract class Operation
      * 작업 완료 시각을 설정한다.
      *
      * @param string|null $datetime 완료 시각
+     *
      * @return $this
      */
     public function completedAt(?string $datetime): static

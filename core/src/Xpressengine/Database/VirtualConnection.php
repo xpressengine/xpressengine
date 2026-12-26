@@ -88,6 +88,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $method method name
      * @param array $parameters parameters
+     *
      * @return mixed
      */
     public function __call($method, $parameters)
@@ -115,6 +116,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $table table name
      * @param string|null $as
+     *
      * @return DynamicQuery
      */
     public function table($table, $as = null)
@@ -129,6 +131,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param string $table table name
      * @param array $options proxy options
      * @param bool $proxy use proxy
+     *
      * @return DynamicQuery
      */
     public function dynamic($table, array $options = [], $proxy = true)
@@ -163,6 +166,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Get a new raw query expression.
      *
      * @param mixed $value value
+     *
      * @return Expression
      */
     public function raw($value)
@@ -176,6 +180,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param string $query query
      * @param array $bindings bindings
      * @param bool $useReadPdo use read PDO
+     *
      * @return mixed
      */
     public function selectOne($query, $bindings = [], $useReadPdo = true)
@@ -198,6 +203,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param array $bindings bindings
      * @param bool $useReadPdo use read PDO
      * @param array $fetchUsing PDO fetch arguments
+     *
      * @return array
      */
     public function select(
@@ -216,6 +222,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param array $bindings bindings
      * @param bool $useReadPdo use read PDO
      * @param array $fetchUsing PDO fetch arguments
+     *
      * @return Generator
      */
     public function cursor(
@@ -232,6 +239,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $query query
      * @param array $bindings bindings
+     *
      * @return bool
      */
     public function insert($query, $bindings = [])
@@ -244,6 +252,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $query query
      * @param array $bindings bindings
+     *
      * @return int
      */
     public function update($query, $bindings = [])
@@ -256,6 +265,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $query query
      * @param array $bindings bindings
+     *
      * @return int
      */
     public function delete($query, $bindings = [])
@@ -268,6 +278,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $query query
      * @param array $bindings bindings
+     *
      * @return bool
      */
     public function statement($query, $bindings = [])
@@ -280,6 +291,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $query query
      * @param array $bindings bindings
+     *
      * @return int
      */
     public function affectingStatement($query, $bindings = [])
@@ -291,6 +303,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Run a raw, unprepared query against the PDO connection.
      *
      * @param string $query query
+     *
      * @return bool
      */
     public function unprepared($query)
@@ -312,6 +325,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Execute a Closure within a transaction.
      *
      * @param int $attempts number of attempts
+     *
      * @return mixed
      *
      * @throws Exception|Throwable
@@ -367,6 +381,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Execute the given callback in "dry run" mode.
      *
      * @param Closure $callback closure
+     *
      * @return array
      */
     public function pretend(Closure $callback)
@@ -388,6 +403,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * return database table schema
      *
      * @param string $table table name
+     *
      * @return array
      */
     public function getSchema($table)
@@ -410,6 +426,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @param string $table table name
      * @param bool $force force
+     *
      * @return bool
      */
     public function setSchemaCache($table, $force = false)
@@ -435,6 +452,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Set the cache store.
      *
      * @param CacheContract $cache cache instance
+     *
      * @return void
      */
     public static function setCache(CacheContract $cache)
@@ -456,6 +474,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Set the number of seconds to store cache items.
      *
      * @param int $seconds number of seconds
+     *
      * @return void
      */
     public function setCacheExpire($seconds)

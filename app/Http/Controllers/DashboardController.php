@@ -43,6 +43,7 @@ final class DashboardController extends Controller
      * Show the dashboard.
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
+     *
      * @return Presentable
      *
      * @throws PermissionException

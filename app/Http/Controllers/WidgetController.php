@@ -61,6 +61,7 @@ final class WidgetController extends Controller
      * Generate custom markup code of the widget.
      *
      * @param WidgetHandler $widgetHandler WidgetHandler instance
+     *
      * @return Presentable
      *
      * @throws Throwable
@@ -82,6 +83,7 @@ final class WidgetController extends Controller
      * Show the skins of the widget.
      *
      * @param SkinHandler $skinHandler SkinHandler instance
+     *
      * @return Presentable
      *
      * @throws BindingResolutionException
@@ -111,6 +113,7 @@ final class WidgetController extends Controller
      *
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
+     *
      * @return Presentable
      *
      * @throws BindingResolutionException
@@ -167,6 +170,7 @@ final class WidgetController extends Controller
      * @param WidgetParser $widgetParser WidgetParser instance
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
+     *
      * @return Presentable
      *
      * @throws BindingResolutionException
@@ -246,6 +250,7 @@ final class WidgetController extends Controller
      * Render widget.
      *
      * @param WidgetHandler $widgetHandler WidgetHandler instance
+     *
      * @throws Throwable
      */
     public function render(WidgetQueryRequest $request, WidgetHandler $widgetHandler): mixed

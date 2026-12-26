@@ -69,6 +69,7 @@ final class WidgetLayoutNormalizer
      * container 노드에서 rows를 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $container
+     *
      * @return array<int, mixed>
      */
     public static function resolveRows(array $container): array
@@ -81,6 +82,7 @@ final class WidgetLayoutNormalizer
      *
      * @param array<string, mixed> $container
      * @param array<int, mixed> $rows
+     *
      * @return array<string, mixed>
      */
     public static function withRows(array $container, array $rows): array
@@ -94,6 +96,7 @@ final class WidgetLayoutNormalizer
      * row 노드에서 columns를 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $row
+     *
      * @return array<int, mixed>
      */
     public static function resolveColumns(array $row): array
@@ -106,6 +109,7 @@ final class WidgetLayoutNormalizer
      *
      * @param array<string, mixed> $row
      * @param array<int, mixed> $columns
+     *
      * @return array<string, mixed>
      */
     public static function withColumns(array $row, array $columns): array
@@ -119,6 +123,7 @@ final class WidgetLayoutNormalizer
      * layout 노드에서 options를 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $layoutNode
+     *
      * @return array<string, mixed>
      */
     public static function resolveOptions(array $layoutNode): array
@@ -131,6 +136,7 @@ final class WidgetLayoutNormalizer
      *
      * @param array<string, mixed> $layoutNode
      * @param array<string, mixed> $options
+     *
      * @return array<string, mixed>
      */
     public static function withOptions(array $layoutNode, array $options): array
@@ -144,6 +150,7 @@ final class WidgetLayoutNormalizer
      * options 배열에 refresh timestamp를 기록한다.
      *
      * @param array<string, mixed> $options
+     *
      * @return array<string, mixed>
      */
     public static function withRefreshTime(array $options): array
@@ -157,6 +164,7 @@ final class WidgetLayoutNormalizer
      * container 옵션에서 HTML attributes 맵을 꺼낸다.
      *
      * @param array<string, mixed> $options
+     *
      * @return array<string, mixed>|null
      */
     public static function resolveAttributes(array $options): ?array
@@ -184,6 +192,7 @@ final class WidgetLayoutNormalizer
      * column 노드에서 grid 설정을 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $columnData
+     *
      * @return array<string, mixed>
      */
     public static function resolveGrid(array $columnData): array
@@ -195,6 +204,7 @@ final class WidgetLayoutNormalizer
      * column 노드에서 nested rows를 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $columnData
+     *
      * @return array<int, mixed>
      */
     public static function resolveNestedRows(array $columnData): array
@@ -206,6 +216,7 @@ final class WidgetLayoutNormalizer
      * column 노드에서 widget 목록을 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $columnData
+     *
      * @return array<int, mixed>
      */
     public static function resolveWidgets(array $columnData): array
@@ -218,6 +229,7 @@ final class WidgetLayoutNormalizer
      *
      * @param array<string, mixed> $columnData
      * @param array<int, mixed> $widgets
+     *
      * @return array<string, mixed>
      */
     public static function withWidgets(array $columnData, array $widgets): array
@@ -231,6 +243,7 @@ final class WidgetLayoutNormalizer
      * widget payload에 편집기 표시용 widget 이름을 기록한다.
      *
      * @param array<string, mixed> $widgetPayload
+     *
      * @return array<string, mixed>
      */
     public static function withWidgetName(array $widgetPayload, string $widgetName): array
@@ -244,6 +257,7 @@ final class WidgetLayoutNormalizer
      * widget payload에 편집기 표시용 skin 이름을 기록한다.
      *
      * @param array<string, mixed> $widgetPayload
+     *
      * @return array<string, mixed>
      */
     public static function withSkinName(array $widgetPayload, string $skinName): array
@@ -267,6 +281,7 @@ final class WidgetLayoutNormalizer
      * 레거시/중첩 column 후보를 단일 column payload로 평탄화한다.
      *
      * @param array<string|int, mixed> $column
+     *
      * @return array<string, mixed>
      */
     public static function normalizeColumnPayload(array $column): array
@@ -379,6 +394,7 @@ final class WidgetLayoutNormalizer
      * row 기반 구조도 같은 흐름에서 처리한다.
      *
      * @param array<int|string, mixed> $content
+     *
      * @return array<int|string, mixed>
      */
     public static function extractRowsFromContainerContent(array $content): array
@@ -410,6 +426,7 @@ final class WidgetLayoutNormalizer
      * 배열 노드를 기본값과 함께 안전한 배열로 정규화한다.
      *
      * @param array<string, mixed> $source
+     *
      * @return array<array-key, mixed>
      */
     private static function resolveArrayNode(array $source, string $key): array

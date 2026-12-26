@@ -43,6 +43,7 @@ final class RegisterSettingsController extends Controller
 {
     /**
      * @return Presentable
+     *
      * @throws BindingResolutionException
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
@@ -113,6 +114,7 @@ final class RegisterSettingsController extends Controller
      * update register setting
      *
      * @return RedirectResponse
+     *
      * @throws BindingResolutionException
      * @throws NotExistsException
      * @throws ValidationException
