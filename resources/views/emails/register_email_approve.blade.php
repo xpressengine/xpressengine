@@ -5,7 +5,7 @@
      * @var \Xpressengine\User\EmailInterface $mail
      * @var object{id: int|string} $token
      */
-    $approvalUrl = route('auth.approve_email', [
+    $approvalUrl = app(\App\Http\Middleware\AccountOrigin::class)->route('auth.approve_email', [
         'token' => $token->id,
         'code' => $mail->confirmation_code,
     ]);

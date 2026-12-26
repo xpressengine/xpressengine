@@ -69,7 +69,7 @@
         <tr>
             <td style="padding:40px 0 0 0; margin:0; border:0; width:100%; text-align:center;">
                 <a
-                        href="{{ route('auth.confirm', [
+                        href="{{ app(\App\Http\Middleware\AccountOrigin::class)->route('auth.confirm', [
                             'email' => $mail->address,
                             'code' => $mail->confirmation_code,
                         ]) }}"

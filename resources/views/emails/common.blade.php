@@ -42,7 +42,7 @@
 
                                                 @section('header')
                                                     <a
-                                                            href="{{ url('/') }}"
+                                                            href="{{ app(\App\Http\Middleware\AccountOrigin::class)->root() }}"
                                                             target="_blank"
                                                             style="padding:0; margin:0; border:0; font-size:24px; font-weight:600; color:#161616; text-decoration:none;"
                                                     >

@@ -185,7 +185,7 @@ Route::group(
  * user/auth
  * */
 Route::group(
-    ['prefix' => 'auth'],
+    ['prefix' => 'auth', 'middleware' => \App\Http\Middleware\AccountOrigin::class],
     function () {
         // login
         Route::get('login', [
@@ -382,7 +382,7 @@ Route::group(
  * user settings
  * */
 Route::group(
-    ['prefix' => 'user'],
+    ['prefix' => 'user', 'middleware' => \App\Http\Middleware\AccountOrigin::class],
     function () {
         Route::get('/{section?}', [
             'as' => 'user.settings',

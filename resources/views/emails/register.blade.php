@@ -96,7 +96,7 @@
         <tr>
             <td style="padding:64px 0 0 0; margin:0; border:0; width:100%; text-align:center;">
                 <a
-                        href="{{ url('/') }}"
+                        href="{{ app(\App\Http\Middleware\AccountOrigin::class)->root() }}"
                         target="_blank"
                         style="
                             display:inline-block; min-width:176px; padding:14px 52px;

@@ -32,7 +32,7 @@
         <tr>
             <td style="padding:40px 0 0 0; margin:0; border:0; width:100%; text-align:center;">
                 <a
-                        href="{{ route('auth.password', [
+                        href="{{ app(\App\Http\Middleware\AccountOrigin::class)->route('auth.password', [
                             'token' => $token,
                             'email' => $user->getEmailForPasswordReset(),
                         ]) }}"
