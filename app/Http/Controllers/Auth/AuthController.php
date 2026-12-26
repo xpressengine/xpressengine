@@ -81,7 +81,6 @@ final class AuthController extends Controller
             [
                 'only' => [
                     'getConfirm',
-                    'getLogout',
                     'getAdminAuth',
                     'postAdminAuth',
                     'pendingAdmin',
@@ -183,7 +182,12 @@ final class AuthController extends Controller
             $request->session()->pull('url.intended') ?: url()->previous(),
         );
 
-        if ($redirectUrl !== $request->url()) {
+        // The session also records a guest's logout request as the previous URL.
+        if (
+            is_string($redirectUrl)
+            && $redirectUrl !== $request->url()
+            && rtrim((string) parse_url($redirectUrl, PHP_URL_PATH), '/') !== parse_url(route('logout'), PHP_URL_PATH)
+        ) {
             $request->session()->put('url.intended', $redirectUrl);
         }
 
@@ -301,6 +305,10 @@ final class AuthController extends Controller
      */
     public function getLogout(Request $request)
     {
+        if ($this->auth->guest()) {
+            return redirect()->route('login');
+        }
+
         $this->auth->logout();
 
         $request->session()->invalidate();
