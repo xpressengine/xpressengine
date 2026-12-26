@@ -31,6 +31,46 @@ use Xpressengine\Skin\Constructs\GenericSkin as BaseGenericSkin;
  */
 final class SupportInfoTraitFileLoadingTest extends TestCase
 {
+    public function test_component_without_a_path_uses_the_plugin_directory(): void
+    {
+        $component = new class
+        {
+            use \Xpressengine\Plugin\SupportInfoTrait;
+        };
+
+        self::assertSame('core/tests/Plugin/fixtures', str_replace('\\', '/', $component::getPath()));
+    }
+
+    public function test_missing_file_returns_the_callers_default_without_caching_it(): void
+    {
+        $component = new class
+        {
+            use \Xpressengine\Plugin\SupportInfoTrait;
+
+            protected static $path = 'no-such-component';
+        };
+
+        self::assertFalse($component::info('support.mobile', false));
+        self::assertSame([], $component::info('setting', []));
+        self::assertSame('fallback', $component::info(null, 'fallback'));
+        self::assertNull($component::info());
+    }
+
+    public function test_declared_settings_can_override_cached_file_and_revert_to_it(): void
+    {
+        LegacyDeclaredInfoFileSkin::seedInfo([]);
+
+        try {
+            self::assertTrue(LegacyDeclaredInfoFileSkin::info('support.mobile'));
+            LegacyDeclaredInfoFileSkin::seedInfo(['support' => ['mobile' => false]]);
+            self::assertFalse(LegacyDeclaredInfoFileSkin::info('support.mobile', true));
+            LegacyDeclaredInfoFileSkin::seedNullableInfo(null);
+            self::assertTrue(LegacyDeclaredInfoFileSkin::info('support.mobile'));
+        } finally {
+            LegacyDeclaredInfoFileSkin::seedInfo([]);
+        }
+    }
+
     public function test_inherited_info_loads_legacy_file(): void
     {
         self::assertSame(

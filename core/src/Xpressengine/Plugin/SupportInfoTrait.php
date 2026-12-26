@@ -15,7 +15,6 @@ declare(strict_types=1);
 
 namespace Xpressengine\Plugin;
 
-use ErrorException;
 use Illuminate\Support\Arr;
 use ReflectionClass;
 
@@ -51,12 +50,7 @@ trait SupportInfoTrait
 
     public static function getPath()
     {
-        $componentPath = '';
-        $pathProperty = 'path';
-
-        if (property_exists(static::class, property: $pathProperty)) {
-            $componentPath = (string) static::${$pathProperty};
-        }
+        $componentPath = (string) self::componentClass()->getStaticPropertyValue('path', '');
 
         $absolutePluginPath = plugins_path($componentPath);
         $relativePluginPath = str_replace(base_path(), '', $absolutePluginPath);
@@ -66,27 +60,13 @@ trait SupportInfoTrait
 
     public static function info($key = null, $default = null)
     {
-        if (self::hasDeclaredInfoProperty()) {
-            $declaredInfo = static::$info;
+        $info = self::hasDeclaredInfoProperty() ? static::$info : self::cachedInfoData();
 
-            if ($key !== null) {
-                return self::readInfoValue($declaredInfo, $key, $default);
-            }
-
-            return $declaredInfo;
+        if (! $info) {
+            return $default;
         }
 
-        $cachedInfo = self::cachedInfoData($default);
-
-        if ($cachedInfo) {
-            if ($key !== null) {
-                return self::readInfoValue($cachedInfo, $key, $default);
-            }
-
-            return $cachedInfo;
-        }
-
-        return null;
+        return $key === null ? $info : Arr::get($info, $key, $default);
     }
 
     protected static function settingDeclaration(): mixed
@@ -114,52 +94,37 @@ trait SupportInfoTrait
             : null;
     }
 
-    private static function cachedInfoData(mixed $default): mixed
+    private static function cachedInfoData(): mixed
     {
-        if (array_key_exists(static::class, static::$cachedInfo)) {
-            return Arr::get(static::$cachedInfo, static::class);
+        if (array_key_exists(static::class, self::$cachedInfo)) {
+            return self::$cachedInfo[static::class];
         }
 
-        try {
-            static::$cachedInfo[static::class] = include self::infoFilePath();
-        } catch (ErrorException) {
-            return $default;
+        $path = base_path(static::getPath().'/'.self::INFO_FILE);
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
         }
 
-        return Arr::get(
-            static::$cachedInfo,
-            key: static::class,
-        );
+        return self::$cachedInfo[static::class] = include $path;
     }
 
-    private static function readInfoValue(mixed $cachedInfo, mixed $key, mixed $default): mixed
+    private static function componentClass(): ReflectionClass
     {
-        return Arr::get($cachedInfo, $key, $default);
-    }
+        static $classes = [];
 
-    private static function infoFilePath(): string
-    {
-        return base_path(
-            path: static::getPath().'/'.self::INFO_FILE,
-        );
+        return $classes[static::class] ??= new ReflectionClass(static::class);
     }
 
     private static function hasDeclaredInfoProperty(): bool
     {
-        if (! property_exists(static::class, 'info')) {
+        if (! filled(static::$info)) {
             return false;
         }
 
-        $reflectionClass = new ReflectionClass(static::class);
+        static $declared = [];
 
-        if (! $reflectionClass->hasProperty('info')) {
-            return false;
-        }
-
-        if ($reflectionClass->getProperty('info')->getDeclaringClass()->getName() !== static::class) {
-            return false;
-        }
-
-        return filled(static::$info);
+        return $declared[static::class] ??= self::componentClass()
+            ->getProperty('info')->getDeclaringClass()->getName() === static::class;
     }
 }
