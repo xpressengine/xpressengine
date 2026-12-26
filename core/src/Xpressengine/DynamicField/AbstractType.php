@@ -370,31 +370,24 @@ abstract class AbstractType implements ComponentInterface
             return $query;
         }
 
+        $fieldId = ConfigHandler::fieldId($config->get('id'));
         $baseTable = $query->from;
         $type = $this->handler->getRegisterHandler()->getType(
             $this->handler,
             $config->get('typeId'),
         );
-        $tablePrefix = $this->handler->connection()->getTablePrefix();
         $createTableName = $type->getTableName();
 
         if ($query->hasDynamicTable($config->get('group').'_'.$config->get('id')) === true) {
             return $query;
         }
 
-        $rawString = sprintf('%s.*', $tablePrefix.$baseTable);
-
+        $columns = [$baseTable.'.*'];
         foreach ($type->getColumns() as $column) {
-            $key = $config->get('id').'_'.$column->name;
-            $rawString .= sprintf(
-                ', %s.%s as %s',
-                $tablePrefix.$config->get('id'),
-                $column->name,
-                $key,
-            );
+            $columns[] = $fieldId.'.'.$column->name.' as '.$fieldId.'_'.$column->name;
         }
         $query->leftJoin(
-            sprintf('%s as %s', $createTableName, $config->get('id')),
+            sprintf('%s as %s', $createTableName, $fieldId),
             function (JoinClause $join) use ($config, $baseTable) {
                 $join->on(
                     sprintf(
@@ -410,7 +403,7 @@ abstract class AbstractType implements ComponentInterface
                 )
                     ->where($config->get('id').'.field_id', $config->get('id'));
             },
-        )->selectRaw($rawString);
+        )->addSelect($columns);
         $query->setDynamicTable($config->get('group').'_'.$config->get('id'));
 
         return $query;

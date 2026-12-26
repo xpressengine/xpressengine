@@ -763,9 +763,9 @@ final class AbstractTypeTest extends TestCase
 
                 return $query;
             });
-        $query->shouldReceive('selectRaw')
+        $query->shouldReceive('addSelect')
             ->twice()
-            ->with('tablePrefixusers.*, tablePrefixinstance_id.id as instance_id_id')
+            ->with(['users.*', 'instance_id.id as instance_id_id'])
             ->andReturnSelf();
 
         $this->assertSame($query, $typeInstance->get($query));
@@ -817,6 +817,15 @@ final class AbstractTypeTest extends TestCase
         $user = $type->get($connection->table('users'))->first();
 
         $this->assertSame('Alice', $user->nickname_text);
+
+        $config->set('id', 'invalid field');
+        try {
+            $type->join($connection->table('users'), $config);
+            self::fail('An invalid field identifier must be rejected.');
+        } catch (\InvalidArgumentException $exception) {
+            self::assertStringContainsString('identifier', $exception->getMessage());
+        }
+        $config->set('id', 'nickname');
 
         $config->set('required', false);
 

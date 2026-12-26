@@ -148,6 +148,15 @@ class ConfigHandler
         $this->tablePrefix = $tablePrefix;
     }
 
+    public static function fieldId(mixed $id): string
+    {
+        if (! is_string($id) || ! preg_match('/\A[A-Za-z0-9_-]+\z/', $id)) {
+            throw new \InvalidArgumentException('Invalid dynamic field identifier.');
+        }
+
+        return $id;
+    }
+
     public function getConfigName(ConfigEntity $config)
     {
         if ($config->get('id') === null) {
@@ -157,7 +166,7 @@ class ConfigHandler
                 '%s.%s.%s',
                 self::CONFIG_NAME,
                 $config->get('group'),
-                $config->get('id'),
+                self::fieldId($config->get('id')),
             );
         }
     }
