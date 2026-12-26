@@ -146,8 +146,9 @@ abstract class DynamicModel extends Model
     public function fill(array $attributes)
     {
         if ($this->dynamic === true) {
-            $this->dynamicAttributes = $attributes;
-            $attributes = $this->filter($attributes);
+            $columns = $this->filter($attributes);
+            $this->dynamicAttributes = array_diff_key($attributes, $columns);
+            $attributes = $columns;
         }
 
         return parent::fill($attributes);

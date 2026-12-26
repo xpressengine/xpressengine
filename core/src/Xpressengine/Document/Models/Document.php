@@ -250,21 +250,10 @@ class Document extends DynamicModel
             $attributes['user_type'] = $this::USER_TYPE_USER;
         }
 
-        if (empty($attributes['approved']) === true) {
-            $attributes['approved'] = $this::APPROVED_APPROVED;
-        }
-
-        if (empty($attributes['published']) === true) {
-            $attributes['published'] = $this::PUBLISHED_PUBLISHED;
-        }
-
-        if (empty($attributes['status']) === true) {
-            $attributes['status'] = $this::STATUS_PUBLIC;
-        }
-
-        if (empty($attributes['display']) === true) {
-            $attributes['display'] = $this::DISPLAY_VISIBLE;
-        }
+        $attributes['approved'] ??= self::APPROVED_APPROVED;
+        $attributes['published'] ??= self::PUBLISHED_PUBLISHED;
+        $attributes['status'] ??= self::STATUS_PUBLIC;
+        $attributes['display'] ??= self::DISPLAY_VISIBLE;
 
         if ($attributes['published'] == 'published' && empty($attributes['published_at']) === true) {
             $attributes['published_at'] = $this->freshTimestamp();

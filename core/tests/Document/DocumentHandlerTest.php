@@ -310,6 +310,7 @@ final class DocumentHandlerTest extends TestCase
             ->andReturn([
                 'instance_id',
                 'title',
+                'id',
             ]);
 
         $doc = $this->getDocModel();
@@ -317,6 +318,7 @@ final class DocumentHandlerTest extends TestCase
 
         $doc->fill([
             'instance_id' => 'old',
+            'id' => 'not-assignable',
             'title' => 'title',
             'more_text' => 'original',
         ]);
@@ -324,8 +326,19 @@ final class DocumentHandlerTest extends TestCase
         $doc->instance_id = 'new';
         $doc->more_text = 'edited';
 
-        $this->assertSame('new', $doc->getDynamicAttributes()['instance_id']);
+        $this->assertSame('new', $doc->getAttributes()['instance_id']);
+        $this->assertArrayNotHasKey('id', $doc->getDynamicAttributes());
+        $this->assertArrayNotHasKey('id', $doc->getAttributes());
         $this->assertSame('edited', $doc->getDynamicAttributes()['more_text']);
+    }
+
+    public function test_document_defaults_preserve_explicit_zero_flags(): void
+    {
+        $doc = $this->getDocModel()->makePartial();
+        $doc->shouldReceive('getPureContent')->andReturn('text');
+        $flags = array_fill_keys(['approved', 'published', 'status', 'display'], 0);
+        $attributes = $doc->fixedAttributes(['content' => 'text'] + $flags);
+        self::assertSame($flags, array_intersect_key($attributes, $flags));
     }
 
     public function test_division_copies_dates_and_hidden_columns(): void
@@ -547,6 +560,32 @@ final class DocumentHandlerTest extends TestCase
     /**
      * test get
      */
+    public function test_lookup_keeps_the_instance_scope_on_a_real_builder(): void
+    {
+        $db = new \Illuminate\Database\SQLiteConnection(new \PDO('sqlite::memory:'));
+        $db->statement('create table documents (id text, instance_id text)');
+        $db->table('documents')->insert(['id' => 'item', 'instance_id' => 'a']);
+        $model = new class extends \Illuminate\Database\Eloquent\Model
+        {
+            protected $table = 'documents';
+
+            protected $keyType = 'string';
+
+            public $database;
+
+            public function getConnection()
+            {
+                return $this->database;
+            }
+        };
+        $model->database = $db;
+        $handler = $this->getHandler();
+        $handler->shouldReceive('newModel')->andReturn($model);
+        self::assertSame('item', $handler->get('item', 'a')->id);
+        $this->expectException(DocumentNotFoundException::class);
+        $handler->get('item', 'b');
+    }
+
     public function test_get_document(): void
     {
         $docId = 'document-id';

@@ -304,12 +304,12 @@ class DocumentHandler
 
     public function get($id, $instanceId = null)
     {
-        $model = $this->newModel();
-
+        $query = $this->newModel()->where('id', '=', $id);
         if ($instanceId !== null) {
-            $model->where('instance_id', '=', $instanceId);
+            $query->where('instance_id', '=', $instanceId);
         }
-        $document = $model->where('id', '=', $id)->first();
+
+        $document = $query->first();
 
         if ($document == null) {
             throw new DocumentNotFoundException;
