@@ -38,6 +38,7 @@ use Xpressengine\Permission\Instance as PermissionInstance;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Policies\AttachmentAccess;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
@@ -64,6 +65,7 @@ final class EditorController extends Controller
         private readonly Storage $storage,
         private readonly EditorHandler $editorHandler,
         private readonly MediaManager $mediaManager,
+        private readonly ?AttachmentAccess $attachments = null,
     ) {
     }
 
@@ -360,10 +362,13 @@ final class EditorController extends Controller
      */
     public function fileUpload(EditorFileUploadRequest $request): Presentable
     {
+        $private = $this->attachments?->requiresPrivateStorage($request->route('instanceId')) ?? false;
+        $disk = $private ? 'private' : null;
         // 업로드된 원본 파일을 먼저 저장한 뒤, 필요하면 미디어 메타 정보와 썸네일 세트를 응답에 덧붙인다.
         $storedFile = $this->storage->upload(
             $request->uploadedFile(),
-            EditorHandler::FILE_UPLOAD_PATH,
+            $private ? 'editor' : EditorHandler::FILE_UPLOAD_PATH,
+            disk: $disk,
         );
 
         $media = null;
@@ -376,6 +381,8 @@ final class EditorController extends Controller
             $thumbnails = $this->mediaManager->createThumbnails(
                 media: $media,
                 type: EditorHandler::THUMBNAIL_TYPE,
+                path: $private ? 'editor/thumbnails' : null,
+                disk: $disk,
             );
         }
 
@@ -556,7 +563,7 @@ final class EditorController extends Controller
 
         // 에디터 권한은 추가 조건이며 파일 자체의 열람 권한을 대신하지 않는다.
         $file = $this->resolveEditorFileOrFail($fileId);
-        $this->authorize($ability, $file);
+        $this->authorize($ability, [$file, $instanceId]);
 
         return $file;
     }

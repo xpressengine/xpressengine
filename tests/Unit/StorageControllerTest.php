@@ -60,6 +60,9 @@ final class StorageControllerTest extends TestCase
         yield 'guest' => ['private', null, 'site', false];
         yield 'other user' => ['private', 'other', 'site', false];
         yield 'owner' => ['private', 'owner', 'site', true];
+        yield 'private non-editor image' => ['private', 'owner', 'site', true, 'image/png'];
+        yield 'private editor image' => ['private', 'owner', 'site', true, 'image/png', false, 'editor/thumbnails'];
+        yield 'private editor SVG' => ['private', 'owner', 'site', true, 'image/svg+xml', true, 'editor'];
         yield 'site mismatch' => ['private', 'owner', 'other', false];
         yield 'super' => ['private', 'super', 'site', true];
 
@@ -89,6 +92,7 @@ final class StorageControllerTest extends TestCase
         bool $allowed,
         string $mime = 'text/plain',
         bool $download = false,
+        string $path = '',
     ): void {
         $app = new Application;
         Facade::setFacadeApplication($app);
@@ -126,7 +130,7 @@ final class StorageControllerTest extends TestCase
             'site_key' => $site,
             'user_id' => 'owner',
             'mime' => $mime,
-            'path' => '',
+            'path' => $path,
             'filename' => 'report.txt',
         ]);
 
@@ -158,7 +162,7 @@ final class StorageControllerTest extends TestCase
         self::assertSame('data', $response->getContent());
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
 
-        if ($download || $disk === 'private') {
+        if ($download || ($disk === 'private' && $path === '')) {
             self::assertSame(
                 'application/octet-stream',
                 $response->headers->get('Content-Type'),

@@ -37,6 +37,7 @@ use Xpressengine\Media\Models\Image;
 use Xpressengine\Permission\Instance;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Policies\AttachmentAccess;
 use Xpressengine\Storage\Providers\StoragePolicyServiceProvider;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
@@ -124,6 +125,30 @@ final class EditorFileReadTest extends TestCase
             'path' => 'editor',
             'filename' => 'photo.png',
         ]);
+    }
+
+    public function test_post_access_overrides_disk_visibility_for_original_and_thumbnail(): void
+    {
+        $this->prepareReader('other');
+        $gate = app(GateContract::class);
+        $restricted = $this->image('public');
+        $shared = $this->image('private');
+        $thumbnail = $this->image('private', 'site', 'original')->setRelation('origin', $shared);
+
+        /** @var AttachmentAccess&MockInterface $access */
+        $access = Mockery::mock(AttachmentAccess::class);
+        $access->shouldReceive('allows')->andReturnUsing(
+            static fn (File $file, $user, ?string $instanceId) => $file === $shared
+                && ($instanceId === null || $instanceId === 'forum'),
+        );
+        app()->instance(AttachmentAccess::class, $access);
+
+        self::assertSame(404, $gate->inspect('view', $restricted)->status());
+        self::assertSame(404, $gate->inspect('download', [$restricted, 'forum'])->status());
+        self::assertTrue($gate->allows('download', [$shared, 'forum']));
+        self::assertTrue($gate->allows('view', $thumbnail));
+        self::assertSame(404, $gate->inspect('view', [$thumbnail, 'unrelated'])->status());
+        self::assertSame(404, $gate->inspect('download', [$shared, 'unrelated'])->status());
     }
 
     public static function attachmentRequests(): iterable

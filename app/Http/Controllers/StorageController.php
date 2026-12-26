@@ -46,10 +46,18 @@ final class StorageController extends Controller
         $public = $file->isPublicPath($this->filesystems)
             && ($file->origin_id === null || $file->origin->isPublicPath($this->filesystems));
 
-        $inlineMime = $public ? self::inlineMime((string) $file->mime) : null;
+        $inlineMime = self::inlineMime((string) $file->mime);
+        if (! $public) {
+            $editorImage = str_starts_with($file->getPathname(), 'editor/')
+                && str_starts_with($inlineMime ?? '', 'image/');
+            if (! $editorImage) {
+                $inlineMime = null;
+            }
+        }
 
         $headers = [
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => $public ? 'private, no-cache' : 'private, no-store',
         ];
 
         if ($inlineMime !== null) {
@@ -61,10 +69,6 @@ final class StorageController extends Controller
                 'X-Frame-Options' => 'DENY',
                 'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'none'; sandbox",
             ];
-        }
-
-        if (! $public) {
-            $headers['Cache-Control'] = 'private, no-store';
         }
 
         return response($file->getContent(), Response::HTTP_OK, $headers);

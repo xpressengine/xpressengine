@@ -13,6 +13,8 @@
 
 namespace App\Providers;
 
+use App\Console\Commands\Storage\ProtectBoardAttachments;
+use App\Storage\BoardAttachmentAccess;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Foundation\Application;
@@ -20,6 +22,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Foundation\Operations\OperationErrorClassifier;
+use Xpressengine\Storage\Policies\AttachmentAccess;
 
 /**
  * Class AppServiceProvider
@@ -51,6 +54,15 @@ final class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapThree();
         Blade::withoutDoubleEncoding();
+
+        $this->app->make('events')->listen('booted.plugins', function (): void {
+            if ($this->app->bound('xe.board.config')) {
+                $this->app->bind(AttachmentAccess::class, BoardAttachmentAccess::class);
+                if ($this->app->runningInConsole()) {
+                    $this->commands([ProtectBoardAttachments::class]);
+                }
+            }
+        });
     }
 
     private function registerLoginLogListener(): void

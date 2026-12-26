@@ -13,35 +13,43 @@ use Xpressengine\User\UserInterface;
 
 final readonly class FilePolicy
 {
-    public function __construct(private FilesystemConfigStore $filesystems)
-    {
+    public function __construct(
+        private FilesystemConfigStore $filesystems,
+        private ?AttachmentAccess $attachments = null,
+    ) {
     }
 
-    public function view(?UserInterface $user, File $file): Response
+    public function view(?UserInterface $user, File $file, ?string $instanceId = null): Response
     {
         $site = XeSite::getCurrentSiteKey();
-
-        if (! $this->canRead($user, $file, $site)) {
+        if (! $file->belongsToSite($site)) {
             return Response::denyAsNotFound();
         }
 
-        if ($file->origin_id === null) {
-            return Response::allow();
-        }
-
-        $origin = $file->origin;
-        if ($origin === null || $origin->origin_id !== null) {
+        $original = $file->origin_id === null ? $file : $file->origin;
+        if ($original === null || $original->origin_id !== null || ! $original->belongsToSite($site)) {
             return Response::denyAsNotFound();
         }
 
-        return $this->canRead($user, $origin, $site)
-            ? Response::allow()
-            : Response::denyAsNotFound();
+        $access = $this->attachments?->allows($original, $user, $instanceId);
+        if ($access !== null) {
+            return $access ? Response::allow() : Response::denyAsNotFound();
+        }
+
+        if (! $this->canRead($user, $file)) {
+            return Response::denyAsNotFound();
+        }
+
+        if ($original !== $file && ! $this->canRead($user, $original)) {
+            return Response::denyAsNotFound();
+        }
+
+        return Response::allow();
     }
 
-    public function download(?UserInterface $user, File $file): Response
+    public function download(?UserInterface $user, File $file, ?string $instanceId = null): Response
     {
-        return $this->view($user, $file);
+        return $this->view($user, $file, $instanceId);
     }
 
     public function delete(?UserInterface $user, File $file): Response
@@ -59,12 +67,8 @@ final readonly class FilePolicy
             : Response::deny();
     }
 
-    private function canRead(?UserInterface $user, File $file, string $site): bool
+    private function canRead(?UserInterface $user, File $file): bool
     {
-        if (! $file->belongsToSite($site)) {
-            return false;
-        }
-
         if ($file->isPublicPath($this->filesystems)) {
             return true;
         }
