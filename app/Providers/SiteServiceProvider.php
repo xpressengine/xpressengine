@@ -48,9 +48,13 @@ final class SiteServiceProvider extends ServiceProvider
         $request = $this->app->runningInConsole() ? null : $this->app->make('request');
         self::selectSite($sites, $request);
 
-        RequestRebinding::listen($this->app, static function ($app, Request $request): void {
-            self::selectSite($app->make(SiteHandler::class), $request);
-        });
+        if ($request !== null) {
+            RequestRebinding::listen($this->app, static function ($app, Request $request): void {
+                $sites = $app->make(SiteHandler::class);
+                $sites->clearCurrentSite();
+                self::selectSite($sites, $request);
+            });
+        }
     }
 
     /**
@@ -73,7 +77,6 @@ final class SiteServiceProvider extends ServiceProvider
 
     private static function selectSite(SiteHandler $sites, ?Request $request): void
     {
-        $sites->clearCurrentSite();
         $site = null;
 
         if ($request !== null) {

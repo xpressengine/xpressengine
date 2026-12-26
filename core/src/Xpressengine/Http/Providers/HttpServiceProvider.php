@@ -68,11 +68,14 @@ final class HttpServiceProvider extends ServiceProvider
     {
         /** @var FoundationApplication&Container $container */
         $container = $this->app;
-        // Drop request-local translations before LocaleUpdated selects the next locale.
-        RequestRebinding::listen($container, static function (Container $app): void {
-            $app->forgetInstance(Translator::class);
-            Facade::clearResolvedInstance(Translator::class);
-        });
+
+        // Console commands can bind synthetic requests while retaining their configured locales.
+        if (! $container->runningInConsole()) {
+            RequestRebinding::listen($container, static function (Container $app): void {
+                $app->forgetInstance(Translator::class);
+                Facade::clearResolvedInstance(Translator::class);
+            });
+        }
         $container->rebinding(
             abstract: 'request',
             callback: $this->bootstrapReboundRequest(...),
