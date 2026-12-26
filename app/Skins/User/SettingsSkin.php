@@ -13,9 +13,9 @@
 
 namespace App\Skins\User;
 
+use App\Facades\XeFrontend;
 use Illuminate\View\View;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Skin\Constructs\GenericSkin;
 
 /**
@@ -69,13 +69,14 @@ class SettingsSkin extends GenericSkin
      */
     public function render()
     {
-        app(FrontendHandler::class)->css(
+        XeFrontend::css(
             [
                 'assets/core/xe-ui-component/xe-ui-component.css',
                 'assets/core/user/setting.css',
             ],
         )->load();
-        app(FrontendHandler::class)->js(
+
+        XeFrontend::js(
             [
                 'assets/core/user/snb.js',
                 'assets/core/user/settings.js',
@@ -88,14 +89,14 @@ class SettingsSkin extends GenericSkin
     /**
      * Show the view for setting.
      *
-     * @param string $view view name
+     * @param  string  $view  view name
      * @return View
      */
     public function edit($view)
     {
         $useEmailConfirm = app(ConfigManager::class)->getVal('user.common.guard_forced') === true;
 
-        app(FrontendHandler::class)->html('user.settings.loadScript')->content(
+        XeFrontend::html('user.settings.loadScript')->content(
             "<script>
             $(function () {
                 $('.__xe_setting.__xe_settingDisplayName').xeDisplayNameSetting({

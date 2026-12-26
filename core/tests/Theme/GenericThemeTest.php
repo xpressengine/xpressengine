@@ -15,6 +15,7 @@ namespace Xpressengine\Tests\Theme;
 
 use Illuminate\Container\Container;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\HtmlString;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -45,6 +46,7 @@ final class GenericThemeTest extends TestCase
     public function test_footer_html_does_not_depend_on_header_html_being_configured(): void
     {
         $previous = Container::getInstance();
+        $previousFacadeApplication = Facade::getFacadeApplication();
         $state = [];
 
         foreach ([
@@ -60,6 +62,8 @@ final class GenericThemeTest extends TestCase
 
             $container = new Container();
             Container::setInstance($container);
+            Facade::setFacadeApplication($container);
+            Facade::clearResolvedInstance(FrontendHandler::class);
 
             $container->instance(Translator::class, new class()
             {
@@ -114,6 +118,8 @@ final class GenericThemeTest extends TestCase
                 (new ReflectionProperty(Html::class, $name))->setValue(null, $value);
             }
 
+            Facade::clearResolvedInstance(FrontendHandler::class);
+            Facade::setFacadeApplication($previousFacadeApplication);
             Container::setInstance($previous);
         }
     }

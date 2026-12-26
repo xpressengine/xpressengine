@@ -13,8 +13,8 @@
 
 namespace App\Skins\Plugin;
 
+use App\Facades\XeFrontend;
 use Illuminate\View\View;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Skin\Constructs\GenericSkin;
 
 /**
@@ -100,9 +100,9 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected function index()
     {
-        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-form.js')->load();
-        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app(FrontendHandler::class)->js('assets/core/plugin/js/plugin-index.js')->after(
+        XeFrontend::js('assets/core/xe-ui-component/js/xe-form.js')->load();
+        XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
+        XeFrontend::js('assets/core/plugin/js/plugin-index.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
@@ -119,11 +119,12 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected function show()
     {
-        app(FrontendHandler::class)->js([
+        XeFrontend::js([
             'assets/core/plugin/swiper2/idangerous.swiper.min.js',
             'assets/core/plugin/js/plugin.js',
         ])->appendTo('head')->load();
-        app(FrontendHandler::class)->css('assets/core/plugin/swiper2/idangerous.swiper.css')
+
+        XeFrontend::css('assets/core/plugin/swiper2/idangerous.swiper.css')
             ->after('assets/core/settings/css/admin.css')->load();
 
         return $this->renderBlade();
@@ -136,9 +137,9 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected function installIndex()
     {
-        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-form.js')->load();
-        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app(FrontendHandler::class)->js('assets/core/plugin/js/plugin-install.js')->after(
+        XeFrontend::js('assets/core/xe-ui-component/js/xe-form.js')->load();
+        XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
+        XeFrontend::js('assets/core/plugin/js/plugin-install.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
@@ -155,7 +156,10 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected function loadDefault()
     {
-        app(FrontendHandler::class)->html('plugins.loadTooltip')->content("<script>
+        XeFrontend::css('assets/core/plugin/css/dependencies.css')
+            ->after('assets/core/settings/css/admin.css')->load();
+
+        XeFrontend::html('plugins.loadTooltip')->content("<script>
             jQuery(function ($) {
               $('[data-toggle=tooltip]').tooltip()
             })

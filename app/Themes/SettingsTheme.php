@@ -13,9 +13,9 @@
 
 namespace App\Themes;
 
+use App\Facades\XeFrontend;
 use App\Facades\XeSettings;
 use Xpressengine\Config\ConfigEntity;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\User\Guard;
@@ -53,19 +53,23 @@ class SettingsTheme extends AbstractTheme
     public function render()
     {
         $this->loadFrontend();
+
         /** @var Guard $guard */
         $guard = app('auth')->guard();
         $user = $guard->user();
+
         $isSuper = $user->getRating() === Rating::SUPER;
+
         $menu = XeSettings::getSettingsMenus($isSuper);
         $siteTitle = app(SiteHandler::class)->getSiteConfigValue('site_title');
+
         $siteTitle = $siteTitle !== null ? xe_trans($siteTitle) : 'XpressEngine';
         $selectedMenu = XeSettings::getSelectedMenu($isSuper);
 
         $installedVersion = app()->getInstalledVersion();
 
         if ($installedVersion !== __XE_VERSION__) {
-            app(FrontendHandler::class)->js([
+            XeFrontend::js([
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
             ])->load();
@@ -86,7 +90,7 @@ class SettingsTheme extends AbstractTheme
     /**
      * Get the view for the component setting.
      *
-     * @param ConfigEntity|null $config config
+     * @param  ConfigEntity|null  $config  config
      * @return string
      */
     public function getSettingView(?ConfigEntity $config = null)
@@ -101,20 +105,17 @@ class SettingsTheme extends AbstractTheme
      */
     private function loadFrontend()
     {
-        /** @var FrontendHandler $frontendHandler */
-        $frontendHandler = app(FrontendHandler::class);
-
-        $frontendHandler->meta()->name('viewport')->content(
+        XeFrontend::meta()->name('viewport')->content(
             'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
         )->load();
 
-        $frontendHandler->css([
+        XeFrontend::css([
             'assets/vendor/bootstrap/css/bootstrap.min.css',
             'assets/core/xe-ui-component/xe-ui-component.css',
             'assets/core/settings/css/admin.css',
         ])->load();
 
-        $frontendHandler->js([
+        XeFrontend::js([
             'assets/core/settings/js/admin.bundle.js',
         ])->appendTo('head')->load();
     }

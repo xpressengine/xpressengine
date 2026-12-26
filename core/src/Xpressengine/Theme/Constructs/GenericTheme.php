@@ -13,6 +13,7 @@
 
 namespace Xpressengine\Theme\Constructs;
 
+use App\Facades\XeFrontend;
 use App\UIObjects\Form\Form;
 use function asset;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -24,7 +25,6 @@ use Throwable;
 use Xpressengine\AppConfig\Facades\DebugConfig;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Plugin\SupportInfoTrait;
-use Xpressengine\Presenter\Html\FrontendHandler;
 
 use Xpressengine\Theme\ThemeHandler;
 
@@ -238,7 +238,7 @@ abstract class GenericTheme extends AbstractTheme
             'css',
         ] as $group) {
             foreach (is_array($assets[$group] ?? null) ? $assets[$group] : [] as $asset) {
-                app(FrontendHandler::class)->{$group}(static::asset($asset))->load();
+                XeFrontend::{$group}(static::asset($asset))->load();
             }
         }
     }
@@ -248,7 +248,10 @@ abstract class GenericTheme extends AbstractTheme
         $html = xe_trans($configEntity->get(self::CONFIG_HEADER_HTML_KEY, default: ''));
 
         if ($html !== '') {
-            app(FrontendHandler::class)->html(self::FRONTEND_HEADER_HANDLE)->content($html)->appendTo('head')->load();
+            XeFrontend::html(self::FRONTEND_HEADER_HANDLE)
+                ->content($html)
+                ->appendTo('head')
+                ->load();
         }
     }
 
@@ -257,7 +260,10 @@ abstract class GenericTheme extends AbstractTheme
         $html = xe_trans($configEntity->get(self::CONFIG_FOOTER_HTML_KEY, default: ''));
 
         if ($html !== '') {
-            app(FrontendHandler::class)->html(self::FRONTEND_FOOTER_HANDLE)->content($html)->appendTo('body')->load();
+            XeFrontend::html(self::FRONTEND_FOOTER_HANDLE)
+                ->content($html)
+                ->appendTo('body')
+                ->load();
         }
     }
 

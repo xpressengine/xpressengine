@@ -1,23 +1,27 @@
-{{-- script --}}
-@use('Xpressengine\Presenter\Html\FrontendHandler'){{ app(FrontendHandler::class)->js([
-    'assets/vendor/bootstrap/js/bootstrap.min.js'
-])->load() }}
+@php
+    use App\Facades\XeFrontend;
 
-{{-- stylesheet --}}
-{{ app(FrontendHandler::class)->css([
-    'assets/vendor/bootstrap/css/bootstrap.min.css',
-    $theme::asset('css/theme.css')
-])->load() }}
+    XeFrontend::js([
+        'assets/vendor/bootstrap/js/bootstrap.min.js',
+    ])->load();
 
-{{-- inline style --}}
-{{ app(FrontendHandler::class)->html('theme.style')->content("
-<style>
-    body {
-        padding-top: 50px;
-        padding-bottom: 20px;
-    }
-</style>
-")->load() }}
+    XeFrontend::css([
+        'assets/vendor/bootstrap/css/bootstrap.min.css',
+        $theme::asset('css/theme.css'),
+    ])->load();
+
+    XeFrontend::html('theme.style')
+        ->content(<<<'HTML'
+            <style>
+                body {
+                    padding-top: 50px;
+                    padding-bottom: 20px;
+                }
+            </style>
+            HTML
+        )
+        ->load();
+@endphp
 
 <nav class="navbar navbar-inverse navbar-fixed-top">
     <div class="container">

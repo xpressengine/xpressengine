@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Skin\HttpSections;
 
+use App\Facades\XeFrontend;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Contracts\View\View as ViewContract;
@@ -77,13 +78,8 @@ final readonly class SkinSection implements Renderable
             SkinHandler::class,
         );
 
-        /** @var FrontendHandler $resolvedFrontend */
-        $resolvedFrontend = $frontend ?? app()->makeWith(
-            FrontendHandler::class,
-        );
-
         $this->skinHandler = $resolvedSkinHandler;
-        $this->frontendHandler = $resolvedFrontend;
+        $this->frontendHandler = $frontend ?? XeFrontend::getFacadeRoot();
     }
 
     /**

@@ -13,6 +13,7 @@
 
 namespace App\Providers;
 
+use App\Facades\XeFrontend;
 use App\Skins\User\AuthSkin;
 use App\Skins\User\ProfileSkin;
 use App\Skins\User\SettingsSkin;
@@ -36,7 +37,6 @@ use Xpressengine\Keygen\Keygen;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Media\Thumbnailer;
 use Xpressengine\Plugin\PluginRegister;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Register\Container;
 use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Storage\Storage;
@@ -379,12 +379,10 @@ final class UserServiceProvider extends ServiceProvider
                     return $field->getConfig()->get('use');
                 });
 
-                $this->app->make(FrontendHandler::class)->js(
-                    [
-                        'assets/core/xe-ui-component/js/xe-form.js',
-                        'assets/core/xe-ui-component/js/xe-page.js',
-                    ],
-                )->load();
+                XeFrontend::js([
+                    'assets/core/xe-ui-component/js/xe-form.js',
+                    'assets/core/xe-ui-component/js/xe-page.js',
+                ])->load();
 
                 expose_trans('xe::isYourCurrentDisplayName');
                 expose_trans('xe::inputUserDisplayName');

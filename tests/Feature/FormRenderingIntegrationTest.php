@@ -13,6 +13,7 @@
 
 namespace Tests\Feature;
 
+use App\Facades\XeFrontend;
 use App\UIObjects\Form\FormDate;
 use App\UIObjects\Form\FormDatetime;
 use App\UIObjects\Form\FormTime;
@@ -27,7 +28,6 @@ use Tests\TestCase;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\Events\EditorCompileEvent;
-use Xpressengine\Presenter\Html\FrontendHandler;
 
 /**
  * Class FormRenderingIntegrationTest
@@ -141,7 +141,7 @@ final class FormRenderingIntegrationTest extends TestCase
 
         EditorCompileEvent::dispatch($editor);
 
-        $html = (string) app(FrontendHandler::class)->output('html', 'head.append');
+        $html = (string) XeFrontend::output('html', 'head.append');
 
         $this->assertStringContainsString('font-family: "Noto Sans";', $html);
         $this->assertStringContainsString('\\3c ', $html);

@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Theme\Components\UIObjects;
 
-use Xpressengine\Presenter\Html\FrontendHandler;
+use App\Facades\XeFrontend;
 use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\UIObject\AbstractUIObject;
 
@@ -119,7 +119,7 @@ final class ThemeSelectUIObject extends AbstractUIObject
 
     private function loadAssets(): void
     {
-        app(FrontendHandler::class)->css('assets/core/theme/theme-select.css')->load();
-        app(FrontendHandler::class)->js('assets/core/common/js/form.js')->load();
+        XeFrontend::css('assets/core/theme/theme-select.css')->load();
+        XeFrontend::js('assets/core/common/js/form.js')->load();
     }
 }

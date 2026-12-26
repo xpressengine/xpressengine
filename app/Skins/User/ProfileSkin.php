@@ -13,8 +13,8 @@
 
 namespace App\Skins\User;
 
+use App\Facades\XeFrontend;
 use Exception;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Skin\Constructs\GenericSkin;
 
 /**
@@ -83,6 +83,7 @@ class ProfileSkin extends GenericSkin
                     'height' => 120,
                 ],
             );
+
             // todo: 사용하지 않는것으로 보임 확인 필요
             $this->data['bgImageHtml'] = uio(
                 'xpressengine@profileBgImage',
@@ -105,13 +106,11 @@ class ProfileSkin extends GenericSkin
      */
     private function loadAssets()
     {
-        $frontend = app(FrontendHandler::class);
-
         if ($this->data['grant']['modify']) {
-            $frontend->js('assets/core/user/profile.js')->load();
+            XeFrontend::js('assets/core/user/profile.js')->load();
         }
 
-        $frontend->css(
+        XeFrontend::css(
             [
                 'assets/core/xe-ui-component/xe-ui-component.css',
                 'assets/core/user/profile.css',

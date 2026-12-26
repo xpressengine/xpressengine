@@ -13,8 +13,8 @@
 
 namespace App\Skins\User;
 
+use App\Facades\XeFrontend;
 use Illuminate\View\View;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Skin\Constructs\GenericSkin;
 
 /**
@@ -80,7 +80,7 @@ class AuthSkin extends GenericSkin
      */
     protected function registerCreate()
     {
-        app(FrontendHandler::class)->js(
+        XeFrontend::js(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
@@ -97,7 +97,7 @@ class AuthSkin extends GenericSkin
      */
     protected function loadAssets()
     {
-        app(FrontendHandler::class)->css(
+        XeFrontend::css(
             [
                 'assets/core/xe-ui-component/xe-ui-component.css',
                 'assets/core/user/auth.css',

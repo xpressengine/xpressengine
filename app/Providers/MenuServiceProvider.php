@@ -13,6 +13,7 @@
 
 namespace App\Providers;
 
+use App\Facades\XeFrontend;
 use App\UIObjects\Menu\MenuSelect;
 use App\UIObjects\Menu\MenuType;
 use App\UIObjects\Menu\TypeSelect;
@@ -33,7 +34,6 @@ use Xpressengine\Menu\Repositories\IdentifierGenerator;
 use Xpressengine\Menu\Repositories\MenuItemRepository;
 use Xpressengine\Menu\Repositories\MenuRepository;
 use Xpressengine\Plugin\PluginRegister;
-use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Routing\RouteRepository;
 
 /**
@@ -97,7 +97,7 @@ final class MenuServiceProvider extends ServiceProvider
             $image = $item->isSelected() ? $item->getSelectedImage() : $basicImage;
             $hoverImage = $item->getHoverImage();
 
-            app(FrontendHandler::class)->preload()
+            XeFrontend::preload()
                 ->href($hoverImage)
                 ->as('image')
                 ->load();
