@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "55a2261b3178218645742b643bf30510",
+    "content-hash": "19c005ca49c8498ceb87dbec39abcc2a",
     "packages": [
         {
             "name": "asika/agent",
