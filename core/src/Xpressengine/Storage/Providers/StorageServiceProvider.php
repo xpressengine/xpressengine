@@ -34,6 +34,7 @@ final class StorageServiceProvider extends ServiceProvider
     /** @var list<class-string<ServiceProvider>> */
     private const array PROVIDERS = [
         StorageBindServiceProvider::class,
+        StoragePolicyServiceProvider::class,
     ];
 
     public function register(): void

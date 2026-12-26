@@ -15,14 +15,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Facades\XeSite;
-use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
-use Xpressengine\User\Rating;
-use Xpressengine\User\UserInterface;
 
 /**
  * Class StorageController
@@ -38,40 +34,17 @@ final class StorageController extends Controller
 {
     public function __construct(
         private readonly Storage $storage,
-        private readonly FilesystemConfigStore $filesystemConfig,
-        private readonly AuthFactory $auth,
+        private readonly FilesystemConfigStore $filesystems,
     ) {
     }
 
     public function file(string $id): Response
     {
-        /** @var \Xpressengine\Storage\Models\File|null $file */
-        $file = $this->storage->find($id);
+        $file = $this->storage->find($id) ?? throw new NotFoundHttpException;
+        $this->authorize('view', $file);
 
-        if ($file === null || $file->site_key !== XeSite::getCurrentSiteKey()) {
-            throw new NotFoundHttpException;
-        }
-
-        $disk = $file->disk;
-
-        $public = $disk !== ''
-            && $this->filesystemConfig->isPublicPath($disk, $file->getPathname());
-
-        if (! $public) {
-            /** @var UserInterface|null $user */
-            $user = $this->auth->guard()->user();
-
-            if ($user === null) {
-                throw new NotFoundHttpException;
-            }
-
-            $isSuper = $user->getRating() === Rating::SUPER;
-            $isOwner = $file->user_id && $file->user_id === $user->getId();
-
-            if (! $isSuper && ! $isOwner) {
-                throw new NotFoundHttpException;
-            }
-        }
+        $public = $file->isPublicPath($this->filesystems)
+            && ($file->origin_id === null || $file->origin->isPublicPath($this->filesystems));
 
         $inlineMime = $public ? self::inlineMime((string) $file->mime) : null;
 

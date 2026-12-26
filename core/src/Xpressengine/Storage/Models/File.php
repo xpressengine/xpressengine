@@ -18,11 +18,14 @@ namespace Xpressengine\Storage\Models;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\HasBuilder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use UnexpectedValueException;
 use XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Storage\Models\Builders\FileBuilder;
+use Xpressengine\Storage\Stores\FilesystemConfigStore;
 use Xpressengine\Storage\Support\UrlMaker;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class File
@@ -30,6 +33,7 @@ use Xpressengine\Storage\Support\UrlMaker;
  * Columns
  * @property string $id
  * @property string|null $origin_id
+ * @property-read File|null $origin
  * @property string|null $user_id
  * @property string $disk
  * @property string $path
@@ -108,6 +112,27 @@ class File extends DynamicModel
     public static function setUrlMaker(UrlMaker $urlMaker): void
     {
         static::$urls = $urlMaker;
+    }
+
+    /** @return BelongsTo<File, $this> */
+    public function origin(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'origin_id');
+    }
+
+    public function belongsToSite(string $siteKey): bool
+    {
+        return $this->site_key === $siteKey;
+    }
+
+    public function isOwnedBy(UserInterface $user): bool
+    {
+        return $this->user_id && $this->user_id === $user->getId();
+    }
+
+    public function isPublicPath(FilesystemConfigStore $filesystems): bool
+    {
+        return $this->disk !== '' && $filesystems->isPublicPath($this->disk, $this->getPathname());
     }
 
     public function getPathname(): string
