@@ -74,7 +74,7 @@
                             </thead>
 
                             <tbody>
-                                @foreach ($categories as $category)
+                                @forelse ($categories as $category)
                                     <tr>
                                         <td>{{ $category->name }}</td>
                                         <td>{{ $category->count }}</td>
@@ -87,7 +87,13 @@
                                             </a>
                                         </td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted" style="padding: 32px 12px">
+                                            <span role="status">{{ xe_trans('xe::noRegisteredCategories') }}</span>
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

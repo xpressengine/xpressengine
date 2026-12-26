@@ -1144,6 +1144,10 @@ return [
         'ko' => '약관 설정',
         'en' => 'Terms settings',
     ],
+    'noRegisteredTerms' => [
+        'ko' => '등록된 약관이 없습니다.',
+        'en' => 'No terms have been added yet.',
+    ],
     'htmlSupportDescription' => [
         'ko' => 'Html을 사용할 수 있습니다. 줄바꿈은 지원하지 않습니다. 줄바꿈은 &#60;br&#62; 태그를 사용하세요.',
         'en' => 'You can use html. Line breaks are not supported. Use the &#60;br&#62; tag for line breaks.',
@@ -4092,6 +4096,10 @@ return [
     'msgInvalidUploadedFile' => [
         'ko' => '업로드 파일이 유효하지 않습니다. 파일확장자가 수정되었을 수 있습니다.',
         'en' => 'The upload file is not valid. The file extension may have been modified.',
+    ],
+    'noRegisteredCategories' => [
+        'ko' => '등록된 카테고리가 없습니다.',
+        'en' => 'No categories have been added yet.',
     ],
     'categoryManagementSummary' => [
         'ko' => ':count 개의 카테고리가 존재합니다.',

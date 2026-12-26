@@ -38,6 +38,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_s_width"
+                                                placeholder="200 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['S']['width'] }}"
                                         />
@@ -54,6 +55,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_s_height"
+                                                placeholder="200 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['S']['height'] }}"
                                         />
@@ -73,6 +75,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_m_width"
+                                                placeholder="400 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['M']['width'] }}"
                                         />
@@ -89,6 +92,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_m_height"
+                                                placeholder="400 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['M']['height'] }}"
                                         />
@@ -108,6 +112,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_l_width"
+                                                placeholder="800 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['L']['width'] }}"
                                         />
@@ -124,6 +129,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_l_height"
+                                                placeholder="800 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['L']['height'] }}"
                                         />
@@ -142,6 +148,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_max_width"
+                                                placeholder="1920 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['MAX']['width'] }}"
                                         />
@@ -157,6 +164,7 @@
                                         <input
                                                 type="text"
                                                 name="dimensions_max_height"
+                                                placeholder="1080 px"
                                                 class="form-control"
                                                 value="{{ config('xe.media.thumbnail.dimensions')['MAX']['height'] }}"
                                         />
@@ -188,6 +196,7 @@
                                         <input
                                                 type="text"
                                                 name="max_size"
+                                                placeholder="10 MB"
                                                 class="form-control"
                                                 value="{{ config('xe.media.mediaLibrary.max_size') }}"
                                         />
@@ -208,6 +217,7 @@
                                         <input
                                                 type="text"
                                                 name="disallow_extensions"
+                                                placeholder="exe"
                                                 class="form-control"
                                                 value="{{ config('xe.media.mediaLibrary.disallow_extensions') }}"
                                         />

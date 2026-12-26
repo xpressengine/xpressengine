@@ -28,6 +28,7 @@ class MediaLibraryLitApp extends LitElement {
   static get properties () {
     return {
       headerTitle: { type: String },
+      hasLoaded: { state: true },
       renderMode: { type: String },
       importMode: { type: String },
       listMode: { type: Number },
@@ -804,6 +805,8 @@ class MediaLibraryLitApp extends LitElement {
   }
 
   renderMediaList () {
+    const folders = this.folderList
+    const files = this.mediaItems
     return html`
       <div class="media-library-main">
         ${this.renderHeaderTool()}
@@ -828,9 +831,14 @@ class MediaLibraryLitApp extends LitElement {
             <div class="media-library-content-list-box">
               <ul class="media-library-content-list">
                 ${this.parentFolder && this.parentFolder.id ? this.renderParentFolderItem() : nothing}
-                ${this.folderList.map(folder => this.renderFolderItem(folder))}
-                ${this.mediaItems.map(media => this.renderMediaItem(media))}
+                ${folders.map(folder => this.renderFolderItem(folder))}
+                ${files.map(media => this.renderMediaItem(media))}
               </ul>
+              ${this.hasLoaded && !folders.length && !files.length ? html`
+                <div role="status" style="padding: 32px 12px; text-align: center; color: #6b778c;">
+                  ${this.filterKeyword ? '검색 결과가 없습니다.' : '등록된 파일이나 폴더가 없습니다.'}
+                </div>
+              ` : nothing}
             </div>
           </div>
           ${this.renderPagination()}

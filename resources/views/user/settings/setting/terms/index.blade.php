@@ -45,6 +45,11 @@
                             </span>
                         </a>
 
+                        @if ($terms->isEmpty())
+                            <div class="text-center text-muted" role="status" style="margin-top: 12px; padding: 32px 12px; border-top: 1px solid #ddd">
+                                {{ xe_trans('xe::noRegisteredTerms') }}
+                            </div>
+                        @else
                         <ul class="list-group item-setting">
                             @foreach ($terms as $item)
                                 <li class="list-group-item">
@@ -100,18 +105,19 @@
                                 </li>
                             @endforeach
                         </ul>
+                        @endif
                     </div>
                 </form>
 
             </div>
             <div class="panel-footer">
                 <div class="pull-left">
-                    <button type="button" class="btn btn-danger btn-lg btn-destroy">
+                    <button type="button" class="btn btn-danger btn-lg btn-destroy" @disabled($terms->isEmpty())>
                         {{ xe_trans('xe::deleteSelected') }}
                     </button>
                 </div>
                 <div class="pull-right">
-                    <button type="button" class="btn btn-primary btn-lg btn-submit">
+                    <button type="button" class="btn btn-primary btn-lg btn-submit" @disabled($terms->isEmpty())>
                         {{ xe_trans('xe::save') }}
                     </button>
                 </div>
