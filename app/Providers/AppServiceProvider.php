@@ -20,8 +20,12 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as ThemeView;
+use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Foundation\Operations\OperationErrorClassifier;
+use Xpressengine\Media\Models\Image;
 use Xpressengine\Storage\Policies\AttachmentAccess;
 
 /**
@@ -54,6 +58,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapThree();
         Blade::withoutDoubleEncoding();
+        View::composer('together.Components.Theme.views.frame', $this->prepareTogetherImages(...));
 
         $this->app->make('events')->listen('booted.plugins', function (): void {
             if ($this->app->bound('xe.board.config')) {
@@ -64,6 +69,32 @@ final class AppServiceProvider extends ServiceProvider
                 }
             }
         });
+    }
+
+    /**
+     * Older Together views call url() directly on Image::find(). Keep persisted settings intact.
+     */
+    private function prepareTogetherImages(ThemeView $view): void
+    {
+        $config = $view->getData()['config'];
+        $header = $config->get('headerImage.id');
+        $logo = $config->get('logoType', 'text') === 'text' ? null : $config->get('logoImage.id');
+        $ids = array_filter([$header, $logo]);
+        $found = $ids === [] ? [] : Image::query()->whereKey($ids)->pluck('id')->all();
+        $missingHeader = $header && ! in_array($header, $found, true);
+        $missingLogo = $config->get('logoType', 'text') !== 'text' && ! in_array($logo, $found, true);
+
+        if ($missingHeader || $missingLogo) {
+            $settings = $config->get(null);
+            if ($missingHeader) {
+                unset($settings['headerImage']);
+            }
+            if ($missingLogo) {
+                $settings['logoType'] = 'text';
+            }
+
+            $view->with('config', new ConfigEntity(['vars' => json_encode($settings, JSON_THROW_ON_ERROR)]));
+        }
     }
 
     private function registerLoginLogListener(): void

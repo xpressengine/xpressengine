@@ -18,10 +18,12 @@ use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Output\OutputInterface;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Storage;
+use Xpressengine\Theme\Values\ThemeInstanceName;
 
 /**
  * Class OptimizeStorageCommand
@@ -49,11 +51,6 @@ final class OptimizeStorageCommand extends Command
      * 한 번의 조회에서 삭제 대상으로 가져올 storage 파일 수.
      */
     private const int DELETE_CHUNK_SIZE = 20;
-
-    /**
-     * 삭제 대상이 계속 남을 때 명령이 무한 반복되지 않도록 막는 최대 반복 횟수.
-     */
-    private const int MAX_DELETE_LOOPS = 100;
 
     /**
      * 파일명 중심의 삭제 로그를 출력하는 verbose 단계.
@@ -176,64 +173,69 @@ final class OptimizeStorageCommand extends Command
      */
     private function deleteUnusedFiles(): void
     {
-        $loopCount = 0;
+        $references = $this->legacyReferences();
+        $query = $this->storage->whereUnusedOriginal()
+            ->whereNotIn('id', DB::table((new File)->getFileableTable())->select('file_id')->whereNotNull('file_id'));
 
-        while (true) {
-            $unusedFiles = $this->resolveUnusedFiles()->items();
-
-            if (blank($unusedFiles)) {
-                return;
+        foreach ($query->lazyById(self::DELETE_CHUNK_SIZE) as $file) {
+            if (! isset($references[$file->getKey()])) {
+                $this->storage->delete($file);
             }
-
-            $this->deleteFiles(
-                $unusedFiles,
-            );
-
-            // storage backend와 DB에 삭제 작업이 몰리지 않도록 chunk 사이에 짧은 간격을 둔다.
-            sleep(1);
-            $loopCount++;
-
-            // 삭제 대상이 계속 남는 비정상 상황에서 명령이 무한 반복되지 않도록 제한한다.
-            $this->guardDeleteLoopLimit(
-                $loopCount,
-            );
         }
     }
 
     /**
-     * 참조 수가 없고 파생 파일이 아닌 storage 파일을 조회한다.
-     */
-    private function resolveUnusedFiles(): LengthAwarePaginator
-    {
-        return $this->storage
-            ->whereUnusedOriginal()
-            ->paginate(self::DELETE_CHUNK_SIZE);
-    }
-
-    /**
-     * 조회된 storage 파일을 삭제한다.
-     */
-    private function deleteFiles(iterable $files): void
-    {
-        foreach ($files as $file) {
-            $this->storage->delete($file);
-        }
-    }
-
-    /**
-     * 삭제가 끝나지 않는 상황에서 명령이 무한 반복되지 않게 제한한다.
+     * Legacy theme uploads and demo content can reference files without a fileable row.
      *
-     * @throws Exception
+     * @return array<array-key, true>
      */
-    private function guardDeleteLoopLimit(int $loopCount): void
+    private function legacyReferences(): array
     {
-        if ($loopCount <= self::MAX_DELETE_LOOPS) {
-            return;
+        $ids = [];
+        $sources = [DB::table('config')->where('name', 'like', ThemeInstanceName::prefix().'%')->select('vars')];
+        if (Schema::hasColumn('banner_item', 'image')) {
+            $sources[] = DB::table('banner_item')->select('image as vars');
         }
 
-        throw new Exception(
-            'loop over 100 times',
-        );
+        foreach ($sources as $source) {
+            foreach ($source->cursor() as $row) {
+                $payload = json_decode($row->vars ?: '{}', true, 512, JSON_THROW_ON_ERROR);
+                if (is_array($payload)) {
+                    array_walk_recursive($payload, static function ($value, $key) use (&$ids): void {
+                        if ($key === 'id' && is_scalar($value)) {
+                            $ids[$value] = true;
+                        }
+                    });
+                }
+            }
+        }
+
+        if (Schema::hasColumn('board_gallery_thumbs', 'board_thumbnail_file_id')) {
+            foreach (DB::table('board_gallery_thumbs')->select('board_thumbnail_file_id')->cursor() as $row) {
+                $ids[$row->board_thumbnail_file_id] = true;
+            }
+        }
+
+        foreach (DB::table('documents')->select('content')->where('content', 'like', '%xe-file-id%')->cursor() as $row) {
+            preg_match_all('/\bxe-file-id\s*=\s*["\']([^"\']+)["\']/i', $row->content, $matches);
+            foreach ($matches[1] as $id) {
+                $ids[$id] = true;
+            }
+        }
+
+        // Deleting an original also deletes its derivatives.
+        $derived = DB::table('files')->whereNotNull('origin_id')->select('id', 'origin_id', 'use_count');
+        $bound = DB::table((new File)->getFileableTable())->select('file_id');
+        foreach ((clone $derived)->whereIn('id', $bound)->pluck('origin_id') as $origin) {
+            $ids[$origin] = true;
+        }
+        foreach ($derived->cursor() as $row) {
+            if (isset($ids[$row->id]) || $row->use_count > 0) {
+                $ids[$row->origin_id] = true;
+            }
+        }
+
+        return $ids;
     }
 
     /**
