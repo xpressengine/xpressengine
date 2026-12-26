@@ -1,0 +1,11 @@
+includes:
+    - phpstan.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
+parameters:
+    level: 8
+    strictRules:
+        allRules: false
+        uselessCast: true
+    checkExplicitMixed: true
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true

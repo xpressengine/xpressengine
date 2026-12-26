@@ -1,16 +1,10 @@
+includes:
+    - phpstan-common.neon
+
 parameters:
     level: 0
-    phpVersion: 80300
-    additionalConstructors:
-        - Illuminate\Foundation\Http\FormRequest::prepareForValidation
-        - App\Http\Requests\MediaLibrary\MediaUserRequest::authorize
-    bootstrapFiles:
-        - bootstrap/phpstan.php
     paths:
         - app
         - core/src/Xpressengine
     excludePaths:
         - app/Console/Commands/Plugin/Scaffolds/stubs
-    tmpDir: storage/framework/cache/phpstan
-    parallel:
-        maximumNumberOfProcesses: 4

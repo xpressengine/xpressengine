@@ -1,0 +1,31 @@
+parameters:
+    phpVersion: 80300
+    additionalConstructors:
+        - Illuminate\Foundation\Http\FormRequest::prepareForValidation
+        - App\Http\Requests\MediaLibrary\MediaUserRequest::authorize
+    bootstrapFiles:
+        - bootstrap/phpstan.php
+    tmpDir: storage/framework/cache/phpstan
+    parallel:
+        maximumNumberOfProcesses: 4
+
+# Resolve Eloquent calls without booting an installed XE site.
+services:
+    -
+        class: Larastan\Larastan\Methods\MacroClosureBodyResolver
+        arguments:
+            parser: @cachedRichParser
+    - Larastan\Larastan\Support\MacroHelper
+    -
+        class: Larastan\Larastan\Methods\BuilderHelper
+        arguments:
+            checkProperties: false
+    -
+        class: Larastan\Larastan\Methods\EloquentBuilderForwardsCallsExtension
+        tags: [phpstan.broker.methodsClassReflectionExtension]
+    -
+        class: Larastan\Larastan\Methods\ModelForwardsCallsExtension
+        tags: [phpstan.broker.methodsClassReflectionExtension]
+    -
+        class: Larastan\Larastan\Methods\RelationForwardsCallsExtension
+        tags: [phpstan.broker.methodsClassReflectionExtension]

@@ -1,0 +1,29 @@
+<?php
+
+namespace Illuminate\Support\Facades;
+
+/**
+ * @mixin \Illuminate\Routing\Router
+ * @method static void settings(string $key, \Closure $callback, array<string, mixed>|null $routeOptions = null)
+ * @method static void fixed(string $key, \Closure $callback, array<string, mixed>|null $routeOptions = null)
+ */
+class Route extends Facade {}
+
+abstract class Facade {}
+
+namespace Illuminate\Foundation\Console;
+
+class Kernel
+{
+    /**
+     * @param string $signature
+     * @param-closure-this ClosureCommand $callback
+     * @return ClosureCommand
+     */
+    public function command($signature, \Closure $callback) {}
+}
+
+class ClosureCommand {}
+
+namespace Illuminate\Routing;
+class Router {}
