@@ -95,7 +95,7 @@ final class ProxyTraceFilter
     {
         // Laravel 앱이 준비된 런타임에서는 커스텀 storage 경로까지 반영해 proxy 위치를 계산한다.
         if (function_exists('app') && function_exists('storage_path')) {
-            $application = app();
+            $application = \Illuminate\Container\Container::getInstance();
 
             if (method_exists($application, 'storagePath')) {
                 return Str::replace('\\', '/', storage_path('app/interception/Proxy_'));

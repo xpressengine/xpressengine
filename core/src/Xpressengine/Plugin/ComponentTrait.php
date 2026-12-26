@@ -31,23 +31,23 @@ trait ComponentTrait
      * Component id,
      * 만약 이 trait을 사용한 클래스를 상속한 클래스가 id를 지정하지 않았다면, 그 클래스의 id는 이 trait에서 가지고 있는 id에 저장된다.
      *
-     * @var array
+     * @var array<class-string, string>
      */
-    private static $id = [];
+    private static $componentIds = [];
 
     /**
      * Component information.
      * 만약 이 trait을 사용한 클래스를 상속한 클래스가 componentInfo를 지정하지 않았다면,
      * 그 클래스의 정보는 이 trait의 componentInfo에 저장된다.
      *
-     * @var array
+     * @var array<class-string, array>
      */
-    private static $componentInfo = [];
+    private static $componentInfoByClass = [];
 
     /**
      * component의 id를 반환한다.
      *
-     * @return string
+     * @return string|null
      */
     public static function getId()
     {
@@ -55,7 +55,7 @@ trait ComponentTrait
             return static::$id;
         }
 
-        return array_get(self::$id, static::class, null);
+        return self::$componentIds[static::class] ?? null;
     }
 
     /**
@@ -70,7 +70,7 @@ trait ComponentTrait
         if (property_exists(static::class, 'id')) {
             static::$id = $id;
         } else {
-            self::$id[static::class] = $id;
+            self::$componentIds[static::class] = $id;
         }
     }
 
@@ -87,29 +87,27 @@ trait ComponentTrait
             return array_get(static::$componentInfo, $key);
         }
 
-        return array_get(self::$componentInfo, static::class.'.'.$key);
+        return array_get(self::$componentInfoByClass[static::class] ?? [], $key);
     }
 
     /**
      * information을 추가하거나 수정한다.
      *
-     * @param string $key 추가하거나 수정할 information의 key
+     * @param string|array $key 추가하거나 수정할 information의 key 또는 정보 배열
      * @param mixed $value 추가하거나 수정할 information의 value
      *
      * @return void
      */
     public static function setComponentInfo($key, $value = null)
     {
-        if ($value !== null) {
+        if (! is_array($key)) {
             $key = [$key => $value];
         }
 
         if (property_exists(static::class, 'componentInfo')) {
             static::$componentInfo = array_merge(static::$componentInfo, $key);
         } else {
-            $componentInfo = array_get(self::$componentInfo, static::class, []);
-            $componentInfo = array_merge($componentInfo, $key);
-            self::$componentInfo = array_add(self::$componentInfo, static::class, $componentInfo);
+            self::$componentInfoByClass[static::class] = array_merge(self::$componentInfoByClass[static::class] ?? [], $key);
         }
     }
 

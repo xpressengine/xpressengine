@@ -28,6 +28,9 @@ use Xpressengine\Plugin\PluginHandler as Plugin;
 /**
  * Class PluginEntity
  *
+ * @method bool checkInstalled(?string $installedVersion = null)
+ * @method bool checkUpdated(?string $installedVersion = null)
+ *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
@@ -417,7 +420,7 @@ final class PluginEntity implements Arrayable, Jsonable
     public function bootComponents(PluginRegister $container)
     {
         foreach ($this->getComponentList() as $id => $info) {
-            /** @var \Xpressengine\Plugin\ComponentInterface $class */
+            /** @var class-string<ComponentInterface>|null $class */
             $class = $container->get($id);
 
             if ($class !== null) {
@@ -584,7 +587,6 @@ final class PluginEntity implements Arrayable, Jsonable
         if (
             ! is_string($name)
             || $name === ''
-            || ! method_exists(InstalledVersions::class, 'getInstallPath')
             || ! InstalledVersions::isInstalled($name)
         ) {
             return false;

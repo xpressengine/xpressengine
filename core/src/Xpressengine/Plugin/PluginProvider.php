@@ -157,7 +157,7 @@ class PluginProvider
      *
      * @param string $id plugin id
      *
-     * @return object
+     * @return object|null
      * @throws GuzzleException
      * @throws HttpException
      */

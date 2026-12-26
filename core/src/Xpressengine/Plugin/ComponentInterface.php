@@ -30,7 +30,7 @@ interface ComponentInterface
     /**
      * get component's id
      *
-     * @return string
+     * @return string|null
      */
     public static function getId();
 
@@ -46,7 +46,7 @@ interface ComponentInterface
     /**
      * set component's information
      *
-     * @param string $key 추가하거나 수정할 information의 key
+     * @param string|array $key 추가하거나 수정할 information의 key 또는 정보 배열
      * @param mixed $value 추가하거나 수정할 information의 value
      *
      * @return void

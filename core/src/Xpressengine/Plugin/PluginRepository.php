@@ -17,6 +17,7 @@ use Exception;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use ParseError;
+use Throwable;
 
 /**
  * Class PluginRepository
@@ -190,8 +191,12 @@ class PluginRepository
     {
         try {
             $data = $this->files->getRequire($this->manifestPath);
-        } catch (FileNotFoundException|ParseError) {
-            return null;
+        } catch (Throwable $error) {
+            if ($error instanceof FileNotFoundException || $error instanceof ParseError) {
+                return null;
+            }
+
+            throw $error;
         }
 
         // 이전 버전에서 쓰기가 중단된 빈 PHP 파일은 require 시 1을 반환한다.

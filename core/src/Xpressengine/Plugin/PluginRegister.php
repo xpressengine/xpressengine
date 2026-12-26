@@ -163,10 +163,6 @@ class PluginRegister
             $type = $parts[count($parts) - 2];
         }
 
-        if ($type === false) {
-            throw new Exceptions\InvalidComponentIdException(['error' => '"type" not found.']);
-        }
-
         $target = '';
 
         if ($plugin !== null) {

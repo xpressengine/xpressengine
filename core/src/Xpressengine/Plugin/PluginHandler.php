@@ -595,7 +595,7 @@ class PluginHandler
         }
 
         try {
-            if (! $this->filesystem()->deleteDirectory($directory) || is_dir($directory)) {
+            if (! $this->deletePluginDirectory($directory)) {
                 throw new RuntimeException('Failed to remove plugin workspace.');
             }
         } catch (Throwable $error) {
@@ -626,14 +626,16 @@ class PluginHandler
         return $directory;
     }
 
+    private function deletePluginDirectory(string $directory): bool
+    {
+        return $this->filesystem()->deleteDirectory($directory) && ! is_dir($directory);
+    }
+
     private function removeBundledDependencies(string $pluginRoot): void
     {
         $vendorDirectory = $pluginRoot.'/vendor';
 
-        if (
-            is_dir($vendorDirectory)
-            && (! $this->filesystem()->deleteDirectory($vendorDirectory) || is_dir($vendorDirectory))
-        ) {
+        if (is_dir($vendorDirectory) && ! $this->deletePluginDirectory($vendorDirectory)) {
             throw new RuntimeException('Failed to remove bundled plugin dependencies.');
         }
     }

@@ -157,7 +157,7 @@ abstract class AbstractPlugin
      * 플러그인의 설정페이지 주소를 반환한다.
      * 플러그인 목록에서 플러그인의 '관리' 버튼을 누를 경우 이 페이지에서 반환하는 주소로 연결된다.
      *
-     * @return string
+     * @return string|null
      */
     public function getSettingsURI()
     {
@@ -181,7 +181,7 @@ abstract class AbstractPlugin
      * 해당 플러그인의 asset 파일 주소를 반환한다.
      *
      * @param string $path path가 주어질 경우 주어진 파일의 URL을 반환한다. path는 해당 플러그인 디렉토리 내에서의 상대 경로이어야 한다.
-     * @param string $secure https 여부
+     * @param bool|null $secure https 여부
      *
      * @return string
      */
