@@ -53,7 +53,7 @@
     "symfony/polyfill-intl-normalizer": "^1.38",
     "symfony/yaml": "^7.4",
     "wikimedia/composer-merge-plugin": "^2.1",
-    "xpressengine/installer": "1.2.0-p1",
+    "xpressengine/installer": "^2.0",
     "composer/composer": "^2.11.4"
   },
   "require-dev": {
@@ -92,7 +92,7 @@
     },
     {
       "type": "vcs",
-      "url": "https://github.com/xharpenParksuhyeon/xpressengine-composer-installer",
+      "url": "https://github.com/xpressengine/xpressengine-composer-installer",
       "only": [
         "xpressengine/installer"
       ]

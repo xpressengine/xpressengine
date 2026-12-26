@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4fb2b4701949f551308a8bdda78a7258",
+    "content-hash": "316cbcee9ec994ee0e828c6eb69fcd63",
     "packages": [
         {
             "name": "asika/agent",
@@ -9896,26 +9896,25 @@
         },
         {
             "name": "xpressengine/installer",
-            "version": "1.2.0-p1",
+            "version": "2.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/xharpenParksuhyeon/xpressengine-composer-installer.git",
-                "reference": "71d675315184c6907f897da9aa747b20c6c90487"
+                "url": "https://github.com/xpressengine/xpressengine-composer-installer.git",
+                "reference": "cb6a6f10ad32dc70e02464c12278778ebfabafc1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/xharpenParksuhyeon/xpressengine-composer-installer/zipball/71d675315184c6907f897da9aa747b20c6c90487",
-                "reference": "71d675315184c6907f897da9aa747b20c6c90487",
+                "url": "https://api.github.com/repos/xpressengine/xpressengine-composer-installer/zipball/cb6a6f10ad32dc70e02464c12278778ebfabafc1",
+                "reference": "cb6a6f10ad32dc70e02464c12278778ebfabafc1",
                 "shasum": ""
             },
             "require": {
-                "composer-plugin-api": "^1.1||^2.0",
+                "composer-plugin-api": "^2.0",
                 "php": ">=7.1"
             },
             "require-dev": {
-                "composer/composer": "^1.1||^2.0",
-                "mockery/mockery": "dev-master@dev",
-                "phpunit/phpunit": "4.0.*||^9.0"
+                "composer/composer": "^2.0",
+                "phpunit/phpunit": "^9.6 || ^12.5"
             },
             "type": "composer-plugin",
             "extra": {
@@ -9937,10 +9936,12 @@
                     "role": "Developer"
                 }
             ],
+            "description": "Installs XpressEngine plugins into the plugins directory.",
             "support": {
-                "source": "https://github.com/xharpenParksuhyeon/xpressengine-composer-installer/tree/1.2.0-p1"
+                "source": "https://github.com/xpressengine/xpressengine-composer-installer/tree/2.0.0",
+                "issues": "https://github.com/xpressengine/xpressengine-composer-installer/issues"
             },
-            "time": "2026-12-26T06:25:13+00:00"
+            "time": "2026-12-26T08:17:00+00:00"
         }
     ],
     "packages-dev": [
@@ -14098,7 +14099,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": [],
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
@@ -14114,9 +14115,9 @@
         "ext-simplexml": "*",
         "ext-zip": "*"
     },
-    "platform-dev": [],
+    "platform-dev": {},
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.2.0"
+    "plugin-api-version": "2.11.0"
 }
