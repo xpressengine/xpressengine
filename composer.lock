@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0e95c11a3efb23ab24d0ace74cdb61b2",
+    "content-hash": "55a2261b3178218645742b643bf30510",
     "packages": [
         {
             "name": "asika/agent",
@@ -9127,10 +9127,17 @@
         },
         {
             "name": "xpressengine-plugin/board",
-            "version": "1.0.19",
+            "version": "1.0.19-p1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/xharpenParksuhyeon/plugin-board.git",
+                "reference": "9e391cbafeaebf9a7bca0adb08077b0f8001b877"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.19.0"
+                "url": "https://api.github.com/repos/xharpenParksuhyeon/plugin-board/zipball/9e391cbafeaebf9a7bca0adb08077b0f8001b877",
+                "reference": "9e391cbafeaebf9a7bca0adb08077b0f8001b877",
+                "shasum": ""
             },
             "require": {
                 "php": ">=7.1",
@@ -9336,7 +9343,6 @@
                     "src/helpers.php"
                 ]
             },
-            "notification-url": "https://store.xehub.io/download/notifies",
             "license": [
                 "LGPL-3.0-or-later"
             ],
@@ -9354,7 +9360,11 @@
                 "Xpressengine3 board",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-23T22:28:19+09:00"
+            "support": {
+                "email": "developers@xpressengine.com",
+                "source": "https://github.com/xharpenParksuhyeon/plugin-board/tree/1.0.19-p1"
+            },
+            "time": "2026-12-26T06:25:12+00:00"
         },
         {
             "name": "xpressengine-plugin/ckeditor",
@@ -9886,20 +9896,21 @@
         },
         {
             "name": "xpressengine/installer",
-            "version": "1.2.0",
+            "version": "1.2.0-p1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/xpressengine/xpressengine-composer-installer.git",
-                "reference": "621fe5d5483e0be047cb0307e94ad4b5acdc6599"
+                "url": "https://github.com/xharpenParksuhyeon/xpressengine-composer-installer.git",
+                "reference": "71d675315184c6907f897da9aa747b20c6c90487"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/xpressengine/xpressengine-composer-installer/zipball/621fe5d5483e0be047cb0307e94ad4b5acdc6599",
-                "reference": "621fe5d5483e0be047cb0307e94ad4b5acdc6599",
+                "url": "https://api.github.com/repos/xharpenParksuhyeon/xpressengine-composer-installer/zipball/71d675315184c6907f897da9aa747b20c6c90487",
+                "reference": "71d675315184c6907f897da9aa747b20c6c90487",
                 "shasum": ""
             },
             "require": {
-                "composer-plugin-api": "^1.1||^2.0"
+                "composer-plugin-api": "^1.1||^2.0",
+                "php": ">=7.1"
             },
             "require-dev": {
                 "composer/composer": "^1.1||^2.0",
@@ -9915,7 +9926,6 @@
                     "Xpressengine\\Installer": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "LGPL-3.0-or-later"
             ],
@@ -9928,10 +9938,9 @@
                 }
             ],
             "support": {
-                "issues": "https://github.com/xpressengine/xpressengine-composer-installer/issues",
-                "source": "https://github.com/xpressengine/xpressengine-composer-installer/tree/1.2.0"
+                "source": "https://github.com/xharpenParksuhyeon/xpressengine-composer-installer/tree/1.2.0-p1"
             },
-            "time": "2023-08-16T07:19:26+00:00"
+            "time": "2026-12-26T06:25:13+00:00"
         }
     ],
     "packages-dev": [
