@@ -16,7 +16,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Tests\TestCase;
+use Tests\ExceptionRenderingTestCase;
 
 /**
  * Class HttpExceptionRenderingTest
@@ -28,7 +28,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-final class HttpExceptionRenderingTest extends TestCase
+final class HttpExceptionRenderingTest extends ExceptionRenderingTestCase
 {
     public static function debugHtmlCases(): array
     {

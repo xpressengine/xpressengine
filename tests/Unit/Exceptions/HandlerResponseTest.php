@@ -17,13 +17,11 @@ namespace Tests\Unit\Exceptions;
 
 use App\Exceptions\Handler;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use stdClass;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Tests\TestCase;
+use Tests\ExceptionRenderingTestCase;
 use Xpressengine\Settings\SettingsMiddleware;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\User\Models\Guest;
@@ -38,48 +36,8 @@ use Xpressengine\User\Models\Guest;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-final class HandlerResponseTest extends TestCase
+final class HandlerResponseTest extends ExceptionRenderingTestCase
 {
-    // XE 테스트 부트스트랩은 앱 시작 중 site DB를 조회한다.
-    // SQLite fixture 설정 전에 production 모드로 부팅한다.
-    public function createApplication()
-    {
-        $previous = [
-            'process' => getenv('APP_ENV'),
-            'environment' => $_ENV['APP_ENV'] ?? null,
-            'server' => $_SERVER['APP_ENV'] ?? null,
-            'hasEnvironment' => array_key_exists('APP_ENV', $_ENV),
-            'hasServer' => array_key_exists('APP_ENV', $_SERVER),
-        ];
-
-        putenv('APP_ENV=production');
-
-        $_ENV['APP_ENV'] = 'production';
-        $_SERVER['APP_ENV'] = 'production';
-
-        try {
-            return parent::createApplication();
-        } finally {
-            putenv(
-                $previous['process'] === false
-                    ? 'APP_ENV'
-                    : 'APP_ENV='.$previous['process'],
-            );
-
-            if ($previous['hasEnvironment']) {
-                $_ENV['APP_ENV'] = $previous['environment'];
-            } else {
-                unset($_ENV['APP_ENV']);
-            }
-
-            if ($previous['hasServer']) {
-                $_SERVER['APP_ENV'] = $previous['server'];
-            } else {
-                unset($_SERVER['APP_ENV']);
-            }
-        }
-    }
-
     public function test_guest_settings_redirect_includes_alert(): void
     {
         $request = Request::create(
@@ -241,35 +199,5 @@ final class HandlerResponseTest extends TestCase
             'login-header error-503',
             (string) $response->getContent(),
         );
-    }
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        config([
-            'database.default' => 'sqlite',
-            'database.connections.sqlite' => [
-                'driver' => 'sqlite',
-                'database' => ':memory:',
-                'prefix' => '',
-                'foreign_key_constraints' => false,
-            ],
-            'session.driver' => 'array',
-        ]);
-
-        DB::purge('sqlite');
-        DB::setDefaultConnection('sqlite');
-
-        Schema::create('config', static function ($table): void {
-            $table->string('site_key', 50)->default('default');
-            $table->string('name', 255);
-            $table->longText('vars')->default('');
-
-            $table->primary([
-                'site_key',
-                'name',
-            ]);
-        });
     }
 }
