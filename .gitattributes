@@ -3,3 +3,5 @@
 *.scss linguist-vendored
 *.js linguist-vendored
 CHANGELOG.md export-ignore
+language-packs export-ignore
+language-packs/*.json linguist-generated

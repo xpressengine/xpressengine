@@ -51,7 +51,8 @@ final class RequestTest extends TestCase
         foreach ([
             '/english' => 'english',
             '/en/page' => 'page',
-            '/en' => '',
+            '/en' => '/',
+            '/en/' => '/',
         ] as $uri => $path) {
             $request->initialize(server: [
                 'REQUEST_URI' => $uri,

@@ -15,9 +15,15 @@ declare(strict_types=1);
 
 namespace Xpressengine\Seo\Renderers;
 
+use Illuminate\Support\Facades\Gate;
+use Xpressengine\Http\Request;
+use Xpressengine\Routing\InstanceConfig;
+use Xpressengine\Seo\LocalizedUrls;
 use Xpressengine\Seo\Renderers\Contracts\BaseRenderer;
 use Xpressengine\Seo\Resolvers\Contracts\BaseMetadataResolver;
 use Xpressengine\Seo\SeoMetadata;
+use Xpressengine\Translation\Translator;
+use Xpressengine\User\Models\Guest;
 
 /**
  * Class BasicRenderer
@@ -69,40 +75,42 @@ final class BasicRenderer extends BaseRenderer
      */
     public function exec(SeoMetadata $seoMetadata): void
     {
-        $data = $seoMetadata->toArray();
-        $url = $this->extractUrl($data);
-        $this->addCanonicalMeta($url);
-
+        $this->addLocalizedLinks($seoMetadata);
         parent::exec($seoMetadata);
     }
 
-    /**
-     * Canonical 메타 태그를 <head> 영역에 삽입한다.
-     *
-     * - 중복 URL로 인한 SEO 패널티를 방지하기 위함
-     * - 현재 페이지의 대표 URL을 검색 엔진에 명시한다
-     * - 항상 절대 경로(host 포함)로 출력된다
-     */
-    private function addCanonicalMeta(string $url): void
+    private function addLocalizedLinks(SeoMetadata $metadata): void
     {
-        if (blank($url)) {
+        $request = $this->request;
+
+        if (! $request instanceof Request || ! $request->isMethodSafe() || $request->isSystemPath($request->path())
+            || preg_match('/\b(noindex|none)\b/i', $metadata->robots ?? '')) {
             return;
         }
 
-        // canonical 링크는 같은 콘텐츠의 여러 접근 URL 중 검색엔진이 대표로 인식할 URL을 고정한다.
+        $item = InstanceConfig::instance()->getMenuItem();
+
+        if ($item !== null && Gate::forUser(new Guest)->denies('access', $item)) {
+            return;
+        }
+
+        $links = app(LocalizedUrls::class);
+        $urls = $links->forPage($request, $metadata->url);
+        $locale = app(Translator::class)->getLocale();
+
+        if (! isset($urls[$locale])) {
+            return;
+        }
+
+        $html = '<link rel="canonical" href="'.e($urls[$locale]).'" />';
+
+        foreach ($links->alternates($urls) as $language => $url) {
+            $html .= "\n".'<link rel="alternate" hreflang="'.e($language).'" href="'.e($url).'" />';
+        }
+
         $this->frontendHandler->html('canonical')
-            ->content($this->makeCanonical($url))
+            ->content($html)
             ->prependTo('head')
             ->load();
-    }
-
-    /**
-     * Canonical link 태그 HTML을 생성한다.
-     *
-     * 항상 절대 경로(host 포함) 형태로 반환한다.
-     */
-    private function makeCanonical(string $url): string
-    {
-        return '<link rel="canonical" href="'.$this->prependHost($url).'" />';
     }
 }

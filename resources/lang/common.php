@@ -11,7 +11,7 @@
  * @link        https://www.xpressengine.com/
  */
 
-return [
+$lines = [
     'welcome' => [
         'ko' => '환영합니다.',
         'en' => 'Welcome.',
@@ -1725,6 +1725,7 @@ return [
     ],
     'confirmEmailForAddEmailDescription' => [
         'ko' => '<p>이메일을 추가하기 위해 이메일 인증을 진행합니다.</p><p>개인설정 페이지에서 아래의 인증 코드를 입력하거나, 인증 버튼을 누르십시오.</p>',
+        'en' => '<p>Verify your email address to add it to your account.</p><p>Enter the code below in your account settings or click the verification button.</p>',
     ],
     'registerByEmailConfirm' => [
         'ko' => '이메일 인증으로 회원가입하기',
@@ -1736,6 +1737,7 @@ return [
     ],
     'sendConfirmationEmail' => [
         'ko' => '인증 이메일 전송',
+        'en' => 'Send verification email',
     ],
     'inputEmailConfirmCode' => [
         'ko' => '이메일 인증 코드 입력',
@@ -1743,9 +1745,11 @@ return [
     ],
     'inputEmailConfirmCodeDescription' => [
         'ko' => ':email로 인증 이메일이 전송되었습니다. 회원가입을 계속하시려면 인증 이메일에 명시된 인증코드를 입력하시거나, 이메일에서 [회원가입 계속하기] 링크를 클릭하세요.',
+        'en' => 'We sent a verification email to :email. Enter the code from the email or click the Continue signing up link.',
     ],
     'confirmEmailForRegisterDescription' => [
         'ko' => '<p>회원가입을 위해 이메일 인증을 진행합니다.</p><p>회원가입 페이지에서 아래의 인증코드를 입력하거나, [회원가입 계속하기] 버튼을 누르십시오.</p>',
+        'en' => '<p>Verify your email address to sign up.</p><p>Enter the code below on the registration page or click Continue signing up.</p>',
     ],
     'continueSigningUp' => [
         'ko' => '회원가입 계속하기',
@@ -2682,12 +2686,12 @@ return [
     'msgAlertCaptchaAtJoin' => [
         'ko' => '현재 CAPTCHA 기능을 정상적으로 사용할 수 없습니다. CAPTCHA 설정이 정상적으로 되어 있는지 확인하십시오<br>
                             CAPTCHA 설정이 정상적이지 않을 경우, \'회원 가입 시 CAPTCHA 사용\'으로 설정하면 회원가입이 제대로 이루어지지 않습니다.',
-        'en' => '',
+        'en' => 'CAPTCHA is unavailable. Check your CAPTCHA settings.<br>Enabling CAPTCHA for registration before fixing the settings will prevent users from signing up.',
     ],
     'masAlertCaptchaAtLogin' => [
         'ko' => '현재 CAPTCHA 기능을 정상적으로 사용할 수 없습니다. CAPTCHA 설정이 정상적으로 되어 있는지 확인하십시오<br>
                                 CAPTCHA 설정이 정상적이지 않을 경우, \'로그인 시 CAPTCHA 사용\'으로 설정하면 로그인이 제대로 작동하지 않습니다.',
-        'en' => '',
+        'en' => 'CAPTCHA is unavailable. Check your CAPTCHA settings.<br>Enabling CAPTCHA for login before fixing the settings will prevent users from signing in.',
     ],
     'includeUserOrGroup' => [
         'ko' => '포함할 그룹 또는 사용자 (예시 : @사용자아이디, %그룹_이름)',
@@ -2819,9 +2823,11 @@ return [
     ],
     'edited' => [
         'ko' => '편집됨',
+        'en' => 'Edited',
     ],
     'resetToOrigin' => [
         'ko' => '원본으로 되돌리기',
+        'en' => 'Restore original',
     ],
     'accessPermission' => [
         'ko' => '접근 권한',
@@ -2833,9 +2839,11 @@ return [
     ],
     'needAuthForEditingTheme' => [
         'ko' => '테마를 편집하려면 비밀번호 인증을 한번 더 거쳐야 합니다.',
+        'en' => 'Confirm your password again to edit the theme.',
     ],
     'enterPasswordForEditingTheme' => [
         'ko' => '테마 편집은 보안상 비밀번호 인증이 필요합니다. 로그인 한 계정의 비밀번호를 입력해주세요.',
+        'en' => 'For security, enter the password for your current account before editing the theme.',
     ],
     'editDashboard' => [
         'ko' => '대시보드 편집',
@@ -3561,7 +3569,7 @@ return [
     ],
     'updating' => [
         'ko' => '업데이트 중',
-        'en' => '',
+        'en' => 'Updating',
     ],
     'removing' => [
         'ko' => '삭제 중',
@@ -4150,3 +4158,11 @@ return [
         'en' => 'Add container option',
     ],
 ];
+
+foreach (['ja', 'zh', 'zh-TW'] as $locale) {
+    foreach (require __DIR__.'/../translations/'.$locale.'.php' as $item => $text) {
+        $lines[$item][$locale] = $text;
+    }
+}
+
+return $lines + require __DIR__.'/../translations/language-settings.php';

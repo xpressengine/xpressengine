@@ -46,11 +46,6 @@ class Request extends HttpRequest
     use ValidatesRequests;
 
     /**
-     * locale 세그먼트 보정에서는 URL 첫 번째 raw 세그먼트를 locale 후보로 사용한다.
-     */
-    private const int LOCALE_SEGMENT_INDEX = 1;
-
-    /**
      * 모바일 여부를 계산하는 콜백이다.
      *
      * @var Closure(self, bool): bool|null
@@ -113,6 +108,17 @@ class Request extends HttpRequest
         }
 
         return $this->segment(1) === $settingsPrefix;
+    }
+
+    public function isSystemPath(string $path): bool
+    {
+        $first = explode('/', ltrim($path, '/'), 2)[0];
+
+        return in_array($first, [
+            $this->config?->get('xe.routing.settingsPrefix', 'settings') ?? 'settings',
+            $this->config?->get('xe.routing.safeModePrefix', '__safe_mode') ?? '__safe_mode',
+            'api', 'install', 'lang', 'storage', 'assets', 'robots.txt', 'sitemap.xml', 'favicon.ico',
+        ], true);
     }
 
     /**
@@ -202,9 +208,9 @@ class Request extends HttpRequest
             return parent::getLocale();
         }
 
-        $localeFromSegment = $this->rawSegment(self::LOCALE_SEGMENT_INDEX);
+        $localeFromSegment = explode('/', $this->rawPath(), 2)[0];
 
-        if (is_string($localeFromSegment) && $localeFromSegment !== '') {
+        if ($localeFromSegment !== '') {
             return $localeFromSegment;
         }
 
@@ -216,7 +222,41 @@ class Request extends HttpRequest
      */
     public function rawPath(): string
     {
-        return parent::path();
+        $path = trim(parent::getPathInfo(), '/');
+
+        return $path === '' ? '/' : $path;
+    }
+
+    // Laravel's route validators and parameter binder both use getPathInfo().
+    #[Override]
+    public function getPathInfo(): string
+    {
+        $path = parent::getPathInfo();
+
+        if (! $this->enabledLocaleSegment()) {
+            return $path;
+        }
+
+        $prefix = '/'.$this->getLocale();
+
+        if ($path === $prefix) {
+            return '/';
+        }
+
+        return str_starts_with($path, $prefix.'/') ? substr($path, strlen($prefix)) : $path;
+    }
+
+    // Public URLs must keep the locale even though the router sees a local path.
+    #[Override]
+    public function getUri(): string
+    {
+        if (! $this->enabledLocaleSegment()) {
+            return parent::getUri();
+        }
+
+        $query = $this->getQueryString();
+
+        return $this->root().parent::getPathInfo().($query === null ? '' : '?'.$query);
     }
 
     /**
@@ -330,7 +370,7 @@ class Request extends HttpRequest
         }
 
         if ($path === $locale) {
-            return '';
+            return '/';
         }
 
         if (Str::startsWith($path, $locale.'/')) {

@@ -2,6 +2,8 @@ import { expect } from 'chai'
 import Form from 'xe/form'
 import { module as media } from 'xe/media_library/store'
 import { module as lang } from 'xe/lang/store'
+import Lang from 'xe/lang'
+import Translator from 'xe-common/translator'
 
 /* global describe, it */
 
@@ -35,11 +37,43 @@ describe('Common frontend edge cases', function () {
 
   it('preserves fallback locales across fields', function () {
     const locales = [{ code: 'ko' }, { code: 'en' }, { code: 'ja' }]
-    const state = { locales }
-    expect(lang.getters.fallback(state)).to.deep.equal([{ code: 'en' }, { code: 'ja' }])
-    expect(lang.getters.fallback(state)).to.deep.equal([{ code: 'en' }, { code: 'ja' }])
+    const state = { locales, default: 'en', current: 'ko' }
+    expect(lang.getters.fallback(state)).to.deep.equal([{ code: 'ko' }, { code: 'ja' }])
+    expect(lang.getters.fallback(state)).to.deep.equal([{ code: 'ko' }, { code: 'ja' }])
     expect(state.locales).to.equal(locales)
     expect(state.locales).to.deep.equal([{ code: 'ko' }, { code: 'en' }, { code: 'ja' }])
+  })
+
+  it('resolves single and batch requests by language without losing zero or using disabled translations', async function () {
+    const instance = Object.create(Lang.prototype)
+    const locales = [{ code: 'ko' }, { code: 'fr' }, { code: 'en' }]
+    instance.$$config = { getters: {
+      'lang/current': locales[0],
+      'lang/default': locales[1],
+      'lang/locales': locales,
+      'router/origin': ''
+    } }
+    const label = [{ locale: 'ko', value: ' ' }, { locale: 'fr', value: 'Oui' }, { locale: 'en', value: 'Yes' }]
+    instance.$$xe = {
+      get: async () => ({ data: label }),
+      post: async () => ({ data: {
+        'edge::label': label,
+        'edge::zero': [{ locale: 'ko', value: '0' }, ...label],
+        'edge::disabled': [{ locale: 'ja', value: 'はい' }]
+      } })
+    }
+
+    const previous = Translator.fallback
+    try {
+      Translator.fallback = 'en'
+      expect(await instance.requestTrans('edge::label')).to.equal(label[2])
+      expect(await instance.requestTransAll(['edge::label', 'edge::zero', 'edge::disabled'])).to.deep.equal({
+        'edge::label': 'Yes',
+        'edge::zero': '0'
+      })
+    } finally {
+      Translator.fallback = previous
+    }
   })
 
   it('clears locales through the public setter', function () {

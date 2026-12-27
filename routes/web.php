@@ -24,6 +24,9 @@ use App\Http\Controllers\DynamicFieldController;
 use App\Http\Controllers\EditorController;
 use App\Http\Controllers\FieldTypeController;
 use App\Http\Controllers\LangController;
+use App\Http\Controllers\LanguagePackController;
+use App\Http\Controllers\LanguageSettingsController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\MediaLibrary\MediaLibraryController;
 use App\Http\Controllers\MediaLibrary\Settings\MediaLibrarySettingsController;
 use App\Http\Controllers\MenuController;
@@ -63,6 +66,8 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 /**
  * Path: /api/category-items
@@ -125,6 +130,12 @@ Route::settings('captcha', function () {
 });
 
 Route::settings('lang', function () {
+    Route::get('config', [LanguageSettingsController::class, 'edit'])->name('settings.lang.config');
+    Route::put('config', [LanguageSettingsController::class, 'update'])->name('settings.lang.update');
+    Route::delete('config', [LanguageSettingsController::class, 'reset'])->name('settings.lang.reset');
+    Route::post('packs', [LanguagePackController::class, 'store'])->name('settings.lang.packs.store');
+    Route::delete('packs/{locale}', [LanguagePackController::class, 'destroy'])->name('settings.lang.packs.destroy');
+
     Route::put('save', [
         'as' => 'settings.lang.save',
         'uses' => LangController::class.'@save',

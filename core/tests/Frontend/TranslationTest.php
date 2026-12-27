@@ -86,6 +86,11 @@ final class FakeTranslator
         return ['en'];
     }
 
+    public function getFallbackLocale(): string
+    {
+        return 'en';
+    }
+
     public function getLocaleText(string $code): string
     {
         return 'English';

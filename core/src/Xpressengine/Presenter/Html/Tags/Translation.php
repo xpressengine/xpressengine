@@ -119,6 +119,7 @@ final class Translation
         return json_encode(
             [
                 'locales' => self::buildLocales(),
+                'fallback' => XeLang::getFacadeRoot()->getFallbackLocale(),
                 'terms' => self::buildTerms(),
             ],
             flags: self::JSON_FLAGS,

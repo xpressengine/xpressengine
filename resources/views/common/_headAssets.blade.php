@@ -41,7 +41,7 @@
                 rating: {{ Js::from($userRating) }}
             },
             locale: {{ Js::from($locale) }},
-            defaultLocale: {{ Js::from(XeLang::getLocale()) }},
+            defaultLocale: {{ Js::from(XeLang::getDefaultLocale()) }},
             fixedPrefix: {{ Js::from(data_get($xeConfig, 'routing.fixedPrefix')) }},
             @if ($isSettingsUser)
             settingsPrefix: {{ Js::from(data_get($xeConfig, 'routing.settingsPrefix')) }},

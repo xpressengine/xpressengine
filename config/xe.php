@@ -33,11 +33,15 @@ return [
         'localeTexts' => [
             'ko' => '한국어',
             'en' => 'English',
+            'ja' => '日本語',
+            'zh' => '简体中文',
+            'zh-TW' => '繁體中文',
         ],
         'autocomplete' => false,
         // Update recovery needs its messages even before a core translation import.
         'fileFallbackGroups' => ['operation'],
 
+        'auto_detect' => false,
         'locale_type' => null, // null(cookie), route, domain
         'locale_domains' => [
             'ko' => 'example1.test',

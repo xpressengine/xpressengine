@@ -119,8 +119,12 @@
                     <div class="transition dropdown-menu">
                         <ul>
                             @foreach (XeLang::getLocales() as $locale)
+                                @php
+                                    $localeUrl = locale_url($locale);
+                                @endphp
+                                @continue($localeUrl === null)
                                 <li @class(['on' => XeLang::getLocale() == $locale])>
-                                    <a href="{{ locale_url($locale) }}">
+                                    <a href="{{ $localeUrl }}" rel="nofollow noreferrer">
                                         <i
                                                 @class([e($locale).' xe-flag'])
                                                 data-locale="{{ $locale }}"

@@ -6,6 +6,16 @@ Use PHP 8.3–8.6 with Laravel 13, Composer 2 and Git. The reference database is
 
 For a new site, use an empty database and a clean release directory. Run `composer install --no-dev --prefer-dist`, then use either `/install` or `php artisan xe:install`. Register the canonical HTTPS host, port and base path. Run `php artisan xe:doctor` and `php artisan plugin:list`. Leave CAPTCHA disabled until you have verified the provider keys and domain.
 
+## Languages and optional packs
+
+Super administrators can open **Language settings** from the translation editor. Choose enabled languages, the default and a fallback for missing translations. New sites use paths such as `/en/board` and browser detection. Existing installations retain their configuration until saved. Without an explicit language, the saved cookie takes priority over optional browser detection and the default. Query mode supports shareable links such as `/board?_l=en`.
+
+For domain mode, point each host to the same installation and base path. Configure DNS and HTTPS certificates before enabling the hosts. Login handoff requires HTTPS, the same application key and shared server-side sessions. The `cookie` and `array` drivers do not support handoff. Use `/sitemap.xml` for public URLs rather than copying temporary switching tokens.
+
+Korean, English, Japanese, Simplified Chinese and Traditional Chinese are bundled. Download an individual JSON file from `language-packs/` in the source repository, upload it and enable the language. The format is `{"locale":"fr","name":"Français","translations":{"xe::save":"Enregistrer","laravel::validation.required":":attribute est obligatoire."}}`. Use plain text only, up to 2 MiB. Reinstalling updates pack defaults without replacing custom translations. Disable a language before removing its pack.
+
+Keep `storage/app/language-settings.json` and `storage/app/language-packs/` private, shared across servers and backed up with the database. Reset restores the installation settings without deleting packs or translations. Restart long-running workers after changes.
+
 ## Upgrading 3.1.2 or 3.1.3
 
 Rehearse on an isolated copy. Pause writes, schedules and workers. Back up the database, files, code, PHP environment, production configuration, application key, site lock, `composer.user.json`, `privates` and `storage/app` together. Verify that you can restore them.

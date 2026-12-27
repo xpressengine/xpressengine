@@ -21,6 +21,7 @@ use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Translation\Loaders\LangFileLoader;
 use Xpressengine\Translation\Loaders\LangURLLoader;
+use Xpressengine\Translation\RuntimeTranslator;
 use Xpressengine\Translation\TransCache;
 use Xpressengine\Translation\TransCachedDatabase;
 use Xpressengine\Translation\Translator;
@@ -130,6 +131,33 @@ final class TranslationServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->extend('translator', function ($files, $app) {
+            $translator = new RuntimeTranslator($files->getLoader(), $files->getLocale());
+            $translator->setFallback($app['config']->get('xe.lang.fallback', $files->getFallback()));
+            $translator->loadPackUsing(static function (string $locale, string $group) use ($app): array {
+                if (! in_array($locale, $app['config']->get('xe.lang.packs', []), true)
+                    || ! in_array($group, ['auth', 'validation', 'pagination', 'passwords', 'operation'], true)) {
+                    return [];
+                }
+
+                $lines = $app->make(DatabaseHandler::class)->connection()->table('translation')
+                    ->where('namespace', 'laravel')->where('locale', $locale)
+                    ->where('item', 'like', $group.'.%')->pluck('value', 'item')->all();
+
+                return \Illuminate\Support\Arr::undot($lines)[$group] ?? [];
+            });
+            $translator->determineLocalesUsing(static function (array $locales) use ($app, $translator) {
+                return [
+                    $locales[0],
+                    $translator->getLocale(),
+                    $translator->getFallback(),
+                    ...$app['config']->get('xe.lang.locales', []),
+                ];
+            });
+
+            return $translator;
+        });
+
         $this->app->scoped(
             Translator::class,
             function ($app) {

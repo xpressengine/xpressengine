@@ -23,6 +23,7 @@ use App\Http\Middleware\LangPreprocessor;
 use App\Http\Middleware\Purifying;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RequiredDF;
+use App\Http\Middleware\RedirectLocale;
 use App\Http\Middleware\ShareLocalizeSession;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -114,6 +115,7 @@ $app = (new ApplicationBuilder(new Application(dirname(__DIR__))))
             AddQueuedCookiesToResponse::class,
             StartSession::class,
             ShareLocalizeSession::class,
+            RedirectLocale::class,
             ShareErrorsFromSession::class,
             SubstituteBindings::class,
             HttpProtocol::class,

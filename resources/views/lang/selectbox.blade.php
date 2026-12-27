@@ -25,8 +25,12 @@
     <div class="xe-dropdown-menu">
         <ul>
             @foreach (XeLang::getLocales() as $locale)
+                @php
+                    $localeUrl = locale_url($locale);
+                @endphp
+                @continue($localeUrl === null)
                 <li @class(['on' => XeLang::getLocale() == $locale])>
-                    <a href="{{ locale_url($locale) }}">
+                    <a href="{{ $localeUrl }}" rel="nofollow noreferrer">
                         <i
                                 @class(['south '.e($locale).' flag'])
                                 data-locale="{{ $locale }}"
@@ -44,9 +48,10 @@
             const $flag = $(this);
             const locale = $flag.data('locale');
             const languageCode = XE.Lang.getLangCode(locale);
-            const regionClass = languageCode.split('-')[1].toLowerCase();
-
-            $flag.addClass(regionClass);
+            const region = (languageCode || locale).split('-')[1];
+            if (region) {
+                $flag.addClass(region.toLowerCase());
+            }
         });
     })(XE, jQuery);
 </script>

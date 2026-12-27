@@ -60,7 +60,7 @@
 <script type="text/javascript">
     $(function () {
         Category.init({
-            defaultLocale: {{ Js::from(xe_trans()->getLocales()[0]) }},
+            defaultLocale: {{ Js::from(xe_trans()->getDefaultLocale()) }},
             load: {{ Js::from((string) route('manage.category.edit.item.children', ['id' => $category->id])) }},
             add: {{ Js::from((string) route('manage.category.edit.item.store', ['id' => $category->id])) }},
             modify: {{ Js::from((string) route('manage.category.edit.item.update', ['id' => $category->id])) }},
