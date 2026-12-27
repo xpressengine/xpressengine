@@ -36,7 +36,7 @@
     >
     <link
             rel="stylesheet"
-            href="{{ asset('https://cdn.jsdelivr.net/npm/xeicon@2.3/xeicon.min.css') }}"
+            href="{{ asset('assets/vendor/xeicon/xeicon.min.css') }}"
     >
     <link
             href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/static/woff2/SUIT.css"

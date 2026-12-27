@@ -30,7 +30,7 @@
             media="all"
     >
     <link
-            href="{{ asset('https://cdn.jsdelivr.net/npm/xeicon@2.3/xeicon.min.css') }}"
+            href="{{ asset('assets/vendor/xeicon/xeicon.min.css') }}"
             type="text/css"
             rel="stylesheet"
             media="all"

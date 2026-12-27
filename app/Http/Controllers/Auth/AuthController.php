@@ -23,7 +23,6 @@ use App\Http\Requests\Auth\ConfirmEmailRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use Exception;
 use Illuminate\Auth\AuthManager;
-use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,7 +65,7 @@ final class AuthController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/';
+    protected string $redirectTo = '/';
 
     public function __construct(
         private readonly AuthManager $auth,
@@ -107,10 +106,8 @@ final class AuthController extends Controller
      * @param string $id term id
      *
      * @return Presentable
-     *
-     * @throws BindingResolutionException
      */
-    public function terms($id)
+    public function terms(string $id)
     {
         if (! $term = app(TermsHandler::class)->find($id)) {
             abort(404);

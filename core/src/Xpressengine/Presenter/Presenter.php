@@ -460,6 +460,7 @@ class Presenter
     {
         $format = $this->request->format();
 
+        // JSON 프레젠터가 등록되어 있어도 API 응답을 허용하지 않은 경우에는 JSON 형식을 거부한다.
         if (! isset($this->presenterFactories[$format]) || ($format === JsonPresenter::format() && ! $this->supportsApi)) {
             throw new NotFoundFormatException([
                 'name' => $format,
