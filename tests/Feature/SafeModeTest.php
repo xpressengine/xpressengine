@@ -35,6 +35,28 @@ final class SafeModeTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_active_administrator_can_sign_in_and_leave_recovery(): void
+    {
+        $this->app->register(SafeModeServiceProvider::class);
+        $this->app->make('router')->getRoutes()->refreshNameLookups();
+        $login = 'admin'.Str::lower(Str::random(10));
+        $password = 'Recovery!47Secure';
+        $user = app(\Xpressengine\User\UserHandler::class)->create([
+            'login_id' => $login,
+            'display_name' => $login,
+            'email' => $login.'@example.org',
+            'password' => $password,
+            'rating' => Rating::SUPER,
+            'status' => User::STATUS_ACTIVATED,
+        ]);
+
+        $this->post(route('__safe_mode.login'), ['email' => $user->email, 'password' => $password])
+            ->assertRedirect(route('__safe_mode.dashboard'));
+        self::assertSame($user->getAuthIdentifier(), auth('safe')->id());
+        $this->get(route('__safe_mode.logout'))->assertRedirect(route('__safe_mode.auth'));
+        $this->assertGuest('safe');
+    }
+
     public function test_recovery_groups_plugins_by_active_state(): void
     {
         $this->app->register(SafeModeServiceProvider::class);

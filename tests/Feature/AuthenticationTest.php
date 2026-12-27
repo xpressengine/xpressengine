@@ -60,6 +60,37 @@ final class AuthenticationTest extends TestCase
         $this->assertSame([$user], $registered);
     }
 
+    #[\PHPUnit\Framework\Attributes\TestWith([true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([false])]
+    public function test_active_member_reset_respects_auto_login(bool $autoLogin): void
+    {
+        config(['xe.user.registrationAutoLogin' => $autoLogin]);
+        $login = 'member'.Str::lower(Str::random(10));
+        $user = app(UserHandler::class)->create([
+            'login_id' => $login,
+            'display_name' => $login,
+            'email' => $login.'@example.org',
+            'password' => 'Register!47Secure',
+        ]);
+        $password = 'Changed!73Secure';
+        /** @var \Illuminate\Auth\Passwords\PasswordBroker $broker */
+        $broker = \Illuminate\Support\Facades\Password::broker();
+        $this->post(route('auth.password.update'), [
+            'email' => $user->email,
+            'token' => $broker->createToken($user),
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertSessionHasNoErrors()->assertRedirect($autoLogin ? '/' : route('login'));
+
+        self::assertTrue(\Illuminate\Support\Facades\Hash::check($password, $user->fresh()->getAuthPassword()));
+
+        if ($autoLogin) {
+            $this->assertAuthenticatedAs($user);
+        } else {
+            $this->assertGuest();
+        }
+    }
+
     public function test_guest_can_open_login_form(): void
     {
         $this->get('/auth/login')
