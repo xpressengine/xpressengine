@@ -1,4 +1,4 @@
-# XpressEngine 3.2.6 릴리스 후보
+# XpressEngine 3.2.6
 
 XE 3.2.6은 Laravel 13과 PHP 8.3~8.6을 지원합니다. 기존 3.1.x 사이트는 소스만 덮어쓰지 말고 [설치 및 업그레이드 가이드](operations.ko.md)를 먼저 확인하세요. [English upgrade guide](operations.en.md)
 
@@ -17,4 +17,8 @@ XE 3.2.6은 Laravel 13과 PHP 8.3~8.6을 지원합니다. 기존 3.1.x 사이트
 - Board 1.0.21, Comment 1.0.8, CKEditor 1.1.1, Page 1.0.7을 포함한 패키지의 정확한 버전은 `composer.lock`이 기준입니다. 기존 사이트는 플러그인 DB 변경까지 적용해야 합니다.
 - 배포 ZIP에는 Composer 의존성이 포함되지 않습니다. 설치 전에 체크섬을 확인하고 대상 환경에서 Composer 설치를 완료하세요.
 
-이 문서는 정식 배포 공지가 아닙니다. 기존 사이트 복원 리허설, 브라우저 검증, 보안 검토 및 배포 승인을 마친 뒤 정식 태그와 릴리스를 발행합니다.
+## 설치 및 업데이트
+
+[공식 릴리스](https://github.com/xpressengine/xpressengine/releases/tag/3.2.6)에서 `xe-3.2.6.zip`과 `SHA256SUMS`를 내려받으세요. GitHub가 자동 생성한 Source code 압축 파일은 배포 패키지가 아닙니다.
+
+기존 사이트는 데이터베이스, 업로드 파일, 설정, 애플리케이션 키와 코드를 백업하고 복제 환경에서 업데이트와 복구를 먼저 확인하세요. 기존 데이터베이스에 `xe:install`을 실행하지 마세요.
