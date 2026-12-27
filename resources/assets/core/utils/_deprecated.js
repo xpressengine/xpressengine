@@ -8,7 +8,7 @@
  * @return {string}
  * @DEPRECATED
  */
-export function getUri (url) {
+export function getUri(url) {
   var path = url.split(window.location.protocol + '//')[1]
   var returnUri
 
@@ -27,7 +27,7 @@ export function getUri (url) {
  * @return {string}
  * @DEPRECATED
  */
-export function addCommas (str) {
+export function addCommas(str) {
   var parts = (str + '').split('.')
   var main = parts[0]
   var len = main.length
@@ -75,7 +75,7 @@ export function addCommas (str) {
  * @DEPRECATED
  * @FIXME moment
  */
-export function strtotime (text, now) {
+export function strtotime(text, now) {
   //  discuss at: http://locutus.io/php/strtotime/
   // original by: Caio Ariede (http://caioariede.com)
   // improved by: Kevin van Zonneveld (http://kvz.io)
@@ -122,7 +122,8 @@ export function strtotime (text, now) {
   }
 
   // Unecessary spaces
-  text = text.replace(/^\s+|\s+$/g, '')
+  text = text
+    .replace(/^\s+|\s+$/g, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/[\t\r\n]/g, '')
     .toLowerCase()
@@ -133,86 +134,134 @@ export function strtotime (text, now) {
   // dates with two-digit years differently
   // etc...etc...
   // ...therefore we manually parse lots of common date formats
-  var pattern = new RegExp([
-    '^(\\d{1,4})',
-    '([\\-\\.\\/:])',
-    '(\\d{1,2})',
-    '([\\-\\.\\/:])',
-    '(\\d{1,4})',
-    '(?:\\s(\\d{1,2}):(\\d{2})?:?(\\d{2})?)?',
-    '(?:\\s([A-Z]+)?)?$'
-  ].join(''))
+  var pattern = new RegExp(
+    [
+      '^(\\d{1,4})',
+      '([\\-\\.\\/:])',
+      '(\\d{1,2})',
+      '([\\-\\.\\/:])',
+      '(\\d{1,4})',
+      '(?:\\s(\\d{1,2}):(\\d{2})?:?(\\d{2})?)?',
+      '(?:\\s([A-Z]+)?)?$'
+    ].join('')
+  )
   match = text.match(pattern)
   if (match && match[2] === match[4]) {
     if (match[1] > 1901) {
       switch (match[2]) {
         case '-':
-
           // YYYY-M-D
           if (match[3] > 12 || match[5] > 31) {
             return fail
           }
 
-          return new Date(match[1], parseInt(match[3], 10) - 1, match[5],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              match[1],
+              parseInt(match[3], 10) - 1,
+              match[5],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
         case '.':
-
           // YYYY.M.D is not parsed by strtotime()
           return fail
         case '/':
-
           // YYYY/M/D
           if (match[3] > 12 || match[5] > 31) {
             return fail
           }
 
-          return new Date(match[1], parseInt(match[3], 10) - 1, match[5],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              match[1],
+              parseInt(match[3], 10) - 1,
+              match[5],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
       }
     } else if (match[5] > 1901) {
       switch (match[2]) {
         case '-':
-
           // D-M-YYYY
           if (match[3] > 12 || match[1] > 31) {
             return fail
           }
 
-          return new Date(match[5], parseInt(match[3], 10) - 1, match[1],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              match[5],
+              parseInt(match[3], 10) - 1,
+              match[1],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
         case '.':
-
           // D.M.YYYY
           if (match[3] > 12 || match[1] > 31) {
             return fail
           }
 
-          return new Date(match[5], parseInt(match[3], 10) - 1, match[1],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              match[5],
+              parseInt(match[3], 10) - 1,
+              match[1],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
         case '/':
-
           // M/D/YYYY
           if (match[1] > 12 || match[3] > 31) {
             return fail
           }
 
-          return new Date(match[5], parseInt(match[1], 10) - 1, match[3],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              match[5],
+              parseInt(match[1], 10) - 1,
+              match[3],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
       }
     } else {
       switch (match[2]) {
         case '-':
-
           // YY-M-D
           if (match[3] > 12 || match[5] > 31 || (match[1] < 70 && match[1] > 38)) {
             return fail
           }
 
           year = match[1] >= 0 && match[1] <= 38 ? +match[1] + 2000 : match[1]
-          return new Date(year, parseInt(match[3], 10) - 1, match[5],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              year,
+              parseInt(match[3], 10) - 1,
+              match[5],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
         case '.':
-
           // D.M.YY or H.MM.SS
           if (match[5] >= 70) {
             // D.M.YY
@@ -220,8 +269,17 @@ export function strtotime (text, now) {
               return fail
             }
 
-            return new Date(match[5], parseInt(match[3], 10) - 1, match[1],
-              match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+            return (
+              new Date(
+                match[5],
+                parseInt(match[3], 10) - 1,
+                match[1],
+                match[6] || 0,
+                match[7] || 0,
+                match[8] || 0,
+                match[9] || 0
+              ) / 1000
+            )
           }
 
           if (match[5] < 60 && !match[6]) {
@@ -231,45 +289,67 @@ export function strtotime (text, now) {
             }
 
             today = new Date()
-            return new Date(today.getFullYear(), today.getMonth(), today.getDate(),
-              match[1] || 0, match[3] || 0, match[5] || 0, match[9] || 0) / 1000
+            return (
+              new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate(),
+                match[1] || 0,
+                match[3] || 0,
+                match[5] || 0,
+                match[9] || 0
+              ) / 1000
+            )
           }
 
           // invalid format, cannot be parsed
           return fail
         case '/':
-
           // M/D/YY
           if (match[1] > 12 || match[3] > 31 || (match[5] < 70 && match[5] > 38)) {
             return fail
           }
 
           year = match[5] >= 0 && match[5] <= 38 ? +match[5] + 2000 : match[5]
-          return new Date(year, parseInt(match[1], 10) - 1, match[3],
-            match[6] || 0, match[7] || 0, match[8] || 0, match[9] || 0) / 1000
+          return (
+            new Date(
+              year,
+              parseInt(match[1], 10) - 1,
+              match[3],
+              match[6] || 0,
+              match[7] || 0,
+              match[8] || 0,
+              match[9] || 0
+            ) / 1000
+          )
         case ':':
-
           // HH:MM:SS
           if (match[1] > 23 || match[3] > 59 || match[5] > 59) {
             return fail
           }
 
           today = new Date()
-          return new Date(today.getFullYear(), today.getMonth(), today.getDate(),
-            match[1] || 0, match[3] || 0, match[5] || 0) / 1000
+          return (
+            new Date(
+              today.getFullYear(),
+              today.getMonth(),
+              today.getDate(),
+              match[1] || 0,
+              match[3] || 0,
+              match[5] || 0
+            ) / 1000
+          )
       }
     }
   }
 
   // other formats and "now" should be parsed by Date.parse()
   if (text === 'now') {
-    return now === null || isNaN(now)
-      ? new Date().getTime() / 1000 | 0
-      : now | 0
+    return now === null || isNaN(now) ? (new Date().getTime() / 1000) | 0 : now | 0
   }
 
-  if (!isNaN(parsed = Date.parse(text))) {
-    return parsed / 1000 | 0
+  if (!isNaN((parsed = Date.parse(text)))) {
+    return (parsed / 1000) | 0
   }
 
   // Browsers !== Chrome have problems parsing ISO 8601 date strings, as they do
@@ -279,12 +359,14 @@ export function strtotime (text, now) {
   //   2015-04-15 20:33:59+02
   //   2015-04-15 20:33:59z
   //   2015-04-15t20:33:59+02:00
-  pattern = new RegExp([
-    '^([0-9]{4}-[0-9]{2}-[0-9]{2})',
-    '[ t]',
-    '([0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?)',
-    '([\\+-][0-9]{2}(:[0-9]{2})?|z)'
-  ].join(''))
+  pattern = new RegExp(
+    [
+      '^([0-9]{4}-[0-9]{2}-[0-9]{2})',
+      '[ t]',
+      '([0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?)',
+      '([\\+-][0-9]{2}(:[0-9]{2})?|z)'
+    ].join('')
+  )
   match = text.match(pattern)
 
   if (match) {
@@ -295,8 +377,8 @@ export function strtotime (text, now) {
       match[4] = match[4] + ':00'
     }
 
-    if (!isNaN(parsed = Date.parse(match[1] + 'T' + match[2] + match[4]))) {
-      return parsed / 1000 | 0
+    if (!isNaN((parsed = Date.parse(match[1] + 'T' + match[2] + match[4])))) {
+      return (parsed / 1000) | 0
     }
   }
 
@@ -319,7 +401,7 @@ export function strtotime (text, now) {
     sec: 'Seconds'
   }
 
-  function lastNext (type, range, modifier) {
+  function lastNext(type, range, modifier) {
     var diff
     var day = days[range]
     if (typeof day !== 'undefined') {
@@ -336,7 +418,7 @@ export function strtotime (text, now) {
     }
   }
 
-  function process (val) {
+  function process(val) {
     // @todo: Reconcile this with regex using \s, taking into account
     // browser issues with split and regexes
     var splt = val.split(' ')
@@ -354,7 +436,7 @@ export function strtotime (text, now) {
     }
 
     if (range === 'wee') {
-      return date.setDate(date.getDate() + (num * 7))
+      return date.setDate(date.getDate() + num * 7)
     }
 
     if (type === 'next' || type === 'last') {
@@ -366,7 +448,8 @@ export function strtotime (text, now) {
     return true
   }
 
-  times = '(years?|months?|weeks?|days?|hours?|minutes?|min|seconds?|sec' +
+  times =
+    '(years?|months?|weeks?|days?|hours?|minutes?|min|seconds?|sec' +
     '|sunday|sun\\.?|monday|mon\\.?|tuesday|tue\\.?|wednesday|wed\\.?' +
     '|thursday|thu\\.?|friday|fri\\.?|saturday|sat\\.?)'
   regex = '([+-]?\\d+\\s' + times + '|' + '(last|next)\\s' + times + ')(\\sago)?'
@@ -381,5 +464,5 @@ export function strtotime (text, now) {
     }
   }
 
-  return (date.getTime() / 1000)
+  return date.getTime() / 1000
 }

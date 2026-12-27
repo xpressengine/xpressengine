@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Class Support
- *
- * PHP version 7
+ * Class Purifier
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
@@ -19,15 +18,17 @@ use HTMLPurifier_Config;
 use Illuminate\Container\Container;
 
 /**
+ * Class Purifier
+ *
  * HTML 을 전달하는 에디터를 사용할 경우 사이트에서 사용하는 Purifier 와 다른
  * 규칙을 사용해야할 필요가 있어 이를 위해 헬퍼 제공
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Purifier
 {
@@ -46,12 +47,16 @@ class Purifier
      */
     protected $app;
 
+    protected $preserveStyleBlocks = false;
+
+    protected $preserveScriptBlocks = false;
+
     /**
      * Purifier constructor
      *
-     * @param Container $app container instance
+     * @param Container|null $app container instance
      */
-    public function __construct(Container $app = null)
+    public function __construct(?Container $app = null)
     {
         $this->app = $app ?: $this->getContainer();
 
@@ -61,8 +66,8 @@ class Purifier
         $this->config->loadArray(array_merge(
             $this->app['config']['purifier.settings.default'],
             [
-                'Cache.SerializerPath' => $this->app['config']['purifier.cachePath']
-            ]
+                'Cache.SerializerPath' => $this->app['config']['purifier.cachePath'],
+            ],
         ));
     }
 
@@ -79,7 +84,6 @@ class Purifier
     /**
      * set purifier config
      *
-     * @param HTMLPurifier_Config $config config
      * @return $this
      */
     public function set(HTMLPurifier_Config $config)
@@ -89,12 +93,12 @@ class Purifier
         return $this;
     }
 
-
     /**
      * HTMLModule 로드
      *
      * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
      * @param string $module module
+     *
      * @return void
      */
     public function allowModule($module)
@@ -114,6 +118,7 @@ class Purifier
      *
      * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
      * @param string $module module
+     *
      * @return void
      */
     public function disallowModule($module)
@@ -124,37 +129,6 @@ class Purifier
             $modules = $this->config->get('HTML.AllowedModules');
             unset($modules[$module]);
             $this->config->set('HTML.AllowedModules', $modules);
-        }
-    }
-
-    /**
-     * HTMLPurifier HTMLModule 추가 로드
-     * `\HTMLPurifier_HTMLModule`로 정의된 추가 확장
-     *
-     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
-     *
-     * @param string $module module class
-     * @return void
-     */
-    private function addHtmlDefinition($module)
-    {
-        $this->modules[] = $module;
-        $this->modules = array_unique($this->modules);
-    }
-
-    /**
-     * HTMLPurifier HTMLModule 제거
-     *
-     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
-     *
-     * @param string $module module
-     * @return void
-     */
-    private function removeHtmlDefinition($module)
-    {
-        $key = array_search($module, $this->modules);
-        if ($key !== false) {
-            unset($this->modules[$key]);
         }
     }
 
@@ -180,6 +154,26 @@ class Purifier
      *
      * @return void
      */
+    /**
+     * Preserve trusted styles explicitly; untrusted input must use the default policy.
+     */
+    public function allowStyleBlocks()
+    {
+        $this->preserveStyleBlocks = true;
+
+        return $this;
+    }
+
+    /**
+     * Preserve trusted scripts explicitly; never enable this for untrusted editor input.
+     */
+    public function allowScriptBlocks()
+    {
+        $this->preserveScriptBlocks = true;
+
+        return $this;
+    }
+
     public function trusted()
     {
         $this->config->set('HTML.Trusted', true);
@@ -190,11 +184,25 @@ class Purifier
      * purify
      *
      * @param string $content content
+     *
      * @return string
      */
     public function purify($content)
     {
-        $isAdmin = optional($this->app['request']->user())->isAdmin() ?? false;
+        $styleBlocks = [];
+        $scriptBlocks = [];
+
+        // style 블록은 purifier가 내용을 분해하지 않도록 임시 토큰으로 보호한다.
+        if ($this->preserveStyleBlocks === true) {
+            $content = $this->protectStyleBlocks($content, $styleBlocks);
+        }
+
+        // script 블록도 동일한 방식으로 보호한 뒤 정제 후 복원한다.
+        if ($this->preserveScriptBlocks === true) {
+            $content = $this->protectScriptBlocks($content, $scriptBlocks);
+        }
+
+        $isAdmin = $this->app['request']->user()?->isAdmin() ?? false;
 
         if ($isAdmin === true) {
             $this->config->set('HTML.Nofollow', true);
@@ -203,13 +211,26 @@ class Purifier
         $htmlDef = $this->config->getHTMLDefinition(true);
 
         foreach ($this->modules as $module) {
-            $htmlDef->manager->addModule(new $module());
+            $htmlDef->manager->addModule(new $module);
         }
 
         $this->finalize();
 
         $purifier = new HTMLPurifier($this->config);
-        return $purifier->purify($content);
+
+        $content = $purifier->purify($content);
+
+        // 보호한 style 블록을 정제 결과에 다시 되돌린다.
+        if ($styleBlocks !== []) {
+            $content = $this->restoreStyleBlocks($content, $styleBlocks);
+        }
+
+        // 보호한 script 블록도 같은 방식으로 원문에 복원한다.
+        if ($scriptBlocks !== []) {
+            $content = $this->restoreScriptBlocks($content, $scriptBlocks);
+        }
+
+        return $content;
     }
 
     /**
@@ -220,5 +241,80 @@ class Purifier
     protected function getContainer()
     {
         return Container::getInstance();
+    }
+
+    /**
+     * HTMLPurifier HTMLModule 추가 로드
+     * `\HTMLPurifier_HTMLModule`로 정의된 추가 확장
+     *
+     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
+     *
+     * @param string $module module class
+     *
+     * @return void
+     */
+    private function addHtmlDefinition($module)
+    {
+        $this->modules[] = $module;
+        $this->modules = array_unique($this->modules);
+    }
+
+    /**
+     * HTMLPurifier HTMLModule 제거
+     *
+     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
+     *
+     * @param string $module module
+     *
+     * @return void
+     */
+    private function removeHtmlDefinition($module)
+    {
+        $key = array_search($module, $this->modules);
+
+        if ($key !== false) {
+            unset($this->modules[$key]);
+        }
+    }
+
+    private function protectStyleBlocks($content, array &$styleBlocks)
+    {
+        return $this->protectBlocks($content, 'style', $styleBlocks);
+    }
+
+    private function restoreStyleBlocks($content, array $styleBlocks)
+    {
+        return strtr($content, $styleBlocks);
+    }
+
+    private function protectScriptBlocks($content, array &$scriptBlocks)
+    {
+        return $this->protectBlocks($content, 'script', $scriptBlocks);
+    }
+
+    private function restoreScriptBlocks($content, array $scriptBlocks)
+    {
+        return strtr($content, $scriptBlocks);
+    }
+
+    private function protectBlocks($content, string $type, array &$blocks): string
+    {
+        $nonce = null;
+
+        return (string) preg_replace_callback(
+            '#<(style|script)\b[^>]*>.*?</\1\s*>#is',
+            static function (array $matches) use ($type, &$blocks, &$nonce) {
+                if (strtolower($matches[1]) !== $type) {
+                    return $matches[0];
+                }
+
+                $nonce ??= bin2hex(random_bytes(16));
+                $token = '__XE_'.strtoupper($type).'_BLOCK_'.$nonce.'_'.count($blocks).'__';
+                $blocks[$token] = $matches[0];
+
+                return $token;
+            },
+            $content,
+        );
     }
 }

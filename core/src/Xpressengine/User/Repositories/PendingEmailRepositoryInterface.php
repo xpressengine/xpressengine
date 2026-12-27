@@ -1,15 +1,14 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Interface PendingEmailRepositoryInterface
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
@@ -17,14 +16,16 @@ namespace Xpressengine\User\Repositories;
 use Xpressengine\User\EmailInterface;
 
 /**
+ * Interface PendingEmailRepositoryInterface
+ *
  * 이 인터페이스는 회원의 이메일정보 저장소가 구현해야 하는 인터페이스이다.
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface PendingEmailRepositoryInterface extends UserEmailRepositoryInterface
 {
@@ -33,17 +34,16 @@ interface PendingEmailRepositoryInterface extends UserEmailRepositoryInterface
      *
      * @param string $address 조회할 이메일 주소
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByAddress($address);
-
 
     /**
      * 회원 아이디로 이메일을 조회하여 반환한다.
      *
      * @param string $userId user id
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByUserId($userId);
 

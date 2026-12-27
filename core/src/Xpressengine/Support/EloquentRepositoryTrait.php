@@ -1,28 +1,34 @@
 <?php
+
 /**
- * EloquentRepositoryTrait.php
- *
- * PHP version 7
+ * Trait EloquentRepositoryTrait
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
 
+use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 
 /**
+ * Trait EloquentRepositoryTrait
+ *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @template TModel of Model = Model
  */
 trait EloquentRepositoryTrait
 {
@@ -36,26 +42,41 @@ trait EloquentRepositoryTrait
     protected static $models = [];
 
     /**
-     * update
+     * __call
      *
-     * @param Model $item item
-     * @param array $data data
+     * @param string $name method name
+     * @param array $arguments arguments
+     *
+     * @return mixed
+     */
+    public function __call($name, $arguments)
+    {
+        $model = $this->createModel();
+
+        return call_user_func_array([
+            $model,
+            $name,
+        ], $arguments);
+    }
+
+    /**
+     * update
      *
      * @return Model
      */
     public function update(Model $item, array $data = [])
     {
         $item->update($data);
+
         return $item;
     }
 
     /**
      * delete
      *
-     * @param Model $item item
-     *
      * @return bool|null
-     * @throws \Exception
+     *
+     * @throws Exception
      */
     public function delete(Model $item)
     {
@@ -65,9 +86,9 @@ trait EloquentRepositoryTrait
     /**
      * Increment a column's value by a given amount.
      *
-     * @param Model  $item   item
      * @param string $column column
-     * @param int    $amount amount
+     * @param int $amount amount
+     *
      * @return int
      */
     public function increment(Model $item, $column, $amount = 1)
@@ -78,9 +99,9 @@ trait EloquentRepositoryTrait
     /**
      * Decrement a column's value by a given amount.
      *
-     * @param Model  $item   item
      * @param string $column column
-     * @param int    $amount amount
+     * @param int $amount amount
+     *
      * @return int
      */
     public function decrement(Model $item, $column, $amount = 1)
@@ -91,7 +112,7 @@ trait EloquentRepositoryTrait
     /**
      * The name of model class
      *
-     * @return string
+     * @return class-string<TModel>|null
      */
     public static function getModel()
     {
@@ -101,22 +122,27 @@ trait EloquentRepositoryTrait
     /**
      * Set the name of model
      *
-     * @param string $model model class
+     * @param class-string<TModel> $model model class
+     *
      * @return void
      */
     public static function setModel($model)
     {
-        static::$models[get_called_class()] = '\\' . ltrim($model, '\\');
+        static::$models[get_called_class()] = '\\'.ltrim($model, '\\');
     }
 
     /**
      * Create model instance
      *
-     * @return Model
+     * @return TModel
      */
     public function createModel()
     {
         $class = $this->getModel();
+
+        if ($class === null) {
+            throw new LogicException('No model configured for '.static::class);
+        }
 
         return new $class;
     }
@@ -124,24 +150,10 @@ trait EloquentRepositoryTrait
     /**
      * query
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder<TModel>
      */
     public function query()
     {
         return $this->createModel()->newQuery();
-    }
-
-    /**
-     * __call
-     *
-     * @param string $name      method name
-     * @param array  $arguments arguments
-     * @return mixed
-     */
-    public function __call($name, $arguments)
-    {
-        $model = $this->createModel();
-
-        return call_user_func_array([$model, $name], $arguments);
     }
 }

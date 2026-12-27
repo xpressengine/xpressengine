@@ -153,15 +153,8 @@
 
   // Customize the `:focus` state to imitate native WebKit styles.
 
-
   // Placeholder
   @include placeholder;
-
-  // Unstyle the caret on `<select>`s in IE10+.
-  &::-ms-expand {
-    border: 0;
-    background-color: transparent;
-  }
 
   // Disabled and read-only inputs
   //
@@ -191,7 +184,6 @@ textarea.xe-form-control {
 }
 
 @mixin form-inline {
-
   // Kick in the inline
   @media (min-width: $screen-sm-min) {
     // Inline-block all the things for "inline"

@@ -3,14 +3,18 @@ import Aspect from 'xe/aspect'
 
 /* global describe, it */
 
-function tsetFunction1 () { return 'returnTsetFunction1' }
+function tsetFunction1() {
+  return 'returnTsetFunction1'
+}
 
 const dummy = {
   data: {
     before: [],
     after: []
   },
-  tsetFunction () { return 'returnTsetFunction2' }
+  tsetFunction() {
+    return 'returnTsetFunction2'
+  }
 }
 
 describe('Aspect', function () {
@@ -42,25 +46,20 @@ describe('Aspect', function () {
     // const instance = Aspect.aspect('dummy.tsetFunction', dummy.tsetFunction)
     // dummy.tsetFunction = instance.proxy
     // let adviceArgs
-
     // function adviceBeforeTsetFunction1 (args) {
     //   dummy.data.before.push('dataBeforeTsetFunction1')
     //   adviceArgs = args
     // }
-
     // it('advice를 등록하고 getAdvice()로 등록된 advice를 확인할 수 있어야 함', function () {
     //   instance.before('beforeTsetFunction1', adviceBeforeTsetFunction1)
     //   expect(instance.getAdvice('before', 'beforeTsetFunction1')).is.equal(adviceBeforeTsetFunction1)
     // })
-
     // describe('target이 실행되면', function () {
     //   const callArgs = ['argsText1', 'argsText2', ['argsArrayItem']]
     //   adviceBeforeTsetFunction1(callArgs)
-
     //   it('before advice가 동작해야 함', function () {
     //     expect('dataBeforeTsetFunction1').to.be.oneOf(dummy.data.before)
     //   })
-
     //   it('target 호출 시 arguments가 advice에 첫번째 argument에 전달되어야 함 ', function () {
     //     expect(adviceArgs).to.be.equal(callArgs)
     //   })

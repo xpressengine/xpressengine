@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is trait for tree makes.
- *
- * PHP version 7
+ * Trait TreeMakerTrait
  *
  * @category    Support
- * @package     Xpressengine\Support
+ * @package     Xpressengine\Support\Tree
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\Tree;
@@ -20,16 +19,17 @@ namespace Xpressengine\Support\Tree;
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait TreeMakerTrait
 {
     /**
      * Make Tree instance
      *
-     * @param array $nodes node items
+     * @param iterable<NodeInterface> $nodes node items
+     *
      * @return Tree
      */
     protected function makeTree($nodes = [])

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Cache Decorator class
- *
- * PHP version 7
+ * Class CacheDecorator
  *
  * @category    Config
- * @package     Xpressengine\Config
+ * @package     Xpressengine\Config\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config\Repositories;
@@ -18,19 +17,21 @@ use Illuminate\Contracts\Cache\Repository as CacheContract;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Psr\SimpleCache\InvalidArgumentException;
-use Xpressengine\Config\ConfigRepository;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigRepository;
 
 /**
+ * Class CacheDecorator
+ *
  * 저장소를 wrapping 하여 cache 에 있는 정보는
  * 저장소에 요청되지 않고 cache 에서 반환 되도록 함
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CacheDecorator implements ConfigRepository
 {
@@ -72,11 +73,11 @@ class CacheDecorator implements ConfigRepository
     /**
      * create instance
      *
-     * @param  ConfigRepository  $repo  repository instance
-     * @param  CacheContract  $cache  cache instance
-     * @param  int  $seconds  expire time
+     * @param ConfigRepository $repo repository instance
+     * @param CacheContract $cache cache instance
+     * @param int $seconds expire time
      */
-    public function __construct(ConfigRepository $repo, CacheContract $cache, int $seconds = 3600)
+    public function __construct(ConfigRepository $repo, CacheContract $cache, int $seconds = 3_600)
     {
         $this->repo = $repo;
         $this->cache = $cache;
@@ -86,13 +87,19 @@ class CacheDecorator implements ConfigRepository
     /**
      * search getter
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
-     * @return ConfigEntity
-     * @throws \Psr\SimpleCache\InvalidArgumentException
+     * @param string $siteKey site key
+     * @param string $name the name
+     *
+     * @return ConfigEntity|null
+     *
+     * @throws InvalidArgumentException
      */
     public function find($siteKey, $name)
     {
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            return $this->repo->find($siteKey, $name);
+        }
+
         $data = $this->getData($siteKey, $this->getHead($name));
 
         return Arr::first($data, static function ($item, $idx) use ($name) {
@@ -103,13 +110,19 @@ class CacheDecorator implements ConfigRepository
     /**
      * search ancestors getter
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
+     *
      * @return array
-     * @throws \Psr\SimpleCache\InvalidArgumentException
+     *
+     * @throws InvalidArgumentException
      */
     public function fetchAncestor($siteKey, $name)
     {
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            return $this->repo->fetchAncestor($siteKey, $name);
+        }
+
         $data = $this->getData($siteKey, $this->getHead($name));
 
         return Arr::where($data, static function ($item, $idx) use ($name) {
@@ -120,13 +133,19 @@ class CacheDecorator implements ConfigRepository
     /**
      * search descendants getter
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
+     *
      * @return array
-     * @throws \Psr\SimpleCache\InvalidArgumentException
+     *
+     * @throws InvalidArgumentException
      */
     public function fetchDescendant($siteKey, $name)
     {
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            return $this->repo->fetchDescendant($siteKey, $name);
+        }
+
         $data = $this->getData($siteKey, $this->getHead($name));
 
         return Arr::where($data, static function ($item, $idx) use ($name) {
@@ -137,7 +156,8 @@ class CacheDecorator implements ConfigRepository
     /**
      * save
      *
-     * @param  ConfigEntity  $config  config object
+     * @param ConfigEntity $config config object
+     *
      * @return ConfigEntity
      */
     public function save(ConfigEntity $config)
@@ -150,8 +170,9 @@ class CacheDecorator implements ConfigRepository
     /**
      * clear all just descendants vars
      *
-     * @param  ConfigEntity  $config  config object
-     * @param  array  $excepts  target to the except
+     * @param ConfigEntity $config config object
+     * @param array $excepts target to the except
+     *
      * @return void
      */
     public function clearLike(ConfigEntity $config, $excepts = [])
@@ -164,8 +185,9 @@ class CacheDecorator implements ConfigRepository
     /**
      * remove
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
+     *
      * @return void
      */
     public function remove($siteKey, $name)
@@ -178,8 +200,9 @@ class CacheDecorator implements ConfigRepository
     /**
      * Parent Changing with descendant
      *
-     * @param  ConfigEntity  $config  config object
-     * @param  string  $to  to config prefix
+     * @param ConfigEntity $config config object
+     * @param string $to to config prefix
+     *
      * @return void
      */
     public function foster(ConfigEntity $config, $to)
@@ -193,8 +216,9 @@ class CacheDecorator implements ConfigRepository
     /**
      * affiliated to another config
      *
-     * @param  ConfigEntity  $config  config object
-     * @param  string  $to  parent name
+     * @param ConfigEntity $config config object
+     * @param string $to parent name
+     *
      * @return void
      */
     public function affiliate(ConfigEntity $config, $to)
@@ -208,9 +232,11 @@ class CacheDecorator implements ConfigRepository
     /**
      * get cached data
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $head  root name
+     * @param string $siteKey site key
+     * @param string $head root name
+     *
      * @return array
+     *
      * @throws InvalidArgumentException
      */
     protected function getData($siteKey, $head)
@@ -243,36 +269,32 @@ class CacheDecorator implements ConfigRepository
     /**
      * Remove cache data
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  config name
+     * @param string $siteKey site key
+     * @param string $name config name
+     *
      * @return void
      */
     protected function erase($siteKey, $name)
     {
         $key = $this->makeKey($siteKey, $this->getHead($name));
+        $invalidate = function () use ($key): void {
+            unset($this->bag[$key]);
+            $this->cache->forget($this->getCacheKey($key));
+        };
 
-        unset($this->bag[$key]);
-        $this->cache->forget($this->getCacheKey($key));
-    }
-
-    /**
-     * parse name to head and segments
-     *
-     * @param  string  $name  the name
-     * @return string
-     */
-    private function getHead($name)
-    {
-        $segments = explode('.', $name);
-
-        return reset($segments);
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            $this->repo->afterCommit($invalidate);
+        } else {
+            $invalidate();
+        }
     }
 
     /**
      * Make key by combination of site key and config name
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  config name
+     * @param string $siteKey site key
+     * @param string $name config name
+     *
      * @return string
      */
     protected function makeKey($siteKey, $name)
@@ -283,11 +305,26 @@ class CacheDecorator implements ConfigRepository
     /**
      * String for cache key
      *
-     * @param  string  $keyword  keyword
+     * @param string $keyword keyword
+     *
      * @return string
      */
     protected function getCacheKey($keyword)
     {
         return $this->prefix.'@'.$keyword;
+    }
+
+    /**
+     * parse name to head and segments
+     *
+     * @param string $name the name
+     *
+     * @return string
+     */
+    private function getHead($name)
+    {
+        $segments = explode('.', $name);
+
+        return reset($segments);
     }
 }

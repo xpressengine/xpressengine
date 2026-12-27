@@ -15,19 +15,13 @@ Laravel is one of the most modern PHP frameworks and the most popular among them
 
 * [Laravel Documentation (Korean)](http://xpressengine.github.io/laravel-korean-docs/)
 
-## Server Requirements
-* PHP version 7.0.0 greater
-* PDO PHP Extension
-* cURL PHP Extension
-* FileInfo PHP Extension
-* GD PHP Extension
-* Mbstring PHP Extension
-* OpenSSL PHP Extension
-* Zip PHP Extension
-
 ## Getting Started
 
-To install XE3, refer to the following guide. [Install guide](https://www.xpressengine.com/guide/getting-started/installation)
+XE 3.2.6 runs on Laravel 13 and supports PHP 8.3–8.6 (`>=8.3 <8.7`). The reference stack uses MariaDB 10.11, Composer 2 and Git.
+
+- [Installation, upgrades and recovery](docs/operations.en.md) · [한국어](docs/operations.ko.md)
+- **New installation:** Start with an empty database and a clean release directory.
+- **Existing site:** Rehearse the upgrade and rollback on a copy first. Never run `xe:install` against the existing database or overwrite a site-specific `composer.lock`.
 
 ## Maintainers
 [akasima](https://github.com/akasima) [Park Suhyeon](https://github.com/xharpenParksuhyeon) [Bi Kim](https://github.com/bi-kim) [Park Gitae](https://github.com/HighK) [HanGyeol Kim](https://github.com/gyorudayo)
@@ -41,7 +35,7 @@ To install XE3, refer to the following guide. [Install guide](https://www.xpress
 * Official Forum : https://www.xpressengine.com/qna/
 
 ## License
-Copyright 2020 Xehub Corp. <https://www.xpressengine.com>
+Copyright 2020 Xehub Corp. <https://www.xpressengine.com/>
 
 "XpressEngine (XE)" is free software; you can redistribute it and/or
 modify it under the terms of the GNU Lesser General Public
@@ -58,4 +52,4 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 ## Powered By
-* XpressEngine : https://www.xpressengine.com
+* XpressEngine : https://www.xpressengine.com/

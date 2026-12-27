@@ -2,7 +2,7 @@ const booted = Symbol('booted')
 const singleton = Symbol('singleton')
 
 export default class Singleton {
-  constructor () {
+  constructor() {
     const Class = this.constructor
 
     if (!Class[singleton]) {
@@ -12,7 +12,7 @@ export default class Singleton {
     return Class[singleton]
   }
 
-  static get instance () {
+  static get instance() {
     if (!this[singleton]) {
       this[singleton] = new this()
     }
@@ -20,7 +20,7 @@ export default class Singleton {
     return this[singleton]
   }
 
-  boot () {
+  boot() {
     if (!this[booted]) {
       this[booted] = true
       return !this[booted]
@@ -29,7 +29,7 @@ export default class Singleton {
     return true
   }
 
-  get booted () {
+  get booted() {
     return !!this[booted]
   }
 }

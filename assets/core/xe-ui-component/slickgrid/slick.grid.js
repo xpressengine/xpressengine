@@ -344,16 +344,10 @@ if (typeof Slick === "undefined") {
         // calculate the diff so we can set consistent sizes
         measureCellPaddingAndBorder();
 
-        // for usability reasons, all text selection in SlickGrid is disabled
-        // with the exception of input and textarea elements (selection must
-        // be enabled there so that editors work as expected); note that
-        // selection in grid cells (grid body) is already unavailable in
-        // all browsers except IE
         disableSelection($headers); // disable all text selection in header (including input and textarea)
 
         if (!options.enableTextSelectionOnCells) {
           // disable text selection in grid cells except in input and textarea elements
-          // (this is IE-specific, because selectstart event will only fire in IE)
           $viewport.on("selectstart.ui", function (event) {
             return $(event.target).is("input,textarea");
           });
@@ -542,7 +536,6 @@ if (typeof Slick === "undefined") {
     function disableSelection($target) {
       if ($target && $target.jquery) {
         $target
-          .attr("unselectable", "on")
           .css("MozUserSelect", "none")
           .on("selectstart.ui", function () {
             return false;
@@ -1154,24 +1147,13 @@ if (typeof Slick === "undefined") {
         rules.push("." + uid + " .r" + i + " { }");
       }
 
-      if ($style[0].styleSheet) { // IE
-        $style[0].styleSheet.cssText = rules.join(" ");
-      } else {
-        $style[0].appendChild(document.createTextNode(rules.join(" ")));
-      }
+      $style[0].appendChild(document.createTextNode(rules.join(" ")));
     }
 
     function getColumnCssRules(idx) {
       var i;
       if (!stylesheet) {
-        var sheets = document.styleSheets;
-        for (i = 0; i < sheets.length; i++) {
-          if ((sheets[i].ownerNode || sheets[i].owningElement) == $style[0]) {
-            stylesheet = sheets[i];
-            break;
-          }
-        }
-
+        stylesheet = $style[0].sheet;
         if (!stylesheet) {
           return {
             "left": { style: {} },
@@ -1183,7 +1165,7 @@ if (typeof Slick === "undefined") {
         // find and cache column CSS rules
         columnCssRulesL = [];
         columnCssRulesR = [];
-        var cssRules = (stylesheet.cssRules || stylesheet.rules);
+        var cssRules = stylesheet.cssRules;
         var matches, columnIdx;
         for (i = 0; i < cssRules.length; i++) {
           var selector = cssRules[i].selectorText;
@@ -2712,13 +2694,6 @@ if (typeof Slick === "undefined") {
         // the event has been handled so don't let parent element (bubbling/propagation) or browser (default) handle it
         e.stopPropagation();
         e.preventDefault();
-        try {
-          e.originalEvent.keyCode = 0; // prevent default behaviour for special keys in IE browsers (F3, F5, etc.)
-        }
-          // ignore exceptions - setting the original event's keycode throws access denied exception for "Ctrl"
-          // (hitting control key only, nothing else), "Shift" (maybe others)
-        catch (error) {
-        }
       }
     }
 
@@ -2726,8 +2701,7 @@ if (typeof Slick === "undefined") {
       if (!currentEditor) {
         // if this click resulted in some cell child node getting focus,
         // don't steal it back - keyboard events will still bubble up
-        // IE9+ seems to default DIVs to tabIndex=0 instead of -1, so check for cell clicks directly.
-        if (e.target != document.activeElement || $(e.target).hasClass("slick-cell")) {
+        if (e.target != document.activeElement) {
           setFocus();
         }
       }
@@ -2987,20 +2961,6 @@ if (typeof Slick === "undefined") {
       //}
     }
 
-    function clearTextSelection() {
-      if (document.selection && document.selection.empty) {
-        try {
-          //IE fails here if selected element is not in dom
-          document.selection.empty();
-        } catch (e) { }
-      } else if (window.getSelection) {
-        var sel = window.getSelection();
-        if (sel && sel.removeAllRanges) {
-          sel.removeAllRanges();
-        }
-      }
-    }
-
     function isCellPotentiallyEditable(row, cell) {
       var dataLength = getDataLength();
       // is the data for this row loaded?
@@ -3039,12 +2999,6 @@ if (typeof Slick === "undefined") {
           applyFormatResultToCellNode(formatterResult, activeCellNode);
           invalidatePostProcessingResults(activeRow);
         }
-      }
-
-      // if there previously was text selected on a page (such as selected text in the edit cell just removed),
-      // IE can't set focus to anything else correctly
-      if (navigator.userAgent.toLowerCase().match(/msie/)) {
-        clearTextSelection();
       }
 
       getEditorLock().deactivate(editController);

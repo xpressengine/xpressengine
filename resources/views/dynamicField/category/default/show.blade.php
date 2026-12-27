@@ -1,3 +1,4 @@
-<div class="xe-form-group xe-dynamicField">
-    <span>{{ xe_trans($data['selectedItemText']) }}</span>
-</div>
+@include('dynamicField._showValue', [
+    'fieldType' => 'category',
+    'fieldValue' => xe_trans($data['selectedItemText']),
+])

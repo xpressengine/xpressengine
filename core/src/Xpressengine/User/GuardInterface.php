@@ -1,32 +1,34 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Interface GuardInterface
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User;
 
 use Illuminate\Contracts\Auth\Guard as GuardContract;
+use SensitiveParameter;
 use Xpressengine\User\Models\Guest;
 
 /**
+ * Interface GuardInterface
+ *
  * 이 인터페이스는 Xpressengine의 인증클래스가 구현해야 하는 인터페이스이다.
  * Laravel의 기본 인터페이스에 makeGuest가 추가되었다.
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface GuardInterface extends GuardContract
 {
@@ -53,5 +55,5 @@ interface GuardInterface extends GuardContract
      *
      * @return mixed
      */
-    public function attemptAdminAuth($credentials);
+    public function attemptAdminAuth(#[SensitiveParameter] $credentials);
 }

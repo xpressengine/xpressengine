@@ -40,7 +40,9 @@ describe('Validator', function () {
 
   describe('extendAlertType()', function () {
     it('alert type을 추가할 수 있음', function () {
-      validator.extendAlertType('testAlert', function () { return 'testAlertFunction' })
+      validator.extendAlertType('testAlert', function () {
+        return 'testAlertFunction'
+      })
       expect(validator.getAlertType).is.a('function')
       expect(validator.getAlertType('testAlert')()).to.be.equal('testAlertFunction')
     })
@@ -78,7 +80,9 @@ describe('Validator', function () {
   describe('getValue()', function () {
     describe('input type=checkbox', function () {
       it('checked 항목의 값을 반환해야 함', function () {
-        expect(validator.getValue($('<input type="checkbox" checked value="yes" />'))).to.be.equal('yes')
+        expect(validator.getValue($('<input type="checkbox" checked value="yes" />'))).to.be.equal(
+          'yes'
+        )
       })
       it('checked 항목이 없으면 빈 값을 반환', function () {
         expect(validator.getValue($('<input type="checkbox" value="yes" />'))).to.be.equal('')
@@ -87,10 +91,22 @@ describe('Validator', function () {
 
     describe('input type=checkbox', function () {
       it('selected 항목의 값을 반환해야 함', function () {
-        expect(validator.getValue($('<select><option value="11">1</option><option value="22">2</option><option value="33">3</option></select>'))).to.be.equal('11')
+        expect(
+          validator.getValue(
+            $(
+              '<select><option value="11">1</option><option value="22">2</option><option value="33">3</option></select>'
+            )
+          )
+        ).to.be.equal('11')
       })
       it('selected 항목이 없으면 첫번째 option의 값을 반환', function () {
-        expect(validator.getValue($('<select><option value="11">1</option><option value="22" selected>2</option><option value="333">3</option></select>'))).to.be.equal('22')
+        expect(
+          validator.getValue(
+            $(
+              '<select><option value="11">1</option><option value="22" selected>2</option><option value="333">3</option></select>'
+            )
+          )
+        ).to.be.equal('22')
       })
     })
   })

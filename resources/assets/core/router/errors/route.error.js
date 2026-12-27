@@ -1,11 +1,9 @@
 import XeError from 'xe/error'
 
 class RouteNotFoundError extends XeError {
-  constructor (message) {
+  constructor(message) {
     super(message)
   }
 }
 
-export {
-  RouteNotFoundError
-}
+export { RouteNotFoundError }

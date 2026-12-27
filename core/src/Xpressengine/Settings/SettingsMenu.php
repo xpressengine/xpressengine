@@ -1,20 +1,20 @@
 <?php
+
 /**
- * SettingsMenu class.
- *
- * PHP version 7
+ * Class SettingsMenu
  *
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Settings;
 
 use Closure;
+use Exception;
 use Illuminate\Routing\Route;
 use JsonSerializable;
 use Xpressengine\Settings\Exceptions\LinkNotFoundException;
@@ -22,14 +22,21 @@ use Xpressengine\Support\Entity;
 use Xpressengine\Support\Tree\NodeInterface;
 
 /**
+ * Class SettingsMenu
+ *
  * 관리메뉴를 표현하는 클래스
  *
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @property int|string $id
+ * @property int|string|null $parentId
+ * @property bool|null $display
+ * @property string|Closure|null $link
  */
 class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
 {
@@ -37,18 +44,22 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
      * @var null|SettingsMenu 상위 Item 인스턴스 이거나 null
      */
     protected $parent = null;
+
     /**
      * @var SettingsMenu[] 하위의 Item 들을 나타내는 배열
      */
     protected $childItems = [];
+
     /**
      * @var bool 주로 UI 상에서 표현을 위한 선택되어진 유무를 가지고 있음
      */
     protected $selected = false;
+
     /**
      * @var int 이 Item 이 Tree 상에서 얼마나 깊이 있는지 표시
      */
     protected $depth;
+
     /**
      * @var array 이 Item 의 빵조각 정보를 담고 있는 배열 Menu 의 Id 부터 시작
      */
@@ -59,9 +70,8 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
      */
     protected $hasVisibleChild = null;
 
-
     /**
-     * @var Route
+     * @var Route|null
      */
     public $route;
 
@@ -81,7 +91,8 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
      * 그 다음으로 메뉴에 연결된 route정보를 사용하여 링크를 생성한다.
      *
      * @return Route|mixed|string
-     * @throws \Exception
+     *
+     * @throws Exception
      */
     public function link()
     {
@@ -91,11 +102,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
 
         // menu에 링크 정보가 있을 경우
         if ($this->link !== null) {
-            if ($this->link instanceof Closure) {
-                return call_user_func($this->link);
-            } else {
-                return $this->link;
-            }
+            return value($this->link);
         }
 
         // 어떤 링크정보도 찾을 수 없으면 #
@@ -111,7 +118,8 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
                 return action($action);
             }
         }
-        throw new LinkNotFoundException();
+
+        throw new LinkNotFoundException;
     }
 
     /**
@@ -157,22 +165,6 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     }
 
     /**
-     * tree구조를 생성하기 위해 관리메뉴의 부모메뉴 아이디를 찾아서 지정한다.
-     *
-     * @param array $attributes 메뉴 정보
-     *
-     * @return void
-     */
-    private function resolveParentId(&$attributes)
-    {
-        $pos = strrpos($attributes['id'], '.');
-        if ($pos !== false) {
-            $parent = substr($attributes['id'], 0, $pos);
-            $attributes['parentId'] = $parent;
-        }
-    }
-
-    /**
      * Get the unique identifier for the node
      *
      * @return string|int
@@ -195,7 +187,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * Get the parent identifier for the node
      *
-     * @return string|int
+     * @return string|int|null
      */
     public function getParentNodeIdentifier()
     {
@@ -205,7 +197,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * setParent
      *
-     * @param NodeInterface $item parent menu item
+     * @param SettingsMenu $item parent menu item
      *
      * @return void
      */
@@ -213,6 +205,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     {
         $this->parent = $item;
     }
+
     /**
      * Return the parent node or null
      *
@@ -222,10 +215,11 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     {
         return $this->parent;
     }
+
     /**
      * addChild
      *
-     * @param NodeInterface $item one child node - menu item
+     * @param SettingsMenu $item one child node - menu item
      *
      * @return void
      */
@@ -233,6 +227,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     {
         $this->childItems[$item->id] = $item;
     }
+
     /**
      * hasChild
      *
@@ -246,10 +241,11 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
             return false;
         }
     }
+
     /**
      * setChildren
      *
-     * @param NodeInterface[] $children set array of menuItems
+     * @param SettingsMenu[] $children set array of menuItems
      *
      * @return void
      */
@@ -257,10 +253,11 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     {
         $this->childItems = $children;
     }
+
     /**
      * getChildren
      *
-     * @return NodeInterface[]
+     * @return SettingsMenu[]
      */
     public function getChildren()
     {
@@ -280,7 +277,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     /**
      * setIsSelected
      *
-     * @param bool $selected     menuItem selected flag
+     * @param bool $selected menuItem selected flag
      * @param bool $parentSelect parent menuItem to selected flag
      *
      * @return void
@@ -288,10 +285,12 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
     public function setSelected($selected, $parentSelect = true)
     {
         $this->selected = $selected;
-        if ($parentSelect && !is_null($this->parent)) {
+
+        if ($parentSelect && ! is_null($this->parent)) {
             $this->parent->setSelected($selected, $parentSelect);
         }
     }
+
     /**
      * isSelected
      *
@@ -302,16 +301,25 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
         return $this->selected;
     }
 
-    /**
-     * (PHP 5 &gt;= 5.4.0)<br/>
-     * Specify data which should be serialized to JSON
-     *
-     * @link http://php.net/manual/en/jsonserializable.jsonserialize.php
-     * @return mixed data which can be serialized by <b>json_encode</b>,
-     *       which is a value of any type other than a resource.
-     */
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         return array_merge($this->attributes, ['items' => $this->childItems]);
+    }
+
+    /**
+     * tree구조를 생성하기 위해 관리메뉴의 부모메뉴 아이디를 찾아서 지정한다.
+     *
+     * @param array $attributes 메뉴 정보
+     *
+     * @return void
+     */
+    private function resolveParentId(&$attributes)
+    {
+        $pos = strrpos($attributes['id'], '.');
+
+        if ($pos !== false) {
+            $parent = substr($attributes['id'], 0, $pos);
+            $attributes['parentId'] = $parent;
+        }
     }
 }

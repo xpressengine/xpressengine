@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Listener.php
- *
- * PHP version 7
+ * Class EventListener
  *
  * @category    Menu
  * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu;
@@ -19,14 +18,14 @@ use Illuminate\Events\Dispatcher;
 use Xpressengine\Menu\Models\MenuItem;
 
 /**
- * Class Listener
+ * Class EventListener
  *
  * @category    Menu
  * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class EventListener
 {
@@ -51,23 +50,33 @@ class EventListener
      * Register event listener
      *
      * @param Dispatcher $dispatcher dispatcher instance
+     *
      * @return void
      */
     public function subscribe(Dispatcher $dispatcher)
     {
-        $dispatcher->listen('xe.menu.menuitem.created', function ($item) {
-            $this->menuItemCreated($item);
-        });
-        $dispatcher->listen('xe.menu.menuitem.deleted', function ($item) {
-            $this->menuItemDeleted($item);
-        });
+        $dispatcher->listen(
+            'xe.menu.menuitem.created',
+            function ($item) {
+                $this->menuItemCreated($item);
+            },
+        );
+        $dispatcher->listen(
+            'xe.menu.menuitem.deleted',
+            function ($item) {
+                $this->menuItemDeleted($item);
+            },
+        );
     }
 
     /**
      * Listen to item created
      *
      * @param MenuItem $item menu item
+     *
      * @return void
+     *
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     protected function menuItemCreated(MenuItem $item)
     {
@@ -80,7 +89,10 @@ class EventListener
      * Listen to item deleted
      *
      * @param MenuItem $item menu item
+     *
      * @return void
+     *
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     protected function menuItemDeleted(MenuItem $item)
     {

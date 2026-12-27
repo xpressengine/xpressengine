@@ -8,7 +8,7 @@ class RequestEntity {
    *
    * @param {Axios#Request} request
    */
-  constructor (request) {
+  constructor(request) {
     this[symbolRawResponse] = request
     return this
   }
@@ -16,14 +16,14 @@ class RequestEntity {
   /**
    * @type {string}
    */
-  get method () {
+  get method() {
     return this[symbolRawResponse].method
   }
 
   /**
    * @type {string}
    */
-  get container () {
+  get container() {
     return this[symbolRawResponse].container
   }
 }

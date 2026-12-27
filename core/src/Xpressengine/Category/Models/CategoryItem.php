@@ -1,20 +1,19 @@
 <?php
+
 /**
- * This file is category item model class.
- *
- * PHP version 7
+ * Class CategoryItem
  *
  * @category    Category
- * @package     Xpressengine\Category
+ * @package     Xpressengine\Category\Models
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Category\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Facades\XeSite;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Xpressengine\Support\Tree\Node;
@@ -22,15 +21,29 @@ use Xpressengine\Support\Tree\Node;
 /**
  * Class CategoryItem
  *
+ * Columns
+ * @property int $id
+ * @property int $category_id
+ * @property int|null $parent_id
+ * @property string|null $word
+ * @property string $description
+ * @property int $ordering
+ * @property string|null $site_key
+ *
+ * Relations
+ * @property-read \Xpressengine\Category\Models\Category|null $category
+ *
  * @category    Category
  * @package     Xpressengine\Category
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CategoryItem extends Node
 {
+    protected array $translatable = ['word', 'description'];
+
     /**
      * The table associated with the model.
      *
@@ -55,9 +68,16 @@ class CategoryItem extends Node
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
-    protected $fillable = ['category_id', 'parent_id', 'word', 'description', 'ordering', 'site_key'];
+    protected $fillable = [
+        'category_id',
+        'parent_id',
+        'word',
+        'description',
+        'ordering',
+        'site_key',
+    ];
 
     /**
      * The class name of aggregator
@@ -79,12 +99,12 @@ class CategoryItem extends Node
     /**
      * Get a children collection of model
      *
-     * @return Collection
+     * @return Collection<array-key, static>
      */
     public function getChildren()
     {
-        if (!$this->children) {
-            $this->children = $this->where($this->getParentIdName(), $this->getKey())
+        if (! $this->children) {
+            $this->children = $this->newQuery()->where($this->getParentIdName(), $this->getKey())
                 ->get()
                 ->sort(function (Node $a, Node $b) {
                     $aOrdering = $a->{$a->getOrderKeyName()};
@@ -185,33 +205,33 @@ class CategoryItem extends Node
      * Set the aggregator model name for model
      *
      * @param string $model model name
+     *
      * @return void
      */
     public static function setAggregatorModel($model)
     {
-        static::$aggregator = '\\' . ltrim($model, '\\');
+        static::$aggregator = '\\'.ltrim($model, '\\');
     }
-
 
     public static function boot()
     {
         parent::boot();
 
-        self::creating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::creating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::updating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::updating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::saving(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::saving(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 

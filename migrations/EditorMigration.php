@@ -1,24 +1,4 @@
 <?php
-/**
- * EditorMigration.php
- *
- * PHP version 7
- *
- * @category    Migrations
- * @package     Xpressengine\Migrations
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Migrations;
-
-use Xpressengine\Editor\EditorHandler;
-use Xpressengine\Permission\Grant;
-use Xpressengine\Support\Migration;
-use Xpressengine\User\Rating;
-use XeSite;
 
 /**
  * Class EditorMigration
@@ -26,21 +6,101 @@ use XeSite;
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class EditorMigration extends Migration
+
+declare(strict_types=1);
+
+namespace Xpressengine\Migrations;
+
+use App\Facades\XeSite;
+use Generator;
+use Illuminate\Support\Facades\DB;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Editor\EditorHandler;
+use Xpressengine\Permission\Grant;
+use Xpressengine\Permission\PermissionHandler;
+use Xpressengine\Support\Migration;
+use Xpressengine\User\Rating;
+
+/**
+ * Class EditorMigration
+ *
+ * @category    Migrations
+ * @package     Xpressengine\Migrations
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class EditorMigration extends Migration
 {
+    public function init(): void
+    {
+        $this->registerEditorConfig();
+        $this->registerEditorPermission();
+    }
+
+    public function installed(?string $siteKey = 'default'): void
+    {
+        $siteKey ??= XeSite::getCurrentSiteKey();
+
+        if ($siteKey !== 'default') {
+            $this->init();
+        }
+    }
+
+    public function checkUpdated($installedVersion = null): bool
+    {
+        return ! $this->missingBoardPermissions()->valid();
+    }
+
+    public function update($installedVersion = null): void
+    {
+        $permissions = app(PermissionHandler::class);
+
+        foreach ($this->missingBoardPermissions() as $name => $site) {
+            // 빈 권한은 해당 사이트의 상위 에디터 정책을 상속한다.
+            if ($permissions->get($name, $site) === null) {
+                $permissions->register($name, new Grant, $site);
+            }
+        }
+    }
 
     /**
-     * Run after service activation.
-     *
-     * @return void
+     * @return Generator<string, string>
      */
-    public function init()
+    private function missingBoardPermissions(): Generator
     {
-        app('xe.config')->set(EditorHandler::CONFIG_NAME, [
+        $editors = app(EditorHandler::class);
+        $boards = DB::table('instance_route')->where('module', 'module/board@board')
+            ->where('instance_id', '<>', '')->get(['site_key', 'instance_id'])->groupBy('site_key');
+
+        foreach ($boards as $site => $routes) {
+            $names = DB::table('permissions')->where('site_key', $site)
+                ->where('name', 'like', EditorHandler::CONFIG_NAME.'.%')->pluck('name')->flip();
+
+            foreach ($routes as $route) {
+                $name = $editors->getPermKey($route->instance_id);
+
+                if (! $names->has($name)) {
+                    yield $name => (string) $site;
+                }
+            }
+        }
+    }
+
+    private function registerEditorConfig(): void
+    {
+        $configManager = app(ConfigManager::class);
+
+        if ($configManager->get(EditorHandler::CONFIG_NAME) !== null) {
+            return;
+        }
+
+        $configManager->set(EditorHandler::CONFIG_NAME, [
             'height' => 400,
             'fontSize' => '14px',
             'fontFamily' => null,
@@ -48,10 +108,25 @@ class EditorMigration extends Migration
             'fileMaxSize' => 2,
             'attachMaxSize' => 10,
             'extensions' => '*',
-            'tools' => []
+            'tools' => [],
         ]);
+    }
 
-        $data = [
+    private function registerEditorPermission(): void
+    {
+        $permissionHandler = app(PermissionHandler::class);
+
+        if ($permissionHandler->get(EditorHandler::CONFIG_NAME) === null) {
+            $permissionHandler->register(
+                EditorHandler::CONFIG_NAME,
+                $this->createEditorGrant(),
+            );
+        }
+    }
+
+    private function createEditorGrant(): Grant
+    {
+        $defaultRules = [
             Grant::RATING_TYPE => Rating::USER,
             Grant::GROUP_TYPE => [],
             Grant::USER_TYPE => [],
@@ -59,16 +134,12 @@ class EditorMigration extends Migration
             Grant::VGROUP_TYPE => [],
         ];
 
-        $grant = new Grant();
-        $grant->set('html', $data);
-        $grant->set('tool', $data);
-        $grant->set('upload', $data);
-        $grant->set('download', $data);
-        app('xe.permission')->register(EditorHandler::CONFIG_NAME, $grant);
-    }
-    public function installed($siteKey = 'default')
-    {
-        $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        if($siteKey != 'default') $this->init();
+        $grant = new Grant;
+        $grant->set('html', $defaultRules);
+        $grant->set('tool', $defaultRules);
+        $grant->set('upload', $defaultRules);
+        $grant->set('download', $defaultRules);
+
+        return $grant;
     }
 }

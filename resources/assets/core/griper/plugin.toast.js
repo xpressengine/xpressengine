@@ -23,24 +23,25 @@ const defaultOptions = {
     'xe-fail': 5
   },
   status: { 500: 'xe-danger', 401: 'xe-warning' },
-  template: '<div class="alert-dismissable xe-alert" style="display:none;"><button type="button" class="__xe_close xe-btn-alert-close" aria-label="Close"><i class="xi-close"></i><span class="text" style="display:none;"> 닫기</span></button>' +
-'<span class="message"></span></div>'
+  template:
+    '<div class="alert-dismissable xe-alert" style="display:none;"><button type="button" class="__xe_close xe-btn-alert-close" aria-label="Close"><i class="xi-close"></i><span class="text" style="display:none;"> 닫기</span></button>' +
+    '<span class="message"></span></div>'
 }
 let $toastBox = null
 const toastBoxMap = {}
 
 export default class Toast extends Plugin {
-  constructor () {
+  constructor() {
     super()
 
     this.options = Object.assign({}, defaultOptions)
   }
 
-  get name () {
+  get name() {
     return 'Toast'
   }
 
-  boot (XE, App) {
+  boot(XE, App) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
@@ -49,7 +50,7 @@ export default class Toast extends Plugin {
 
     XE.$$emit('toast.boot', this, App, defaultOptions)
 
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       super.boot(XE, App)
 
       this.$$app.toast = (type, message, options = {}) => {
@@ -69,15 +70,15 @@ export default class Toast extends Plugin {
           destroy: that.destroy,
           container: that.container
         }
-      }())
+      })()
     })
   }
 
-  setOption (options = {}) {
+  setOption(options = {}) {
     Object.assign(this.optinos, options || {})
   }
 
-  toast (type, message, pos) {
+  toast(type, message, pos) {
     let position = ''
 
     if (window.navigator.userAgent.toLowerCase().indexOf('mobile') !== -1) {
@@ -93,12 +94,12 @@ export default class Toast extends Plugin {
     this.add(type, message, position)
   }
 
-  statusToType (status) {
+  statusToType(status) {
     var type = this.options.status[status]
     return type === undefined ? 'danger' : type.split('-')[1]
   }
 
-  add (type, message, pos) {
+  add(type, message, pos) {
     if (type === 'danger' || type === 'warning' || type === 'failed') {
       pos = 'center'
     }
@@ -107,7 +108,7 @@ export default class Toast extends Plugin {
     return this
   }
 
-  create (type, message, pos) {
+  create(type, message, pos) {
     let expireTime = 0
     type = this.options.classSet[type] || 'xe-danger'
 
@@ -122,6 +123,9 @@ export default class Toast extends Plugin {
 
     const $alert = $(this.options.template)
     $alert.attr('data-expire-time', expireTime).addClass(type).find('.message').remove()
+    if (type === 'xe-danger' || type === 'xe-warning') {
+      $alert.attr('role', 'alert')
+    }
     $alert.append(message)
 
     if (pos && pos.indexOf('top') !== -1) {
@@ -137,11 +141,11 @@ export default class Toast extends Plugin {
     }
   }
 
-  show (alert) {
+  show(alert) {
     alert.slideDown()
   }
 
-  destroy (alert) {
+  destroy(alert) {
     alert.slideUp(function () {
       alert.remove()
       if ($('.xe-toast-container--center').length) {
@@ -152,7 +156,7 @@ export default class Toast extends Plugin {
     })
   }
 
-  container (pos) {
+  container(pos) {
     if (toastBoxMap.hasOwnProperty(pos)) {
       return toastBoxMap[pos]
     }
@@ -249,14 +253,12 @@ export default class Toast extends Plugin {
       return function () {
         interval = setInterval(function () {
           let time = parseInt(new Date().getTime() / 1000)
-          $box
-            .find('div.xe-alert')
-            .each(function () {
-              const expireTime = parseInt($(this).data('expire-time'))
-              if (expireTime !== 0 && time > expireTime) {
-                that.destroy($(this))
-              }
-            })
+          $box.find('div.xe-alert').each(function () {
+            const expireTime = parseInt($(this).data('expire-time'))
+            if (expireTime !== 0 && time > expireTime) {
+              that.destroy($(this))
+            }
+          })
         }, 1000)
       }
     }

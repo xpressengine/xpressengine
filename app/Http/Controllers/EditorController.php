@@ -1,36 +1,4 @@
 <?php
-/**
- * EditorController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-namespace App\Http\Controllers;
-
-use Auth;
-use Gate;
-use Illuminate\Http\Response;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Editor\EditorHandler;
-use Xpressengine\Http\Request;
-use Xpressengine\Permission\Instance;
-use Xpressengine\Permission\PermissionSupport;
-use Xpressengine\Presenter\Presentable;
-use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
-use Xpressengine\Support\Exceptions\InvalidArgumentException;
-use XeEditor;
-use XeMenu;
-use XeMedia;
-use XePresenter;
-use XeUser;
-use XeStorage;
-use XeTag;
 
 /**
  * Class EditorController
@@ -38,534 +6,613 @@ use XeTag;
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class EditorController extends Controller
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Facades\XePresenter;
+use App\Http\Requests\Editor\EditorDetailSettingRequest;
+use App\Http\Requests\Editor\EditorFileRequest;
+use App\Http\Requests\Editor\EditorFileUploadRequest;
+use App\Http\Requests\Editor\EditorHashTagRequest;
+use App\Http\Requests\Editor\EditorMentionRequest;
+use App\Http\Requests\Editor\EditorPermissionRequest;
+use App\Http\Requests\Editor\EditorSettingRequest;
+use App\Http\Requests\Editor\EditorToolSettingRequest;
+use Exception;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response as IlluminateResponse;
+use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Xpressengine\AppConfig\Facades\DebugConfig;
+use Xpressengine\Editor\EditorHandler;
+use Xpressengine\Media\MediaManager;
+use Xpressengine\Permission\Instance as PermissionInstance;
+use Xpressengine\Permission\PermissionSupport;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Policies\AttachmentAccess;
+use Xpressengine\Storage\Storage;
+use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
+use Xpressengine\Support\Exceptions\InvalidArgumentException;
+use Xpressengine\Tag\TagHandler;
+use Xpressengine\User\UserHandler;
+
+/**
+ * Class EditorController
+ *
+ * 에디터 설정, 파일 업로드, 태그/멘션 자동완성 요청을 조율한다.
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class EditorController extends Controller
 {
     use PermissionSupport;
 
+    public function __construct(
+        private readonly Storage $storage,
+        private readonly EditorHandler $editorHandler,
+        private readonly MediaManager $mediaManager,
+        private readonly ?AttachmentAccess $attachments = null,
+    ) {
+    }
+
     /**
-     * Redirect to setting page.
-     *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
-     * @return \Illuminate\Http\RedirectResponse
+     * 개별 에디터 instance의 활성 에디터 타입을 저장한다.
      */
-    public function setting(Request $request, $instanceId)
+    public function setting(EditorSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $editorId = $request->get('editorId');
-        XeEditor::setInstance($instanceId, $editorId);
+        $editorId = $request->editorId();
+
+        $this->editorHandler->setInstance(
+            $instanceId,
+            $editorId,
+        );
 
         return redirect()->back();
     }
 
     /**
-     * Show the setting form for detail.
+     * 개별 에디터 instance의 상세 설정 화면을 렌더링한다.
      *
-     * @param string $instanceId instance id
-     * @return Presentable
+     * @param string $instanceId 에디터 instance 식별자
+     *
+     * @noinspection PhpUnused
      */
-    public function getDetailSetting($instanceId)
+    public function getDetailSetting(string $instanceId): Presentable
     {
-        $uploadMaxSize = $this->getMegaSize(ini_get('upload_max_filesize'));
-        $postMaxSize = $this->getMegaSize(ini_get('post_max_size'));
+        $editorConfig = $this->editorHandler->getConfig(
+            $instanceId,
+        );
+
+        $uploadMaxSize = EditorDetailSettingRequest::iniSizeToMb(
+            ini_get('upload_max_filesize'),
+        );
+
+        $postMaxSize = EditorDetailSettingRequest::iniSizeToMb(
+            ini_get('post_max_size'),
+        );
 
         return XePresenter::make('editor.detail', [
             'instanceId' => $instanceId,
-            'config' => XeEditor::getConfig($instanceId),
+            'config' => $editorConfig,
             'uploadMaxSize' => $uploadMaxSize,
-            'postMaxSize' => $postMaxSize
+            'postMaxSize' => $postMaxSize,
         ]);
     }
 
     /**
-     * Store the setting of detail.
+     * 개별 에디터 instance의 상세 설정을 저장한다.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param EditorDetailSettingRequest $request 요청 객체
+     * @param string $instanceId 에디터 instance 식별자
+     *
+     * @noinspection PhpUnused
      */
-    public function postDetailSetting(Request $request, $instanceId)
+    public function postDetailSetting(EditorDetailSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $rules = $this->getFileSizeRules($request);
+        $editorConfigPayload = $request->configPayload(defaultUploadActive: null);
 
-        $this->validate($request, $rules, [], [
-            'height' => xe_trans('xe::editorHeight'),
-            'fileMaxSize' => xe_trans('xe::maxFileSize')
+        $this->editorHandler->setConfig(
+            $instanceId,
+            $editorConfigPayload,
+        );
+
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
         ]);
-
-        XeEditor::setConfig($instanceId, [
-            'height' => $request->get('height'),
-            'fontSize' => $request->get('fontSize'),
-            'fontFamily' => empty($request->get('fontFamily')) ? null : $request->get('fontFamily'),
-            'stylesheet' => $request->get('stylesheet'),
-            'uploadActive' => !is_null($request->get('uploadActive')) ? !!$request->get('uploadActive') : null,
-            'fileMaxSize' => $request->get('fileMaxSize'),
-            'attachMaxSize' => $request->get('attachMaxSize'),
-            'extensions' => empty($request->get('extensions')) ? null : strtolower($request->get('extensions')),
-        ]);
-
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
     }
 
     /**
-     * Show the setting form for permission.
+     * 개별 에디터 instance의 권한 설정 화면을 렌더링한다.
      *
-     * @param string $instanceId instance id
-     * @return Presentable
+     * @param string $instanceId 에디터 instance 식별자
      */
-    public function getPermSetting($instanceId)
+    public function getPermSetting(string $instanceId): Presentable
     {
+        $editorPermissionKey = $this->editorHandler->getPermKey(
+            $instanceId,
+        );
+
+        $permArgs = $this->getPermArguments($editorPermissionKey, [
+            'html',
+            'tool',
+            'upload',
+            'download',
+        ]);
+
         return XePresenter::make('editor.perm', [
             'instanceId' => $instanceId,
-            'permArgs' => $this->getPermArguments(
-                XeEditor::getPermKey($instanceId),
-                ['html', 'tool', 'upload', 'download']
-            ),
+            'permArgs' => $permArgs,
         ]);
     }
 
     /**
-     * Store the setting of detail.
+     * 개별 에디터 instance의 권한 설정을 저장한다.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param string $instanceId 에디터 instance 식별자
      */
-    public function postPermSetting(Request $request, $instanceId)
+    public function postPermSetting(EditorPermissionRequest $request, string $instanceId): RedirectResponse
     {
-        $this->permissionRegister($request, XeEditor::getPermKey($instanceId), ['html', 'tool', 'upload', 'download']);
+        $editorPermissionKey = $this->editorHandler->getPermKey(
+            $instanceId,
+        );
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        $this->permissionRegisterArray(
+            $request->validated(),
+            $editorPermissionKey,
+            EditorPermissionRequest::ABILITIES,
+        );
+
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
-     * Show the setting form for tools.
+     * 개별 에디터 instance의 도구 설정 화면을 렌더링한다.
      *
-     * @param string $instanceId instance id
-     * @return Presentable
+     * @param string $instanceId 에디터 instance 식별자
      */
-    public function getToolSetting($instanceId)
+    public function getToolSetting(string $instanceId): Presentable
     {
-        $tools = XeEditor::getToolAll();
+        $availableTools = $this->editorHandler->getToolAll();
 
-        $inherit = !XeEditor::getConfig($instanceId)->getPure('tools');
+        $config = $this->editorHandler->getConfig($instanceId);
+        $activatedToolIds = $this->editorHandler->getTools($instanceId);
 
-        $toolIds = XeEditor::getTools($instanceId);
-        $activated = array_intersect_key($tools, array_flip($toolIds));
-        $activated = array_merge(array_flip($toolIds), $activated);
-        $deactivated = array_diff_key($tools, array_flip($toolIds));
+        // 인스턴스 전용 tool 설정이 비어 있으면 전역 또는 기본 tool 구성을 그대로 상속하는 상태다.
+        $inherit = ! $config->getPure(name: 'tools');
 
-        $items = [];
-        foreach ($activated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => true];
-        }
-        foreach ($deactivated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => false];
-        }
+        $toolItems = $this->buildToolItems(
+            $availableTools,
+            $activatedToolIds,
+        );
 
         return XePresenter::make('editor.tool', [
             'instanceId' => $instanceId,
-            'items' => $items,
+            'items' => $toolItems,
             'inherit' => $inherit,
         ]);
     }
 
     /**
-     * Store the setting of tools.
+     * 개별 에디터 instance의 도구 설정을 저장한다.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
-     * @return \Illuminate\Http\RedirectResponse
+     * @param EditorToolSettingRequest $request 요청 객체
+     * @param string $instanceId 에디터 instance 식별자
      */
-    public function postToolSetting(Request $request, $instanceId)
+    public function postToolSetting(EditorToolSettingRequest $request, string $instanceId): RedirectResponse
     {
-        if ($request->get('inherit')) {
-            XeEditor::unsetTools($instanceId);
+        $inherit = $request->inheritsTools();
+        $tools = $request->tools();
+
+        // 상속 모드면 인스턴스 전용 설정을 비우고, 아니면 현재 선택한 tool 목록을 명시적으로 저장한다.
+        if ($inherit) {
+            $this->editorHandler->unsetTools($instanceId);
         } else {
-            XeEditor::setTools($instanceId, $request->get('tools', []));
+            $this->editorHandler->setTools($instanceId, $tools);
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
-     * Redirect to global setting.
-     *
-     * @return \Illuminate\Http\RedirectResponse
+     * 전역 에디터 설정의 기본 상세 화면으로 이동시킨다.
      */
-    public function redirectGlobalSetting()
+    public function redirectGlobalSetting(): RedirectResponse
     {
-        return redirect()->route('settings.editor.global.detail');
+        return redirect()->route(
+            'settings.editor.global.detail',
+        );
     }
 
     /**
-     * Show the global setting form for detail.
-     *
-     * @return Presentable
+     * 전역 에디터 상세 설정 화면을 렌더링한다.
      */
-    public function getGlobalDetailSetting()
+    public function getGlobalDetailSetting(): Presentable
     {
-        $uploadMaxSize = $this->getMegaSize(ini_get('upload_max_filesize'));
-        $postMaxSize = $this->getMegaSize(ini_get('post_max_size'));
+        $editorGlobalConfig = $this->editorHandler->getGlobalConfig();
+
+        $uploadMaxSize = EditorDetailSettingRequest::iniSizeToMb(
+            ini_get('upload_max_filesize'),
+        );
+
+        $postMaxSize = EditorDetailSettingRequest::iniSizeToMb(
+            ini_get('post_max_size'),
+        );
 
         return XePresenter::make('editor.global.detail', [
-            'config' => XeEditor::getGlobalConfig(),
+            'config' => $editorGlobalConfig,
             'uploadMaxSize' => $uploadMaxSize,
-            'postMaxSize' => $postMaxSize
+            'postMaxSize' => $postMaxSize,
         ]);
     }
 
     /**
-     * Store the global setting of detail.
+     * 전역 에디터 상세 설정을 저장한다.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @param EditorDetailSettingRequest $request 요청 객체
      */
-    public function postGlobalDetailSetting(Request $request)
+    public function postGlobalDetailSetting(EditorDetailSettingRequest $request): RedirectResponse
     {
-        $fileSizeRules = $this->getFileSizeRules($request);
+        $editorConfigPayload = $request->configPayload(defaultUploadActive: false);
 
-        $defaultRule = [
-            'height' => 'required|numeric',
-            'fontSize' => 'required',
-        ];
+        $this->editorHandler->setGlobalConfig(
+            $editorConfigPayload,
+        );
 
-        $rules = array_merge($fileSizeRules, $defaultRule);
-
-        $this->validate($request, $rules, [], [
-            'height' => xe_trans('xe::editorHeight'),
-            'fileMaxSize' => xe_trans('xe::maxFileSize')
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
         ]);
-
-        XeEditor::setGlobalConfig([
-            'height' => $request->get('height'),
-            'fontSize' => $request->get('fontSize'),
-            'fontFamily' => empty($request->get('fontFamily')) ? null : $request->get('fontFamily'),
-            'stylesheet' => $request->get('stylesheet'),
-            'uploadActive' => !!$request->get('uploadActive', false),
-            'fileMaxSize' => $request->get('fileMaxSize', 0),
-            'attachMaxSize' => $request->get('attachMaxSize', 0),
-            'extensions' => empty($request->get('extensions')) ? null : strtolower($request->get('extensions')),
-        ]);
-
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
     }
 
     /**
-     * Show the global setting form for permission.
-     *
-     * @return Presentable
+     * 전역 에디터 권한 설정 화면을 렌더링한다.
      */
-    public function getGlobalPermSetting()
+    public function getGlobalPermSetting(): Presentable
     {
+        $editorPermissionKey = $this->editorHandler->getPermKey();
+
+        $permissionArguments = $this->getPermArguments($editorPermissionKey, [
+            'html',
+            'tool',
+            'upload',
+            'download',
+        ]);
+
         return XePresenter::make('editor.global.perm', [
-            'permArgs' => $this->getPermArguments(XeEditor::getPermKey(), ['html', 'tool', 'upload', 'download']),
+            'permArgs' => $permissionArguments,
         ]);
     }
 
     /**
-     * Store the global setting of permission.
-     *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * 전역 에디터 권한 설정을 저장한다.
      */
-    public function postGlobalPermSetting(Request $request)
+    public function postGlobalPermSetting(EditorPermissionRequest $request): RedirectResponse
     {
-        $this->permissionRegister($request, XeEditor::getPermKey(), ['html', 'tool', 'upload', 'download']);
+        $editorPermissionKey = $this->editorHandler->getPermKey();
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        $this->permissionRegisterArray(
+            $request->validated(),
+            $editorPermissionKey,
+            EditorPermissionRequest::ABILITIES,
+        );
+
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
-     * Show the global setting form for tools.
-     *
-     * @return Presentable
+     * 전역 에디터 도구 설정 화면을 렌더링한다.
      */
-    public function getGlobalToolSetting()
+    public function getGlobalToolSetting(): Presentable
     {
-        $tools = XeEditor::getToolAll();
+        $availableTools = $this->editorHandler->getToolAll();
+        $activatedToolIds = $this->editorHandler->getGlobalTools();
 
-        $toolIds = XeEditor::getGlobalTools();
-        $activated = array_intersect_key($tools, array_flip($toolIds));
-        $activated = array_merge(array_flip($toolIds), $activated);
-        $deactivated = array_diff_key($tools, array_flip($toolIds));
-
-        $items = [];
-        foreach ($activated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => true];
-        }
-        foreach ($deactivated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => false];
-        }
+        $toolItems = $this->buildToolItems($availableTools, $activatedToolIds);
 
         return XePresenter::make('editor.global.tool', [
-            'items' => $items,
+            'items' => $toolItems,
         ]);
     }
 
     /**
-     * Store the global setting of tools.
+     * 전역 에디터 도구 설정을 저장한다.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @param EditorToolSettingRequest $request 요청 객체
      */
-    public function postGlobalToolSetting(Request $request)
+    public function postGlobalToolSetting(EditorToolSettingRequest $request): RedirectResponse
     {
-        XeEditor::setGlobalTools($request->get('tools', []));
+        $tools = $request->tools();
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        $this->editorHandler->setGlobalTools($tools);
+
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
-     * Upload a file
+     * 에디터 첨부 파일을 업로드하고 미디어 메타 정보를 함께 반환한다.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
-     * @return Presentable
+     * @param EditorFileUploadRequest $request 요청 객체
      */
-    public function fileUpload(Request $request, $instanceId)
+    public function fileUpload(EditorFileUploadRequest $request): Presentable
     {
-        $uploadedFile = null;
-        if ($request->file('file') !== null) {
-            $uploadedFile = $request->file('file');
-        } elseif ($request->file('image') !== null) {
-            $uploadedFile = $request->file('image');
-        }
-
-        if ($uploadedFile === null) {
-            throw new InvalidArgumentException;
-        }
-
-        $editor = XeEditor::get($instanceId);
-        $config = $editor->getConfig();
-
-        if (!$config->get('uploadActive') || Gate::denies('upload', new Instance(XeEditor::getPermKey($instanceId)))) {
-            throw new AccessDeniedHttpException;
-        }
-
-        if ($config->get('fileMaxSize') * 1024 * 1024 < $uploadedFile->getSize() && !$editor->isPrivileged()) {
-            throw new HttpException(
-                Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
-                xe_trans('xe::msgMaxFileSize', [
-                    'fileMaxSize' => $config->get('fileMaxSize'),
-                    'uploadFileName' => $uploadedFile->getClientOriginalName()
-                ])
-            );
-        }
-        $extensions = array_map(function ($v) {
-            return trim($v);
-        }, explode(',', $config->get('extensions', '')));
-        if (array_search('*', $extensions) === false
-            && !in_array(strtolower($uploadedFile->getClientOriginalExtension()), $extensions)) {
-            throw new HttpException(
-                Response::HTTP_NOT_ACCEPTABLE,
-                xe_trans('xe::msgAvailableUploadingFiles', [
-                    'extensions' => $config->get('extensions'),
-                    'uploadFileName' => $uploadedFile->getClientOriginalName()
-                ])
-            );
-        }
-
-        $file = XeStorage::upload($uploadedFile, EditorHandler::FILE_UPLOAD_PATH);
+        $private = $this->attachments?->requiresPrivateStorage($request->route('instanceId')) ?? false;
+        $disk = $private ? 'private' : null;
+        // 업로드된 원본 파일을 먼저 저장한 뒤, 필요하면 미디어 메타 정보와 썸네일 세트를 응답에 덧붙인다.
+        $storedFile = $this->storage->upload(
+            $request->uploadedFile(),
+            $private ? 'editor' : EditorHandler::FILE_UPLOAD_PATH,
+            disk: $disk,
+        );
 
         $media = null;
         $thumbnails = null;
-        if (XeMedia::is($file) === true) {
-            $media = XeMedia::make($file);
-            $thumbnails = XeMedia::createThumbnails($media, EditorHandler::THUMBNAIL_TYPE);
+
+        // 이미지/미디어 파일이면 에디터가 즉시 쓸 수 있는 썸네일 세트까지 함께 준비한다.
+        if ($this->mediaManager->is($storedFile) === true) {
+            $media = $this->mediaManager->make($storedFile);
+
+            $thumbnails = $this->mediaManager->createThumbnails(
+                media: $media,
+                type: EditorHandler::THUMBNAIL_TYPE,
+                path: $private ? 'editor/thumbnails' : null,
+                disk: $disk,
+            );
         }
 
         return XePresenter::makeApi([
-            'file' => $file,
+            'file' => $storedFile,
             'media' => $media,
             'thumbnails' => $thumbnails,
         ]);
     }
 
     /**
-     * Get source of file.
+     * 이미지 첨부 파일의 썸네일 바이너리를 HTTP 응답으로 반환한다.
      *
-     * @param string $instanceId instance id
-     * @param string $id         identifier
-     * @return void
+     * @param string $instanceId 에디터 instance 식별자
+     *
      * @throws InvalidArgumentException
      */
-    public function fileSource($instanceId, $id)
+    public function fileSource(EditorFileRequest $request, string $instanceId): IlluminateResponse
     {
-        if (empty($id)) {
-            throw new InvalidArgumentException;
+        $resolvedEditorFile = $this->resolveReadableEditorFile($request->fileId(), $instanceId, 'view');
+
+        // 썸네일 소스 응답은 미디어로 판별되는 첨부 파일에 대해서만 허용한다.
+        if ($this->mediaManager->is($resolvedEditorFile) !== true) {
+            throw new NotFoundHttpException;
         }
 
-        $file = XeStorage::find($id);
+        // 모바일 요청에는 더 작은 썸네일을, 그 외에는 기본 큰 썸네일을 내려 렌더링 비용을 줄인다.
+        $dimension = $request->isMobileByAgent() ? 'M' : 'L';
 
-        if (XeMedia::is($file) === true) {
-            $dimension = 'L';
-            if (\Agent::isMobile() === true) {
-                $dimension = 'M';
-            }
-            $media = XeMedia::images()->getThumbnail(
-                XeMedia::make($file),
-                EditorHandler::THUMBNAIL_TYPE,
-                $dimension
-            );
+        $media = $this->mediaManager->images()->getThumbnail(
+            $this->mediaManager->make($resolvedEditorFile),
+            EditorHandler::THUMBNAIL_TYPE,
+            $dimension,
+        );
 
-            header('Content-type: ' . $media->mime);
-            echo $media->getContent();
-        }
-    }
-
-    /**
-     * Download a file
-     *
-     * @param string $instanceId instance id
-     * @param string $id         identifier
-     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
-     */
-    public function fileDownload($instanceId, $id)
-    {
-        if (empty($id) || !$file = XeStorage::find($id)) {
-            throw new InvalidArgumentException;
+        if ($media->site_key !== $resolvedEditorFile->site_key) {
+            throw new NotFoundHttpException;
         }
 
-        if (Gate::denies('download', new Instance(XeEditor::getPermKey($instanceId)))) {
-            throw new AccessDeniedHttpException;
-        }
-
-        return XeStorage::download($file);
-    }
-
-    /**
-     * Delete a file.
-     *
-     * @param string $instanceId instance id
-     * @param string $id         identifier
-     * @return Presentable
-     */
-    public function fileDestroy($instanceId, $id)
-    {
-        if (empty($id) || !$file = XeStorage::find($id)) {
-            throw new InvalidArgumentException;
-        }
-
-        if ($file->user_id !== Auth::id() && Auth::user()->getRating() != 'super') {
-            throw new AccessDeniedHttpException;
-        }
-
-        try {
-            $result = XeStorage::delete($file);
-        } catch (\Exception $e) {
-            $result = false;
-        }
-
-        return XePresenter::makeApi([
-            'deleted' => $result,
+        return response($media->getContent(), HttpFoundationResponse::HTTP_OK, [
+            'Content-Type' => $media->mime,
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
     /**
-     * Show suggestion list of tags.
+     * 에디터 첨부 파일을 다운로드 응답으로 반환한다.
      *
-     * @param Request $request request
-     * @return Presentable
+     * @param string $instanceId 에디터 instance 식별자
      */
-    public function hashTag(Request $request)
+    public function fileDownload(EditorFileRequest $request, string $instanceId): BinaryFileResponse
     {
-        $tags = XeTag::similar($request->get('string'));
+        $file = $this->resolveReadableEditorFile($request->fileId(), $instanceId, 'download');
 
-        $suggestions = [];
-        foreach ($tags as $tag) {
-            $suggestions[] = [
-                'id' => $tag->id,
-                'word' => $tag->word,
-            ];
-        }
+        $response = $this->storage->download($file);
+        $response->headers->set('Cache-Control', 'private, no-store');
 
-        return XePresenter::makeApi($suggestions);
+        return $response;
     }
 
     /**
-     * Show suggestion list of mentions.
+     * 에디터 첨부 파일을 삭제하고 결과를 API 응답으로 반환한다.
      *
-     * @param Request $request request
-     * @return Presentable
+     * @throws Exception
      */
-    public function mention(Request $request)
+    public function fileDestroy(EditorFileRequest $request): Presentable
     {
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
+
+        $this->authorize('delete', $resolvedEditorFile);
+
+        try {
+            $deleted = $this->storage->delete(
+                $resolvedEditorFile,
+            );
+        } catch (Exception $exception) {
+            // 디버그 모드에서는 삭제 실패 원인을 숨기지 않고 원본 예외를 그대로 다시 던진다.
+            if (DebugConfig::isDebugEnabled()) {
+                throw $exception;
+            }
+
+            $deleted = false;
+        }
+
+        return XePresenter::makeApi([
+            'deleted' => $deleted,
+        ]);
+    }
+
+    /**
+     * 해시태그 자동완성 후보 목록을 API 응답으로 반환한다.
+     *
+     * @param EditorHashTagRequest $request 요청 객체
+     */
+    public function hashTag(EditorHashTagRequest $request, TagHandler $tagHandler): Presentable
+    {
+        $query = $request->keyword();
+        $instanceId = $request->instanceId();
+        $instanceId = $instanceId === '' ? null : $instanceId;
+
+        if ($instanceId === null) {
+            return XePresenter::makeApi([]);
+        }
+
+        $tags = $tagHandler->similar(
+            string: $query,
+            instanceId: $instanceId,
+        );
+
         $suggestions = [];
 
-        $string = $request->get('string');
-        $users = XeUser::where('display_name', 'like', $string . '%')->where('id', '<>', Auth::user()->getId())->get();
+        foreach ($tags as $tag) {
+            $suggestions[] = [
+                'id' => $tag->getAttribute('id'),
+                'word' => $tag->getAttribute('word'),
+            ];
+        }
+
+        return XePresenter::makeApi(
+            $suggestions,
+        );
+    }
+
+    /**
+     * 멘션 자동완성 후보 목록을 API 응답으로 반환한다.
+     *
+     * @noinspection PhpUndefinedMethodInspection
+     */
+    public function mention(EditorMentionRequest $request, UserHandler $userHandler): Presentable
+    {
+        $string = $request->keyword();
+
+        // 멘션 자동완성은 prefix 검색 의도를 유지해야 하므로 LIKE wildcard 문자를 일반 문자로 escape 한다.
+        $escapedLikeKeyword = str_replace(
+            [
+                '\\',
+                '%',
+                '_',
+            ],
+            [
+                '\\\\',
+                '\\%',
+                '\\_',
+            ],
+            $string,
+        );
+
+        // `%`, `_` 같은 LIKE wildcard 입력이 검색 범위를 넓히지 않도록 prefix 검색 문자열을 escape 한다.
+        $users = $userHandler->users()
+            ->whereRaw(
+                "display_name LIKE ? ESCAPE '\\\\'",
+                [$escapedLikeKeyword.'%'],
+            )
+            ->get();
+
+        $suggestions = [];
+
+        // 멘션 자동완성 목록은 선택 후 바로 렌더링할 최소 사용자 정보만 응답에 담는다.
         foreach ($users as $user) {
             $suggestions[] = [
                 'id' => $user->getId(),
                 'displayName' => $user->getDisplayName(),
-                'profileImage' => $user->profileImage,
+                'profileImage' => $user->getProfileImage(),
             ];
         }
 
-        return XePresenter::makeApi($suggestions);
+        return XePresenter::makeApi(
+            $suggestions,
+        );
+    }
+
+    private function resolveReadableEditorFile(string $fileId, string $instanceId, string $ability): File
+    {
+        $permission = new PermissionInstance($this->editorHandler->getPermKey($instanceId));
+
+        if (Gate::denies('download', $permission)) {
+            throw new AccessDeniedHttpException;
+        }
+
+        // 에디터 권한은 추가 조건이며 파일 자체의 열람 권한을 대신하지 않는다.
+        $file = $this->resolveEditorFileOrFail($fileId);
+        $this->authorize($ability, [$file, $instanceId]);
+
+        return $file;
+    }
+
+    private function resolveEditorFileOrFail(string $fileId): File
+    {
+        return $this->storage->find($fileId) ?? throw new NotFoundHttpException;
     }
 
     /**
-     * get file size validation rules
+     * 활성/비활성 툴 목록을 설정 화면이 기대하는 payload로 정렬한다.
      *
-     * @param Request $request request
+     * @param array<string, class-string> $tools
+     * @param array<int, string> $toolIds
      *
-     * @return array
+     * @return array<string, array{
+     *     class: int|string,
+     *     activated: bool
+     * }>
+     *
+     * @noinspection PhpLoopCanBeConvertedToArrayMapInspection
      */
-    private function getFileSizeRules(Request $request)
+    private function buildToolItems(array $tools, array $toolIds): array
     {
-        $uploadMaxSize = $this->getMegaSize(ini_get('upload_max_filesize'));
-        $postMaxSize = $this->getMegaSize(ini_get('post_max_size'));
+        $selectedToolMap = array_flip($toolIds);
 
-        $phpIniMinSize = min($uploadMaxSize, $postMaxSize);
+        $selectedTools = array_intersect_key($tools, $selectedToolMap);
+        $selectedTools = array_merge($selectedToolMap, $selectedTools);
 
-        $fileSizeRules = [];
-        $attachMaxSize = $request->get('attachMaxSize', 0);
-        if ($attachMaxSize != 0) {
-            $fileSizeRules = [
-                'fileMaxSize' => 'bail|max:' . $attachMaxSize . '|numeric|min:1',
-                'attachMaxSize' => 'numeric|min:' . $request->get('fileMaxSize', 1)
-            ];
-        } else {
-            $fileSizeRules = [
-                'fileMaxSize' => 'numeric|min:1|max:' . $phpIniMinSize
+        $unselectedTools = array_diff_key($tools, $selectedToolMap);
+
+        $toolItems = [];
+
+        // 활성 툴은 저장된 순서를 유지해 먼저 배치하고, 나머지 툴은 비활성 상태로 뒤에 이어 붙인다.
+        foreach ($selectedTools as $key => $item) {
+            $toolItems[$key] = [
+                'class' => $item,
+                'activated' => true,
             ];
         }
 
-        return $fileSizeRules;
-    }
-
-    /**
-    **
-    * Get php.ini setting file size to MegaByte Size
-    *
-    * @param  string $originalSize php.ini setting value
-    * @return float|int|mixed
-    */
-    protected function getMegaSize($originalSize)
-    {
-        $originalSize = strtoupper($originalSize);
-        $unit = substr($originalSize, -1);
-        $size = str_replace($unit, '', $originalSize);
-
-        switch ($unit) {
-            case 'K':
-                $size = $size / 1024;
-                break;
-
-            case 'G':
-                $size = $size * 1024;
-                break;
-
-            case 'T':
-                $size = $size * 1024 * 1024;
-                break;
+        foreach ($unselectedTools as $key => $item) {
+            $toolItems[$key] = [
+                'class' => $item,
+                'activated' => false,
+            ];
         }
 
-        return $size;
+        return $toolItems;
     }
 }

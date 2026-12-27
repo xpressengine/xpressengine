@@ -1,0 +1,86 @@
+<?php
+
+/**
+ * Class PluginActivate
+ *
+ * @category    Commands
+ * @package     App\Console\Commands\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Console\Commands\Plugin;
+
+use Exception;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Throwable;
+use Xpressengine\Plugin\PluginEntity;
+
+/**
+ * Class PluginActivate
+ *
+ * 플러그인 활성화 명령을 처리한다.
+ *
+ * - 명령 인자로 전달된 플러그인 ID 목록을 조회한다.
+ * - 존재하지 않는 플러그인은 명확한 예외로 중단한다.
+ * - 비활성 플러그인만 활성화하고 이미 활성화된 플러그인은 상태 메시지만 출력한다.
+ *
+ * @category    Commands
+ * @package     App\Console\Commands\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+#[Signature('plugin:activate
+    {plugin* : The plugin to activate.}')]
+#[Description('Activate a plugin of XpressEngine')]
+final class PluginActivate extends PluginOperationCommand
+{
+    /**
+     * 지정한 플러그인 목록을 활성화한다.
+     *
+     * @throws Exception
+     * @throws Throwable
+     */
+    public function handle(): int
+    {
+        foreach ($this->argument('plugin') as $pluginId) {
+            $this->activateResolvedPlugin(
+                $pluginId,
+                $this->pluginHandler->getPlugin($pluginId),
+            );
+        }
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * 플러그인이 비활성 상태일 때만 활성화한다.
+     *
+     * @throws Exception
+     * @throws Throwable
+     */
+    private function activateResolvedPlugin(string $pluginId, ?PluginEntity $plugin): void
+    {
+        if ($plugin === null) {
+            throw new Exception(
+                "Plugin not found: {$pluginId}",
+            );
+        }
+
+        if ($plugin->isActivated()) {
+            $this->components->warn("{$pluginId} is already activated");
+
+            return;
+        }
+
+        $this->components->task(
+            "Activating {$pluginId}",
+            fn () => $this->pluginHandler->activatePlugin($plugin->getId()),
+        );
+    }
+}

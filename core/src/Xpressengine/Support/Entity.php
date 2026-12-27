@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is abstract class for entity.
- *
- * PHP version 7
+ * Class Entity
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
@@ -18,14 +17,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Fluent;
 
 /**
- * Abstract class Entity
+ * Class Entity
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class Entity extends Fluent
 {
@@ -67,11 +66,15 @@ abstract class Entity extends Fluent
     /**
      * Constructor
      *
-     * @param array $attributes attributes
+     * @param iterable $attributes attributes
      */
     public function __construct($attributes = [])
     {
-        parent::__construct($attributes);
+        $this->attributes = [];
+
+        foreach ($attributes as $key => $value) {
+            $this->attributes[$key] = $value;
+        }
 
         $this->syncOriginal();
     }
@@ -91,8 +94,9 @@ abstract class Entity extends Fluent
     /**
      * Get the entity's original attribute values.
      *
-     * @param string|null $key     key name
-     * @param mixed       $default default value when not exists
+     * @param string|null $key key name
+     * @param mixed $default default value when not exists
+     *
      * @return array
      */
     public function getOriginal($key = null, $default = null)
@@ -101,16 +105,15 @@ abstract class Entity extends Fluent
     }
 
     /**
-     * Fill the model with an array of attributes.
+     * @param iterable $attributes attributes
      *
-     * @param array $attributes attributes
      * @return $this
      */
-    public function fill(array $attributes)
+    public function fill($attributes)
     {
-        foreach ($attributes as $key => $val) {
+        foreach ($attributes as $key => $value) {
             if ($this->isFillable($key)) {
-                $this->attributes[$key] = $val;
+                $this->attributes[$key] = $value;
             }
         }
 
@@ -121,6 +124,7 @@ abstract class Entity extends Fluent
      * Determine if the given attribute may be mass assigned.
      *
      * @param string $key key name
+     *
      * @return bool
      */
     public function isFillable($key)
@@ -133,13 +137,14 @@ abstract class Entity extends Fluent
             return false;
         }
 
-        return empty($this->fillable);
+        return blank($this->fillable);
     }
 
     /**
      * Determine if the given key is guarded.
      *
      * @param string $key key name
+     *
      * @return bool
      */
     public function isGuarded($key)

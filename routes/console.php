@@ -1,14 +1,17 @@
 <?php
+
 /**
- * console.php
- *
- * PHP version 7
+ * This file defines console.php.
  *
  * @category    Routes
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Routes
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Inspiring;
 
 /*
@@ -22,6 +25,8 @@ use Illuminate\Foundation\Inspiring;
 |
 */
 
-Artisan::command('inspire', function () {
+/** @var \App\Console\Kernel $kernel */
+$kernel = app(Kernel::class);
+$kernel->command('inspire', function () {
     $this->comment(Inspiring::quote());
-})->describe('Display an inspiring quote');
+})->purpose('Display an inspiring quote');

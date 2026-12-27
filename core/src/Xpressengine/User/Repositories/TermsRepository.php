@@ -1,20 +1,22 @@
 <?php
+
 /**
- * TermsRepository.php
- *
- * PHP version 7
+ * Class TermsRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Collection;
 use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\User\Models\Term;
 
 /**
  * Class TermsRepository
@@ -22,22 +24,28 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<Term>
  */
 class TermsRepository
 {
+    /** @use EloquentRepositoryTrait<Term> */
     use EloquentRepositoryTrait;
 
     /**
      * Return all terms
      *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     * @return Collection<int, Term>
      */
     public function all()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->orderByDesc('is_enabled')->orderBy('order')->get();
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->orderBy('order')->orderBy('id')->get();
     }
 
     /**
@@ -47,7 +55,7 @@ class TermsRepository
      */
     public function lastOrder()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where('is_enabled', true)->max('order');
+        return $this->query()->where('site_key', XeSite::getCurrentSiteKey())->max('order');
     }
 
     /**
@@ -57,34 +65,59 @@ class TermsRepository
      */
     public function lastDisabledOrder()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where('is_enabled', false)->max('order');
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->where(
+            'is_enabled',
+            false,
+        )->max('order');
     }
 
     /**
      * Return enabled terms item
      *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     * @return Collection<int, Term>
      */
     public function fetchEnabled()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where('is_enabled', true)->orderBy('order')->get();
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->where(
+            'is_enabled',
+            true,
+        )->orderBy('order')->get();
     }
 
     /**
-     * Return enabled and requrie terms item
+     * Return enabled, required terms.
      *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     * @return Collection<int, Term>
      */
     public function fetchRequireEnabled()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where([['is_enabled', true], ['is_require', true]])->orderBy('order')->get();
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->where([
+            [
+                'is_enabled',
+                true,
+            ],
+            [
+                'is_require',
+                true,
+            ],
+        ])->orderBy('order')->get();
     }
 
     /**
      * Create new item
      *
      * @param array $attributes attributes
-     * @return \Illuminate\Database\Eloquent\Model
+     *
+     * @return Term
      */
     public function create($attributes)
     {

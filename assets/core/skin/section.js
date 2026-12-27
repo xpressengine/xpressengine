@@ -74,7 +74,7 @@ window.jQuery(function ($) {
     }
   })
 
-  function modalPage (url, callback) {
+  function modalPage(url, callback) {
     var $modal = $('#skinModal')
     XE.ajax({
       url: url,

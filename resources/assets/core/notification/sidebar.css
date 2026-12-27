@@ -68,7 +68,6 @@
   padding: 0 20px 0 40px;
 }
 
-
 #__xe__notificationCenter .sidebar-content {
   position: absolute;
   top: 100px;
@@ -181,7 +180,8 @@
   transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-.noti-groups .noti-content {}
+.noti-groups .noti-content {
+}
 
 /* dimmer */
 .dimmer {
@@ -328,8 +328,6 @@
   padding: 0;
   line-height: 1.8;
 }
-
-
 
 /* mypage header */
 #__xe__notificationCenter .wrap {

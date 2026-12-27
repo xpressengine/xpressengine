@@ -1,45 +1,48 @@
 <?php
+
 /**
- * This file is user mail repository.
- *
- * PHP version 7
+ * Class UserEmailRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use Illuminate\Database\Eloquent\Collection;
 use Xpressengine\Support\EloquentRepositoryTrait;
 use Xpressengine\User\EmailInterface;
 use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
+use Xpressengine\User\Models\UserEmail;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class UserEmailRepository
+ *
  * 회원의 이메일 정보를 저장하는 Repository
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<UserEmail>
  */
 class UserEmailRepository implements UserEmailRepositoryInterface
 {
+    /** @use EloquentRepositoryTrait<UserEmail> */
     use EloquentRepositoryTrait;
 
     /**
      * create
      *
-     * @param UserInterface $user user
-     * @param array         $data data
-     *
-     * @return EmailInterface
+     * @return UserEmail
      */
     public function create(UserInterface $user, array $data)
     {
@@ -51,17 +54,20 @@ class UserEmailRepository implements UserEmailRepositoryInterface
     /**
      * delete
      *
-     * @param EmailInterface $email email
+     * @param UserEmail $email email
      *
      * @return bool|null
+     *
      * @throws CannotDeleteMainEmailOfUserException
      */
     public function delete(EmailInterface $email)
     {
         $user = $email->user;
+
         if ($user->email === $email->getAddress()) {
-            throw new CannotDeleteMainEmailOfUserException();
+            throw new CannotDeleteMainEmailOfUserException;
         }
+
         return $email->delete();
     }
 
@@ -70,12 +76,12 @@ class UserEmailRepository implements UserEmailRepositoryInterface
      *
      * @param string $address 조회할 이메일 주소
      *
-     * @return EmailInterface
+     * @return UserEmail|null
      */
     public function findByAddress($address)
     {
-        /** @var EmailInterface $email */
         $email = $this->query()->where('address', $address)->first();
+
         return $email;
     }
 
@@ -84,11 +90,12 @@ class UserEmailRepository implements UserEmailRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return EmailInterface[]
+     * @return Collection<int, UserEmail>
      */
     public function findByUserId($userId)
     {
         $emails = $this->query()->where('user_id', $userId)->get();
+
         return $emails;
     }
 

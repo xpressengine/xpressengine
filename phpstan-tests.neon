@@ -1,0 +1,12 @@
+includes:
+    - phpstan-common.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-mockery/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - tests
+        - core/tests
+    excludePaths:
+        - core/tests/Plugin/invalid_plugins

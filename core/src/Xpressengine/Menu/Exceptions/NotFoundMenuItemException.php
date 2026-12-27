@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Class NotFountMenuItemException
+ * Class NotFoundMenuItemException
  *
- * PHP version 7
- *
- * @category  Menu
- * @package   Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Menu
+ * @package     Xpressengine\Menu\Exceptions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu\Exceptions;
@@ -17,16 +16,17 @@ namespace Xpressengine\Menu\Exceptions;
 use Xpressengine\Menu\MenuException;
 
 /**
+ * Class NotFoundMenuItemException
+ *
  * Menu RuntimeException
  *
- * @category Menu
- * @package  Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Menu
+ * @package     Xpressengine\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-
 class NotFoundMenuItemException extends MenuException
 {
     protected $message = 'MenuItem not found.';

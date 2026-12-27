@@ -1,0 +1,186 @@
+// Shared by the installed lists, store cards and plugin detail dialog.
+.list-card.list-theme > li,
+.list-card.list-extension > li {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-width: 0;
+
+  .list-card-footer {
+    margin-top: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.list-card__dependencies {
+  padding: 0 17px 12px;
+  overflow-wrap: anywhere;
+
+  .xe-plugin-relations__unknown {
+    margin: 0;
+  }
+}
+
+.xe-plugin-relations,
+.xe-plugin-paths,
+.xe-plugin-blockers {
+  min-width: 0;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  a {
+    color: #337ab7;
+    font-weight: normal;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      color: #23527c;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #1759a7;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.xe-plugin-relations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 5px 0 0;
+
+  &__label {
+    flex: 0 1 132px;
+    color: #666;
+    font-weight: normal;
+  }
+
+  &__items {
+    display: flex;
+    flex: 1 1 190px;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    min-width: 0;
+  }
+
+  &__item {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    max-width: 100%;
+
+    + .xe-plugin-relations__item {
+      margin-left: 10px;
+      padding-left: 10px;
+      border-left: 1px solid #ddd;
+    }
+  }
+
+  &__unknown {
+    color: #596579;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.xe-plugin-state {
+  display: inline-block;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.5;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: #aaa;
+    vertical-align: 2px;
+  }
+
+  &--active::before {
+    background: #36a36b;
+  }
+
+  &--notInstalledYet::before {
+    background: #e39129;
+  }
+}
+
+.xe-plugin-paths {
+  margin: 20px 0;
+
+  &__heading {
+    display: block;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+    color: #333;
+    font-size: 14px;
+
+    span {
+      color: #777;
+      font-weight: normal;
+    }
+  }
+
+  &__row {
+    padding: 10px 0;
+
+    + .xe-plugin-paths__row {
+      border-top: 1px solid #e0e6ed;
+    }
+  }
+
+  &__path,
+  &__meta,
+  &__installed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  &__kind {
+    padding: 0 6px;
+    border: 1px solid #ddd;
+    border-radius: 2px;
+    background: #fafafa;
+    color: #555;
+    font-size: 12px;
+  }
+
+  &__arrow {
+    color: #66758b;
+  }
+
+  &__meta {
+    margin-top: 6px;
+    column-gap: 16px;
+    color: #666;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.xe-plugin-blockers {
+  padding: 12px 16px;
+  border-left: 3px solid #b45309;
+  background: #fff6e8;
+  color: #743304;
+  font-size: 14px;
+
+  > div + div {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #eed7b7;
+  }
+}

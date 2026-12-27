@@ -1,9 +1,9 @@
 export default class Config {
-  constructor (options = {}) {
+  constructor(options = {}) {
     Object.assign(this, options)
   }
 
-  set (key, value = undefined) {
+  set(key, value = undefined) {
     if (typeof key === 'string') {
       this[key] = value
     } else {
@@ -12,7 +12,7 @@ export default class Config {
     }
   }
 
-  get (key) {
+  get(key) {
     return this[key]
   }
 }

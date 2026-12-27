@@ -1,22 +1,21 @@
 <?php
+
 /**
- * This file is tree structure class.
- *
- * PHP version 7
+ * Class Tree
  *
  * @category    Support
- * @package     Xpressengine\Support
+ * @package     Xpressengine\Support\Tree
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\Tree;
 
 use ArrayAccess;
-use JsonSerializable;
 use Illuminate\Support\Collection;
+use JsonSerializable;
 
 /**
  * Class Tree
@@ -24,9 +23,11 @@ use Illuminate\Support\Collection;
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @phpstan-consistent-constructor
  */
 class Tree implements ArrayAccess, JsonSerializable
 {
@@ -34,18 +35,20 @@ class Tree implements ArrayAccess, JsonSerializable
      * @var Collection $rawNodes NodeInterface[]
      */
     protected $rawNodes;
+
     /**
      * @var Collection $treeNodes NodeInterface[]
      */
     protected $treeNodes;
 
     /**
-     * @param NodeInterface[] $rawNodes nodes
+     * @param iterable<NodeInterface> $rawNodes nodes
      */
     public function __construct($rawNodes = [])
     {
         $nodes = Collection::make($rawNodes);
-        if ($nodes->count() > 0) {
+
+        if ($nodes->isNotEmpty()) {
             $node = $nodes->first();
             $this->rawNodes = $nodes->keyBy($node->getNodeIdentifierName());
         } else {
@@ -58,7 +61,8 @@ class Tree implements ArrayAccess, JsonSerializable
     /**
      * Make Tree instance
      *
-     * @param NodeInterface[] $rawNodes nodes
+     * @param iterable<NodeInterface> $rawNodes nodes
+     *
      * @return static
      */
     public static function make($rawNodes = [])
@@ -97,6 +101,7 @@ class Tree implements ArrayAccess, JsonSerializable
     {
         $this->rawNodes[$node->getNodeIdentifier()] = $node;
         $parentId = $node->getParentNodeIdentifier();
+
         if ($parentId) {
             $parent = $this->rawNodes[$parentId];
             $parent->addChild($node);
@@ -107,68 +112,6 @@ class Tree implements ArrayAccess, JsonSerializable
         }
 
         return $this;
-    }
-
-    /**
-     * Arrange From Raw nodes to Menu Tree nodes
-     *
-     * @return void
-     */
-    protected function arrange()
-    {
-        $root = [];
-        $nodes = $this->rawNodes;
-
-        /** @var NodeInterface $node */
-        foreach ($nodes as $node) {
-            $parentId = $node->getParentNodeIdentifier();
-            if (isset($nodes[$parentId])) {
-                $nodes[$parentId]->addChild($node);
-                $node->setParent($nodes[$parentId]);
-            } else {
-                $root[$node->getNodeIdentifier()] = $node;
-            }
-        }
-        $this->treeNodes = $this->fullSort($root);
-    }
-
-    /**
-     * sort all nodes
-     *
-     * @param array $items nodes
-     * @return array
-     */
-    protected function fullSort($items = [])
-    {
-        /** @var NodeInterface $item */
-        foreach ($items as $item) {
-            if ($item->hasChild()) {
-                $item->setChildren($this->fullSort($item->getChildren()));
-            }
-        }
-
-        return $this->sort($items);
-    }
-
-    /**
-     * sort node tree
-     *
-     * @param NodeInterface[] $items nodes
-     *
-     * @return array
-     */
-    protected function sort($items = [])
-    {
-        $items = Collection::make($items)->sort(function (NodeInterface $a, NodeInterface $b) {
-            $orderKey = $a->getOrderKeyName();
-            if ($a->{$orderKey} == $b->{$orderKey}) {
-                return 0;
-            }
-
-            return $a->{$orderKey} < $b->{$orderKey} ? -1 : 1;
-        });
-
-        return $items;
     }
 
     /**
@@ -189,7 +132,7 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @return boolean true on success or false on failure.
      */
-    public function offsetExists($offset)
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->rawNodes[$offset]);
     }
@@ -202,7 +145,7 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @return mixed Can return all value types.
      */
-    public function offsetGet($offset)
+    public function offsetGet(mixed $offset): mixed
     {
         if (isset($this->rawNodes[$offset])) {
             return $this->rawNodes[$offset];
@@ -216,11 +159,9 @@ class Tree implements ArrayAccess, JsonSerializable
      * Offset to set
      *
      * @param mixed $offset array access offset
-     * @param mixed $value  array access value
-     *
-     * @return void
+     * @param mixed $value array access value
      */
-    public function offsetSet($offset, $value)
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->rawNodes[$offset] = $value;
     }
@@ -230,10 +171,8 @@ class Tree implements ArrayAccess, JsonSerializable
      * Offset to unset
      *
      * @param mixed $offset array access offset
-     *
-     * @return void
      */
-    public function offsetUnset($offset)
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->rawNodes[$offset]);
     }
@@ -244,10 +183,75 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @link http://php.net/manual/en/jsonserializable.jsonserialize.php
      * @return mixed data which can be serialized by <b>json_encode</b>,
-     *       which is a value of any type other than a resource.
+     *               which is a value of any type other than a resource.
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->getTreeNodes();
+    }
+
+    /**
+     * Arrange From Raw nodes to Menu Tree nodes
+     *
+     * @return void
+     */
+    protected function arrange()
+    {
+        $root = [];
+        $nodes = $this->rawNodes;
+
+        /** @var NodeInterface $node */
+        foreach ($nodes as $node) {
+            $parentId = $node->getParentNodeIdentifier();
+
+            if ($parentId !== null && isset($nodes[$parentId])) {
+                $nodes[$parentId]->addChild($node);
+                $node->setParent($nodes[$parentId]);
+            } else {
+                $root[$node->getNodeIdentifier()] = $node;
+            }
+        }
+        $this->treeNodes = $this->fullSort($root);
+    }
+
+    /**
+     * sort all nodes
+     *
+     * @param iterable<NodeInterface> $items nodes
+     *
+     * @return Collection
+     */
+    protected function fullSort($items = [])
+    {
+        /** @var NodeInterface $item */
+        foreach ($items as $item) {
+            if ($item->hasChild()) {
+                $item->setChildren($this->fullSort($item->getChildren()));
+            }
+        }
+
+        return $this->sort($items);
+    }
+
+    /**
+     * sort node tree
+     *
+     * @param iterable<NodeInterface> $items nodes
+     *
+     * @return Collection
+     */
+    protected function sort($items = [])
+    {
+        $items = Collection::make($items)->sort(function (NodeInterface $a, NodeInterface $b) {
+            $orderKey = $a->getOrderKeyName();
+
+            if ($a->{$orderKey} == $b->{$orderKey}) {
+                return 0;
+            }
+
+            return $a->{$orderKey} < $b->{$orderKey} ? -1 : 1;
+        });
+
+        return $items;
     }
 }

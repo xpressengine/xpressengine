@@ -1,15 +1,14 @@
 <?php
+
 /**
- * MemoryDecorator
+ * Class MemoryDecorator
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing\Repositories;
@@ -21,12 +20,12 @@ use Xpressengine\Routing\RouteRepository;
 /**
  * Class MemoryDecorator
  *
- * @category  Routing
- * @package   Xpressengine\Routing
+ * @category    Routing
+ * @package     Xpressengine\Routing
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class MemoryDecorator implements RouteRepository
 {
@@ -71,7 +70,7 @@ class MemoryDecorator implements RouteRepository
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function all()
     {
@@ -87,14 +86,18 @@ class MemoryDecorator implements RouteRepository
     /**
      * Retrieve a route by url segment and site key
      *
-     * @param string $url     first segment of url
+     * @param string $url first segment of url
      * @param string $siteKey site key
-     * @return InstanceRoute
+     *
+     * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey)
     {
-        if (!isset($this->mapBySiteKey[$siteKey]) || !array_key_exists($url, $this->mapBySiteKey[$siteKey])) {
-            if (!$route = $this->repo->findByUrlAndSiteKey($url, $siteKey)) {
+        if (! isset($this->mapBySiteKey[$siteKey]) || ! array_key_exists(
+            $url,
+            $this->mapBySiteKey[$siteKey],
+        )) {
+            if (! $route = $this->repo->findByUrlAndSiteKey($url, $siteKey)) {
                 return null;
             }
 
@@ -108,12 +111,13 @@ class MemoryDecorator implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
-     * @return InstanceRoute
+     *
+     * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId)
     {
-        if (!array_key_exists($instanceId, $this->mapByInstanceId)) {
-            if (!$route = $this->repo->findByInstanceId($instanceId)) {
+        if (! array_key_exists($instanceId, $this->mapByInstanceId)) {
+            if (! $route = $this->repo->findByInstanceId($instanceId)) {
                 return null;
             }
 
@@ -127,11 +131,12 @@ class MemoryDecorator implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
+     *
      * @return InstanceRoute[]
      */
     public function fetchBySiteKey($siteKey)
     {
-        if (!isset($this->mapBySiteKey[$siteKey])) {
+        if (! isset($this->mapBySiteKey[$siteKey])) {
             $routes = $this->repo->fetchBySiteKey($siteKey);
 
             foreach ($routes as $route) {
@@ -139,18 +144,19 @@ class MemoryDecorator implements RouteRepository
             }
         }
 
-        return $this->mapBySiteKey[$siteKey];
+        return $this->mapBySiteKey[$siteKey] ?? [];
     }
 
     /**
      * Retrieve routes by module name
      *
      * @param string $module module name
+     *
      * @return InstanceRoute[]
      */
     public function fetchByModule($module)
     {
-        if (!isset($this->mapByModule[$module])) {
+        if (! isset($this->mapByModule[$module])) {
             $routes = $this->repo->fetchByModule($module);
 
             foreach ($routes as $route) {
@@ -165,6 +171,7 @@ class MemoryDecorator implements RouteRepository
      * Save a new route item and return the instance
      *
      * @param array $input route item attributes
+     *
      * @return InstanceRoute
      */
     public function create(array $input)
@@ -179,20 +186,29 @@ class MemoryDecorator implements RouteRepository
      * Save the route item
      *
      * @param InstanceRoute $route route instance
+     *
      * @return InstanceRoute
      */
     public function put(InstanceRoute $route)
     {
         $route = $this->repo->put($route);
-        $this->setToMap($route);
+
+        // 저장 후에는 원래 URL을 모델에서 읽을 수 없으므로 이전 조회 키를 함께 비운다.
+        $this->clear();
 
         return $route;
+    }
+
+    public function clear(): void
+    {
+        $this->mapBySiteKey = $this->mapByModule = $this->mapByInstanceId = [];
     }
 
     /**
      * Delete the route item from the repository
      *
      * @param InstanceRoute $route route instance
+     *
      * @return bool|null
      */
     public function delete(InstanceRoute $route)
@@ -206,6 +222,7 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToMap(InstanceRoute $route)
@@ -219,11 +236,12 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to site key map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToSiteKeyMap(InstanceRoute $route)
     {
-        if (!isset($this->mapBySiteKey[$route->site_key])) {
+        if (! isset($this->mapBySiteKey[$route->site_key])) {
             $this->mapBySiteKey[$route->site_key] = [];
         }
 
@@ -234,11 +252,12 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to module map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToModuleMap(InstanceRoute $route)
     {
-        if (!isset($this->mapByModule[$route->module])) {
+        if (! isset($this->mapByModule[$route->module])) {
             $this->mapByModule[$route->module] = [];
         }
 
@@ -249,6 +268,7 @@ class MemoryDecorator implements RouteRepository
      * Set a route item to instance map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function setToInstanceIdMap(InstanceRoute $route)
@@ -260,6 +280,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromMap(InstanceRoute $route)
@@ -273,6 +294,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from site key map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromSiteKeyMap(InstanceRoute $route)
@@ -286,6 +308,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from module map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromModuleMap(InstanceRoute $route)
@@ -299,6 +322,7 @@ class MemoryDecorator implements RouteRepository
      * Unset a route item from instance map
      *
      * @param InstanceRoute $route route item instance
+     *
      * @return void
      */
     protected function unsetFromInstanceIdMap(InstanceRoute $route)

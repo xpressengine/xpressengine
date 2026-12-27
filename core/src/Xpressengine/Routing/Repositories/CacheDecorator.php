@@ -1,15 +1,14 @@
 <?php
+
 /**
- * CacheDecorator
+ * Class CacheDecorator
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing\Repositories;
@@ -22,12 +21,12 @@ use Xpressengine\Routing\RouteRepository;
 /**
  * Class CacheDecorator
  *
- * @category  Routing
- * @package   Xpressengine\Routing
+ * @category    Routing
+ * @package     Xpressengine\Routing
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class CacheDecorator implements RouteRepository
 {
@@ -62,11 +61,11 @@ class CacheDecorator implements RouteRepository
     /**
      * CacheDecorator constructor.
      *
-     * @param  RouteRepository  $repo  Repository instance
-     * @param  CacheContract  $cache  Cache instance
-     * @param  int  $seconds  expire time
+     * @param RouteRepository $repo Repository instance
+     * @param CacheContract $cache Cache instance
+     * @param int $seconds expire time
      */
-    public function __construct(RouteRepository $repo, CacheContract $cache, int $seconds = 3600)
+    public function __construct(RouteRepository $repo, CacheContract $cache, int $seconds = 3_600)
     {
         $this->repo = $repo;
         $this->cache = $cache;
@@ -76,7 +75,8 @@ class CacheDecorator implements RouteRepository
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
+     *
      * @throws InvalidArgumentException
      */
     public function all()
@@ -85,6 +85,7 @@ class CacheDecorator implements RouteRepository
 
         return $this->cache->has($key) ? $this->cache->get($key) : call_user_func(function () use ($key) {
             $routes = $this->repo->all();
+
             if (count($routes) > 1) {
                 $this->cache->put($key, $routes, $this->seconds);
             }
@@ -96,9 +97,11 @@ class CacheDecorator implements RouteRepository
     /**
      * Retrieve a route by url segment and site key
      *
-     * @param  string  $url  first segment of url
-     * @param  string  $siteKey  site key
+     * @param string $url first segment of url
+     * @param string $siteKey site key
+     *
      * @return InstanceRoute|null
+     *
      * @throws InvalidArgumentException
      */
     public function findByUrlAndSiteKey($url, $siteKey)
@@ -115,22 +118,12 @@ class CacheDecorator implements RouteRepository
     }
 
     /**
-     * Do caching a route item
-     *
-     * @param  InstanceRoute  $route  route instance
-     * @return void
-     */
-    protected function cachingItem(InstanceRoute $route)
-    {
-        $this->cache->put($this->getCacheKey($route->site_key.'_'.$route->url), $route, $this->seconds);
-        $this->cache->put($this->getCacheKey($route->instance_id), $route, $this->seconds);
-    }
-
-    /**
      * Retrieve a route by instance identifier
      *
-     * @param  string  $instanceId  instance identifier
+     * @param string $instanceId instance identifier
+     *
      * @return InstanceRoute|null
+     *
      * @throws InvalidArgumentException
      */
     public function findByInstanceId($instanceId)
@@ -149,8 +142,10 @@ class CacheDecorator implements RouteRepository
     /**
      * Retrieve routes by site key
      *
-     * @param  string  $siteKey  site key
-     * @return InstanceRoute[]
+     * @param string $siteKey site key
+     *
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
+     *
      * @throws InvalidArgumentException
      */
     public function fetchBySiteKey($siteKey)
@@ -159,6 +154,7 @@ class CacheDecorator implements RouteRepository
 
         return $this->cache->has($key) ? $this->cache->get($key) : call_user_func(function () use ($siteKey, $key) {
             $routes = $this->repo->fetchBySiteKey($siteKey);
+
             if (count($routes) > 0) {
                 $this->cache->put($key, $routes, $this->seconds);
             }
@@ -170,8 +166,10 @@ class CacheDecorator implements RouteRepository
     /**
      * Retrieve routes by module name
      *
-     * @param  string  $module  module name
-     * @return InstanceRoute[]
+     * @param string $module module name
+     *
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
+     *
      * @throws InvalidArgumentException
      */
     public function fetchByModule($module)
@@ -180,6 +178,7 @@ class CacheDecorator implements RouteRepository
 
         return $this->cache->has($key) ? $this->cache->get($key) : call_user_func(function () use ($module, $key) {
             $routes = $this->repo->fetchByModule($module);
+
             if (count($routes) > 0) {
                 $this->cache->put($key, $routes, $this->seconds);
             }
@@ -191,7 +190,8 @@ class CacheDecorator implements RouteRepository
     /**
      * Save a new route item and return the instance
      *
-     * @param  array  $input  route item attributes
+     * @param array $input route item attributes
+     *
      * @return InstanceRoute
      */
     public function create(array $input)
@@ -205,7 +205,8 @@ class CacheDecorator implements RouteRepository
     /**
      * Save the route item
      *
-     * @param  InstanceRoute  $route  route instance
+     * @param InstanceRoute $route route instance
+     *
      * @return InstanceRoute
      */
     public function put(InstanceRoute $route)
@@ -219,7 +220,8 @@ class CacheDecorator implements RouteRepository
     /**
      * Delete the route item from the repository
      *
-     * @param  InstanceRoute  $route  route instance
+     * @param InstanceRoute $route route instance
+     *
      * @return bool|null
      */
     public function delete(InstanceRoute $route)
@@ -231,9 +233,25 @@ class CacheDecorator implements RouteRepository
     }
 
     /**
+     * Do caching a route item
+     *
+     * @param InstanceRoute $route route instance
+     *
+     * @return void
+     */
+    protected function cachingItem(InstanceRoute $route)
+    {
+        $this->cache->put(
+            $this->getCacheKey($route->site_key.'_'.$route->url),
+            $route,
+            $this->seconds,
+        );
+        $this->cache->put($this->getCacheKey($route->instance_id), $route, $this->seconds);
+    }
+
+    /**
      * String for cache key
      *
-     * @param  string  $keyword  keyword
      * @return string
      */
     protected function getCacheKey(string $keyword)

@@ -105,7 +105,6 @@ a.xe-btn {
   }
 }
 
-
 // Alternate buttons
 // --------------------------------------------------
 
@@ -166,7 +165,6 @@ a.xe-btn {
   @include button-outline-variant($btn-fail-outline-color);
 }
 
-
 // Link buttons
 // -------------------------
 
@@ -208,7 +206,6 @@ a.xe-btn {
   }
 }
 
-
 // Button Sizes
 // --------------------------------------------------
 
@@ -225,7 +222,6 @@ a.xe-btn {
 .xe-btn-xs {
   @include button-size($padding-xs-vertical, $padding-xs-horizontal, $font-size-small, $line-height-small, $btn-border-radius-small);
 }
-
 
 // Block button
 // --------------------------------------------------
@@ -321,9 +317,9 @@ input[type="button"] {
   }
 }
 
-// Widget controll button
+// Widget control button
 // --------------------------------------------------
-.widget-controll__btn {
+.widget-control__btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -331,7 +327,7 @@ input[type="button"] {
   box-sizing: border-box;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   border-radius: 3px;
-  .widget-controll__btn-label {
+  .widget-control__btn-label {
     margin-left: 8px;
     font-weight: bold;
     font-size: 13px;

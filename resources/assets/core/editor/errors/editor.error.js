@@ -5,7 +5,7 @@ import XeError from 'xe/error'
  * @extends XeError
  */
 class EditorDefineError extends XeError {
-  constructor (message) {
+  constructor(message) {
     super(message)
   }
 }
@@ -15,7 +15,7 @@ class EditorDefineError extends XeError {
  * @extends XeError
  */
 class EditorToolDefineError extends XeError {
-  constructor (message) {
+  constructor(message) {
     super(message)
   }
 }
@@ -25,7 +25,7 @@ class EditorToolDefineError extends XeError {
  * @extends XeError
  */
 class EditorUsedContainer extends XeError {
-  constructor (message) {
+  constructor(message) {
     super(message)
   }
 }
@@ -35,14 +35,9 @@ class EditorUsedContainer extends XeError {
  * @extends XeError
  */
 class EditorUndefinedContainer extends XeError {
-  constructor (message) {
+  constructor(message) {
     super(message)
   }
 }
 
-export {
-  EditorDefineError,
-  EditorToolDefineError,
-  EditorUsedContainer,
-  EditorUndefinedContainer
-}
+export { EditorDefineError, EditorToolDefineError, EditorUsedContainer, EditorUndefinedContainer }

@@ -11,7 +11,7 @@ class EditorDefine {
    * @param {object} editorSettings
    * @param {object} interfaces
    */
-  constructor (editorSettings, interfaces) {
+  constructor(editorSettings, interfaces) {
     this.name = editorSettings.name
     this.configs = editorSettings.configs
     this.editorList = []
@@ -19,15 +19,17 @@ class EditorDefine {
 
     eventify(this)
 
-    if (editorSettings.hasOwnProperty('plugins') &&
+    if (
+      editorSettings.hasOwnProperty('plugins') &&
       editorSettings.plugins instanceof Array &&
       editorSettings.plugins.length > 0 &&
-      editorSettings.hasOwnProperty('addPlugins')) {
+      editorSettings.hasOwnProperty('addPlugins')
+    ) {
       editorSettings.addPlugins(editorSettings.plugins)
     }
 
-    for (var o in interfaces) {
-      this[o] = interfaces[o]
+    for (var interfaceName in interfaces) {
+      this[interfaceName] = interfaces[interfaceName]
     }
   }
 
@@ -38,17 +40,17 @@ class EditorDefine {
    * @param {object} editorOptions
    * @param {array} toolInfoList
    */
-  async create (sel, options, editorOptions, toolInfoList) {
+  async create(sel, options, editorOptions, toolInfoList) {
     toolInfoList = toolInfoList || []
     editorOptions = $.extend(this.configs || {}, editorOptions || {})
 
     if (EditorValidation.isValidBeforeCreateInstance(sel, toolInfoList, this)) {
-      const editorIntance = new EditorInstance(this.name, sel, editorOptions, toolInfoList)
-      editorIntance._editor = this
-      this.editorList[sel] = editorIntance
-      var result = this.initialize.call(this.editorList[sel], sel, options, editorOptions)
-      if (result instanceof Promise) {
-        await result
+      const editorInstance = new EditorInstance(this.name, sel, editorOptions, toolInfoList)
+      editorInstance._editor = this
+      this.editorList[sel] = editorInstance
+      var initializationResult = this.initialize.call(this.editorList[sel], sel, options, editorOptions)
+      if (initializationResult instanceof Promise) {
+        await initializationResult
       }
 
       if (!!toolInfoList && toolInfoList.length > 0) {

@@ -1,6 +1,47 @@
+@php
+    use Illuminate\Pagination\LengthAwarePaginator;
+    use Xpressengine\Plugin\Dependencies\PluginDependencyGraph;
+
+    /**
+     * @var LengthAwarePaginator<int, object> $extensions
+     * @var array<int|string, string> $extensionCategories
+     * @var array<int, array{name: string, order: string, order_type: string}> $orderTypes
+     * @var string $saleType
+     * @var stdClass $storeExtensionCounts
+     * @var string|null $storeError
+     */
+    $saleTabs = [
+        'free' => [xe_trans('xe::noCharge'), $storeExtensionCounts->free ?? 0],
+        'charge' => [xe_trans('xe::charge'), $storeExtensionCounts->charge ?? 0],
+        'my_site' => [xe_trans('xe::purchased') . ' ' . xe_trans('xe::extension'), $storeExtensionCounts->mySite ?? 0],
+    ];
+
+    $category = request()->query('category') ?? '';
+    $orderKey = request()->query('order_key') ?? '';
+    $filters = [];
+
+    if ($extensionCategories) {
+        $filters['category'] = [
+            'icon' => 'xi-label',
+            'label' => $extensionCategories[$category] ?? xe_trans('xe::category'),
+            'selected' => $category,
+            'options' => ['' => xe_trans('xe::all')] + $extensionCategories,
+        ];
+    }
+
+    if ($orderTypes) {
+        $filters['order_key'] = [
+            'icon' => 'xi-sort',
+            'label' => $orderTypes[$orderKey]['name'] ?? xe_trans('xe::order'),
+            'selected' => $orderKey,
+            'options' => array_map(static fn (array $order) => $order['name'], $orderTypes),
+        ];
+    }
+@endphp
+
 @section('page_title')
     <h2>{{ xe_trans('xe::addExtension') }}</h2>
-@stop
+@endsection
 
 @section('page_description')
     <small>{{ xe_trans('xe::addExtensionDescription') }}</small>
@@ -8,152 +49,164 @@
 
 <div class="row">
     <div class="col-sm-12">
-        <form method="get" action="{{route('settings.extension.install')}}" class="plugin-install-form">
-            <input type="hidden" value="{{Request::get('sale_type', 'free')}}" name="sale_type">
-            <input type="hidden" value="{{Request::get('category', '')}}" name="category">
-            <input type="hidden" value="{{Request::get('order_key', '')}}" name="order_key">
-            <input type="hidden" value="{{Request::get('target', '')}}" name="target">
+        @if ($storeError)
+            <div class="alert alert-danger" role="alert" style="margin-bottom: 20px;">
+                <p>
+                    <i class="xi-warning-triangle-o" aria-hidden="true"></i>
+                    {{ $storeError }}
+                </p>
+                <a
+                        href="{{ request()->fullUrl() }}"
+                        class="xu-button xu-button--default admin-button--active"
+                >
+                    {{ xe_trans('xe::retry') }}
+                </a>
+            </div>
+        @endif
+
+        <form
+                method="get"
+                action="{{ route('settings.extension.install') }}"
+                class="plugin-install-form"
+                role="search"
+                aria-label="{{ xe_trans('xe::search') }}"
+        >
+            <input type="hidden" name="sale_type" value="{{ $saleType }}">
+            <input type="hidden" name="category" value="{{ $category }}">
+            <input type="hidden" name="order_key" value="{{ $orderKey }}">
+            <input type="hidden" name="target" value="{{ request()->query('target') }}">
 
             <div class="admin-tab-info">
                 <ul class="admin-tab-info-list">
-                    <li class="free @if (Request::get('sale_type', 'free') == 'free') on @endif">
-                        <a href="#" class="__plugin-install-link admin-tab-info-list__link" data-type="sale_type" data-value="{{'free'}}">{{ xe_trans('xe::noCharge') }} <span class="admin-tab-info-list__count">{{$storeExtensionCounts->free}}</span></a>
-                    </li>
-                    <li class="charge @if (Request::get('sale_type') == 'charge') on @endif">
-                        <a href="#" class="__plugin-install-link admin-tab-info-list__link" data-type="sale_type" data-value="{{'charge'}}">{{ xe_trans('xe::charge') }} <span class="admin-tab-info-list__count">{{$storeExtensionCounts->charge}}</span></a>
-                    </li>
-                    <li class="my_site @if (Request::get('sale_type') == 'my_site') on @endif">
-                        <a href="#" class="__plugin-install-link admin-tab-info-list__link" data-type="sale_type" data-value="{{'my_site'}}">{{ xe_trans('xe::purchased') }} {{xe_trans('xe::extension')}} <span class="admin-tab-info-list__count">{{$storeExtensionCounts->mySite}}</span></a>
-                    </li>
+                    @foreach ($saleTabs as $type => [$label, $count])
+                        <li @class([$type, 'on' => $saleType === $type])>
+                            <button
+                                    type="button"
+                                    class="__plugin-install-link admin-tab-info-list__link"
+                                    data-type="sale_type"
+                                    data-value="{{ $type }}"
+                                    aria-pressed="{{ $saleType === $type ? 'true' : 'false' }}"
+                            >
+                                {{ $label }}
+                                <span class="admin-tab-info-list__count">{{ $count }}</span>
+                            </button>
+                        </li>
+                    @endforeach
                 </ul>
             </div>
 
             <div class="panel-heading">
                 <div class="search-group-box">
                     <div class="input-group search-group">
+                        @include('plugin.skins.default.common.storeSearch', [
+                            'searchTypeId' => 'extension-search-type',
+                        ])
+
                         <div class="input-group-btn">
-                            <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                                <span class="selected-type">
-                                    @if (\Request::has('tags'))
-                                        {{xe_trans('xe::tag')}}
-                                    @elseif (\Request::has('authors'))
-                                        {{xe_trans('xe::creatorName')}}
-                                    @else
-                                        {{xe_trans('xe::keyword')}}
-                                    @endif
-                                </span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu" role="menu">
-                                <li>
-                                    <a href="#" data-target="query"><span>{{xe_trans('xe::keyword')}}</span></a>
-                                </li>
-                                <li>
-                                    <a href="#" data-target="authors"><span>{{xe_trans('xe::creatorName')}}</span></a>
-                                </li>
-                                <li>
-                                    <a href="#" data-target="tags"><span>{{xe_trans('xe::tag')}}</span></a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="search-input-group">
-                            <input type="text" class="form-control" placeholder="{{xe_trans('xe::enterKeyword')}}"
-                                @if (Request::has('authors'))
-                                    value="{{Request::get('authors')}}" name="authors"
-                                @elseif (Request::has('tags'))
-                                    value="{{Request::get('tags')}}" name="tags"
-                                @else
-                                   value="{{Request::get('query')}}" name="query"
-                                @endif>
-                            <button class="btn-link">
-                                <i class="xi-search"></i><span class="sr-only">{{xe_trans('xe::search')}}</span>
-                            </button>
-                        </div>
-                        <div class="input-group-btn">
-                            <a href="{{route('settings.plugins.manage.upload', ['type' => 'extension'])}}" class="xu-button xu-button--default admin-button--active" data-toggle="xe-page-modal">{{xe_trans('xe::extension')}} {{xe_trans('xe::upload')}}</a>
+                            <a
+                                    href="{{ route('settings.plugins.manage.upload', ['type' => 'extension']) }}"
+                                    class="xu-button xu-button--default admin-button--active"
+                                    data-toggle="xe-page-modal"
+                            >
+                                <i class="xi-upload" aria-hidden="true"></i>
+                                {{ xe_trans('xe::extension') }} {{ xe_trans('xe::upload') }}
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <h3 class="blind">테마 카드 리스트</h3>
-            <div class="clearfix">
-                <div class="pull-right">
-                    <div class="dropdown" style="display: inline-block">
-                        <button type="button" class="btn btn-default--transparent dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
-                            <span class="__xe_text">
-                                @if (Request::get('category', '') != '')
-                                    {{$extensionCategories[Request::get('category')]}}
-                                @else
-                                    {{xe_trans('xe::category')}}
-                                @endif
-                            </span> <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow: auto; height: 200px;">
-                            <li><a href="#" class="__plugin-install-link" data-type="category" data-value="">{{xe_trans('xe::all')}}</a></li>
-                            @foreach ($extensionCategories as $value => $category)
-                                <li @if (Request::get('category') == $value) class="active" @endif><a href="#" class="__plugin-install-link" data-type="category" data-value="{{$value}}">{{$category}}</a></li>
-                            @endforeach
-                        </ul>
-                    </div>
-                    <div class="dropdown" style="display: inline-block">
-                        <button type="button" class="btn btn-default--transparent dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
-                            <span class="__xe_text">
-                                @if (Request::get('order_key', '') != '')
-                                    {{$orderTypes[Request::get('order_key')]['name']}}
-                                @else
-                                    {{xe_trans('xe::order')}}
-                                @endif
-                            </span> <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow: auto; height: 200px;">
-                            @foreach ($orderTypes as $idx => $value)
-                                <li @if (Request::get('order_key') == $idx) class="active" @endif><a href="#" class="__plugin-install-link" data-type="order_key" data-value="{{$idx}}">{{$value['name']}}</a></li>
-                            @endforeach
-                        </ul>
+            @if ($filters)
+                <div class="clearfix" style="margin-bottom: 12px;">
+                    <div class="pull-right">
+                        @foreach ($filters as $name => $filter)
+                            <div class="dropdown" style="display: inline-block;">
+                                <button
+                                        type="button"
+                                        class="btn btn-default--transparent dropdown-toggle"
+                                        data-toggle="dropdown"
+                                        aria-expanded="false"
+                                >
+                                    <i @class([e($filter['icon'])]) aria-hidden="true"></i>
+                                    <span class="__xe_text">{{ $filter['label'] }}</span>
+                                    <span class="caret" aria-hidden="true"></span>
+                                </button>
+
+                                <ul
+                                        class="dropdown-menu dropdown-menu-right"
+                                        style="overflow: auto; max-height: 240px;"
+                                >
+                                    @foreach ($filter['options'] as $value => $label)
+                                        <li @class(['active' => (string) $filter['selected'] === (string) $value])>
+                                            <a
+                                                    href="#"
+                                                    class="__plugin-install-link"
+                                                    data-type="{{ $name }}"
+                                                    data-value="{{ $value }}"
+                                            >
+                                                {{ $label }}
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
-            </div>
+            @endif
         </form>
 
-        @if ($extensions->count() > 0)
-            <ul class="list-group list-card list-extension">
-                @foreach ($extensions as $idx => $extension)
+        @if ($extensions->isNotEmpty())
+            @php
+                $dependencyGraph = new PluginDependencyGraph($pluginHandler->getPlugins());
+            @endphp
+
+            <ul
+                    class="list-group list-card list-extension"
+                    aria-label="{{ xe_trans('xe::extension') }}"
+            >
+                @foreach ($extensions as $extension)
                     @include($_skin::view('extension.item'))
                 @endforeach
             </ul>
 
-            <div>
-                {{$extensions->render()}}
-            </div>
-        @else
+            {{ $extensions->links($_skin::view('install.pagination')) }}
+        @elseif (!$storeError)
             @php
-                $message = xe_trans('xe::noExistExtension');
+                $hasActiveFilter = request()->anyFilled(['query', 'authors', 'tags', 'category']);
             @endphp
-            @include($_skin::view('empty'))
+
+            @include($_skin::view('empty'), [
+                'message' => xe_trans($hasActiveFilter ? 'xe::noSearchResults' : 'xe::noExistExtension'),
+                'icon' => $hasActiveFilter ? 'xi-search' : 'xi-puzzle',
+            ])
         @endif
     </div>
 </div>
 
-<form action="{{ route('settings.plugins.install') }}" method="POST" id="xe-install-plugin">
-    {{ csrf_field() }}
-    <input type="hidden" name="pluginId[]">
-</form>
+@include('plugin.skins.default.common.installForm', ['bindInstallAction' => false])
 
 <script>
-    $(function(){
-        $(document).on('click','.plugin-install',function(){
-            $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
-            $("#xe-install-plugin").submit();
-        })
-        $(document).on('click','.search-group li a',function(){
-            $(".search-group").find('input[type="text"]').attr('name', $(this).data('target'));
-            $(".search-group").find('.selected-type').text($(this).text());
-        })
+    $(function () {
+        const $searchForm = $('.plugin-install-form');
 
-        $('.__plugin-install-link').click(function () {
-            $('.plugin-install-form').find('input[name=' + $(this).data('type') + ']').val($(this).data('value'));
-            $(this).closest('form').submit();
+        $searchForm.on('click', '.search-group .dropdown-menu a[data-target]', function (event) {
+            event.preventDefault();
+            $searchForm.find('.search-input-group input').attr('name', this.dataset.target);
+            $searchForm.find('.selected-type').text(this.textContent.trim());
+        });
+
+        $searchForm.on('click', '.__plugin-install-link', function (event) {
+            event.preventDefault();
+            $searchForm.find('input[name="' + this.dataset.type + '"]').val(this.dataset.value);
+            $searchForm.trigger('submit');
+        });
+
+        $('.list-extension').on('click', '.plugin-install', function (event) {
+            event.preventDefault();
+            const $installForm = $('#xe-install-plugin');
+            $installForm.find('[name="pluginId[]"]').val(this.dataset.target);
+            $installForm.trigger('submit');
         });
     });
 </script>

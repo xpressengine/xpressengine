@@ -1,6 +1,6 @@
 import { expect } from 'chai'
-import { routerInstance } from 'xe/router'
-import { requestInstance } from 'xe/request'
+import Router from 'xe/router'
+import Request from 'xe/request'
 import Route from 'xe/router/route'
 import XE from 'xe'
 import { RouteNotFoundError } from 'xe/router/errors/route.error'
@@ -8,10 +8,18 @@ import { RouteNotFoundError } from 'xe/router/errors/route.error'
 /* global describe, it */
 
 describe('Router', function () {
+  const requestInstance = new Request()
+  const routerInstance = new Router()
   requestInstance.boot(XE)
   routerInstance.boot(XE)
   requestInstance.$$emit('exposed', [
-    {"manage.dynamicField.index":{"uri":"settings\/dynamicField","methods":["GET","HEAD"],"params":[]}}
+    {
+      'manage.dynamicField.index': {
+        'uri': 'settings/dynamicField',
+        'methods': ['GET', 'HEAD'],
+        'params': []
+      }
+    }
   ])
 
   describe('setup(baseURL, fixed, settings)', function () {

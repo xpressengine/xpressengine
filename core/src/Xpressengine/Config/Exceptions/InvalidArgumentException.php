@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is the exception of invalid argument.
- *
- * PHP version 7
+ * Class InvalidArgumentException
  *
  * @category    Config
- * @package     Xpressengine\Config
+ * @package     Xpressengine\Config\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config\Exceptions;
@@ -17,14 +16,16 @@ namespace Xpressengine\Config\Exceptions;
 use Xpressengine\Config\ConfigException;
 
 /**
+ * Class InvalidArgumentException
+ *
  * 잘못된 인자값이 전달되었을때 발생하는 예외
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class InvalidArgumentException extends ConfigException
 {

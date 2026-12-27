@@ -8,25 +8,24 @@ import { STORE_URL } from 'xe/router/store'
  * @extends App
  */
 class Router extends App {
-  constructor (base, fixed = 'plugin', settings = '') {
+  constructor(base, fixed = 'plugin', settings = '') {
     super()
 
     this.routes = new Map()
     this.setup(base, fixed, settings)
   }
 
-  static appName () {
+  static appName() {
     return 'Router'
   }
 
-  boot (XE) {
+  boot(XE) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    super.boot(XE)
-
-    return new Promise((resolve) => {
+    const boot = super.boot(XE)
+    return new Promise(resolve => {
       this.baseURL = XE.options.baseURL
       this.assetsURL = XE.options.assetsURL
       this.fixedPrefix = XE.options.fixedPrefix
@@ -58,20 +57,20 @@ class Router extends App {
         })
       })
 
-      XE.app('Request', (request) => {
+      XE.app('Request', request => {
         request.$$on('exposed', (eventName, exposed) => {
           if (exposed.routes) this.addRoutes(exposed.routes)
         })
       })
 
-      resolve(this)
+      resolve(boot)
     })
   }
 
   /**
    * @deprecated
    */
-  setup (base, fixed = 'plugin', settings = '') {
+  setup(base, fixed = 'plugin', settings = '') {
     // this.baseURL = base
     // this.fixedPrefix = fixed
     // this.settingsPrefix = settings
@@ -87,7 +86,7 @@ class Router extends App {
    *
    * @param {object} routes
    */
-  addRoutes (routes) {
+  addRoutes(routes) {
     for (const key in routes) {
       if (routes.hasOwnProperty(key)) {
         this.routes.set(key, new Route(this, key, routes[key]))
@@ -99,7 +98,7 @@ class Router extends App {
    *
    * @param {string} routeName
    */
-  has (routeName) {
+  has(routeName) {
     return this.routes.has(routeName)
   }
 
@@ -109,7 +108,7 @@ class Router extends App {
    * @return {Route}
    * @throws {RouteNotFoundError}
    */
-  get (routeName) {
+  get(routeName) {
     if (!this.has(routeName)) {
       throw new RouteNotFoundError(routeName)
     }

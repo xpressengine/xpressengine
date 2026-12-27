@@ -3,7 +3,6 @@ import moment from 'moment'
 import Translator from 'xe-common/translator' // @FIXME https://github.com/xpressengine/xpressengine/issues/765
 import * as $$ from 'xe/utils'
 import $ from 'jquery'
-import { getForm } from 'xe/form'
 import { ValidationError } from 'xe/validator/errors/validator.error.js'
 import PluginMarker from './marker'
 
@@ -13,7 +12,7 @@ const originalRules = {}
 * @class
 */
 class Validator extends App {
-  constructor () {
+  constructor() {
     super()
 
     $$.eventify(this)
@@ -57,8 +56,17 @@ class Validator extends App {
         const value = that.getValue($dst)
         if (!value) return
 
-        if (['yes', 'ok', 'accept', 'accepted', 'on', '1', 'true'].indexOf(String(value).toLowerCase()) === -1) {
-          that.error($dst, that.$$xe.Lang.trans('validation.accepted', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+        if (
+          ['yes', 'ok', 'accept', 'accepted', 'on', '1', 'true'].indexOf(
+            String(value).toLowerCase()
+          ) === -1
+        ) {
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.accepted', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -94,7 +102,12 @@ class Validator extends App {
             errorMessage = 'validation.required_select'
           }
 
-          that.error($dst, that.$$xe.Lang.trans(errorMessage, { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans(errorMessage, {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -107,7 +120,12 @@ class Validator extends App {
         const pattern = /[a-zA-Z]/
 
         if (!pattern.test(value)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.alpha', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.alpha', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -126,7 +144,12 @@ class Validator extends App {
           let langKey = 'validation.alpha_num'
           if (alias) langKey = 'validation.alphanum'
 
-          that.error($dst, that.$$xe.Lang.trans(langKey, { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans(langKey, {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -139,7 +162,12 @@ class Validator extends App {
         const pattern = /[^a-zA-Z0-9\-_]/
 
         if (pattern.test(value)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.alpha_dash', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.alpha_dash', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -147,7 +175,12 @@ class Validator extends App {
       },
       array: function ($dst, parameters) {
         if (Array.isArray(that.getValue($dst))) {
-          that.error($dst, that.$$xe.Lang.trans('validation.array', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.array', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -158,7 +191,12 @@ class Validator extends App {
         if (!value) return
 
         if (['1', '0', 'true', 'false'].indexOf(String(value).toLowerCase()) === -1) {
-          that.error($dst, that.$$xe.Lang.trans('validation.boolean', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.boolean', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -169,7 +207,12 @@ class Validator extends App {
         if (!value) return
 
         if (!$$.strtotime(value)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.date', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.date', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -180,10 +223,13 @@ class Validator extends App {
         if (!value) return
 
         if (!moment(value, parameters).isValid()) {
-          that.error($dst, that.$$xe.Lang.trans('validation.date_format', {
-            attribute: $dst.data('valid-name') || $dst.attr('name'),
-            format: parameters
-          }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.date_format', {
+              attribute: $dst.data('valid-name') || $dst.attr('name'),
+              format: parameters
+            })
+          )
           return false
         }
 
@@ -197,10 +243,13 @@ class Validator extends App {
         const size = parseInt(parameters)
 
         if (pattern.test(value) || $dst.val().toString().length !== size) {
-          that.error($dst, that.$$xe.Lang.trans('validation.digits', {
-            attribute: $dst.data('valid-name') || $dst.attr('name'),
-            digits: $$.addCommas(size)
-          }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.digits', {
+              attribute: $dst.data('valid-name') || $dst.attr('name'),
+              digits: $$.addCommas(size)
+            })
+          )
           return false
         }
         return true
@@ -213,18 +262,24 @@ class Validator extends App {
         const size = value.toString().length
 
         if (range[0] > size && size < range[1]) {
-          that.error($dst, that.$$xe.Lang.trans('validation.digits_between', {
-            attribute: $dst.data('valid-name') || $dst.attr('name'),
-            min: $$.addCommas(range[0]),
-            max: $$.addCommas(range[1])
-          }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.digits_between', {
+              attribute: $dst.data('valid-name') || $dst.attr('name'),
+              min: $$.addCommas(range[0]),
+              max: $$.addCommas(range[1])
+            })
+          )
           return false
         }
         return true
       },
       filled: function ($dst, parameters) {
         if (that.getValue($dst) === '') {
-          that.error($dst, that.$$xe.Lang.trans('validation.filled', { attribute: $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.filled', { attribute: $dst.attr('name') })
+          )
           return false
         }
         return true
@@ -232,8 +287,18 @@ class Validator extends App {
       integer: function ($dst) {
         var value = that.getValue($dst)
 
-        if (typeof value !== 'number' || isNaN(value) || Math.floor(value) !== value || !$.isNumeric(value)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.integer', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+        if (
+          typeof value !== 'number' ||
+          isNaN(value) ||
+          Math.floor(value) !== value ||
+          !$.isNumeric(value)
+        ) {
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.integer', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
         return true
@@ -245,7 +310,12 @@ class Validator extends App {
         const pattern = /^(1|2)?\d?\d([.](1|2)?\d?\d){3}$/
 
         if (!pattern.test(value)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.ip', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.ip', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -258,10 +328,13 @@ class Validator extends App {
         const exts = parameters.split(',')
 
         if (exts.indexOf(value.split('.').pop()) === -1) {
-          that.error($dst, that.$$xe.Lang.trans('validation.mimes', {
-            attribute: $dst.data('valid-name') || $dst.attr('name'),
-            values: '[' + parameters + ']'
-          }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.mimes', {
+              attribute: $dst.data('valid-name') || $dst.attr('name'),
+              values: '[' + parameters + ']'
+            })
+          )
           return false
         }
 
@@ -282,7 +355,12 @@ class Validator extends App {
         if (!value) return
 
         if (!pattern.text(value)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.regex', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.regex', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -296,7 +374,12 @@ class Validator extends App {
           JSON.parse(value)
           return true
         } catch (e) {
-          that.error($dst, that.$$xe.Lang.trans('validation.json', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.json', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
       },
@@ -305,7 +388,12 @@ class Validator extends App {
         if (!value) return
 
         if (typeof value !== 'string') {
-          that.error($dst, that.$$xe.Lang.trans('validation.string', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.string', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -320,10 +408,13 @@ class Validator extends App {
         switch (type) {
           case 'numeric':
             if (parseInt(value) <= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.trans('validation.min.numeric', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(parameters)
-              }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.min.numeric', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(parameters)
+                })
+              )
 
               return false
             }
@@ -331,11 +422,14 @@ class Validator extends App {
             break
 
           case 'file':
-            if ($dst[0].files[0] && ($dst[0].files[0].size / 1024) <= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.trans('validation.min.file', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(parameters)
-              }))
+            if ($dst[0].files[0] && $dst[0].files[0].size / 1024 <= parseInt(parameters)) {
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.min.file', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(parameters)
+                })
+              )
 
               return false
             }
@@ -344,10 +438,13 @@ class Validator extends App {
 
           case 'string':
             if (value.length <= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.trans('validation.min.string', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(parameters)
-              }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.min.string', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(parameters)
+                })
+              )
 
               return false
             }
@@ -356,7 +453,12 @@ class Validator extends App {
 
           default:
             if (value.length <= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.transChoice('xe::validatorMin', parameters, { charCount: $$.addCommas(parameters) }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.transChoice('xe::validatorMin', parameters, {
+                  charCount: $$.addCommas(parameters)
+                })
+              )
               return false
             }
         }
@@ -372,10 +474,13 @@ class Validator extends App {
         switch (type) {
           case 'numeric':
             if (parseInt(value) >= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.trans('validation.max.numeric', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                max: $$.addCommas(parameters)
-              }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.max.numeric', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  max: $$.addCommas(parameters)
+                })
+              )
 
               return false
             }
@@ -383,11 +488,14 @@ class Validator extends App {
             break
 
           case 'file':
-            if ($dst[0].files[0] && ($dst[0].files[0].size / 1024) >= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.trans('validation.max.file', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                max: $$.addCommas(parameters)
-              }))
+            if ($dst[0].files[0] && $dst[0].files[0].size / 1024 >= parseInt(parameters)) {
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.max.file', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  max: $$.addCommas(parameters)
+                })
+              )
 
               return false
             }
@@ -396,10 +504,13 @@ class Validator extends App {
 
           case 'string':
             if (value.length >= parseInt(parameters)) {
-              that.error($dst, that.$$xe.Lang.trans('validation.max.string', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                max: $$.addCommas(parameters)
-              }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.max.string', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  max: $$.addCommas(parameters)
+                })
+              )
 
               return false
             }
@@ -416,7 +527,12 @@ class Validator extends App {
         const pattern = /(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$)/
 
         if (!value.trim().match(pattern)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.email', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.email', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -429,7 +545,12 @@ class Validator extends App {
         const pattern = /^https?:\/\/\S+/
 
         if (!value.match(pattern)) {
-          that.error($dst, that.$$xe.Lang.trans('validation.url', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.url', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
 
@@ -444,7 +565,12 @@ class Validator extends App {
         if (typeof num === 'number' && !isNaN(num) && typeof val !== 'boolean') {
           return true
         } else {
-          that.error($dst, that.$$xe.Lang.trans('validation.numeric', { attribute: $dst.data('valid-name') || $dst.attr('name') }))
+          that.error(
+            $dst,
+            that.$$xe.Lang.trans('validation.numeric', {
+              attribute: $dst.data('valid-name') || $dst.attr('name')
+            })
+          )
           return false
         }
       },
@@ -457,12 +583,19 @@ class Validator extends App {
 
         switch (type) {
           case 'numeric':
-            if (!$.isNumeric(value) || parseInt(value) < parseInt(range[0]) || parseInt(value) > parseInt(range[1])) {
-              that.error($dst, that.$$xe.Lang.trans('validation.between.numeric', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(range[0]),
-                max: $$.addCommas(range[1])
-              }))
+            if (
+              !$.isNumeric(value) ||
+              parseInt(value) < parseInt(range[0]) ||
+              parseInt(value) > parseInt(range[1])
+            ) {
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.between.numeric', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(range[0]),
+                  max: $$.addCommas(range[1])
+                })
+              )
 
               return false
             }
@@ -470,12 +603,18 @@ class Validator extends App {
             break
 
           case 'file':
-            if ($dst[0].files[0] && ((($dst[0].files[0].size / 1024) < range[0]) || (($dst[0].files[0].size / 1024) > range[1]))) {
-              that.error($dst, that.$$xe.Lang.trans('validation.between.file', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(range[0]),
-                max: $$.addCommas(range[1])
-              }))
+            if (
+              $dst[0].files[0] &&
+              ($dst[0].files[0].size / 1024 < range[0] || $dst[0].files[0].size / 1024 > range[1])
+            ) {
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.between.file', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(range[0]),
+                  max: $$.addCommas(range[1])
+                })
+              )
 
               return false
             }
@@ -484,11 +623,14 @@ class Validator extends App {
 
           case 'string':
             if (value.length < range[0] || value.length > range[1]) {
-              that.error($dst, that.$$xe.Lang.trans('validation.between.string', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(range[0]),
-                max: $$.addCommas(range[1])
-              }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('validation.between.string', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(range[0]),
+                  max: $$.addCommas(range[1])
+                })
+              )
 
               return false
             }
@@ -497,11 +639,14 @@ class Validator extends App {
 
           default:
             if (value.length <= parseInt(range[0]) || value.length >= parseInt(range[1])) {
-              that.error($dst, that.$$xe.Lang.trans('xe::validatorBetween', {
-                attribute: $dst.data('valid-name') || $dst.attr('name'),
-                min: $$.addCommas(range[0]),
-                max: $$.addCommas(range[1])
-              }))
+              that.error(
+                $dst,
+                that.$$xe.Lang.trans('xe::validatorBetween', {
+                  attribute: $dst.data('valid-name') || $dst.attr('name'),
+                  min: $$.addCommas(range[0]),
+                  max: $$.addCommas(range[1])
+                })
+              )
               return false
             }
         }
@@ -509,49 +654,49 @@ class Validator extends App {
     }
   }
 
-  static appName () {
+  static appName() {
     return 'Validator'
   }
 
-  boot (XE, config) {
+  boot(XE, config) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
+    return new Promise(resolve => {
+      const boot = super.boot(XE)
       const that = this
 
       this.locale = this.$$config.getters['lang/current'].code
 
       $(() => {
         $('form[data-rule]').each(function () {
-          const rule = that.$$config.getters['validator/rule']($(this).data('rule'))
-          const $form = $(this)
+          const rule = that.$$config.getters['validator/rule'](this.dataset.rule)
           if (rule) {
             that.setRules(rule.ruleName, rule.rules)
           }
-          getForm($form).$$on('submit', function (eventName, { element, event }) {
-            event.preventDefault()
-            try {
-              const check = that.check($(element))
-              check.then(() => {
-                this.submit()
-                return Promise.resolve()
-              }, () => {})
-            } catch (e) {
-              event.preventDefault()
-              return Promise.reject(e)
-            }
-
-            return Promise.resolve()
-          }, { name: 'xe.validator' })
+          that.$$xe.Form.get(this).$$on(
+            'submit',
+            function (eventName, { element, preventSubmit }) {
+              try {
+                return that.check($(element)).then(
+                  () => {},
+                  () => {
+                    preventSubmit()
+                  }
+                )
+              } catch (e) {
+                preventSubmit()
+                return Promise.reject(e)
+              }
+            },
+            { name: 'xe.validator' }
+          )
         })
       })
 
       this.registerPlugin(new PluginMarker())
-
-      resolve(this)
+      resolve(boot)
     })
   }
 
@@ -559,14 +704,14 @@ class Validator extends App {
   * @deprecated
   * @ignore
   */
-  init (ruleName) { }
+  init(ruleName) {}
 
   /**
   * 룰을 세팅한다.
   * @param {string} ruleName
   * @param {object} rules
   */
-  setRules (ruleName, rules) {
+  setRules(ruleName, rules) {
     let lang = []
     let langMap = {}
 
@@ -616,9 +761,16 @@ class Validator extends App {
       * origin : 처음 설정된 룰
       * reassign : 룰을 다시 설정
       */
-      this.$$emit('setRules', ruleName, this.rules[ruleName], rules, originalRules[ruleName], (rules) => {
-        this.rules[ruleName] = rules
-      })
+      this.$$emit(
+        'setRules',
+        ruleName,
+        this.rules[ruleName],
+        rules,
+        originalRules[ruleName],
+        rules => {
+          this.rules[ruleName] = rules
+        }
+      )
     } else {
       this.rules[ruleName] = rules
     }
@@ -629,7 +781,7 @@ class Validator extends App {
   * @param {jQuery} $form jQuery form element
   * @return {string}
   */
-  getRuleName ($form) {
+  getRuleName($form) {
     return $form.data('rule')
   }
 
@@ -639,14 +791,14 @@ class Validator extends App {
   *
   * @param {jQuery} $form jQuery form element
   */
-  getTargetElements ($form) {
+  getTargetElements($form) {
     if (!$($form).is('form')) return
 
     const ruleName = this.getRuleName($form)
     const rules = this.rules[ruleName]
 
     const selector = []
-    Object.entries(rules).forEach((item) => {
+    Object.entries(rules).forEach(item => {
       selector.push(`[name=${item[0]}]`)
     })
 
@@ -657,40 +809,41 @@ class Validator extends App {
   * 폼에 정의 된 룰을 실행한다.
   * @param {jQuery} $form jQuery form element
   */
-  check ($form) {
+  check($form) {
     if (!$($form).is('form')) return
 
     const that = this
     const ruleName = this.getRuleName($form)
     const rules = this.rules[ruleName]
     const elements = this.getTargetElements($form)
-    const result = []
+    const validationPromises = []
 
     that.errorClear($form)
 
     elements.each(function () {
       const name = $(this).attr('name')
       const rule = rules[name]
-      const ddd = that.validate($form, $(this).attr('name'), rule)
-      ddd.then(() => {}).catch((e) => {
-        const form = getForm($form)
-        form.$$emit('xe.validation.faield', { field: e.field }) // @DEPRECATED 오타. 3.1.0 제거 예정
-        form.$$emit('xe.validation.failed', { field: e.field })
-      })
-      result.push(ddd)
+      const validationPromise = that.validate($form, $(this).attr('name'), rule)
+      validationPromise
+        .then(() => {})
+        .catch(e => {
+          const form = this.$$xe.Form.get($form)
+          form.$$emit('xe.validation.faield', { field: e.field }) // @DEPRECATED 오타. 3.1.0 제거 예정
+          form.$$emit('xe.validation.failed', { field: e.field })
+        })
+      validationPromises.push(validationPromise)
     })
 
-    Promise.all(result)
-      .then(() => {
-      })
-      .catch((e) => {
+    Promise.all(validationPromises)
+      .then(() => {})
+      .catch(e => {
         $form.data('valid-result', false)
-        const form = getForm($form)
+        const form = this.$$xe.Form.get($form)
         form.$$emit('xe.validation.failed', { field: e.filed }) // @DEPRECATED 오타. 3.1.0 제거 예정
         form.$$emit('xe.validation.failed', { field: e.field })
       })
 
-    return Promise.all(result)
+    return Promise.all(validationPromises)
   }
 
   /**
@@ -698,7 +851,7 @@ class Validator extends App {
   * @param {jQuery} $form jQuery form element
   * @deprecated
   */
-  checkRuleContainers ($form) {
+  checkRuleContainers($form) {
     let that = this
     let containers = $form.find('[data-rule]')
 
@@ -717,7 +870,7 @@ class Validator extends App {
   * @param {jQuery} $form jQuery form element
   * @deprecated
   */
-  formValidate ($form) {
+  formValidate($form) {
     let that = this
 
     that.errorClear($form)
@@ -738,8 +891,8 @@ class Validator extends App {
   * @param {string} rule
   * @throws {ValidationError} validation 실패시
   */
-  validate ($form, name, rule) {
-    const validateResult = []
+  validate($form, name, rule) {
+    const rulePromises = []
     let parts = rule.split('|')
     let that = this
 
@@ -750,30 +903,50 @@ class Validator extends App {
 
       if (typeof that.evaluator[evaluatorName] === 'function') {
         // that.errorClear($form)
-        const $field = $form.find(`[name="${name}"]`)
-        const result = that.evaluator[evaluatorName]($field, options)
+        let $field = $form.find(`[name="${name}"]`)
+        if (!$field.length && evaluatorName.toLowerCase() === 'langrequired') {
+          const $box = $form
+            .find('.lang-editor-box')
+            .filter(function () {
+              return $(this).data('name') === name && $(this).data('direct-inputs')
+            })
+            .first()
+          const fields = $box.data('direct-inputs')
+          const field = fields && fields[that.$$config.getters['lang/default'].code]
+          $field = $box
+            .find('input[type="text"], textarea')
+            .filter(function () {
+              return !field || this.name === field.name
+            })
+            .first()
+        }
+        const evaluationResult = that.evaluator[evaluatorName]($field, options)
 
-        if (result instanceof Promise) {
-          validateResult.push(new Promise((resolve, reject) => {
-            result.then(res => {
-              if (res === false || (res && res.valid === false)) {
-                $form.data('valid-result', false)
-                reject(new ValidationError('Validation error.', $field))
-              } else {
-                resolve()
-              }
-            }).catch(() => {})
-          }))
-        } else if (result === false || (result && result.valid === false)) {
+        if (evaluationResult instanceof Promise) {
+          rulePromises.push(
+            new Promise((resolve, reject) => {
+              evaluationResult
+                .then(validationState => {
+                  if (validationState === false || (validationState && validationState.valid === false)) {
+                    $form.data('valid-result', false)
+                    reject(new ValidationError('Validation error.', $field))
+                  } else {
+                    resolve()
+                  }
+                })
+                .catch(() => {})
+            })
+          )
+        } else if (evaluationResult === false || (evaluationResult && evaluationResult.valid === false)) {
           $form.data('valid-result', false)
-          validateResult.push(Promise.reject(new ValidationError('Validation error.', $field)))
+          rulePromises.push(Promise.reject(new ValidationError('Validation error.', $field)))
         }
       }
     })
 
-    // validateResult.then(() => {}).catch((e) => {})
+    // rulePromises.then(() => {}).catch((e) => {})
 
-    return Promise.all(validateResult)
+    return Promise.all(rulePromises)
   }
 
   /**
@@ -781,7 +954,7 @@ class Validator extends App {
   * @param {string} type 이름
   * @param {function} callback
   */
-  extendAlertType (type, callback) {
+  extendAlertType(type, callback) {
     this.alertTypes[type] = callback
   }
 
@@ -789,7 +962,7 @@ class Validator extends App {
   * 정의된 항목 중 지정된 alert type을 반환
   * @param {string} type 이름
   */
-  getAlertType (type) {
+  getAlertType(type) {
     return this.alertTypes[type] || null
   }
 
@@ -799,7 +972,7 @@ class Validator extends App {
   * @param {string} name evaluator name
   * @param {function} callback validation 실패시 호출
   */
-  put (name, callback) {
+  put(name, callback) {
     this.putEvaluator(name, callback)
   }
 
@@ -808,7 +981,7 @@ class Validator extends App {
   * @param {string} name evaluator name
   * @param {function} callback validation 실패시 호출
   */
-  putEvaluator (name, callback) {
+  putEvaluator(name, callback) {
     this.evaluator[name] = callback
   }
 
@@ -817,7 +990,7 @@ class Validator extends App {
   * @param {string} name evaluator name
   * @return {boolean}
   */
-  hasEvaluator (name) {
+  hasEvaluator(name) {
     return !!this.evaluator[name]
   }
 
@@ -826,7 +999,7 @@ class Validator extends App {
   * @param {string} name evaluator name
   * @return {mixed}
   */
-  getEvaluator (name) {
+  getEvaluator(name) {
     return this.evaluator[name] || null
   }
 
@@ -834,7 +1007,7 @@ class Validator extends App {
   * validation 메시지 제거
   * @param {jQuery} $form jQuery form element
   */
-  errorClear ($form) {
+  errorClear($form) {
     this.$$xe.Griper.form.fn.clear($form)
   }
 
@@ -844,8 +1017,9 @@ class Validator extends App {
   * @param {string} message
   * @param {object} replaceStrMap
   */
-  error ($element, message, replaceStrMap) {
-    const inlineMessage = $element.data('valid-message-' + this.locale) || $element.data('valid-message')
+  error($element, message, replaceStrMap) {
+    const inlineMessage =
+      $element.data('valid-message-' + this.locale) || $element.data('valid-message')
     const alertType = $element.closest('form').data('rule-alert-type') || 'form'
     if (inlineMessage) {
       message = inlineMessage
@@ -871,7 +1045,7 @@ class Validator extends App {
   * @param {jQuery} $ele
   * @return {string}
   */
-  getValue ($ele) {
+  getValue($ele) {
     let value = ''
 
     if ($ele[0].tagName === 'SELECT') {

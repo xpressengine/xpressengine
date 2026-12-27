@@ -1,26 +1,36 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class SimpleDecomposerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Tag;
 
-use Mockery as m;
-use Xpressengine\Tag\SimpleDecomposer;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Tag\Decomposers\SimpleDecomposer;
 
-class SimpleDecomposerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class SimpleDecomposerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class SimpleDecomposerTest extends TestCase
 {
-    public function tearDown()
+    public function test_execute(): void
     {
-        m::close();
-    }
-
-    public function testExecute()
-    {
-        $instance = new SimpleDecomposer();
+        $instance = new SimpleDecomposer;
 
         $this->assertEquals('ㄱㅏㄴㅏㄷㅏ', $instance->execute('가나다'));
         $this->assertEquals('ㄱㅏabㄴㅏcㄷㅏde', $instance->execute('가ab나c다de'));

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * SiteHandler
- *
- * PHP version 7
+ * Class SiteHandler
  *
  * @category    Site
  * @package     Xpressengine\Site
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Site;
@@ -24,9 +23,11 @@ use Xpressengine\Config\Exceptions\InvalidArgumentException;
  * @category    Site
  * @package     Xpressengine\Site
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @mixin SiteRepository
  */
 class SiteHandler
 {
@@ -41,15 +42,15 @@ class SiteHandler
     protected $config;
 
     /**
-     * @var Site
+     * @var Site|null
      */
     protected $currentSite;
 
     /**
      * SiteHandler constructor.
      *
-     * @param SiteRepository $repo   SiteRepository instance
-     * @param ConfigManager  $config ConfigManager instance
+     * @param SiteRepository $repo SiteRepository instance
+     * @param ConfigManager $config ConfigManager instance
      */
     public function __construct(SiteRepository $repo, ConfigManager $config)
     {
@@ -58,9 +59,25 @@ class SiteHandler
     }
 
     /**
+     * __call
+     *
+     * @param string $name method name
+     * @param array $arguments arguments
+     *
+     * @return mixed
+     */
+    public function __call($name, $arguments)
+    {
+        return call_user_func_array([
+            $this->repo,
+            $name,
+        ], $arguments);
+    }
+
+    /**
      * getCurrentSite
      *
-     * @return Site
+     * @return Site|null
      */
     public function getCurrentSite()
     {
@@ -70,13 +87,16 @@ class SiteHandler
     /**
      * setCurrentSite
      *
-     * @param Site $site site
-     *
      * @return void
      */
     public function setCurrentSite(Site $site)
     {
         $this->currentSite = $site;
+    }
+
+    public function clearCurrentSite(): void
+    {
+        $this->currentSite = null;
     }
 
     /**
@@ -101,7 +121,8 @@ class SiteHandler
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->get(sprintf("site.%s", $siteKey));
+
+        return $this->config->get(sprintf('site.%s', $siteKey));
     }
 
     /**
@@ -110,13 +131,13 @@ class SiteHandler
      * @param ConfigEntity $config site config entity
      *
      * @return void
+     *
      * @throws InvalidArgumentException
      */
     public function putSiteConfig(ConfigEntity $config)
     {
         $this->config->modify($config);
     }
-
 
     /**
      * getDefaultMenuEntityId
@@ -130,16 +151,17 @@ class SiteHandler
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->getVal(sprintf("site.%s.defaultMenu", $siteKey));
+
+        return $this->config->getVal(sprintf('site.%s.defaultMenu', $siteKey));
     }
 
     /**
      * setDefaultMenuEntityId
      *
-     * @param string      $menuId  MenuEntity id
+     * @param string $menuId MenuEntity id
      * @param null|string $siteKey site key
      *
-     * @return string
+     * @return void
      */
     public function setDefaultMenuEntityId($menuId, $siteKey = null)
     {
@@ -147,7 +169,7 @@ class SiteHandler
             $siteKey = $this->currentSite->site_key;
         }
 
-        $this->config->setVal(sprintf("site.%s.defaultMenu", $siteKey), $menuId);
+        $this->config->setVal(sprintf('site.%s.defaultMenu', $siteKey), $menuId);
     }
 
     /**
@@ -155,23 +177,24 @@ class SiteHandler
      *
      * @param null|string $siteKey site key
      *
-     * @return string
+     * @return string|null
      */
     public function getHomeInstanceId($siteKey = null)
     {
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->getVal(sprintf("site.%s.homeInstance", $siteKey));
+
+        return $this->config->getVal(sprintf('site.%s.homeInstance', $siteKey));
     }
 
     /**
      * setHomeInstanceId
      *
-     * @param string      $instanceId menu item instance id
-     * @param null|string $siteKey    site key
+     * @param string $instanceId menu item instance id
+     * @param null|string $siteKey site key
      *
-     * @return string
+     * @return void
      */
     public function setHomeInstanceId($instanceId, $siteKey = null)
     {
@@ -179,34 +202,23 @@ class SiteHandler
             $siteKey = $this->currentSite->site_key;
         }
 
-        $this->config->setVal(sprintf("site.%s.homeInstance", $siteKey), $instanceId);
+        $this->config->setVal(sprintf('site.%s.homeInstance', $siteKey), $instanceId);
     }
 
     /**
      * getSiteConfigValue
      *
-     * @param string      $key     value key
+     * @param string $key value key
      * @param string|null $siteKey site key
      *
-     * @return string
+     * @return mixed
      */
     public function getSiteConfigValue($key, $siteKey = null)
     {
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->getVal(sprintf("site.%s.%s", $siteKey, $key));
-    }
 
-    /**
-     * __call
-     *
-     * @param string $name      method name
-     * @param array  $arguments arguments
-     * @return mixed
-     */
-    public function __call($name, $arguments)
-    {
-        return call_user_func_array([$this->repo, $name], $arguments);
+        return $this->config->getVal(sprintf('site.%s.%s', $siteKey, $key));
     }
 }

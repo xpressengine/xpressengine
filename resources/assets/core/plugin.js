@@ -2,13 +2,13 @@ import * as $$ from 'xe/utils'
 const symbolBooted = Symbol('booted')
 
 export default class Plugin {
-  constructor () {
+  constructor() {
     $$.eventify(this)
     this[symbolBooted] = false
   }
 
-  boot (XE, App) {
-    return new Promise((resolve) => {
+  boot(XE, App) {
+    return new Promise(resolve => {
       if (this[symbolBooted]) {
         resolve(this)
       } else {
@@ -21,7 +21,7 @@ export default class Plugin {
     })
   }
 
-  booted () {
+  booted() {
     return this[symbolBooted]
   }
 }

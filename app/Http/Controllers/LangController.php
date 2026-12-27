@@ -1,30 +1,30 @@
 <?php
 
 /**
- * LangController.php
- *
- * PHP version 7
+ * Class LangController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
-use Artisan;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Facades\XeDB;
+use App\Facades\XeFrontend;
+use App\Facades\XeLang;
+use App\Facades\XePlugin;
+use App\Facades\XePresenter;
+use App\Http\Requests\Lang\ImportLanguageRequest;
+use App\Http\Requests\Lang\LanguageIndexRequest;
+use App\Http\Requests\Lang\LanguageKeysRequest;
+use App\Http\Requests\Lang\LanguageKeywordRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use XePlugin;
-use XePresenter;
-use XeLang;
-use XeDB;
-use XeFrontend;
+use Illuminate\Support\Facades\Artisan;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Presenter\Presentable;
 
@@ -34,37 +34,24 @@ use Xpressengine\Presenter\Presentable;
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class LangController extends Controller
+final class LangController extends Controller
 {
     /**
      * Show a list of languages.
      *
-     * @param  Request  $request  request
      * @return Presentable
      */
-    public function index(Request $request)
+    public function index(LanguageIndexRequest $request)
     {
-        $namespace = $request->get('namespace');
-        $keyword = $request->get('keyword');
-
         XeFrontend::translation([
-            'xe::saved', 'xe::failed'
+            'xe::saved', 'xe::failed',
         ]);
 
-        $conditions = [];
-
-        if ($namespace) {
-            $conditions['namespace'] = $namespace;
-        }
-        if ($keyword) {
-            $conditions['keyword'] = $keyword;
-        }
-
-        $pagination = $this->search($conditions)
+        $pagination = $this->search($request->validated())
             ->groupBy('item')
             ->groupBy('namespace')
             ->paginate(10);
@@ -76,30 +63,28 @@ class LangController extends Controller
         $namespaces = array_pluck($namespaces, 'namespace');
 
         return XePresenter::make('lang.index', [
-            'selected_namespace' => $namespace,
-            'selected_keyword' => $keyword,
+            'selected_namespace' => $request->translationNamespace(),
+            'selected_keyword' => $request->keyword(),
             'namespaces' => $namespaces,
             'searchList' => $searchList,
             'pagination' => $pagination->appends($request->except([
                 $pagination->getPageName(),
-            ]))
+            ])),
         ]);
     }
 
     /**
      * Search languages by a given keyword.
      *
-     * @param  Request  $request  request
-     * @param  string  $locale  locale
+     * @param string $locale locale
+     *
      * @return Presentable
      */
-    public function searchKeyword(Request $request, $locale)
+    public function searchKeyword(LanguageKeywordRequest $request, $locale)
     {
-        $term = $request->input('term');
-
         $searchList = $this->search([
             'locale' => $locale,
-            'value' => $term,
+            'value' => $request->term(),
         ])->get()->toArray();
 
         $this->withLines($searchList);
@@ -110,7 +95,8 @@ class LangController extends Controller
     /**
      * Get language by a given key.
      *
-     * @param  string  $key  key
+     * @param string $key key
+     *
      * @return Presentable
      */
     public function getLinesWithKey($key)
@@ -128,20 +114,18 @@ class LangController extends Controller
     /**
      * Get languages by given keys.
      *
-     * @param  Request  $request  request
      * @return Presentable
      */
-    public function getLinesMany(Request $request)
+    public function getLinesMany(LanguageKeysRequest $request)
     {
-        $keys = $request->get('keys');
-        if (is_array($keys) === false) {
-            $keys = [$request->get('keys')];
-        }
-
         $fetch = [];
-        foreach ($keys as $key) {
+
+        foreach ($request->translationKeys() as $key) {
             list($namespace, $item) = XeLang::parseKey($key);
-            $fetch[$key] = $this->search(['namespace' => $namespace, 'item' => $item])->get()->toArray();
+            $fetch[$key] = $this->search([
+                'namespace' => $namespace,
+                'item' => $item,
+            ])->get()->toArray();
         }
 
         return XePresenter::makeApi($fetch);
@@ -155,67 +139,7 @@ class LangController extends Controller
      */
     public function save()
     {
-        return XePresenter::makeApi();
-    }
-
-    /**
-     * Make a query by given conditions.
-     *
-     * @param  array  $conditions  conditions
-     * @return DynamicQuery
-     */
-    private function search($conditions = [])
-    {
-        $query = XeDB::table('translation');
-        $query->orderBy('namespace', 'asc');
-        $query->orderBy('item', 'asc');
-        $query->orderBy('id', 'desc');
-
-        $query->when(Arr::get($conditions, 'namespace'), function ($query, $namespace) {
-            $query->where('namespace', $namespace);
-        });
-
-        $query->when(Arr::get($conditions, 'keyword'), function ($query, $keyword) {
-            $query->where(function ($query) use ($keyword) {
-                return $query->where('item', $keyword)
-                    ->orWhere('value', 'LIKE', '%'.$keyword.'%');
-            });
-        });
-
-        $query->when(Arr::get($conditions, 'item'), function ($query, $item) {
-            $query->where('item', $item);
-        });
-
-        $query->when(Arr::get($conditions, 'locale'), function ($query, $locale) {
-            $query->where('locale', $locale);
-        });
-
-        $query->when(Arr::get($conditions, 'value'), function ($query, $value) {
-            $query->where('value', 'LIKE', '%'.$value.'%');
-        });
-
-        return $query;
-    }
-
-    /**
-     * Search line for a searched list.
-     *
-     * @param  array  $searchList  search list
-     * @return void
-     */
-    private function withLines($searchList)
-    {
-        foreach ($searchList as $search) {
-            $namespace = $search->namespace;
-            $item = $search->item;
-
-            $search->lines = $this->search(
-                [
-                    'namespace' => $namespace,
-                    'item' => $item,
-                ]
-            )->get()->toArray();
-        }
+        return XePresenter::makeApi([]);
     }
 
     /**
@@ -233,32 +157,26 @@ class LangController extends Controller
     /**
      * Import languages.
      *
-     * @param  Request  $request  request
      * @return RedirectResponse
-     * @throws AuthorizationException
      */
-    public function import(Request $request)
+    public function import(ImportLanguageRequest $request)
     {
-        if (!$request->user()->isAdmin()) {
-            throw new AuthorizationException(
-                xe_trans('xe::accessDenied')
-            );
+        $name = $request->sourceName();
+
+        if ($name !== 'xe' && ! XePlugin::getPlugin($name)) {
+            abort(403, 'Invalid path.');
         }
 
-        $this->validate($request, [
-            'name' => 'required',
-        ]);
-
         $parameters = [
-            'name' => $request->get('name'),
+            'name' => $name,
             '--no-interaction' => true,
         ];
 
-        if ($request->get('force')) {
+        if ($request->shouldForce()) {
             $parameters['--force'] = true;
         }
 
-        if ($path = $request->get('path')) {
+        if ($path = $request->sourcePath()) {
             $parameters['--path'] = $path;
         }
 
@@ -270,5 +188,82 @@ class LangController extends Controller
             'type' => 'success',
             'message' => xe_trans('xe::processed'),
         ]);
+    }
+
+    /**
+     * Make a query by given conditions.
+     *
+     * @param array $conditions conditions
+     *
+     * @return DynamicQuery
+     */
+    private function search($conditions = [])
+    {
+        $query = XeDB::table('translation');
+        $query->orderBy('namespace', 'asc');
+        $query->orderBy('item', 'asc');
+        $query->orderBy('id', 'desc');
+
+        $query->when(
+            Arr::get($conditions, 'namespace'),
+            function ($query, $namespace) {
+                $query->where('namespace', $namespace);
+            },
+        );
+
+        $query->when(
+            Arr::get($conditions, 'keyword'),
+            function ($query, $keyword) {
+                $query->where(function ($query) use ($keyword) {
+                    return $query->where('item', $keyword)
+                        ->orWhere('value', 'LIKE', '%'.$keyword.'%');
+                });
+            },
+        );
+
+        $query->when(
+            Arr::get($conditions, 'item'),
+            function ($query, $item) {
+                $query->where('item', $item);
+            },
+        );
+
+        $query->when(
+            Arr::get($conditions, 'locale'),
+            function ($query, $locale) {
+                $query->where('locale', $locale);
+            },
+        );
+
+        $query->when(
+            Arr::get($conditions, 'value'),
+            function ($query, $value) {
+                $query->where('value', 'LIKE', '%'.$value.'%');
+            },
+        );
+
+        return $query;
+    }
+
+    /**
+     * 조회 결과의 각 번역 항목에 언어별 문구를 붙인다.
+     *
+     * @param array $searchList search list
+     *
+     * @return void
+     */
+    private function withLines($searchList)
+    {
+        foreach ($searchList as $search) {
+            $namespace = $search->namespace;
+            $item = $search->item;
+
+            $search->lines = $this->search(
+                [
+                    'namespace' => $namespace,
+                    'item' => $item,
+                ],
+            )->get()->toArray();
+        }
     }
 }

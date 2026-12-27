@@ -22,7 +22,7 @@ const getters = {
     return state.locales.find(el => el.code === state.current) || state.current
   },
   fallback: state => {
-    return state.locales.splice(1)
+    return state.locales.slice(1)
   }
 }
 
@@ -34,20 +34,27 @@ const actions = {
     commit(CHANGE_LOCALE, locale)
   },
   setTerms: ({ commit }, terms) => {
-    const data = []
-    Object.entries(terms).forEach(element => {
-      data.push({ id: element[0], message: element[1] })
+    const termEntries = []
+    Object.entries(terms).forEach(termEntry => {
+      termEntries.push({ id: termEntry[0], message: termEntry[1] })
     })
 
-    commit(STORE_TERMS, data)
+    commit(STORE_TERMS, termEntries)
   }
 }
 
 const mutations = {
   [STORE_LOCALE]: (state, payload) => {
+    if (!payload.locales.length) {
+      state.locales = []
+      state.default = null
+      state.current = null
+      return
+    }
+
     if (typeof payload.locales[0] === 'string') {
-      payload.locales.forEach((locale, idx) => {
-        payload.locales[idx] = { code: locale, nativeName: locale }
+      payload.locales.forEach((locale, localeIndex) => {
+        payload.locales[localeIndex] = { code: locale, nativeName: locale }
       })
     }
 
@@ -57,10 +64,10 @@ const mutations = {
 
     state.locales = payload.locales
     state.default = payload.default
-    state.current = existsLocale(payload.current) || payload.default
+    state.current = findLocale(payload.current) || payload.default
   },
   [CHANGE_LOCALE]: (state, locale) => {
-    if (typeof existsLocale(locale) !== 'undefined') {
+    if (typeof findLocale(locale) !== 'undefined') {
       state.current = locale
     }
   },
@@ -69,16 +76,18 @@ const mutations = {
   }
 }
 
-function existsLocale (locale) {
+function findLocale(locale) {
   return state.locales.find(item => {
     return item.code === locale
   })
 }
 
-export const module = {
+const storeModule = {
   namespaced: true,
   state,
   getters,
   actions,
   mutations
 }
+
+export { storeModule as module }

@@ -1,147 +1,156 @@
 <?php
-/**
- * MediaLibraryFolder.php
- *
- * PHP version 7
- *
- * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\MediaLibrary\Models;
-
-use Xpressengine\Support\Tree\Node;
 
 /**
  * Class MediaLibraryFolder
  *
  * @category    MediaLibrary
+ * @package     Xpressengine\MediaLibrary\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace Xpressengine\MediaLibrary\Models;
+
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\HasBuilder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFolderBuilder;
+use Xpressengine\Support\Tree\Node;
+
+/**
+ * Class MediaLibraryFolder
+ *
+ * Columns
+ * @property string $id
+ * @property string|null $parent_id
+ * @property string $disk
+ * @property string $name
+ * @property int $ordering
+ * @property string|null $site_key
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * Accessors
+ * @property-read int|null $file_count
+ *
+ * Relations
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\MediaLibrary\Models\MediaLibraryFile> $files
+ *
+ * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibraryFolder extends Node
+#[UseEloquentBuilder(MediaLibraryFolderBuilder::class)]
+final class MediaLibraryFolder extends Node
 {
+    /** @use HasBuilder<MediaLibraryFolderBuilder> */
+    use HasBuilder;
+
+    private const string TABLE = 'media_library_folders';
+
+    private const string CLOSURE_TABLE = 'media_library_folder_closure';
+
+    private const string ANCESTOR_COLUMN = 'ancestor';
+
+    private const string DESCENDANT_COLUMN = 'descendant';
+
+    private const string DEPTH_COLUMN = 'depth';
+
+    private const string PARENT_ID_COLUMN = 'parent_id';
+
+    private const string ORDERING_COLUMN = 'ordering';
+
+    private const string AGGREGATOR_KEY_COLUMN = 'folder_id';
+
     public $incrementing = false;
+
+    protected $keyType = 'string';
 
     public $timestamps = true;
 
-    protected $table = 'media_library_folders';
+    protected $table = self::TABLE;
 
-    protected $fillable = ['disk', 'parent_id', 'name', 'ordering', 'site_key'];
+    protected $fillable = [
+        'disk',
+        'parent_id',
+        'name',
+        'ordering',
+        'site_key',
+    ];
 
-    protected $hidden = ['files'];
+    protected $hidden = [
+        'files',
+    ];
 
-    protected static $aggregator;
+    protected static ?string $aggregator = null;
 
-    /**
-     * @return string
-     */
-    public function getClosureTable()
+    public function files(): HasMany
     {
-        return 'media_library_folder_closure';
+        return $this->hasMany(
+            MediaLibraryFile::class,
+            'folder_id',
+            'id',
+        );
     }
 
-    /**
-     * @return string
-     */
-    public function getAncestorName()
+    public function getClosureTable(): string
     {
-        return 'ancestor';
+        return self::CLOSURE_TABLE;
     }
 
-    /**
-     * @return string
-     */
-    public function getDescendantName()
+    public function getAncestorName(): string
     {
-        return 'descendant';
+        return self::ANCESTOR_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getDepthName()
+    public function getDescendantName(): string
     {
-        return 'depth';
+        return self::DESCENDANT_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getParentIdName()
+    public function getDepthName(): string
     {
-        return 'parent_id';
+        return self::DEPTH_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getOrderKeyName()
+    public function getParentIdName(): string
     {
-        return 'ordering';
+        return self::PARENT_ID_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getAggregatorModel()
+    public function getOrderKeyName(): string
     {
-        return static::$aggregator;
+        return self::ORDERING_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getAggregatorKeyName()
+    public function getAggregatorModel(): ?string
     {
-        return 'folder_id';
+        return self::$aggregator;
     }
 
-    /**
-     * @param string $model model name
-     * @return void
-     */
-    public static function setAggregatorModel($model)
+    public function getAggregatorKeyName(): string
     {
-        static::$aggregator = '\\' . ltrim($model, '\\');
+        return self::AGGREGATOR_KEY_COLUMN;
     }
 
-    /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function files()
-    {
-        return $this->hasMany(MediaLibraryFile::class, 'folder_id', 'id');
-    }
-
-    public static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        self::creating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        $currentSiteKeyResolver = static function (self $model): void {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
-        });
+        };
 
-        self::updating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
-            }
-        });
-
-        self::saving(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
-            }
-        });
-
+        self::creating($currentSiteKeyResolver);
+        self::updating($currentSiteKeyResolver);
+        self::saving($currentSiteKeyResolver);
     }
 }

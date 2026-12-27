@@ -70,7 +70,17 @@ window.jQuery(function ($) {
       },
       add: function (id, title) {
         if (self.$list.find('input[value=' + id + ']').length == 0) {
-          var li = $('<li style="display: none;"><label class="xe-label"><input name="pluginId[]" type="checkbox" data-id="' + id + '" data-title="' + title + '" value="' + id + '" checked><span class="xe-input-helper"></span><span class="xe-label-text">' + title + '</span></label></li>')
+          var li = $(
+            '<li style="display: none;"><label class="xe-label"><input name="pluginId[]" type="checkbox" data-id="' +
+              id +
+              '" data-title="' +
+              title +
+              '" value="' +
+              id +
+              '" checked><span class="xe-input-helper"></span><span class="xe-label-text">' +
+              title +
+              '</span></label></li>'
+          )
           self.$list.append(li)
           li.slideDown()
         }
@@ -88,9 +98,14 @@ window.jQuery(function ($) {
       search: function (e) {
         e.preventDefault()
         var $this = $(this)
-        XE.page($this.attr('action'), '.__xe_plugin_items', {
-          data: $this.serialize()
-        }, self.loaded)
+        XE.page(
+          $this.attr('action'),
+          '.__xe_plugin_items',
+          {
+            data: $this.serialize()
+          },
+          self.loaded
+        )
       },
       paging: function (e) {
         e.preventDefault()

@@ -1,34 +1,37 @@
 <?php
+
 /**
- * PluginProvider class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class PluginProvider
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace Xpressengine\Plugin;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ConnectException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\GuzzleException;
+use SensitiveParameter;
+use SensitiveParameterValue;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
+ * Class PluginProvider
+ *
  * XE 자료실에 등록된 플러그인들을 조회할 때 사용하는 클래스
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class PluginProvider
 {
@@ -45,11 +48,14 @@ class PluginProvider
     /**
      * PluginProvider constructor.
      *
-     * @param string $url  server url
-     * @param array  $auth information of http basic auth
+     * @param string $url server url
+     * @param array|null $auth information of http basic auth
      */
-    public function __construct($url, array $auth = null)
-    {
+    public function __construct(
+        $url,
+        #[SensitiveParameter]
+        ?array $auth = null,
+    ) {
         $this->url = $url;
         $this->auth = $auth;
     }
@@ -58,23 +64,31 @@ class PluginProvider
      * search plugin by keyword
      *
      * @param array $filters filters for searching
-     * @param int   $page    search result page number
-     * @param int   $count   limit
+     * @param int $page search result page number
+     * @param int $count limit
      *
      * @return mixed|null
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function search($filters = [], $page = 1, $count = 10)
     {
+        // Callers outside the store controllers can also supply a plain token.
+        if (isset($filters['site_token']) && ! $filters['site_token'] instanceof SensitiveParameterValue) {
+            $filters['site_token'] = new SensitiveParameterValue($filters['site_token']);
+        }
+
         $url = 'plugins/items';
 
         $query = array_get($filters, 'query');
         $q = implode(',', (array) $query);
 
-        $authors_query = array_get($filters, 'authors');
-        $tags_query = array_get($filters, 'tags');
+        $authorFilters = array_get($filters, 'authors');
+        $tagFilters = array_get($filters, 'tags');
 
-        $authors = implode(',', (array) $authors_query);
-        $tags = implode(',', (array) $tags_query);
+        $authors = implode(',', (array) $authorFilters);
+        $tags = implode(',', (array) $tagFilters);
 
         $collection = array_get($filters, 'collection');
 
@@ -89,19 +103,19 @@ class PluginProvider
 
         $response = $this->request(
             $url,
-            compact(
-                'q',
-                'authors',
-                'tags',
-                'page',
-                'count',
-                'collection',
-                'order',
-                'order_type',
-                'site_token',
-                'sale_type',
-                'category'
-            )
+            [
+                'q' => $q,
+                'authors' => $authors,
+                'tags' => $tags,
+                'page' => $page,
+                'count' => $count,
+                'collection' => $collection,
+                'order' => $order,
+                'order_type' => $order_type,
+                'site_token' => $site_token,
+                'sale_type' => $sale_type,
+                'category' => $category,
+            ],
         );
 
         return $response;
@@ -111,12 +125,16 @@ class PluginProvider
      * Get category
      *
      * @param string $collection collection keyword
+     *
      * @return mixed|null
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function getPluginCategories($collection)
     {
         $url = 'categories';
-        $response = $this->request($url, compact('collection'));
+        $response = $this->request($url, ['collection' => $collection]);
 
         return $response;
     }
@@ -127,13 +145,15 @@ class PluginProvider
      * @param string $site_token site_token
      *
      * @return mixed|null
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
-    public function purchased($site_token)
+    public function purchased(#[SensitiveParameter] $site_token)
     {
-        $url = 'plugins/purchased';
-        $response = $this->request($url, compact('site_token'));
-
-        return $response;
+        return $this->request('plugins/purchased', [
+            'site_token' => new SensitiveParameterValue($site_token),
+        ]);
     }
 
     /**
@@ -141,7 +161,10 @@ class PluginProvider
      *
      * @param string $id plugin id
      *
-     * @return object
+     * @return object|null
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function find($id)
     {
@@ -157,6 +180,9 @@ class PluginProvider
      * @param array $ids list of plugin id
      *
      * @return array
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function findAll(array $ids)
     {
@@ -171,14 +197,17 @@ class PluginProvider
     /**
      * findRelease
      *
-     * @param string $id      plugin id
+     * @param string $id plugin id
      * @param string $version version of release
      *
      * @return array|null
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function findRelease($id, $version)
     {
-        $url = "plugins/show/$id/releases/$version";
+        $url = "plugins/show/{$id}/releases/{$version}";
         $response = $this->request($url);
 
         return $response;
@@ -190,18 +219,23 @@ class PluginProvider
      * @param PluginEntity|PluginEntity[] $plugins list of plugins
      *
      * @return bool 성공여부
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function sync($plugins)
     {
-        if (!is_array($plugins)) {
+        if (! is_array($plugins)) {
             $plugins = [$plugins->getId() => $plugins];
         }
-        $ids = array_keys($plugins);
-        $infos = $this->findAll($ids) ?: [];
 
-        foreach ($infos as $data) {
-            list($vendor, $id) = explode('/', $data->name);
+        $ids = array_keys($plugins);
+        $remotePlugins = $this->findAll($ids) ?: [];
+
+        foreach ($remotePlugins as $data) {
+            list(, $id) = explode('/', $data->name);
             $plugin = $plugins[$id];
+
             if ($plugin->isSelfInstalled() === false) {
                 $plugin->setRemoteData($data);
             }
@@ -213,38 +247,52 @@ class PluginProvider
     /**
      * send request to server.
      *
-     * @param string $url     request url
-     * @param array  $queries list of query string
+     * @param string $url request url
+     * @param array $queries list of query string
      *
      * @return mixed
+     *
+     * @throws GuzzleException
+     * @throws HttpException
      */
     protected function request($url, $queries = [])
     {
         $url = $this->url.'/'.trim($url, '/');
 
-        $client = new Client();
+        $client = new Client;
 
         $options = [
             'headers' => [
                 'Accept' => 'application/json',
             ],
             'query' => $queries,
-//            'http_errors' => false,
+            'connect_timeout' => 1.0,
+            'timeout' => 2.0,
         ];
+
+        // Keep the token out of trace arguments without hiding the other search filters.
+        if (($queries['site_token'] ?? null) instanceof SensitiveParameterValue) {
+            $options['query']['site_token'] = $queries['site_token']->getValue();
+        }
+
         if ($this->auth !== null) {
             $options['auth'] = $this->auth;
         }
 
         try {
-            $res = $client->request(
+            $response = $client->request(
                 'GET',
                 $url,
-                $options
+                $options,
             );
         } catch (ClientException $e) {
             if ($e->getCode() == Response::HTTP_BAD_REQUEST) {
                 throw new HttpException(403, xe_trans('xe::needSiteTokenToViewListOfPurchasedStore', [
-                    'link' => sprintf('<a href="%s">%s</a>', route('settings.setting.edit'), xe_trans('xe::moveToSetting'))
+                    'link' => sprintf(
+                        '<a href="%s">%s</a>',
+                        route('settings.setting.edit'),
+                        xe_trans('xe::moveToSetting'),
+                    ),
                 ]));
             }
 
@@ -255,6 +303,6 @@ class PluginProvider
             throw $e;
         }
 
-        return json_decode($res->getBody());
+        return json_decode($response->getBody());
     }
 }

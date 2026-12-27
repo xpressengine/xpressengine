@@ -1,15 +1,14 @@
 <?php
+
 /**
- * RouteRepository
+ * Interface RouteRepository
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing;
@@ -17,28 +16,29 @@ namespace Xpressengine\Routing;
 /**
  * Interface RouteRepository
  *
- * @category  Routing
- * @package   Xpressengine\Routing
+ * @category    Routing
+ * @package     Xpressengine\Routing
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 interface RouteRepository
 {
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function all();
 
     /**
      * Retrieve a route by url segment and site key
      *
-     * @param string $url     first segment of url
+     * @param string $url first segment of url
      * @param string $siteKey site key
-     * @return InstanceRoute
+     *
+     * @return InstanceRoute|null
      */
     public function findByUrlAndSiteKey($url, $siteKey);
 
@@ -46,7 +46,8 @@ interface RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
-     * @return InstanceRoute
+     *
+     * @return InstanceRoute|null
      */
     public function findByInstanceId($instanceId);
 
@@ -54,7 +55,8 @@ interface RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
-     * @return InstanceRoute[]
+     *
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchBySiteKey($siteKey);
 
@@ -62,7 +64,8 @@ interface RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
-     * @return InstanceRoute[]
+     *
+     * @return InstanceRoute[]|\Illuminate\Database\Eloquent\Collection<int, InstanceRoute>
      */
     public function fetchByModule($module);
 
@@ -70,6 +73,7 @@ interface RouteRepository
      * Save a new route item and return the instance
      *
      * @param array $input route item attributes
+     *
      * @return InstanceRoute
      */
     public function create(array $input);
@@ -78,6 +82,7 @@ interface RouteRepository
      * Save the route item
      *
      * @param InstanceRoute $route route instance
+     *
      * @return InstanceRoute
      */
     public function put(InstanceRoute $route);
@@ -86,6 +91,7 @@ interface RouteRepository
      * Delete the route item from the repository
      *
      * @param InstanceRoute $route route instance
+     *
      * @return bool|null
      */
     public function delete(InstanceRoute $route);

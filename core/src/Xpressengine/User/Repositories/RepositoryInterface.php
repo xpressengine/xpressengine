@@ -1,39 +1,38 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Interface RepositoryInterface
  *
  * @category    User
- * @package     Xpressengine\User
- * @author      XE Team (developers) <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @package     Xpressengine\User\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
+ * Interface RepositoryInterface
+ *
  * Repository Interface for User
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface RepositoryInterface
 {
-
     /**
      * update
-     *
-     * @param Model $item item
-     * @param array $data data
      *
      * @return Model
      */
@@ -45,7 +44,8 @@ interface RepositoryInterface
      * @param Model $item item
      *
      * @return bool|null
-     * @throws \Exception
+     *
+     * @throws Exception
      */
     public function delete($item);
 
@@ -60,6 +60,7 @@ interface RepositoryInterface
      * Set the name of Category model
      *
      * @param string $model model class
+     *
      * @return void
      */
     public function setModel($model);
@@ -74,7 +75,7 @@ interface RepositoryInterface
     /**
      * query
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query();
 }

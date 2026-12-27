@@ -11,30 +11,28 @@ const defaultOptions = {
  * @extends App
  */
 class Griper extends App {
-  constructor () {
+  constructor() {
     super()
   }
 
-  static appName () {
+  static appName() {
     return 'Griper'
   }
 
-  boot (XE, config) {
+  boot(XE, config) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
-
+    return new Promise(resolve => {
+      const boot = super.boot(XE)
       this.registerPlugin(new PluginToast())
       this.registerPlugin(new PluginForm())
-
-      resolve(this)
+      resolve(boot)
     })
   }
 
-  error (message, options = {}) {
+  error(message, options = {}) {
     this[defaultOptions.method]('danger', message)
   }
 }
