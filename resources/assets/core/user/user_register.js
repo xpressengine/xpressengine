@@ -83,7 +83,8 @@ $(function () {
       }
     })
 
-    $('[name=email]').on('focusout change', function () {
+    var $signup = $container.find('form[data-rule="join"]')
+    $signup.find('[name=email]').on('focusout change', function () {
       var that = this
       var $this = $(this)
       var $form = $this.closest('form')
@@ -110,7 +111,7 @@ $(function () {
       )
     })
 
-    $('[name=login_id]').on('focusout change', function () {
+    $signup.find('[name=login_id]').on('focusout change', function () {
       var that = this
       var $this = $(this)
       var $form = $this.closest('form')
@@ -141,7 +142,7 @@ $(function () {
       )
     })
 
-    $('[name=display_name]').on('focusout change', function () {
+    $signup.find('[name=display_name]').on('focusout change', function () {
       var that = this
       var $this = $(this)
       var $form = $this.closest('form')

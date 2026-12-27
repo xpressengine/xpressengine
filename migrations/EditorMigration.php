@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Migrations;
 
 use App\Facades\XeSite;
+use Generator;
+use Illuminate\Support\Facades\DB;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Editor\EditorHandler;
 use Xpressengine\Permission\Grant;
@@ -47,6 +49,46 @@ final class EditorMigration extends Migration
 
         if ($siteKey !== 'default') {
             $this->init();
+        }
+    }
+
+    public function checkUpdated($installedVersion = null): bool
+    {
+        return ! $this->missingBoardPermissions()->valid();
+    }
+
+    public function update($installedVersion = null): void
+    {
+        $permissions = app(PermissionHandler::class);
+
+        foreach ($this->missingBoardPermissions() as $name => $site) {
+            // 빈 권한은 해당 사이트의 상위 에디터 정책을 상속한다.
+            if ($permissions->get($name, $site) === null) {
+                $permissions->register($name, new Grant, $site);
+            }
+        }
+    }
+
+    /**
+     * @return Generator<string, string>
+     */
+    private function missingBoardPermissions(): Generator
+    {
+        $editors = app(EditorHandler::class);
+        $boards = DB::table('instance_route')->where('module', 'module/board@board')
+            ->where('instance_id', '<>', '')->get(['site_key', 'instance_id'])->groupBy('site_key');
+
+        foreach ($boards as $site => $routes) {
+            $names = DB::table('permissions')->where('site_key', $site)
+                ->where('name', 'like', EditorHandler::CONFIG_NAME.'.%')->pluck('name')->flip();
+
+            foreach ($routes as $route) {
+                $name = $editors->getPermKey($route->instance_id);
+
+                if (! $names->has($name)) {
+                    yield $name => (string) $site;
+                }
+            }
         }
     }
 
@@ -92,7 +134,7 @@ final class EditorMigration extends Migration
             Grant::VGROUP_TYPE => [],
         ];
 
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set('html', $defaultRules);
         $grant->set('tool', $defaultRules);
         $grant->set('upload', $defaultRules);
