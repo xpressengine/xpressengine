@@ -46,6 +46,8 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     private string $defaultLocale;
 
+    private ?string $fallbackLocale;
+
     protected array $texts = [];
 
     protected static array $aliases = [];
@@ -67,6 +69,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         private ?FileTranslator $fileTranslator = null,
     ) {
         $this->setLocales($config['locales']);
+        $this->fallbackLocale = $config['fallback'] ?? null;
         $this->setLocaleTexts($config['localeTexts']);
         $this->fileFallbackGroups = array_fill_keys($config['fileFallbackGroups'] ?? [], true);
     }
@@ -140,17 +143,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     public function get($key, array $replace = [], $locale = null)
     {
-        [$namespace, $item] = $this->parseKey($key);
-
-        foreach ($this->parseLocale($locale) as $candidateLocale) {
-            $line = $this->getLine($namespace, $item, $candidateLocale, $replace);
-
-            if ($line !== null) {
-                return $line;
-            }
-        }
-
-        return $this->makeUnknownSentence($key);
+        return $this->resolveLine($key, $locale, $replace) ?? $this->makeUnknownSentence($key);
     }
 
     public function choice(
@@ -160,7 +153,9 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $locale = null,
     ): string {
         $locale = $locale ?: $this->getLocale();
-        $line = $this->normalizePluralLine((string) $this->get($key, $replace, $locale));
+        $line = $this->normalizePluralLine(
+            $this->resolveLine($key, $locale, $replace) ?? $this->makeUnknownSentence($key),
+        );
 
         if (is_countable($number)) {
             $number = count($number);
@@ -179,7 +174,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $namespace = $this->getOriginNamespace($namespace);
         $lines = [];
 
-        foreach ($this->parseLocale(null) as $locale) {
+        foreach ($this->locales as $locale) {
             $line = $this->repo->getLine($namespace, $item, $locale);
 
             if ($line !== null) {
@@ -192,9 +187,16 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     public function getOriginalLine($key): mixed
     {
-        [$namespace, $item] = $this->parseKey($key);
+        $locale = null;
 
-        return $this->repo->getLine($namespace, $item, $this->getLocale());
+        return $this->resolveLine($key, $locale, []);
+    }
+
+    public function getFallbackLocale(): string
+    {
+        return in_array($this->fallbackLocale, $this->locales, true)
+            ? $this->fallbackLocale
+            : $this->defaultLocale;
     }
 
     public function putFromLangDataSource(
@@ -506,7 +508,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $line = $this->repo->getLine($namespace, $item, $locale);
 
         if (
-            $line === null
+            ($line === null || trim($line) === '')
             && $this->fileTranslator !== null
             && $namespace === $this->getLaravelNamespace()
             && isset($this->fileFallbackGroups[strstr($item, '.', true)])
@@ -516,7 +518,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             $line = is_string($fileLine) && $fileLine !== $item ? $fileLine : null;
         }
 
-        return $line === null ? null : $this->makeReplacements($line, $replace);
+        return $line === null || trim($line) === '' ? null : $this->makeReplacements($line, $replace);
     }
 
     protected function makeReplacements($line, array $replace): mixed
@@ -551,22 +553,35 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     protected function parseLocale($locale): array
     {
-        if ($locale !== null) {
-            return array_values(array_filter(
-                array_unique([
-                    (string) $locale,
-                    ...$this->locales,
-                ]),
-                static fn ($item): bool => $item !== '',
-            ));
-        }
-
-        return array_values(array_filter(array_unique($this->locales), static fn ($item): bool => $item !== ''));
+        return array_values(array_unique([
+            $locale ?: $this->getLocale(),
+            $this->getLocale(),
+            $this->getFallbackLocale(),
+            $this->defaultLocale,
+            ...$this->locales,
+        ]));
     }
 
     protected function getOriginNamespace($namespace): string
     {
         return static::$aliases[$namespace] ?? $namespace;
+    }
+
+    private function resolveLine($key, &$locale, array $replace): ?string
+    {
+        [$namespace, $item] = $this->parseKey($key);
+
+        foreach ($this->parseLocale($locale) as $candidateLocale) {
+            $line = $this->getLine($namespace, $item, $candidateLocale, $replace);
+
+            if ($line !== null) {
+                $locale = $candidateLocale;
+
+                return $line;
+            }
+        }
+
+        return null;
     }
 
     private function importJsonFile(LangData $langData, string $path, string $entry): void

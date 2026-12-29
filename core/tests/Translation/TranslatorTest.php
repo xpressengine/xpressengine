@@ -26,6 +26,7 @@ use LogicException;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 use Xpressengine\Translation\Loaders\LangFileLoader;
+use Xpressengine\Translation\RuntimeTranslator;
 use Xpressengine\Translation\Translator;
 
 /**
@@ -304,7 +305,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertEquals('A temp message~!', $this->t->trans('message'));
     }
 
-    public function test_empty_and_zero_translations_remain_present(): void
+    public function test_blank_lines_fall_back_without_changing_raw_values_or_zero(): void
     {
         $translator = $this->createTranslator(
             [
@@ -330,7 +331,7 @@ final class TranslatorTest extends TranslationTestCase
 
         $translator->putFromLangDataSource('edge', 'edge.php');
 
-        $this->assertSame('', $translator->get('edge::empty'));
+        $this->assertSame('fallback', $translator->get('edge::empty'));
         $this->assertSame('0', $translator->get('edge::zero'));
 
         $this->assertSame(
@@ -342,6 +343,47 @@ final class TranslatorTest extends TranslationTestCase
         );
 
         $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
+    }
+
+    public function test_configured_fallback_precedes_default_and_uses_its_plural_rules(): void
+    {
+        $translator = $this->createTranslator(
+            ['locales' => ['fr', 'ko', 'en'], 'localeTexts' => [], 'fallback' => 'en'],
+            [
+                'edge.php' => [
+                    'label' => ['fr' => 'Bonjour', 'ko' => '  ', 'en' => 'Hello :name'],
+                    'items' => ['en' => 'one|many'],
+                    'default' => ['fr' => 'Défaut'],
+                ],
+            ],
+        );
+        $translator->putFromLangDataSource('edge', 'edge.php');
+        $translator->setLocale('ko');
+
+        $this->assertSame('Hello :name', $translator->getOriginalLine('edge::label'));
+        $this->assertSame('Hello Sam', $translator->get('edge::label', ['name' => 'Sam']));
+        $this->assertSame('Bonjour', $translator->get('edge::label', [], 'fr'));
+        $this->assertSame('many', $translator->choice('edge::items', 2));
+        $this->assertSame('Défaut', $translator->get('edge::default'));
+        $this->assertSame('ko', $translator->getLocale());
+    }
+
+    public function test_runtime_fallback_checks_each_languages_json_and_groups_and_respects_exact_lookups(): void
+    {
+        $loader = new ArrayLoader;
+        $loader->addMessages('ko', '*', ['greeting' => ' ', 'zero' => '0']);
+        $loader->addMessages('ko', 'ui', ['label' => '', 'save' => '저장']);
+        $loader->addMessages('en', '*', ['greeting' => 'Hello :name', 'ui.save' => 'Save']);
+        $loader->addMessages('en', 'ui', ['label' => 'Label']);
+        $translator = new RuntimeTranslator($loader, 'ko');
+        $translator->setFallback('en');
+
+        $this->assertSame('Hello Sam', $translator->get('greeting', ['name' => 'Sam']));
+        $this->assertSame('0', $translator->get('zero'));
+        $this->assertSame('저장', $translator->get('ui.save'));
+        $this->assertSame('Label', $translator->get('ui.label'));
+        $this->assertFalse($translator->hasForLocale('greeting', 'ko'));
+        $this->assertSame('ui.label', $translator->get('ui.label', [], 'ko', false));
     }
 
     public function test_fallback_keeps_locale_and_database_overrides(): void

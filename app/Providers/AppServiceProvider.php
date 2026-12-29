@@ -14,6 +14,7 @@
 namespace App\Providers;
 
 use App\Console\Commands\Storage\ProtectBoardAttachments;
+use App\Services\LanguageSettings;
 use App\Storage\BoardAttachmentAccess;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Login;
@@ -44,6 +45,9 @@ final class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        // Request rebinding resolves the language before the web middleware run.
+        $this->app->singleton(LanguageSettings::class);
+        $this->app->make(LanguageSettings::class)->apply();
         $this->registerLoginLogListener();
 
         $this->app->singleton(

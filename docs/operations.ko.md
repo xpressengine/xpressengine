@@ -8,6 +8,16 @@ Laravel 13, PHP 8.3~8.6, Composer 2, Git을 준비합니다. 기준 DB는 MariaD
 
 빈 데이터베이스와 새 배포 디렉터리에서 `composer install --no-dev --prefer-dist`를 실행합니다. 웹 설치 화면(`/install`) 또는 `php artisan xe:install` 중 하나만 사용하세요. 실제 서비스의 HTTPS 주소와 포트, 하위 경로를 정확히 입력합니다. `php artisan xe:doctor`와 `php artisan plugin:list`로 결과를 확인합니다. CAPTCHA 키가 없으면 사용 안 함을 선택하고, 인증이 필요한 기능을 켜기 전에 키와 도메인을 검증합니다.
 
+## 다국어 설정과 언어팩
+
+최고 관리자가 다국어 입력 화면에서 **언어 설정**을 열어 지원 언어와 기본 언어, 번역이 없을 때 사용할 언어를 선택합니다. 새 설치는 `/ko/board` 같은 경로 방식과 브라우저 언어 감지를 사용합니다. 기존 사이트는 저장하기 전까지 기존 방식을 유지합니다. URL에 언어가 없으면 저장한 쿠키, 브라우저 언어(선택 사항), 기본 언어 순서로 결정합니다. 쿼리 방식은 `/board?_l=en` 링크를 공유할 수 있습니다.
+
+도메인 방식은 언어별 호스트를 같은 설치 경로에 연결하고 각 호스트의 DNS와 HTTPS 인증서를 준비한 뒤 사용하세요. 로그인 유지에는 동일한 앱 키와 서버 측 세션 저장소가 필요합니다. `cookie`, `array` 세션 드라이버와 HTTP에서는 세션을 전달하지 않습니다. 외부에 공개할 링크에는 언어 전환용 임시 토큰 대신 `/sitemap.xml`의 주소를 사용하세요.
+
+한국어·영어·일본어·중국어 간체 및 번체는 기본 제공됩니다. 추가 언어는 소스 저장소 `language-packs/`에서 필요한 JSON 파일만 내려받아 설치한 후 활성화하세요. 예: `{"locale":"fr","name":"Français","translations":{"xe::save":"Enregistrer","laravel::validation.required":":attribute est obligatoire."}}`. 파일은 2 MiB 이하의 일반 텍스트 번역만 지원합니다. 같은 언어를 다시 올리면 직접 수정한 문구를 보존하고 기본 번역을 갱신합니다. 삭제 전에는 해당 언어를 비활성화하세요.
+
+여러 서버에서 운영하면 `storage/app/language-settings.json`과 `storage/app/language-packs/`를 비공개 공유 저장소에 두고 DB와 함께 백업하세요. 설정 초기화는 설치 당시의 설정으로 돌아가며 언어팩과 번역을 삭제하지 않습니다. 장기 실행 워커는 설정 변경 후 재시작하세요.
+
 ## 3.1.2·3.1.3에서 전환
 
 1. 먼저 격리된 복제본에서 연습합니다. 쓰기 트래픽, 예약 작업과 큐를 중지하고 DB, 코드, PHP 환경, 파일 저장소, `config/production`, 애플리케이션 키, `composer.lock`, `composer.user.json`, `privates` 및 `storage/app`을 같은 시점으로 백업합니다. 복원도 확인하세요.

@@ -22,7 +22,7 @@ const getters = {
     return state.locales.find(el => el.code === state.current) || state.current
   },
   fallback: state => {
-    return state.locales.slice(1)
+    return state.locales.filter(locale => locale.code !== state.default)
   }
 }
 
@@ -64,7 +64,7 @@ const mutations = {
 
     state.locales = payload.locales
     state.default = payload.default
-    state.current = findLocale(payload.current) || payload.default
+    state.current = findLocale(payload.current) ? payload.current : payload.default
   },
   [CHANGE_LOCALE]: (state, locale) => {
     if (typeof findLocale(locale) !== 'undefined') {

@@ -11,7 +11,7 @@ git -C "$repo" archive --format=zip -o "$work/release.zip" "$revision" -- \
     .htaccess LICENSE README.md README-KR.md app artisan assets bootstrap \
     composer.json composer.lock composer.user.json.example config core/src database docs \
     example.xe3-nginx-rewrite.conf favicon.ico index.php migrations privates \
-    resources/lang resources/views robots.txt.example routes server.php storage tools web.config
+    resources/lang resources/translations resources/views robots.txt.example routes server.php storage tools web.config
 unzip -tq "$work/release.zip"
 unzip -Z1 "$work/release.zip" > "$work/paths"
 awk '

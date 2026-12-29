@@ -215,6 +215,7 @@ final class CommonTagContractTest extends TestCase
 
             $translator = Mockery::mock();
             $translator->shouldReceive('getLocales')->andReturn(['en']);
+            $translator->shouldReceive('getFallbackLocale')->andReturn('en');
             $translator->shouldReceive('getLocaleText')
                 ->with('en')
                 ->andReturn('English');

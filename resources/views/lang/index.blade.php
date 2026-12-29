@@ -16,6 +16,10 @@
     XeFrontend::js('assets/core/xe-ui-component/js/xe-modal.js')->load();
 @endphp
 
+@section('page_title')
+    <h2>{{ xe_trans('xe::multiLangSettings') }}</h2>
+@endsection
+
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <div class="col-sm-12">
@@ -27,6 +31,9 @@
                                 {{ xe_trans('xe::multilingualInput') }}
                             </h3>
                         </div>
+                        @if (auth()->user()?->isAdmin())
+                            <a class="btn btn-default pull-right" href="{{ route('settings.lang.config') }}">{{ xe_trans('xe::localeSettings') }}</a>
+                        @endif
                     </div>
                     <div class="panel-heading">
                         {{-- -todo: 좌측 분류, 우측 검색영역 --}}

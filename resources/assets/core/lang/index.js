@@ -2,7 +2,6 @@ import App from 'xe/app'
 import Translator from 'xe-common/translator' // @FIXME https://github.com/xpressengine/xpressengine/issues/765
 import $ from 'jquery'
 import * as $$ from 'xe/utils'
-import config from 'xe/config'
 
 /**
  * @class
@@ -34,6 +33,10 @@ class Lang extends App {
           default: options.defaultLocale,
           current: options.locale
         })
+        if (options.translation.locales.length) {
+          Translator.locale = this.getCurrentLocale()
+          Translator.fallback = options.translation.fallback || options.defaultLocale || Translator.locale
+        }
       }
 
       if (options.translation) {
@@ -91,6 +94,18 @@ class Lang extends App {
     return Translator.trans(id, parameters)
   }
 
+  lookupLocales() {
+    const getters = this.$$config.getters
+    const locales = getters['lang/locales'].map(locale => locale.code)
+    if (!locales.length) return locales
+
+    const order = new Set([this.getCurrentLocale()])
+    if (locales.includes(Translator.fallback)) order.add(Translator.fallback)
+    order.add(getters['lang/default'].code)
+    locales.forEach(locale => order.add(locale))
+    return order
+  }
+
   /**
   * 동적으로 번역 id에 해당하는 메시지를 가져와 callback으로 반환한다.
   * @param {string} id
@@ -100,9 +115,8 @@ class Lang extends App {
   */
   requestTrans(id, parameters, callback) {
     const item = id.split('::')[1]
-    const locale = this.getCurrentLocale()
-    return this.$$xe.get('/lang/lines/' + item).then(response => {
-      const line = Array.isArray(response.data) ? $$.find(response.data, { locale }) : ''
+    return this.$$xe.get('/lang/lines/' + encodeURIComponent(id)).then(response => {
+      const line = resolveLine(response.data, this.lookupLocales())
       if (line) Translator.add(id, line.value)
       if (typeof callback === 'function') callback(item, line) // @deprecated
       return line
@@ -118,23 +132,23 @@ class Lang extends App {
   requestTransAll(langKeys, callback) {
     const translationsByKey = {}
 
-    return new Promise((resolve, reject) => {
-      this.$$xe
-        .post(this.$$config.getters['router/origin'] + '/lang/lines/many', { keys: langKeys })
-        .then(response => {
-          $$.forEach(response.data, (localizedLines, translationKey) => {
-            if (localizedLines.length) {
-              translationsByKey[translationKey] = $$.find(localizedLines, { 'locale': config.getters['lang/current'].code }).value
-              Translator.add(translationKey, translationsByKey[translationKey])
-            }
-          })
-
-          resolve(translationsByKey)
-          if (typeof callback === 'function') {
-            callback(response.data, translationsByKey) // @deprecated
+    return this.$$xe
+      .post(this.$$config.getters['router/origin'] + '/lang/lines/many', { keys: langKeys })
+      .then(response => {
+        const locales = this.lookupLocales()
+        $$.forEach(response.data, (localizedLines, translationKey) => {
+          const line = resolveLine(localizedLines, locales)
+          if (line) {
+            translationsByKey[translationKey] = line.value
+            Translator.add(translationKey, line.value)
           }
         })
-    })
+
+        if (typeof callback === 'function') {
+          callback(response.data, translationsByKey) // @deprecated
+        }
+        return translationsByKey
+      })
   }
 
   /**
@@ -149,6 +163,15 @@ class Lang extends App {
 }
 
 export default Lang
+
+function resolveLine(lines, locales) {
+  if (!Array.isArray(lines)) return
+
+  for (const locale of locales) {
+    const line = lines.find(line => line.locale === locale && typeof line.value === 'string' && line.value.trim() !== '')
+    if (line) return line
+  }
+}
 
 const _items = {
   af: 'af-ZA',

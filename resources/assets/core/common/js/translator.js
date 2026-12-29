@@ -61,7 +61,7 @@ var Translator = (function (document, undefined) {
     var _domain = domain
 
     if (_messages[_locale] == undefined) {
-      if (_messages[localeFallback] == undefined) {
+      if (_messages[currentLocale] == undefined && _messages[localeFallback] == undefined) {
         // s::CUSTOM::
         var returnId = id
 
@@ -72,12 +72,13 @@ var Translator = (function (document, undefined) {
         return returnId
       }
 
-      _locale = localeFallback
+      _locale = _messages[currentLocale] == undefined ? localeFallback : currentLocale
     }
 
     if (_domain === undefined || _domain === null) {
       for (var i = 0; i < _domains.length; i++) {
         if (hasMessage(_locale, _domains[i], id) ||
+          hasMessage(currentLocale, _domains[i], id) ||
           hasMessage(localeFallback, _domains[i], id)) {
           _domain = _domains[i]
 
@@ -112,6 +113,10 @@ var Translator = (function (document, undefined) {
       }
     }
 
+    if (currentLocale !== _locale && hasMessage(currentLocale, _domain, id)) {
+      return _messages[currentLocale][_domain][id]
+    }
+
     if (hasMessage(localeFallback, _domain, id)) {
       return _messages[localeFallback][_domain][id]
     }
@@ -140,11 +145,8 @@ var Translator = (function (document, undefined) {
       return false
     }
 
-    if (_messages[locale][domain][id] == undefined) {
-      return false
-    }
-
-    return true
+    var message = _messages[locale][domain][id]
+    return typeof message === 'string' && message.trim() !== ''
   }
 
   /**

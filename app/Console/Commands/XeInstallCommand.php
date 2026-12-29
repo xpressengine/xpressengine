@@ -1280,7 +1280,11 @@ final class XeInstallCommand extends Command
     {
         $siteLocales = $this->orderedSiteLocales($siteInfo['locale']);
 
-        return ['lang' => ['locales' => $siteLocales]];
+        return ['lang' => [
+            'locales' => $siteLocales,
+            'locale_type' => 'route',
+            'auto_detect' => true,
+        ]];
     }
 
     private function orderedSiteLocales(string $defaultLocale): array

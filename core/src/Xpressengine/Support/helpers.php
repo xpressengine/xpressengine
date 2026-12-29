@@ -349,32 +349,11 @@ if (function_exists('locale_url') === false) {
      * @param string $locale 국가 코드
      * @param array $params 추가할 파라메터
      *
-     * @return string
+     * @return string|null
      */
     function locale_url($locale, array $params = [])
     {
-        $request = app('request');
-        $queries = $request->query->all();
-
-        if (config('xe.lang.locale_type') === 'route') {
-            $url = $request->root().'/'.$locale.'/'.ltrim($request->path(), '/');
-        } elseif (config('xe.lang.locale_type') === 'domain') {
-            $domains = config('xe.lang.locale_domains');
-
-            if (! isset($domains[$locale])) {
-                throw new Exception("Unknown locale [{$locale}]");
-            }
-
-            $url = $request->getScheme().'://'.$domains[$locale].'/'.ltrim($request->path(), '/');
-            array_set($queries, '_s', encrypt(session()->getId()));
-        } else {
-            $url = $request->url();
-            array_set($queries, '_l', $locale);
-        }
-
-        $queries = array_merge($queries, $params);
-
-        return $url.(filled($queries) ? '?'.http_build_query($queries) : '');
+        return app(\Xpressengine\Translation\LocaleUrlGenerator::class)->switchUrl($locale, app('request'), $params);
     }
 }
 
