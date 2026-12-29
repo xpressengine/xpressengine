@@ -1,0 +1,13 @@
+includes:
+    - phpstan-common.neon
+
+parameters:
+    level: 4
+    stubFiles:
+        - bootstrap/route-macros.stub
+    paths:
+        - bootstrap
+        - config
+        - routes
+    excludePaths:
+        - bootstrap/cache

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * AlreadyExistColumnException
- *
- * PHP version 7
+ * Class AlreadyExistColumnException
  *
  * @category    DynamicField
- * @package     Xpressengine\DynamidField
+ * @package     Xpressengine\DynamicField\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\DynamicField\Exceptions;
@@ -17,14 +16,14 @@ namespace Xpressengine\DynamicField\Exceptions;
 use Xpressengine\DynamicField\DynamicFieldException;
 
 /**
- * AlreadyExistColumnException
+ * Class AlreadyExistColumnException
  *
  * @category    DynamicField
  * @package     Xpressengine\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class AlreadyExistColumnException extends DynamicFieldException
 {

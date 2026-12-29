@@ -1,30 +1,29 @@
 <?php
+
 /**
- * RecycleBinInterface
- *
- * PHP version 7
+ * Interface RecycleBinInterface
  *
  * @category    Trash
  * @package     Xpressengine\Trash
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Trash;
 
 /**
- * RecycleBinInterface
+ * Interface RecycleBinInterface
  *
  * 휴지통 패키지에 등록하기 위해서 이 인터페이스를 따라야 한다.
  *
  * @category    Trash
  * @package     Xpressengine\Trash
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface RecycleBinInterface
 {

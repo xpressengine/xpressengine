@@ -1,31 +1,31 @@
 <?php
+
 /**
- * NodeInterface Interface
- *
- * PHP version 7
+ * Interface NodeInterface
  *
  * @category    Support
- * @package     Xpressengine\Support
+ * @package     Xpressengine\Support\Tree
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\Tree;
+
+use Illuminate\Support\Collection;
 
 /**
  * Interface NodeInterface
  *
  * @category    Support
  * @package     Xpressengine\Support
- * @property string id
- * @property string title
- * @property string parentId
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @template TNode of NodeInterface = NodeInterface
  */
 interface NodeInterface
 {
@@ -46,14 +46,15 @@ interface NodeInterface
     /**
      * Get the parent identifier for the node
      *
-     * @return string|int
+     * @return string|int|null
      */
     public function getParentNodeIdentifier();
 
     /**
      * Set parent node
      *
-     * @param NodeInterface $node parent node
+     * @param NodeInterface<TNode> $node parent node
+     *
      * @return void
      */
     public function setParent(NodeInterface $node);
@@ -61,14 +62,15 @@ interface NodeInterface
     /**
      * Return the parent node or null
      *
-     * @return NodeInterface
+     * @return NodeInterface<TNode>|null
      */
     public function getParent();
 
     /**
      * Add child node
      *
-     * @param NodeInterface $node child node
+     * @param TNode $node child node
+     *
      * @return void
      */
     public function addChild(NodeInterface $node);
@@ -76,14 +78,15 @@ interface NodeInterface
     /**
      * Return the child node items or empty array
      *
-     * @return array
+     * @return array<array-key, TNode>|Collection<array-key, TNode>
      */
     public function getChildren();
 
     /**
      * Set child nodes
      *
-     * @param NodeInterface[] $children children node interfaces
+     * @param iterable<TNode> $children children node interfaces
+     *
      * @return void
      */
     public function setChildren($children = []);
@@ -98,7 +101,7 @@ interface NodeInterface
     /**
      * get breadcrumbs
      *
-     * @return array
+     * @return array|Collection
      */
     public function getBreadcrumbs();
 

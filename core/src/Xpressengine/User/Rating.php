@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is a rating of user
+ * Class Rating
  *
- * PHP version 7
- *
- * @category    Permission
- * @package     Xpressengine\Permission
+ * @category    User
+ * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User;
@@ -17,52 +16,60 @@ namespace Xpressengine\User;
 use Xpressengine\User\Exceptions\UnknownCriterionException;
 
 /**
+ * Class Rating
+ *
  * 회원의 등급을 나타내는 클래스
  * 키워드를 통해 더 높은 등급인지 판별해주는 기능을 제공함
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Rating
 {
     /**
      * Guest 회원 등급
      */
-    const GUEST = 'guest';
+    public const string GUEST = 'guest';
 
     /**
      * 일반 회원 등급
      */
-    const USER = 'user';
+    public const string USER = 'user';
 
     /**
      * 관리자 회원등급
      */
-    const MANAGER = 'manager';
+    public const string MANAGER = 'manager';
 
     /**
      * 최고 관리자 회원등급
      */
-    const SUPER = 'super';
+    public const string SUPER = 'super';
 
     /**
      * 회원등급 목록
      *
      * @var array
      */
-    protected static $ratings = [self::GUEST, self::USER, self::MANAGER, self::SUPER];
+    protected static $ratings = [
+        self::GUEST,
+        self::USER,
+        self::MANAGER,
+        self::SUPER,
+    ];
 
     /**
      * 주어진 키워드와 기준이 되는 키워드의 등급의 높낮이 비교
      *
-     * @param string $type      target rating keyword
+     * @param string $type target rating keyword
      * @param string $criterion criterion keyword
      *
      * @return int
+     *
      * @throws UnknownCriterionException
      */
     public static function compare($type, $criterion)
@@ -71,7 +78,7 @@ class Rating
         $criterionKey = array_search($criterion, static::$ratings);
 
         if ($criterionKey === false) {
-            throw new UnknownCriterionException(compact('criterion'));
+            throw new UnknownCriterionException(['criterion' => $criterion]);
         }
 
         if ($inKey == $criterionKey) {

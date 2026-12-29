@@ -6,7 +6,7 @@ import config from 'xe/config'
  * @extends App
  */
 class Route {
-  constructor (router, name, route) {
+  constructor(router, name, route) {
     this.router = router
     this.name = name
     this.uri = route.uri
@@ -19,7 +19,7 @@ class Route {
    * @param {object} params
    * @return {string}
    */
-  url (params = {}) {
+  url(params = {}) {
     let uri = this.uri
     let _params = Object.assign({}, this.params, params)
 
@@ -28,11 +28,11 @@ class Route {
       if (_params.hasOwnProperty(key)) {
         const val = _params[key]
         if (val) {
-          uri = uri.replace(new RegExp('\{' + key + '\\??\}'), val)
+          uri = uri.replace(new RegExp('{' + key + '\\??}'), val)
         } else {
           const originVal = this.params[key]
           if (originVal) {
-            uri = uri.replace(new RegExp('\{' + key + '\}'), originVal)
+            uri = uri.replace(new RegExp('{' + key + '}'), originVal)
           }
         }
       }
@@ -47,14 +47,14 @@ class Route {
   /**
    * @return {object}
    */
-  getParams () {
+  getParams() {
     return this.params
   }
 
   /**
    * @return {array}
    */
-  allowedMethods () {
+  allowedMethods() {
     return this.methods
   }
 
@@ -63,7 +63,7 @@ class Route {
    * @param {string} method
    * @return {boolean}
    */
-  isAllow (method) {
+  isAllow(method) {
     let isAllow = true
 
     if (this.methods.length) {

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is guest user
- *
- * PHP version 7
+ * Class Guest
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Models
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Models;
@@ -22,14 +21,16 @@ use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class Guest
+ *
  * 비로그인 상태의 회원 객체 클래스
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Guest implements UserInterface, AuthorizableContract
 {
@@ -59,7 +60,7 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * Get the unique identifier
      *
-     * @return string
+     * @return string|null
      */
     public function getId()
     {
@@ -153,9 +154,7 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     * @param string $provider provider
-     *
-     * @return AccountEntity
+     * @return null
      */
     public function getAccountByProvider(string $provider)
     {
@@ -187,7 +186,7 @@ class Guest implements UserInterface, AuthorizableContract
      *
      * @param mixed $groups groups
      *
-     * @return static
+     * @return never
      */
     public function joinGroups($groups)
     {
@@ -197,23 +196,11 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * leave groups
      *
-     * @param array $groups groups
-     *
-     * @return static
+     * @return never
      */
     public function leaveGroups(array $groups)
     {
         $this->throwNotSupportedException();
-    }
-
-    /**
-     * throw NotSupportedException
-     *
-     * @return void
-     */
-    private function throwNotSupportedException()
-    {
-        throw new UnsupportedOperationForGuestOrUnknownException();
     }
 
     /**
@@ -236,6 +223,16 @@ class Guest implements UserInterface, AuthorizableContract
      */
     public function getAgreedTerms()
     {
-        return new Collection();
+        return new Collection;
+    }
+
+    /**
+     * throw NotSupportedException
+     *
+     * @return never
+     */
+    private function throwNotSupportedException()
+    {
+        throw new UnsupportedOperationForGuestOrUnknownException;
     }
 }

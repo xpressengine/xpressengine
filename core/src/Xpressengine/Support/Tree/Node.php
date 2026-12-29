@@ -1,50 +1,56 @@
 <?php
-/**
- * This file is node model class.
- *
- * PHP version 7
- *
- * @category    Support
- * @package     Xpressengine\Support
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Support\Tree;
-
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Xpressengine\Database\Eloquent\DynamicModel;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Class Node
  *
- * @category    Category
- * @package     Xpressengine\Category
- *
- * @property Collection $ancestors
- * @property Collection $descendants
+ * @category    Support
+ * @package     Xpressengine\Support\Tree
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace Xpressengine\Support\Tree;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection as SupportCollection;
+use Xpressengine\Database\Eloquent\DynamicModel;
+
+/**
+ * Class Node
+ *
+ * @implements NodeInterface<static>
+ *
+ * Relations
+ * @property Collection<int, static> $ancestors
+ * @property Collection<int, static> $descendants
+ * @property Aggregator $aggregator
+ * @property \Illuminate\Database\Eloquent\Relations\Pivot $pivot
+ *
+ * @category    Support
+ * @package     Xpressengine\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 abstract class Node extends DynamicModel implements NodeInterface
 {
     use TreeMakerTrait;
 
     /**
-     * @var NodeInterface
+     * @var NodeInterface<static>|null
      */
     protected $parent;
+
     /**
      * children collection of model
      *
-     * @var Collection
+     * @var Collection<array-key, static>|null
      */
     protected $children;
 
@@ -62,6 +68,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Ancestors relationship
      *
      * @param bool $without without self node when value is true
+     *
      * @return BelongsToMany
      */
     public function ancestors($without = true)
@@ -70,13 +77,12 @@ abstract class Node extends DynamicModel implements NodeInterface
             static::class,
             $this->getClosureTable(),
             $this->getDescendantName(),
-            $this->getAncestorName()
+            $this->getAncestorName(),
         )->withPivot($this->getDepthName());
 
         if ($without) {
             $relation->wherePivot($this->getDepthName(), '!=', 0);
         }
-
 
         return $relation;
     }
@@ -85,6 +91,7 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Descendants relationship
      *
      * @param bool $without without self node when value is true
+     *
      * @return BelongsToMany
      */
     public function descendants($without = true)
@@ -93,7 +100,7 @@ abstract class Node extends DynamicModel implements NodeInterface
             static::class,
             $this->getClosureTable(),
             $this->getAncestorName(),
-            $this->getDescendantName()
+            $this->getDescendantName(),
         )->withPivot($this->getDepthName());
 
         if ($without) {
@@ -126,7 +133,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get the parent identifier for the node
      *
-     * @return string|int
+     * @return string|int|null
      */
     public function getParentNodeIdentifier()
     {
@@ -136,11 +143,11 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get a model's parent node
      *
-     * @return Node|static
+     * @return NodeInterface<static>|null
      */
     public function getParent()
     {
-        if (!$this->parent && $this->ancestors->count() > 0) {
+        if (! $this->parent && $this->ancestors->isNotEmpty()) {
             $this->parent = $this->ancestors->first(function ($model, $i) {
                 return $model->pivot->{$this->getDepthName()} == 1;
             });
@@ -152,7 +159,8 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Set parent node
      *
-     * @param NodeInterface $node parent node
+     * @param NodeInterface<static> $node parent node
+     *
      * @return void
      */
     public function setParent(NodeInterface $node)
@@ -163,11 +171,11 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get a children collection of model
      *
-     * @return Collection
+     * @return Collection<array-key, static>
      */
     public function getChildren()
     {
-        if (!$this->children) {
+        if (! $this->children) {
             $this->getDescendantTree(true);
         }
 
@@ -177,7 +185,8 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Set child nodes
      *
-     * @param NodeInterface[] $children children node interfaces
+     * @param iterable<static> $children children node interfaces
+     *
      * @return void
      */
     public function setChildren($children = [])
@@ -188,7 +197,8 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Add child node
      *
-     * @param NodeInterface $node child node
+     * @param static $node child node
+     *
      * @return void
      */
     public function addChild(NodeInterface $node)
@@ -207,28 +217,16 @@ abstract class Node extends DynamicModel implements NodeInterface
     }
 
     /**
-     * Returns children collection
-     *
-     * @return Collection
-     */
-    protected function children()
-    {
-        if (!$this->children) {
-            $this->children = new Collection();
-        }
-
-        return $this->children;
-    }
-
-    /**
      * Get a descendant tree collection of model
      *
      * @param bool $withSelf flag for descendant tree with self
+     *
      * @return Tree
      */
     public function getDescendantTree($withSelf = false)
     {
         $nodes = $this->descendants->all();
+
         if ($withSelf) {
             $nodes = array_merge($nodes, [$this]);
         }
@@ -266,12 +264,18 @@ abstract class Node extends DynamicModel implements NodeInterface
     /**
      * Get node model for breadcrumbs
      *
-     * @return Collection
+     * @return Collection|SupportCollection
      */
     public function getBreadcrumbs()
     {
         if ($this->parent) {
-            return $this->parent->getBreadcrumbs()->push($this);
+            $breadcrumbs = $this->parent->getBreadcrumbs();
+
+            if (is_array($breadcrumbs)) {
+                $breadcrumbs = new Collection($breadcrumbs);
+            }
+
+            return $breadcrumbs->push($this);
         }
 
         return $this->ancestors->sort(function ($a, $b) {
@@ -290,23 +294,31 @@ abstract class Node extends DynamicModel implements NodeInterface
      * Scope for get node items of root
      *
      * @param Builder $query query builder
+     *
      * @return Builder
      */
     public function scopeRoots(Builder $query)
     {
-        return $query->whereNull($this->getParentIdName())->orderBy($this->getOrderKeyName(), 'asc');
+        return $query->whereNull($this->getParentIdName())->orderBy(
+            $this->getOrderKeyName(),
+            'asc',
+        );
     }
 
     /**
      * Scope for get node items of progenitor
      *
-     * @param Builder    $query      query builder
+     * @param Builder $query query builder
      * @param Aggregator $aggregator category instance
+     *
      * @return Builder
      */
     public function scopeProgenitors(Builder $query, $aggregator)
     {
-        return $this->scopeRoots($query)->where($this->getAggregatorKeyName(), $aggregator->getKey());
+        return $this->scopeRoots($query)->where(
+            $this->getAggregatorKeyName(),
+            $aggregator->getKey(),
+        );
     }
 
     /**
@@ -357,4 +369,18 @@ abstract class Node extends DynamicModel implements NodeInterface
      * @return string
      */
     abstract public function getAggregatorKeyName();
+
+    /**
+     * Returns children collection
+     *
+     * @return Collection
+     */
+    protected function children()
+    {
+        if (! $this->children) {
+            $this->children = new Collection;
+        }
+
+        return $this->children;
+    }
 }

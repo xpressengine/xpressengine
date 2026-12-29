@@ -1,24 +1,4 @@
 <?php
-/**
- * DynamicFieldSection.php
- *
- * PHP version 7
- *
- * @category    Sections
- * @package     App\Http\Sections
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Sections;
-
-use XeFrontend;
-use View;
-use Xpressengine\Database\VirtualConnectionInterface;
-use XeConfig;
-use Xpressengine\Config\ConfigEntity;
 
 /**
  * Class DynamicFieldSection
@@ -26,15 +6,37 @@ use Xpressengine\Config\ConfigEntity;
  * @category    Sections
  * @package     App\Http\Sections
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Http\Sections;
+
+use App\Facades\XeConfig;
+use App\Facades\XeFrontend;
+use Illuminate\Support\Facades\View;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\VirtualConnectionInterface;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+
+/**
+ * Class DynamicFieldSection
+ *
+ * @category    Sections
+ * @package     App\Http\Sections
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class DynamicFieldSection extends Section
 {
-    const CACHE_SESSION_NAME = 'DF_CACHE';
-    const STEP_SESSION_NAME = 'DF_STEP';
-    const UPDATE_FLAG_SESSION_NAME = 'DF_UPDATE_FLAG';
+    public const string CACHE_SESSION_NAME = 'DF_CACHE';
+
+    public const string STEP_SESSION_NAME = 'DF_STEP';
+
+    public const string UPDATE_FLAG_SESSION_NAME = 'DF_UPDATE_FLAG';
 
     /**
      * @var string
@@ -54,9 +56,9 @@ class DynamicFieldSection extends Section
     /**
      * create instance
      *
-     * @param string                     $group    config group name
-     * @param VirtualConnectionInterface $conn     database connection
-     * @param bool                       $revision 리비전 처리
+     * @param string $group config group name
+     * @param VirtualConnectionInterface $conn database connection
+     * @param bool $revision 리비전 처리
      */
     public function __construct($group, VirtualConnectionInterface $conn, $revision = false)
     {
@@ -73,10 +75,20 @@ class DynamicFieldSection extends Section
     public static function getCreateRules()
     {
         return [
-            'typeId' => 'Required',
-            'id' => 'Required|df_id|Between:2,20',
-            'label' => 'LangRequired',
-            'skinId' => 'Required',
+            'typeId' => [
+                'Required',
+            ],
+            'id' => [
+                'Required',
+                'df_id',
+                'Between:2,20',
+            ],
+            'label' => [
+                'LangRequired',
+            ],
+            'skinId' => [
+                'Required',
+            ],
         ];
     }
 
@@ -88,8 +100,14 @@ class DynamicFieldSection extends Section
     public static function getUpdateRules()
     {
         return [
-            'typeId' => 'Required',
-            'id' => 'Required|df_id|Between:2,20',
+            'typeId' => [
+                'Required',
+            ],
+            'id' => [
+                'Required',
+                'df_id',
+                'Between:2,20',
+            ],
         ];
     }
 
@@ -100,11 +118,12 @@ class DynamicFieldSection extends Section
      */
     public function render()
     {
-        /** @var \Xpressengine\DynamicField\DynamicFieldHandler $dynamicField */
-        $dynamicField = app('xe.dynamicField');
+        /** @var DynamicFieldHandler $dynamicField */
+        $dynamicField = app(DynamicFieldHandler::class);
         $parent = $dynamicField->getConfigHandler()->parent($this->group);
 
         $configs = [];
+
         if ($parent !== null) {
             /**
              * @var ConfigEntity $config
@@ -116,16 +135,9 @@ class DynamicFieldSection extends Section
             }
         }
 
-        /**
-         * @var \Xpressengine\DynamicField\RegisterHandler $registerHandler
-         */
-        $dynamicFieldHandler = app('xe.dynamicField');
+        $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $registerHandler = $dynamicFieldHandler->getRegisterHandler();
-        $types = $registerHandler->getTypes($dynamicFieldHandler);
-        $fieldTypes = [];
-        foreach ($types as $types) {
-            $fieldTypes[] = $types;
-        }
+        $fieldTypes = array_values($registerHandler->getTypes($dynamicFieldHandler));
 
         XeFrontend::rule('dynamicFieldSection', static::getCreateRules());
         XeFrontend::translation(['xe::validation.df_id']);
@@ -143,6 +155,6 @@ class DynamicFieldSection extends Section
             'configs' => $configs,
             'fieldTypes' => $fieldTypes,
             'revision' => $this->revision,
-        ]);
+        ])->render();
     }
 }

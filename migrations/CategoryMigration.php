@@ -1,21 +1,22 @@
 <?php
+
 /**
- * CategoryMigration.php
- *
- * PHP version 7
+ * Class CategoryMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
-use Schema;
+use Illuminate\Support\Facades\Schema;
 use Xpressengine\Support\Migration;
 
 /**
@@ -24,115 +25,168 @@ use Xpressengine\Support\Migration;
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class CategoryMigration extends Migration
+final class CategoryMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    private const string CATEGORY_TABLE = 'category';
+
+    private const string CATEGORY_ITEM_TABLE = 'category_item';
+
+    private const string CATEGORY_CLOSURE_TABLE = 'category_closure';
+
+    public function install(): void
     {
-        Schema::create('category', function (Blueprint $table) {
-            // category item group
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('name', 100)->comment('category name');
-            $table->integer('count')->default(0)->comment('The count of category item');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-        });
-
-        Schema::create('category_item', function (Blueprint $table) {
-            // category item
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->integer('category_id')->comment('category ID.');
-            $table->integer('parent_id')->nullable()->comment('parent ID. parent category item ID.');
-            $table->string('word', 250)->comment('string of category item. It can be code of translation information.');
-            $table->text('description')->comment('description of category item. It can be code of translation information.');
-            $table->integer('ordering')->default(0)->comment('ordering number of category item sort.');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->index('category_id');
-            $table->index('parent_id');
-        });
-
-        Schema::create('category_closure', function (Blueprint $table) {
-            // category item tree information
-            $table->engine = "InnoDB";
-
-            $table->bigIncrements('id')->comment('ID');
-            $table->bigInteger('ancestor')->comment('parent category item ID');
-            $table->bigInteger('descendant')->comment('child category item ID');
-            $table->tinyInteger('depth')->comment('depth');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-
-            $table->unique(['ancestor', 'descendant']);
-            $table->index('ancestor');
-            $table->index('descendant');
-        });
+        $this->createCategories();
+        $this->createCategoryItems();
+        $this->createCategoryClosure();
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    public function checkUpdated($installedVersion = null): bool
     {
-        if (Schema::hasColumn('category', 'site_key') == false) {
-            return false;
-        }
-
-        if (Schema::hasColumn('category_item', 'site_key') == false) {
-            return false;
-        }
-
-        if (Schema::hasColumn('category_closure', 'site_key') == false) {
-            return false;
-        }
-
-        return true;
+        return Schema::hasColumn(self::CATEGORY_TABLE, 'site_key')
+            && Schema::hasColumn(self::CATEGORY_ITEM_TABLE, 'site_key')
+            && Schema::hasColumn(self::CATEGORY_CLOSURE_TABLE, 'site_key');
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    public function update($installedVersion = null): void
     {
-        if (Schema::hasColumn('category', 'site_key') == false) {
-            Schema::table('category', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
-
-        if (Schema::hasColumn('category_item', 'site_key') == false) {
-            Schema::table('category_item', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
-
-        if (Schema::hasColumn('category_closure', 'site_key') == false) {
-            Schema::table('category_closure', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
+        $this->ensureSiteKeyColumn(self::CATEGORY_TABLE);
+        $this->ensureSiteKeyColumn(self::CATEGORY_ITEM_TABLE);
+        $this->ensureSiteKeyColumn(self::CATEGORY_CLOSURE_TABLE);
     }
 
+    private function createCategories(): void
+    {
+        if (Schema::hasTable(self::CATEGORY_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::CATEGORY_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('name', 100)
+                    ->comment('category name');
+
+                $blueprint->integer('count')
+                    ->default(0)
+                    ->comment('The count of category item');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+            }
+        );
+    }
+
+    private function createCategoryItems(): void
+    {
+        if (Schema::hasTable(self::CATEGORY_ITEM_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::CATEGORY_ITEM_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->integer('category_id')
+                    ->comment('category ID.');
+
+                $blueprint->integer('parent_id')
+                    ->nullable()
+                    ->comment('parent ID. parent category item ID.');
+
+                $blueprint->string('word', 250)
+                    ->comment('string of category item. It can be code of translation information.');
+
+                $blueprint->text('description')
+                    ->comment('description of category item. It can be code of translation information.');
+
+                $blueprint->integer('ordering')
+                    ->default(0)
+                    ->comment('ordering number of category item sort.');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+                $blueprint->index('category_id');
+                $blueprint->index('parent_id');
+            }
+        );
+    }
+
+    private function createCategoryClosure(): void
+    {
+        if (Schema::hasTable(self::CATEGORY_CLOSURE_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::CATEGORY_CLOSURE_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->bigIncrements('id')
+                    ->comment('ID');
+
+                $blueprint->bigInteger('ancestor')
+                    ->comment('parent category item ID');
+
+                $blueprint->bigInteger('descendant')
+                    ->comment('child category item ID');
+
+                $blueprint->tinyInteger('depth')
+                    ->comment('depth');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+                $blueprint->unique([
+                    'ancestor',
+                    'descendant',
+                ]);
+                $blueprint->index('ancestor');
+                $blueprint->index('descendant');
+            }
+        );
+    }
+
+    private function ensureSiteKeyColumn(string $tableName): void
+    {
+        if (Schema::hasColumn($tableName, 'site_key')) {
+            return;
+        }
+
+        Schema::table(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+            }
+        );
+    }
 }

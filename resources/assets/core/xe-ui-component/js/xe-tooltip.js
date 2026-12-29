@@ -246,10 +246,6 @@
     var marginTop = parseInt($tip.css('margin-top'), 10)
     var marginLeft = parseInt($tip.css('margin-left'), 10)
 
-    // we must check for NaN for ie 8/9
-    if (isNaN(marginTop)) marginTop = 0
-    if (isNaN(marginLeft)) marginLeft = 0
-
     offset.top += marginTop
     offset.left += marginLeft
 
@@ -349,13 +345,6 @@
     var isBody = (el.tagName == 'BODY')
 
     var elRect = el.getBoundingClientRect()
-    if (elRect.width == null) {
-      // width and height are missing in IE8, so compute them manually; see https://github.com/twbs/bootstrap/issues/14093
-      elRect = $.extend({}, elRect, {
-        width: elRect.right - elRect.left,
-        height: elRect.bottom - elRect.top
-      })
-    }
 
     var elOffset = isBody ? { top: 0, left: 0 } : $element.offset()
     var scroll = { scroll: isBody ? document.documentElement.scrollTop || document.body.scrollTop : $element.scrollTop() }

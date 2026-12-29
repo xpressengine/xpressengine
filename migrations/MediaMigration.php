@@ -1,21 +1,22 @@
 <?php
+
 /**
- * MediaMigration.php
- *
- * PHP version 7
+ * Class MediaMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
-use Schema;
+use Illuminate\Support\Facades\Schema;
 use Xpressengine\Support\Migration;
 
 /**
@@ -24,116 +25,174 @@ use Xpressengine\Support\Migration;
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaMigration extends Migration
+final class MediaMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    private const string FILE_IMAGE_TABLE = 'files_image';
+
+    private const string FILE_VIDEO_TABLE = 'files_video';
+
+    private const string FILE_AUDIO_TABLE = 'files_audio';
+
+    public function install(): void
     {
-        Schema::create('files_image', function (Blueprint $table) {
-            // image file information
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('file_id', 36)->comment('file ID.');
-            $table->string('type', 20)->nullable()->comment('thumbnail type. fit/letter/widen/heighten/stretch/spill/...');
-            $table->string('code', 20)->nullable()->comment('code. thumbnail type code.');
-            $table->integer('width')->comment('width');
-            $table->integer('height')->comment('height');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->index('file_id');
-
-        });
-
-        Schema::create('files_video', function (Blueprint $table) {
-            // video file information
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('file_id', 36)->comment('file ID.');
-            $table->string('audio')->comment('audio information. JSON date type.');
-            $table->string('video')->comment('video information. JSON date type.');
-            $table->integer('playtime')->comment('play time');
-            $table->integer('bitrate')->comment('bit rate');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->index('file_id');
-        });
-
-        Schema::create('files_audio', function (Blueprint $table) {
-            // audio file information
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('file_id', 36)->comment('file ID.');
-            $table->string('audio')->comment('audio information. JSON date type.');
-            $table->integer('playtime')->comment('play time');
-            $table->integer('bitrate')->comment('bit rate');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->index('file_id');
-        });
+        $this->createImageTable();
+        $this->createVideoTable();
+        $this->createAudioTable();
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    public function checkUpdated($installedVersion = null): bool
     {
-        if (Schema::hasColumn('files_image', 'site_key') == false) {
-            return false;
-        }
-
-        if (Schema::hasColumn('files_video', 'site_key') == false) {
-            return false;
-        }
-
-        if (Schema::hasColumn('files_audio', 'site_key') == false) {
-            return false;
-        }
-
-        return true;
+        return Schema::hasColumn(self::FILE_IMAGE_TABLE, 'site_key')
+            && Schema::hasColumn(self::FILE_VIDEO_TABLE, 'site_key')
+            && Schema::hasColumn(self::FILE_AUDIO_TABLE, 'site_key');
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    public function update($installedVersion = null): void
     {
-        if (Schema::hasColumn('files_image', 'site_key') == false) {
-            Schema::table('files_image', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
+        $this->ensureSiteKeyColumn(self::FILE_IMAGE_TABLE);
+        $this->ensureSiteKeyColumn(self::FILE_VIDEO_TABLE);
+        $this->ensureSiteKeyColumn(self::FILE_AUDIO_TABLE);
+    }
+
+    private function createImageTable(): void
+    {
+        if (Schema::hasTable(self::FILE_IMAGE_TABLE)) {
+            return;
         }
 
-        if (Schema::hasColumn('files_video', 'site_key') == false) {
-            Schema::table('files_video', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
+        Schema::create(
+            self::FILE_IMAGE_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('file_id', 36)
+                    ->comment('file ID.');
+
+                $blueprint->string('type', 20)
+                    ->nullable()
+                    ->comment('thumbnail type. fit/letter/widen/heighten/stretch/spill/...');
+
+                $blueprint->string('code', 20)
+                    ->nullable()
+                    ->comment('code. thumbnail type code.');
+
+                $blueprint->integer('width')
+                    ->comment('width');
+
+                $blueprint->integer('height')
+                    ->comment('height');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+                $blueprint->index('file_id');
+            }
+        );
+    }
+
+    private function ensureSiteKeyColumn(string $tableName): void
+    {
+        if (Schema::hasColumn($tableName, 'site_key')) {
+            return;
         }
 
-        if (Schema::hasColumn('files_audio', 'site_key') == false) {
-            Schema::table('files_audio', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
+        Schema::table(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+            }
+        );
+    }
+
+    private function createVideoTable(): void
+    {
+        if (Schema::hasTable(self::FILE_VIDEO_TABLE)) {
+            return;
         }
+
+        Schema::create(
+            self::FILE_VIDEO_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('file_id', 36)
+                    ->comment('file ID.');
+
+                $blueprint->string('audio')
+                    ->comment('audio information. JSON date type.');
+
+                $blueprint->string('video')
+                    ->comment('video information. JSON date type.');
+
+                $blueprint->integer('playtime')
+                    ->comment('play time');
+
+                $blueprint->integer('bitrate')
+                    ->comment('bit rate');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+                $blueprint->index('file_id');
+            }
+        );
+    }
+
+    private function createAudioTable(): void
+    {
+        if (Schema::hasTable(self::FILE_AUDIO_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::FILE_AUDIO_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('file_id', 36)
+                    ->comment('file ID.');
+
+                $blueprint->string('audio')
+                    ->comment('audio information. JSON date type.');
+
+                $blueprint->integer('playtime')
+                    ->comment('play time');
+
+                $blueprint->integer('bitrate')
+                    ->comment('bit rate');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+                $blueprint->index('file_id');
+            }
+        );
     }
 }

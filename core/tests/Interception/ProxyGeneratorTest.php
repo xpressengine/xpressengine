@@ -1,110 +1,114 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ProxyGeneratorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Interception;
 
-use Xpressengine\Interception\Proxy\Definition;
-use Xpressengine\Interception\Proxy\Loader\EvalLoader;
-use Xpressengine\Interception\Proxy\Loader\FileLoader;
-use Xpressengine\Interception\Proxy\Loader\Loader;
-use Xpressengine\Interception\Proxy\Pass\Pass;
+use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
+use Xpressengine\Interception\Proxy\Loaders\FileLoader;
+use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
+use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyConfig;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class ProxyGeneratorTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ProxyGeneratorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class ProxyGeneratorTest extends TestCase
 {
-
-    public function testConstruct()
+    public function test_generate_with_eval_loader(): void
     {
-        $this->assertInstanceOf(ProxyGenerator::class, $this->getGenerator());
-    }
-
-    public function testGenerateWithNoFileLoader()
-    {
-        $pass = $this->getPass();
-        $pass->shouldReceive('apply')->once()->andReturn('code');
-
-        $loader = $this->getLoader();
-        $loader->shouldReceive('load')->with(\Mockery::type(Definition::class))->once()->andReturnNull();
-
-        $generator = $this->getGenerator($loader, [$pass]);
-
-        $proxyClass = $generator->generate(TestTargetClass::class);
-
-        $this->assertEquals(
-            'Proxy_Xpressengine_Tests_Interception_TestTargetClass',
-            $proxyClass
-        );
-    }
-
-    public function testGenerateWithFileLoader()
-    {
-        $pass = $this->getPass();
-        $pass->shouldReceive('apply')->once()->andReturn('code');
-
-        $loader = $this->getLoader('FileLoader');
-        $loader->shouldReceive('existProxyFile')->with(\Mockery::type(ProxyConfig::class))->once()->andReturn(false);
-        $loader->shouldReceive('existProxyFile')->with(\Mockery::type(ProxyConfig::class))->once()->andReturn(true);
-        $loader->shouldReceive('getProxyPath')->once()->andReturn('anystring');
-        $loader->shouldReceive('load')->with(\Mockery::type(Definition::class))->once()->andReturnNull();
-
-        $generator = \Mockery::mock('\Xpressengine\Interception\Proxy\ProxyGenerator[loadFile]', [$loader, [$pass]])
-            ->shouldAllowMockingProtectedMethods();
-        $generator->shouldReceive('loadFile')->once()->withAnyArgs()->andReturnNull();
-
-        $proxyClass = $generator->generate(TestTargetClass::class);
-        $this->assertEquals(
-            'Proxy_Xpressengine_Tests_Interception_TestTargetClass',
-            $proxyClass
+        $generator = new ProxyGenerator(
+            new EvalLoader,
+            [new ClassPipe, new MethodDefinitionPipe],
         );
 
-        $proxyClass = $generator->generate(TestTargetClass::class);
-        $this->assertEquals(
-            'Proxy_Xpressengine_Tests_Interception_TestTargetClass',
-            $proxyClass
-        );
+        $class = $generator->generate(EvalTarget::class);
+
+        $this->assertSame('Proxy_Xpressengine_Tests_Interception_EvalTarget', $class);
+        $this->assertInstanceOf(EvalTarget::class, new $class);
     }
 
-
-    protected function getGenerator(Loader $loader = null, $passes = [])
+    public function test_cache_skips_stale_and_clears_proxy_files(): void
     {
-        if ($loader === null) {
-            $loader = $this->getLoader();
+        $directory = sys_get_temp_dir().'/xe-generation-'.bin2hex(random_bytes(8));
+        mkdir($directory, 0700);
+
+        try {
+            $loader = new FileLoader($directory);
+
+            $generator = new ProxyGenerator(
+                $loader,
+                [
+                    new ClassPipe,
+                    new MethodDefinitionPipe,
+                ],
+            );
+
+            $config = new ProxyConfig(FileTarget::class);
+            $legacy = $directory.'/'.$config->getProxyName().'.v6.php';
+            file_put_contents($legacy, '<?php throw new LogicException("Stale proxy");');
+
+            chmod($legacy, 0600);
+
+            $class = $generator->generate(FileTarget::class);
+
+            $this->assertInstanceOf(FileTarget::class, new $class);
+            $this->assertTrue($loader->isProxyFileValid($config));
+            $this->assertSame($class, $generator->generate(FileTarget::class));
+
+            $generator->clear();
+
+            $this->assertFalse($loader->hasProxyFile($class));
+            $this->assertFileDoesNotExist($legacy);
+        } finally {
+            (new Filesystem)->deleteDirectory($directory);
         }
-
-        return new ProxyGenerator($loader, $passes);
     }
-
-    private function getLoader($loader = null)
-    {
-        if ($loader === 'FileLoader') {
-            return \Mockery::mock(FileLoader::class);
-        } else if ($loader === 'EvalLoader') {
-            return \Mockery::mock(EvalLoader::class);
-        }
-        return \Mockery::mock(Loader::class);
-    }
-
-    private function getPass()
-    {
-        return \Mockery::mock(Pass::class);
-    }
-
 }
 
-
-class TestTargetClass
+/**
+ * Class EvalTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class EvalTarget
 {
-    public function publicMethod()
-    {
-    }
+}
 
-    public function privateMethod()
-    {
-    }
+/**
+ * Class FileTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class FileTarget
+{
 }

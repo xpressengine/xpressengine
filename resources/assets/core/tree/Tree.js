@@ -31,7 +31,7 @@ class Tree {
    * </pre>
    * @return {string} items html
    **/
-  getItemsTemplate (obj) {
+  getItemsTemplate(obj) {
     return Item.getTemplate(obj)
   }
 
@@ -40,7 +40,7 @@ class Tree {
      * @param {boolean} flag
      * @description Tree 이동 방지
      * */
-  setPrevent (flag) {
+  setPrevent(flag) {
     _prevent = flag
   }
 
@@ -57,7 +57,7 @@ class Tree {
    * @param {object} treeOptions nestedSortable Tree Options
    * @description 트리 구성
    **/
-  run ($target, config, treeOptions) {
+  run($target, config, treeOptions) {
     let parentId
     let ordering
     let itemId
@@ -93,8 +93,15 @@ class Tree {
       options.stop = function (e, ui) {
         const $item = $(ui.item)
         const $parentItem = $item.parents('li.item').eq(0)
-        const moveParentId = ($parentItem.length > 0) ? $parentItem.find('> .item-content').data('item').id : $item.parents('.item-container').data('parent')
-        const moveOrdering = $item.closest('ul').addClass('item-container').find('> li.item').index($item)
+        const moveParentId =
+          $parentItem.length > 0
+            ? $parentItem.find('> .item-content').data('item').id
+            : $item.parents('.item-container').data('parent')
+        const moveOrdering = $item
+          .closest('ul')
+          .addClass('item-container')
+          .find('> li.item')
+          .index($item)
 
         if (_.isObject(config) && _.isFunction(config.dragStop)) {
           config.dragStop()
@@ -162,7 +169,7 @@ class Tree {
    * </pre>
    * @param {function} fn callback
    **/
-  add ($container, obj, fn) {
+  add($container, obj, fn) {
     if (obj.nested) {
       $container.append(Item.getTemplate(obj))
     } else {

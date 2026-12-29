@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is user interface
- *
- * PHP version 7
+ * Interface UserInterface
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User;
@@ -17,14 +16,16 @@ namespace Xpressengine\User;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
+ * Interface UserInterface
+ *
  * 회원 정보를 저장하는 클래스가 구현해야 하는 인터페이스
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface UserInterface
 {
@@ -45,7 +46,7 @@ interface UserInterface
     /**
      * Get the rating of user
      *
-     * @return string
+     * @return string|null
      */
     public function getRating();
 
@@ -80,23 +81,21 @@ interface UserInterface
     /**
      * Get groups a user belongs
      *
-     * @return array
+     * @return GroupInterface[]|Collection<int, Models\UserGroup>
      */
     public function getGroups();
 
     /**
      * Get Pending Email of current user
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function getPendingEmail();
 
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     * @param string $provider provider
-     *
-     * @return AccountInterface
+     * @return AccountInterface|null
      */
     public function getAccountByProvider(string $provider);
 

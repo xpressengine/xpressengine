@@ -1,69 +1,87 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class UserRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use SensitiveParameter;
 use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class UserRepository
+ *
  * 회원정보를 저장하는 Repository
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<User>
  */
 class UserRepository implements UserRepositoryInterface
 {
+    /** @use EloquentRepositoryTrait<User> */
     use EloquentRepositoryTrait;
 
     /**
      * create
      *
-     * @param array $data data
-     *
-     * @return UserInterface
+     * @return User
      */
-    public function create(array $data)
+    public function create(#[SensitiveParameter] array $data)
     {
         $model = $this->createModel();
+
         if (array_has($data, 'password')) {
             $data['password_updated_at'] = $model->freshTimestamp();
         }
-        $user = $model->create($data);
-        return $user;
+        $this->assignAccountFields($model, $data);
+        $model->fill($data)->save();
+
+        return $model;
     }
 
     /**
      * update
      *
-     * @param UserInterface $user user
-     * @param array         $data data
+     * @param User $user user
      *
-     * @return UserInterface
+     * @return User
      */
-    public function update(UserInterface $user, array $data = [])
-    {
+    public function update(
+        UserInterface $user,
+        #[SensitiveParameter]
+        array $data = [],
+    ) {
 
-        if ($user->isDirty('password') || (!empty($data['password']) && $user->password !== $data['password'])) {
+        if (
+            $user->isDirty('password')
+            || (
+                ! empty($data['password'])
+                && $user->password !== $data['password']
+            )
+        ) {
             $model = $this->createModel();
             $data['password_updated_at'] = $model->freshTimestamp();
         }
 
+        $this->assignAccountFields($user, $data);
         $user->update($data);
 
         return $user;
@@ -74,7 +92,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @param string $address 이메일 주소
      *
-     * @return UserInterface
+     * @return User|null
      */
     public function findByEmail($address)
     {
@@ -82,7 +100,7 @@ class UserRepository implements UserRepositoryInterface
             'emails',
             function ($q) use ($address) {
                 $q->where('address', $address);
-            }
+            },
         )->first();
 
         return $user;
@@ -93,7 +111,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @param string $emailPrefix 조회할 이메일의 이름영역
      *
-     * @return UserInterface[]
+     * @return Collection<int, User>
      */
     public function searchByEmailPrefix($emailPrefix)
     {
@@ -101,9 +119,22 @@ class UserRepository implements UserRepositoryInterface
             'emails',
             function ($q) use ($emailPrefix) {
                 $q->where('address', 'like', $emailPrefix.'@%');
-            }
+            },
         )->get();
 
         return $users;
+    }
+
+    private function assignAccountFields(
+        Model $user,
+        #[SensitiveParameter]
+        array &$data,
+    ): void {
+        foreach (['rating', 'status'] as $field) {
+            if (isset($data[$field])) {
+                $user->setAttribute($field, $data[$field]);
+                unset($data[$field]);
+            }
+        }
     }
 }

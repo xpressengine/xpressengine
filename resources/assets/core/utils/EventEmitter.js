@@ -6,7 +6,7 @@ import _ from 'lodash'
  * @property {?function} target
  */
 class EventEmitter {
-  constructor () {
+  constructor() {
     this.eventMaps = {}
     this.target = null
   }
@@ -16,7 +16,7 @@ class EventEmitter {
    *
    * @param {function} target
    */
-  static mixin (target) {
+  static mixin(target) {
     EventEmitter.extend(target.prototype)
   }
 
@@ -25,7 +25,7 @@ class EventEmitter {
    *
    * @param {object} target  The target
    */
-  static extend (target) {
+  static extend(target) {
     const emitter = new EventEmitter(target)
 
     target.$$on = (eventName, listener, options = {}) => {
@@ -44,11 +44,11 @@ class EventEmitter {
       return emitter.$$off(eventName, symbolKey)
     }
 
-    target.$$offAll = (eventName) => {
+    target.$$offAll = eventName => {
       return emitter.$$offAll(eventName)
     }
 
-    target.$$hasListener = (eventName) => {
+    target.$$hasListener = eventName => {
       return emitter.$$hasListener(eventName)
     }
 
@@ -58,7 +58,7 @@ class EventEmitter {
   /**
    * @param {(object|function)} target
    */
-  static eventify (target) {
+  static eventify(target) {
     if (typeof target === 'function') {
       EventEmitter.mixin(target)
     } else if (typeof target === 'object') {
@@ -71,7 +71,7 @@ class EventEmitter {
    * @param {function} listener
    * @param {object} [options]
    */
-  $$on (eventName, listener, options = { once: false }) {
+  $$on(eventName, listener, options = { once: false }) {
     if (typeof eventName !== 'string') return
     if (typeof listener !== 'function') return
 
@@ -99,7 +99,7 @@ class EventEmitter {
    * @param {function} listener
    * @param {object} options
    */
-  $$once (eventName, listener, options = {}) {
+  $$once(eventName, listener, options = {}) {
     options.once = true
     return this.$$on(eventName, listener, options)
   }
@@ -109,7 +109,7 @@ class EventEmitter {
    * @param {string} eventName
    * @param {...*} args
    */
-  $$emit (eventName, ...args) {
+  $$emit(eventName, ...args) {
     if (typeof eventName !== 'string') {
       return Promise.resolve()
     }
@@ -125,7 +125,7 @@ class EventEmitter {
 
       if (item.options.once) this.eventMaps[eventName].delete(symbolKey)
 
-      let listenerArgs = (args.length) ? [eventName, ...args] : [eventName]
+      let listenerArgs = args.length ? [eventName, ...args] : [eventName]
       listenerChain = listenerChain.then((chainArgs = { stop: false }) => {
         if (chainArgs.stop === true) {
           return Promise.resolve(chainArgs)
@@ -143,7 +143,7 @@ class EventEmitter {
    * @param {string} eventName
    * @param {Symbol} symbolKey
    */
-  $$off (eventName, symbolKey) {
+  $$off(eventName, symbolKey) {
     if (typeof eventName !== 'string') return
     if (typeof symbolKey !== 'symbol') return
     if (!(this.eventMaps[eventName] instanceof Map)) return
@@ -155,14 +155,14 @@ class EventEmitter {
    *
    * @param {string} eventName
    */
-  $$offAll (eventName) {
+  $$offAll(eventName) {
     if (typeof eventName !== 'string') return
 
     this.eventMaps[eventName] = new Map()
   }
 
-  $$hasListener (eventName) {
-    return (this.eventMaps[eventName] instanceof Map && this.eventMaps[eventName].size)
+  $$hasListener(eventName) {
+    return this.eventMaps[eventName] instanceof Map && this.eventMaps[eventName].size
   }
 }
 
@@ -171,13 +171,18 @@ class EventEmitter {
  * @param {ArrayLike} arr
  * @returns {Array}
  */
-const sortListener = (arr) => {
+const sortListener = arr => {
   if (arr.size < 2) {
     return arr
   }
 
-  const result = new Map()
-  let sortList = Array.from(arr).map(([symbol, listener]) => ({ symbol, listener, name: listener.name, before: listener.options.before }))
+  const orderedListeners = new Map()
+  let sortList = Array.from(arr).map(([symbol, listener]) => ({
+    symbol,
+    listener,
+    name: listener.name,
+    before: listener.options.before
+  }))
   sortList.sort((a, b) => {
     const targetIsA = sortList.indexOf(a) < sortList.indexOf(b)
     let targetItem = a
@@ -192,17 +197,18 @@ const sortListener = (arr) => {
     if (_.isUndefined(currentItem.before)) return 0
 
     // before로 지정한 대상이 앞에 있으면 재정렬
-    if (_.findIndex(sortList, { 'name': currentItem.before }) < sortList.indexOf(currentItem)) return (targetIsA) ? 1 : -1
-    if (targetItem.name === currentItem.before) return (targetIsA) ? 1 : -1
+    if (_.findIndex(sortList, { 'name': currentItem.before }) < sortList.indexOf(currentItem))
+      return targetIsA ? 1 : -1
+    if (targetItem.name === currentItem.before) return targetIsA ? 1 : -1
 
     return 0
   })
 
-  sortList.forEach((item) => {
-    result.set(item.symbol, item.listener)
+  sortList.forEach(item => {
+    orderedListeners.set(item.symbol, item.listener)
   })
 
-  return result
+  return orderedListeners
 }
 
 export default EventEmitter

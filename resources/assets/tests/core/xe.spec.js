@@ -1,4 +1,4 @@
-import {assert, expect} from 'chai'
+import { assert, expect } from 'chai'
 import XE from 'xe'
 import Component from 'xe/component'
 import DynamicLoadManager from 'xe/dynamic-load-manager'
@@ -12,6 +12,26 @@ import { xeSetupOptions, xeLegacySetupOptions } from './sample'
 
 describe('XE', function () {
   XE.setup(xeSetupOptions)
+
+  it('번들 등록 전에 요청한 앱을 콜백과 Promise 양쪽에 전달함', async function () {
+    const name = 'LateEditorApp'
+    let callbackApp
+    const pending = XE.app(name)
+    const withCallback = XE.app(name, app => {
+      callbackApp = app
+    })
+    const editor = {
+      boot() {
+        return Promise.resolve(this)
+      }
+    }
+
+    XE.registerApp(name, editor)
+
+    expect(await pending).to.equal(editor)
+    expect(await withCallback).to.equal(editor)
+    expect(callbackApp).to.equal(editor)
+  })
 
   describe('EventEmitter', function () {
     it('eventify', function () {
@@ -30,7 +50,7 @@ describe('XE', function () {
       })
 
       it('configure()로 옵션 설정이 가능 함', function () {
-        XE.configure({customProperty: true})
+        XE.configure({ customProperty: true })
         expect(XE.options.customProperty).to.be.true
       })
     })
@@ -116,7 +136,6 @@ describe('XE', function () {
 
     describe('isSameHost', function () {
       it('slash 및 protocol 생략해도 true', function (done) {
-
         XE.$$once('setup', function () {
           assert.equal(XE.isSameHost('http://localhost'), true)
           assert.equal(XE.isSameHost('http://localhost/'), true)

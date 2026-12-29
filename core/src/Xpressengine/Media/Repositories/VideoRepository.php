@@ -1,15 +1,14 @@
 <?php
+
 /**
- * VideoRepository.php
- *
- * PHP version 7
+ * Class VideoRepository
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Repositories
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Repositories;
@@ -20,11 +19,12 @@ namespace Xpressengine\Media\Repositories;
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @extends MediaRepository<\Xpressengine\Media\Models\Video>
  */
 class VideoRepository extends MediaRepository
 {
-
 }

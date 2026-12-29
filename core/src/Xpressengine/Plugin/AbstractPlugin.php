@@ -1,15 +1,14 @@
 <?php
+
 /**
- * AbstractPlugin class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class AbstractPlugin
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Plugin;
@@ -17,18 +16,19 @@ namespace Xpressengine\Plugin;
 use ReflectionClass;
 
 /**
+ * Class AbstractPlugin
+ *
  * 이 클래스는 Plugin의 추상클래스다. XE3에 플러그인으로 등록되는 모든 클래스는 이 클래스를 상속받아야 한다.
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractPlugin
 {
-
     /**
      * 플러그인 인스턴스를 생성한다
      * 기본적으로 그 디렉토리명을 id로 사용한다.
@@ -47,15 +47,16 @@ abstract class AbstractPlugin
      */
     public static function getId()
     {
-        $ref = new ReflectionClass(static::class);
-        $fileName = $ref->getFileName();
+        $reflection = new ReflectionClass(static::class);
+        $fileName = $reflection->getFileName();
+
         return basename(dirname($fileName));
     }
 
     /**
      * 플러그인의 id에 주어진 인자를 덧붙여서 반환한다.
      *
-     * @param string $postfix   아이디 뒤에 추가할 문자열
+     * @param string $postfix 아이디 뒤에 추가할 문자열
      * @param string $delimiter 아이디와 추가할 문자열 사이의 구분자
      *
      * @return string 플러그인 id
@@ -156,7 +157,7 @@ abstract class AbstractPlugin
      * 플러그인의 설정페이지 주소를 반환한다.
      * 플러그인 목록에서 플러그인의 '관리' 버튼을 누를 경우 이 페이지에서 반환하는 주소로 연결된다.
      *
-     * @return string
+     * @return string|null
      */
     public function getSettingsURI()
     {
@@ -179,8 +180,8 @@ abstract class AbstractPlugin
     /**
      * 해당 플러그인의 asset 파일 주소를 반환한다.
      *
-     * @param string $path   path가 주어질 경우 주어진 파일의 URL을 반환한다. path는 해당 플러그인 디렉토리 내에서의 상대 경로이어야 한다.
-     * @param string $secure https 여부
+     * @param string $path path가 주어질 경우 주어진 파일의 URL을 반환한다. path는 해당 플러그인 디렉토리 내에서의 상대 경로이어야 한다.
+     * @param bool|null $secure https 여부
      *
      * @return string
      */

@@ -3,18 +3,22 @@ import $ from 'jquery'
 
 /* global FormData */
 
-export default function bindAjaxForm (formEntity) {
-  if (formEntity.$element.is('[data-submit=xe-ajax]')) {
-    formEntity.$$on('submit', (eventName, { element, preventSubmit }) => {
-      const $element = $(element)
-      preventSubmit()
-      ajaxSend({ $element, element })
-      return Promise.resolve({ stop: true })
-    }, { name: 'xe.form.ajax' })
+export default function bindAjaxForm(formEntity) {
+  if (formEntity.element.dataset.submit === 'xe-ajax') {
+    formEntity.$$on(
+      'submit',
+      (eventName, { element, preventSubmit }) => {
+        const $element = $(element)
+        preventSubmit()
+        ajaxSend({ $element, element })
+        return Promise.resolve({ stop: true })
+      },
+      { name: 'xe.form.ajax' }
+    )
   }
 }
 
-function ajaxSend ({ $element, element }) {
+function ajaxSend({ $element, element }) {
   // preventSubmit()
   const callback = $element.data('callback') || ''
   const validate = !!$element.data('validate')
@@ -48,7 +52,7 @@ function ajaxSend ({ $element, element }) {
   }
 }
 
-function isValidForm (options) {
+function isValidForm(options) {
   if (!options.url) {
     console.error('form action값이 없음')
     return false

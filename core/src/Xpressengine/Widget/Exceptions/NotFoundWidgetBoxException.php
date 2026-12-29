@@ -1,33 +1,41 @@
 <?php
+
 /**
- * NotFoundWidgetBoxException
+ * Class NotFoundWidgetBoxException
  *
- * PHP version 7
- *
- * @category  Widget
- * @package   Xpressengine\Widget
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Widget
+ * @package     Xpressengine\Widget\Exceptions
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Widget\Exceptions;
 
-use Xpressengine\Widget\WidgetException;
-
 /**
- * NotFoundWidgetBoxException
+ * Class NotFoundWidgetBoxException
  *
- * PHP version 7
+ * 현재 조회 scope에서 요청한 WidgetBox를 찾지 못했음을 나타낸다.
+ *
+ * controller/handler는 이 예외를 통해 존재하지 않는 WidgetBox 접근과
+ * site scope 밖의 접근을 동일한 not found 응답 경계로 처리한다.
  *
  * @category    Widget
- * @package     Xpressengine\Widget
+ * @package     Xpressengine\Widget\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class NotFoundWidgetBoxException extends WidgetException
+final class NotFoundWidgetBoxException extends WidgetException
 {
+    /**
+     * WidgetBox 조회 실패에 대한 기본 오류 메시지다.
+     *
+     * @var non-empty-string
+     */
+    protected $message = 'WidgetBox not found.';
 }

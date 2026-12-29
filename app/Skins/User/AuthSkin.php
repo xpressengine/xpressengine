@@ -1,20 +1,4 @@
 <?php
-/**
- * AuthSkin.php
- *
- * PHP version 7
- *
- * @category    Skins
- * @package     App\Skins\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Skins\User;
-
-use Xpressengine\Skin\GenericSkin;
 
 /**
  * Class AuthSkin
@@ -22,9 +6,26 @@ use Xpressengine\Skin\GenericSkin;
  * @category    Skins
  * @package     App\Skins\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Skins\User;
+
+use App\Facades\XeFrontend;
+use Illuminate\Contracts\View\View;
+use Xpressengine\Skin\Constructs\GenericSkin;
+
+/**
+ * Class AuthSkin
+ *
+ * @category    Skins
+ * @package     App\Skins\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class AuthSkin extends GenericSkin
 {
@@ -42,7 +43,7 @@ class AuthSkin extends GenericSkin
      */
     protected static $componentInfo = [
         'name' => '기본 회원인증페이지 스킨',
-        'description' => 'Xpressengine의 기본 회원인증페이지 스킨입니다'
+        'description' => 'Xpressengine의 기본 회원인증페이지 스킨입니다',
     ];
 
     /**
@@ -73,34 +74,19 @@ class AuthSkin extends GenericSkin
     }
 
     /**
-     * Show the confirm view for register.
-     *
-     * @return \Illuminate\View\View
-     */
-    protected function registerIndex()
-    {
-        app('xe.frontend')->js(
-            [
-                'assets/core/xe-ui-component/js/xe-page.js',
-                'assets/core/xe-ui-component/js/xe-form.js'
-            ]
-        )->load();
-        return $this->renderBlade('register.index');
-    }
-
-    /**
      * Show the view for register.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     protected function registerCreate()
     {
-        app('xe.frontend')->js(
+        XeFrontend::js(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
-                'assets/core/xe-ui-component/js/xe-form.js'
-            ]
+                'assets/core/xe-ui-component/js/xe-form.js',
+            ],
         )->load();
+
         return $this->renderBlade('register.create');
     }
 
@@ -111,11 +97,11 @@ class AuthSkin extends GenericSkin
      */
     protected function loadAssets()
     {
-        app('xe.frontend')->css(
+        XeFrontend::css(
             [
                 'assets/core/xe-ui-component/xe-ui-component.css',
-                'assets/core/user/auth.css'
-            ]
+                'assets/core/user/auth.css',
+            ],
         )->load();
     }
 }

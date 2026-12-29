@@ -7,7 +7,7 @@ import XeError from 'xe/error'
  * @property {string} name
  */
 class ValidationError extends XeError {
-  constructor (message, field = null) {
+  constructor(message, field = null) {
     super(message)
 
     this.name = this.constructor.name
@@ -15,6 +15,4 @@ class ValidationError extends XeError {
   }
 }
 
-export {
-  ValidationError
-}
+export { ValidationError }

@@ -8,39 +8,25 @@ const formElements = new WeakMap()
  * @class
  */
 class Form extends App {
-  constructor (element) {
-    super()
-  }
-
-  static appName () {
+  static appName() {
     return 'Form'
   }
 
-  boot (XE) {
+  boot(XE) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
-
-      resolve(this)
-    })
+    return super.boot(XE)
   }
 
   /**
-   * @param {DOM|jQuery} element
+   * @param {HTMLFormElement|jQuery} element
+   * @returns {FormEntity|null}
    */
-  get (element) {
-    // jQuery instance
-    if (element instanceof $) {
-      if (!element.length) return null
-      element = element[0]
-    }
-
-    if (element.tagName !== 'FORM') {
-      element = $(element).closest('form')[0]
-    }
+  get(element) {
+    if (element instanceof $) element = element[0]
+    if (!element) return null
 
     if (!formElements.has(element)) {
       formElements.set(element, new FormEntity(element))
@@ -51,25 +37,3 @@ class Form extends App {
 }
 
 export default Form
-
-/**
- * @deprecated
- * @param {DOM|jQuery} element
- */
-export function getForm (element) {
-  // jQuery instance
-  if (element instanceof $) {
-    if (!element.length) return null
-    element = element[0]
-  }
-
-  if (element.tagName !== 'FORM') {
-    element = $(element).closest('form')[0]
-  }
-
-  if (!formElements.has(element)) {
-    formElements.set(element, new FormEntity(element))
-  }
-
-  return formElements.get(element)
-}

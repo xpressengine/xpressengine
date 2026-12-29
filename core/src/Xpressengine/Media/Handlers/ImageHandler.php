@@ -1,27 +1,26 @@
 <?php
+
 /**
- * This file is image handler
- *
- * PHP version 7
+ * Class ImageHandler
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Handlers
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Handlers;
 
 use Xpressengine\Media\Commands\CommandInterface;
-use Xpressengine\Media\Exceptions\WrongInstanceException;
 use Xpressengine\Media\Exceptions\NotAvailableException;
+use Xpressengine\Media\Exceptions\WrongInstanceException;
 use Xpressengine\Media\Models\Image;
 use Xpressengine\Media\Models\Media;
 use Xpressengine\Media\Repositories\ImageRepository;
 use Xpressengine\Media\Thumbnailer;
-use Xpressengine\Storage\File;
+use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Storage;
 
 /**
@@ -30,9 +29,12 @@ use Xpressengine\Storage\Storage;
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @extends AbstractHandler<Image>
+ * @mixin ImageRepository
  */
 class ImageHandler extends AbstractHandler
 {
@@ -46,8 +48,8 @@ class ImageHandler extends AbstractHandler
     /**
      * Constructor
      *
-     * @param ImageRepository $repo    ImageRepository instance
-     * @param Storage         $storage Storage instance
+     * @param ImageRepository $repo ImageRepository instance
+     * @param Storage $storage Storage instance
      */
     public function __construct(ImageRepository $repo, Storage $storage)
     {
@@ -60,13 +62,15 @@ class ImageHandler extends AbstractHandler
      * 미디어에서 사진 추출
      *
      * @param Media $media image instance
+     *
      * @return string 이미지 content
+     *
      * @throws WrongInstanceException
      */
     public function getPicture(Media $media)
     {
-        if (!$media instanceof Image) {
-            throw new WrongInstanceException();
+        if (! $media instanceof Image) {
+            throw new WrongInstanceException;
         }
 
         return $media->getContent();
@@ -75,13 +79,14 @@ class ImageHandler extends AbstractHandler
     /**
      * Create thumbnail images
      *
-     * @param string           $origin   image content
-     * @param CommandInterface $command  executable command
-     * @param null|string      $code     dimension code
-     * @param null|string      $disk     storage disk
-     * @param null|string      $path     saved path
-     * @param null|string      $originId origin file id
-     * @param mixed            $option   disk option (ex. aws s3 'visibility: public')
+     * @param string $origin image content
+     * @param CommandInterface $command executable command
+     * @param null|string $code dimension code
+     * @param null|string $disk storage disk
+     * @param null|string $path saved path
+     * @param null|string $originId origin file id
+     * @param mixed $option disk option (ex. aws s3 'visibility: public')
+     *
      * @return Image
      */
     public function createThumbnails(
@@ -91,20 +96,21 @@ class ImageHandler extends AbstractHandler
         $disk = null,
         $path = null,
         $originId = null,
-        $option = []
+        $option = [],
     ) {
         $thumbnailer = $this->makeThumbnailer();
         $content = $thumbnailer->setOrigin($origin)->addCommand($command)->generate();
 
         $name = implode('_', [
             $command->getName(),
-            $command->getDimension()->getWidth() . 'x' . $command->getDimension()->getHeight(),
+            $command->getDimension()->getWidth().'x'.$command->getDimension()->getHeight(),
             hash('sha1', $content),
         ]);
 
         if ($originId !== null) {
             $file = $this->storage->find($originId);
             $parts = pathinfo($file->filename);
+
             if (isset($parts['extension']) && $parts['extension'] != '') {
                 $extension = $this->isAvailable($file->mime) ? $parts['extension'] : 'jpg';
                 $name = sprintf('%s.%s', $name, $extension);
@@ -117,11 +123,14 @@ class ImageHandler extends AbstractHandler
             $disk,
             $originId,
             null,
-            $option
+            $option,
         );
 
         $image = $this->makeModel($file);
-        $this->setMetaData($image, ['type' => $command->getName(), 'code' => $code]);
+        $this->setMetaData($image, [
+            'type' => $command->getName(),
+            'code' => $code,
+        ]);
 
         return $image;
     }
@@ -130,13 +139,15 @@ class ImageHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
+     *
      * @return Image
+     *
      * @throws NotAvailableException
      */
     public function make(File $file)
     {
         if ($this->isAvailable($file->mime) !== true) {
-            throw new NotAvailableException();
+            throw new NotAvailableException;
         }
 
         $image = $this->makeModel($file);
@@ -148,13 +159,14 @@ class ImageHandler extends AbstractHandler
     /**
      * Set meta data for image
      *
-     * @param Image $image   image instance
+     * @param Image $image image instance
      * @param array $addInfo additional information
+     *
      * @return void
      */
     protected function setMetaData(Image $image, array $addInfo = [])
     {
-        if (!$image->meta) {
+        if (! $image->meta) {
             list($width, $height) = $this->extractDimension($image);
 
             $meta = $image->meta()->create(array_merge([
@@ -170,6 +182,7 @@ class ImageHandler extends AbstractHandler
      * Extract file meta data
      *
      * @param Image $image file instance
+     *
      * @return array
      */
     protected function extractDimension(Image $image)
@@ -184,6 +197,6 @@ class ImageHandler extends AbstractHandler
      */
     protected function makeThumbnailer()
     {
-        return new Thumbnailer();
+        return new Thumbnailer;
     }
 }

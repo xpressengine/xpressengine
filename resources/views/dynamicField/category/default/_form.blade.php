@@ -1,0 +1,62 @@
+@php
+    /**
+     * @var bool $editing
+     * @var \Xpressengine\Config\ConfigEntity $config
+     *
+     * @var array{
+     *     item_id: mixed,
+     *     items: list<array{
+     *         value: int|string,
+     *         text: string|null
+     *     }>
+     * } $data
+     */
+
+    $fieldDisabled = !$config->get('use', false);
+
+    $fieldLabel = xe_trans($config->get('label'));
+@endphp
+
+<div class="xe-form-group xe-dynamicField">
+    <label
+            @class(['xu-form-group__label __xe_df __xe_df_category __xe_df_category_'.e($config->get('id'))])
+    >
+        {{ $fieldLabel }}
+
+        @if ($fieldDisabled)
+            @include('dynamicField.userActivateLink')
+        @endif
+    </label>
+
+    @if ($config->get('skinDescription') !== '')
+        <small>
+            {{ $config->get('skinDescription') }}
+        </small>
+    @endif
+
+    <select
+            name="{{ $config->get('id') . '_item_id' }}"
+            class="xe-form-control"
+            data-valid-name="{{ $fieldLabel }}"
+            @disabled($fieldDisabled)
+    >
+        <option
+                value=""
+                @selected(empty($data['item_id']))
+                @disabled($fieldDisabled)
+        >
+            {{ $fieldLabel }}
+        </option>
+
+        @foreach ($data['items'] as $item)
+
+            <option
+                    value="{{ $item['value'] }}"
+                    @selected($editing && $data['item_id'] == $item['value'])
+                    @disabled($fieldDisabled)
+            >
+                {{ xe_trans($item['text']) }}
+            </option>
+        @endforeach
+    </select>
+</div>

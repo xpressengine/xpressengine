@@ -1,42 +1,63 @@
+@php
+    /**
+     * @var array<string, mixed> $widgets
+     * @var string|null $widget
+     * @var mixed $code
+     * @var array<string, \Xpressengine\Skin\SkinEntity> $skins
+     * @var mixed $widgetForm
+     */
+@endphp
+
 {{-- select widget --}}
 <div class="widget-selector">
-    {{ uio('formSelect',
-        ['label'=>xe_trans('xe::widget'), 'class'=>'__xe_select_widget', 'name'=>'widget', 'options'=>$widgets, 'selected'=>isset($widget)?$widget:null] )
-    }}
+    {{ uio('formSelect', [
+        'label' => xe_trans('xe::widget'),
+        'class' => '__xe_select_widget',
+        'name' => 'widget',
+        'options' => $widgets,
+        'selected' => $widget ?? null,
+    ]) }}
 </div>
 
 {{-- select skin --}}
 
-<div class="widget-skins" data-url="{{route('settings.widget.skin')}}" @if(isset($code)) data-code="{{ json_enc($code) }}" @endif>
-    @if(isset($skins))
-    @include('widget.skins', ['setup' => true])
-    @endif
+<div
+        class="widget-skins"
+        data-url="{{ route('settings.widget.skin') }}"
+        @if (isset($code))
+            data-code="{{ json_enc($code) }}"
+        @endif
+>
+    @isset($skins)
+        @include('widget.skins', ['setup' => true])
+    @endisset
 </div>
 
 {{-- form fields --}}
 <div class="widget-form">
-    @if(isset($widgetForm) && $widgetForm !== null)
-    @include('widget.form')
-    @endif
+    @isset($widgetForm)
+        @include('widget.form')
+    @endisset
 </div>
 
 <script>
-$(function () {
-    var _$selectWidget = $('.__xe_select_widget');
+    $(function () {
+        const _$selectWidget = $('.__xe_select_widget');
 
-    _$selectWidget.ready(function () {
-        _hideDirectStore();
-    });
-    _$selectWidget.on('change', function(e) {
-        _hideDirectStore();
-    });
+        _$selectWidget.ready(function () {
+            _hideDirectStore();
+        });
 
-    function _hideDirectStore() {
-        if(_$selectWidget.val()) {
-            $('.xe-panel--direct-store').hide();
-        } else {
-            $('.xe-panel--direct-store').show();
+        _$selectWidget.on('change', function () {
+            _hideDirectStore();
+        });
+
+        function _hideDirectStore() {
+            if (_$selectWidget.val()) {
+                $('.xe-panel--direct-store').hide();
+            } else {
+                $('.xe-panel--direct-store').show();
+            }
         }
-    }
-})
+    });
 </script>

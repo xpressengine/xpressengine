@@ -1,83 +1,103 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ProxyConfigTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Interception;
 
-
-use ReflectionMethod;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Interception\Proxy\ProxyConfig;
+use Xpressengine\Tests\ProxyConfigTest\TestTargetClass;
 
-class ProxyConfigTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ProxyConfigTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class ProxyConfigTest extends TestCase
 {
-    public function testConstruct()
+    public function test_get_target_methods(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
+        $config = new ProxyConfig(TestTargetClass::class);
 
-        $this->assertInstanceOf('\Xpressengine\Interception\Proxy\ProxyConfig', $config);
+        $methods = array_column($config->getTargetMethods(), null, 'name');
+
+        self::assertEqualsCanonicalizing(['funcA', 'funcB', 'funC'], array_keys($methods));
+        self::assertTrue($methods['funcA']->isPublic());
+        self::assertTrue($methods['funC']->isProtected());
     }
 
-    public function testGetTargetMethods()
+    public function test_get_target_name(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $methods = $config->getTargetMethods();
+        $config = new ProxyConfig('\\'.TestTargetClass::class);
 
-        $this->assertCount(2, $methods);
-        $funA = array_shift($methods);
-
-        $this->assertInstanceOf(ReflectionMethod::class, $funA);
-        $this->assertEquals('funcA', $funA->getName());
+        self::assertSame(TestTargetClass::class, $config->getTargetName());
     }
 
-    public function testGetTargetName()
+    public function test_get_proxy_name(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $name = $config->getTargetName();
+        $config = new ProxyConfig('\\'.TestTargetClass::class);
 
-        $this->assertEquals('Xpressengine\Tests\ProxyConfigTest\TestTargetClass', $name);
-
-
+        self::assertSame(
+            'Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass',
+            $config->getProxyName(),
+        );
     }
 
-    public function testGetProxyName()
+    public function test_get_target_path(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $name = $config->getProxyName();
+        $config = new ProxyConfig(TestTargetClass::class);
 
-        $this->assertEquals('Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass', $name);
-    }
-
-    public function testGetTargetPath()
-    {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $path = $config->getTargetPath();
-
-        $this->assertEquals(__FILE__, $path);
+        self::assertSame(__FILE__, $config->getTargetPath());
     }
 }
 
 namespace Xpressengine\Tests\ProxyConfigTest;
 
+use Closure;
+
+/**
+ * Class TestTargetClass
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestTargetClass
 {
-    public function funcA(array $a)
+    public function funcA(array $a): string
     {
-        return "funcA";
+        return 'funcA';
     }
 
-    public function funcB(\Closure $b)
+    public function funcB(Closure $b): string
     {
-        return "funcB";
+        return 'funcB';
     }
 
-    protected function funC()
+    protected function funC(): string
     {
-        return "funcC";
+        return $this->hidden();
+    }
+
+    private function hidden(): string
+    {
+        return 'funcC';
     }
 }
-
-

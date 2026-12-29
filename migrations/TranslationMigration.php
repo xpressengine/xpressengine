@@ -1,23 +1,4 @@
 <?php
-/**
- * TranslationMigration.php
- *
- * PHP version 7
- *
- * @category    Migrations
- * @package     Xpressengine\Migrations
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Migrations;
-
-use Illuminate\Database\Schema\Blueprint;
-use Schema;
-use XeLang;
-use Xpressengine\Support\Migration;
 
 /**
  * Class TranslationMigration
@@ -25,65 +6,131 @@ use Xpressengine\Support\Migration;
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class TranslationMigration extends Migration
+
+declare(strict_types=1);
+
+namespace Xpressengine\Migrations;
+
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Xpressengine\Support\Migration;
+use Xpressengine\Translation\LangData;
+use Xpressengine\Translation\Loaders\LangFileLoader;
+use Xpressengine\Translation\Translator;
+
+/**
+ * Class TranslationMigration
+ *
+ * @category    Migrations
+ * @package     Xpressengine\Migrations
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class TranslationMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    public function install(): void
     {
-        Schema::create('translation', function (Blueprint $table) {
-            // multiple languages information
-            $table->engine = "InnoDB";
+        $this->createTranslation();
+    }
 
-            $table->increments('id')->comment('ID');
-            $table->string('namespace', 50)->index()->comment('item namespace. XE Core use [xe] and plugin use plugin name as like [board], [page].');
-            $table->string('item', 100)->index()->comment('item key. A string that can understand meaning when read by a person.');
-            $table->string('locale', 6)->index()->comment('language locale code. ko:korean/en:english');
-            $table->text('value')->comment('display string');
-            $table->boolean('multiline')->default(false)->comment('multiple lines support. Set to 1 if use multiple lines to display string value.');
-            $table->unique(array('namespace', 'item', 'locale'));
+    public function init(): void
+    {
+        $this->loadTranslationSources();
+    }
+
+    public function checkUpdated($installedVersion = null): bool
+    {
+        $translator = app(Translator::class);
+        $path = app()->langPath();
+
+        return $this->hasAllLines('xe', app(LangFileLoader::class)->load($path.'/common.php'))
+            && $this->hasAllLines($translator->getLaravelNamespace(), $translator->loadLaravel($path));
+    }
+
+    public function update($installedVersion = null): void
+    {
+        $this->loadTranslationSources();
+    }
+
+    private function createTranslation(): void
+    {
+        if (Schema::hasTable('translation')) {
+            return;
+        }
+
+        Schema::create(
+            table: 'translation',
+            callback: function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('namespace', 50)
+                    ->index()
+                    ->comment('item namespace. XE Core use [xe] and plugin use plugin name as like [board], [page].');
+
+                $blueprint->string('item', 100)
+                    ->index()
+                    ->comment('item key. A string that can understand meaning when read by a person.');
+
+                $blueprint->string('locale', 6)
+                    ->index()
+                    ->comment('language locale code. ko:korean/en:english');
+
+                $blueprint->text('value')
+                    ->comment('display string');
+
+                $blueprint->boolean('multiline')
+                    ->default(false)
+                    ->comment('multiple lines support. Set to 1 if use multiple lines to display string value.');
+
+                $blueprint->unique([
+                    'namespace',
+                    'item',
+                    'locale',
+                ]);
+            },
+        );
+    }
+
+    private function hasAllLines(string $namespace, LangData $source): bool
+    {
+        // A customized value is already installed. Only missing item/locale pairs need importing.
+        $missing = [];
+        $source->each(static function ($item, $locale, $value) use (&$missing): void {
+            if (is_string($value)) {
+                $missing[trim($item)][trim($locale)] = true;
+            }
         });
+
+        foreach (DB::table('translation')->useWritePdo()->where('namespace', $namespace)->select('item', 'locale')->cursor() as $line) {
+            unset($missing[$line->item][$line->locale]);
+
+            if (empty($missing[$line->item])) {
+                unset($missing[$line->item]);
+            }
+        }
+
+        return $missing === [];
     }
 
-    /**
-     * Run after service activation.
-     *
-     * @return void
-     */
-    public function init()
+    private function loadTranslationSources(): void
     {
-        // initialize
-        app('xe.translator')->putFromLangDataSource('xe', app()->langPath()."/common.php");
-        app('xe.translator')->importLaravel(app()->langPath());
-    }
+        app(Translator::class)->putFromLangDataSource(
+            'xe',
+            app()->langPath().'/common.php',
+        );
 
-    /**
-     * Run when update the application.
-     *
-     * @param string $installedVersion current version
-     * @return void
-     */
-    public function update($installedVersion = null)
-    {
-        $this->init();
-    }
-
-    /**
-     * Determine if executed the migration when application update.
-     *
-     * @param string $installedVersion current version
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
-    {
-        // update 시 항상 실행되도록 함.
-        return false;
+        app(Translator::class)->importLaravel(
+            app()->langPath(),
+        );
     }
 }

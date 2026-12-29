@@ -1,32 +1,34 @@
 <?php
+
 /**
- * This file is FFMpeg extension class
- *
- * PHP version 7
+ * Class FFMpegExtension
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Extensions
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Extensions;
 
-use FFMpeg\FFMpeg;
 use FFMpeg\Coordinate\TimeCode;
-use Xpressengine\Storage\TempFileCreator;
+use FFMpeg\FFMpeg;
+use FFMpeg\Media\Video;
+use Xpressengine\Storage\Factories\TempFileFactory;
 
 /**
+ * Class FFMpegExtension
+ *
  * FFMpeg extension 기능을 이용
  *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class FFMpegExtension implements ExtensionInterface
 {
@@ -38,19 +40,19 @@ class FFMpegExtension implements ExtensionInterface
     protected $ffmpeg;
 
     /**
-     * TempFileCreator instance
+     * TempFileFactory instance
      *
-     * @var TempFileCreator
+     * @var TempFileFactory
      */
     protected $temp;
 
     /**
      * Constructor
      *
-     * @param FFMpeg          $ffmpeg FFMpeg instance
-     * @param TempFileCreator $temp   TempFileCreator instance
+     * @param FFMpeg $ffmpeg FFMpeg instance
+     * @param TempFileFactory $temp TempFileFactory instance
      */
-    public function __construct(FFMpeg $ffmpeg, TempFileCreator $temp)
+    public function __construct(FFMpeg $ffmpeg, TempFileFactory $temp)
     {
         $this->ffmpeg = $ffmpeg;
         $this->temp = $temp;
@@ -59,23 +61,33 @@ class FFMpegExtension implements ExtensionInterface
     /**
      * 영상에서 snapshot 추출
      *
-     * @param string $content    media content
-     * @param int    $fromSecond 영상에서의 시간(초 단위)
-     * @return string
+     * @param string $content media content
+     * @param int $fromSecond 영상에서의 시간(초 단위)
+     *
+     * @return string|null
      */
     public function getSnapshot($content, $fromSecond = 10)
     {
         $videoFile = $this->temp->create($content);
-        $imgPathname = $this->temp->getTempPathname();
 
-        $video = $this->ffmpeg->open($videoFile->getPathname());
-        $video->frame(TimeCode::fromSeconds($fromSecond))->save($imgPathname);
+        try {
+            $video = $this->ffmpeg->open($videoFile->getPathname());
 
-        $imageContent = file_get_contents($imgPathname);
+            if (! $video instanceof Video) {
+                return null;
+            }
 
-        $videoFile->destroy();
-        @unlink($imgPathname);
+            $snapshotPathname = $this->temp->getTempPathname();
+            $video->frame(TimeCode::fromSeconds($fromSecond))->save($snapshotPathname);
+            $imageContent = file_get_contents($snapshotPathname);
 
-        return $imageContent;
+            return $imageContent === false ? null : $imageContent;
+        } finally {
+            $videoFile->destroy();
+
+            if (isset($snapshotPathname)) {
+                @unlink($snapshotPathname);
+            }
+        }
     }
 }

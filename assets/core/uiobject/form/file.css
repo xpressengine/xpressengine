@@ -1,0 +1,184 @@
+.xeuio-file {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.xeuio-file__preview {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: #fafafc;
+  border: 1px solid #e0e0e0;
+  border-radius: 3px;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, opacity .15s ease;
+}
+
+.xeuio-file__preview img,
+.xeuio-file__preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.xeuio-file__preview-icon {
+  font-size: 24px;
+  line-height: 1;
+  color: #b3b3b3;
+  transition: color .15s ease, transform .15s ease;
+}
+
+.xeuio-file__preview:hover,
+.xeuio-file.is-dragover .xeuio-file__preview {
+  border-color: #3c5ad1;
+  background-color: #f3f5fd;
+}
+
+.xeuio-file.is-dragover .xeuio-file__preview {
+  border-style: dashed;
+}
+
+.xeuio-file__preview:hover .xeuio-file__preview-icon,
+.xeuio-file.is-dragover .xeuio-file__preview-icon {
+  color: #3c5ad1;
+  transform: scale(1.08);
+}
+
+.xeuio-file.is-deleting .xeuio-file__preview {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.xeuio-file.is-deleting .xeuio-file__preview:hover {
+  border-color: #e0e0e0;
+  background-color: #fafafc;
+}
+
+.xeuio-file__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.xeuio-file__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.xeuio-file__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 20px;
+  margin: 0;
+  padding: 2px 8px 2px 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: top;
+  cursor: pointer;
+  user-select: none;
+}
+
+.xeuio-file__button > i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.xeuio-file__button--primary {
+  background-color: #3c5ad1;
+  color: #fff;
+}
+
+.xeuio-file__button--primary:hover {
+  background-color: #3350c0;
+}
+
+.xeuio-file__button--default {
+  background-color: #fff;
+  box-shadow: inset 0 0 0 1px #e0e0e0;
+  color: #666;
+}
+
+.xeuio-file__button--default:hover {
+  color: #333;
+}
+
+.xeuio-file__button--default.is-active {
+  background-color: #fdf0f0;
+  box-shadow: inset 0 0 0 1px #e5a3a3;
+  color: #d23c3c;
+}
+
+.xeuio-file__button input[type="file"] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  font-size: 200px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.xeuio-file__button input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.xeuio-file__button input[type="file"]:disabled {
+  cursor: not-allowed;
+}
+
+.xeuio-file__button:focus-within {
+  outline: 2px solid rgba(60, 90, 209, .4);
+  outline-offset: 1px;
+}
+
+.xeuio-file.is-deleting .xeuio-file__button--primary {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.xeuio-file__name {
+  margin-top: 6px;
+  overflow: hidden;
+  color: #333;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.xeuio-file__name:empty,
+.xeuio-file__error:empty {
+  display: none;
+}
+
+.xeuio-file__error {
+  margin-top: 4px;
+  color: #d23c3c;
+  font-size: 11px;
+  line-height: 14px;
+}

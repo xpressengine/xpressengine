@@ -1,0 +1,67 @@
+@php
+    use App\Facades\XeFrontend;
+    use App\Facades\XeLang;
+    use Illuminate\Support\Js;
+    use Xpressengine\Config\ConfigManager;
+    use Xpressengine\Presenter\Html\Constants\OutputLocation as Location;
+@endphp
+
+@php($__browserTitle = (string) XeFrontend::output('title'))
+<title>
+    {{ str_contains($__browserTitle, '::') ? XeLang::trans($__browserTitle) : $__browserTitle }}
+</title>
+
+{{-- ICON --}}
+{!! XeFrontend::output('icon') !!}
+
+{{-- CSS: head.prepend --}}
+{!! XeFrontend::output('css', Location::HEAD_PREPEND) !!}
+
+{{-- CSS: head.append --}}
+{!! XeFrontend::output('css', Location::HEAD_APPEND) !!}
+
+{{-- JS: head.prepend --}}
+<script>
+    window.xeBaseURL = {{ Js::from($baseUrl) }}; // @DEPRECATED
+</script>
+
+{!! XeFrontend::output('js', Location::HEAD_PREPEND) !!}
+
+{{-- XE SETUP --}}
+<script>
+    if (window.XE) {
+        XE.setup({
+            baseURL: {{ Js::from($baseUrl) }},
+            assetsURL: {{ Js::from($assetsUrl) }},
+            userToken: {{ Js::from(csrf_token()) }},
+            loginUserId: {{ Js::from(auth()->check() ? $currentUserId : '') }},
+            useXeSpinner: true,
+            user: {
+                id: {{ Js::from($currentUserId) }},
+                rating: {{ Js::from($userRating) }}
+            },
+            locale: {{ Js::from($locale) }},
+            defaultLocale: {{ Js::from(XeLang::getLocale()) }},
+            fixedPrefix: {{ Js::from(data_get($xeConfig, 'routing.fixedPrefix')) }},
+            @if ($isSettingsUser)
+            settingsPrefix: {{ Js::from(data_get($xeConfig, 'routing.settingsPrefix')) }},
+            @endif
+            routes: {!! XeFrontend::output('route') !!},
+            ruleSet: {!! XeFrontend::output('rule') !!},
+            translation: {!! XeFrontend::output('translation') !!},
+            passwordRules: {{ Js::from(app(ConfigManager::class)->getVal('user.register.password_rules')) }}
+        });
+    }
+
+    if (jQuery) {
+        jQuery.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': {{ Js::from(csrf_token()) }}
+            }
+        });
+    }
+</script>
+
+{{-- JS: head.append --}}
+{!! XeFrontend::output('js', Location::HEAD_APPEND) !!}
+{!! XeFrontend::output('jsVariable', Location::HEAD_APPEND) !!}

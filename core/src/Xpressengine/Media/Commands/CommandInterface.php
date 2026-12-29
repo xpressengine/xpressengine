@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is command interface
- *
- * PHP version 7
+ * Interface CommandInterface
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Commands
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Commands;
@@ -17,14 +16,16 @@ namespace Xpressengine\Media\Commands;
 use Xpressengine\Media\Coordinators\Dimension;
 
 /**
+ * Interface CommandInterface
+ *
  * command 기능을 정의
  *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface CommandInterface
 {
@@ -46,6 +47,7 @@ interface CommandInterface
      * Set a dimension
      *
      * @param Dimension $dimension Dimension interface
+     *
      * @return void
      */
     public function setDimension(Dimension $dimension);
@@ -54,6 +56,7 @@ interface CommandInterface
      * Set origin dimension
      *
      * @param Dimension $dimension dimension instance
+     *
      * @return void
      */
     public function setOriginDimension(Dimension $dimension);

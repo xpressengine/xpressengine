@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Menu
+ * Class InstanceConfig
  *
- * PHP version 7
- *
- * @category  Menu
- * @package   Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing;
@@ -20,24 +18,24 @@ use Xpressengine\Menu\Models\MenuItem;
 use Xpressengine\Support\Singleton;
 
 /**
- * InstanceConfig
+ * Class InstanceConfig
  *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class InstanceConfig extends Singleton
 {
     /**
-     * @var string $theme
+     * @var string|null $theme
      */
     private $theme;
 
     /**
-     * @var string $instanceId
+     * @var string|null $instanceId
      */
     private $instanceId;
 
@@ -47,24 +45,37 @@ class InstanceConfig extends Singleton
     private $selectedInstanceIds = [];
 
     /**
-     * @var string $url
+     * @var string|null $url
      */
     private $url;
 
     /**
-     * @var string $module
+     * @var string|null $module
      */
     private $module;
 
     /**
-     * @var MenuItem $menuItem
+     * @var MenuItem|null $menuItem
      */
     private $menuItem;
 
     /**
+     * 이전 요청의 메뉴와 테마를 다음 라우트에서 사용하지 않는다.
+     */
+    public function reset(): void
+    {
+        $this->theme = null;
+        $this->instanceId = null;
+        $this->selectedInstanceIds = [];
+        $this->url = null;
+        $this->module = null;
+        $this->menuItem = null;
+    }
+
+    /**
      * Get theme component id
      *
-     * @return string
+     * @return string|null
      */
     public function getTheme()
     {
@@ -74,7 +85,8 @@ class InstanceConfig extends Singleton
     /**
      * Set theme component id
      *
-     * @param  string  $theme  theme of instanceRoute
+     * @param string $theme theme of instanceRoute
+     *
      * @return void
      */
     public function setTheme(string $theme)
@@ -85,7 +97,7 @@ class InstanceConfig extends Singleton
     /**
      * Get instance id
      *
-     * @return string
+     * @return string|null
      */
     public function getInstanceId()
     {
@@ -95,7 +107,8 @@ class InstanceConfig extends Singleton
     /**
      * Set instance id
      *
-     * @param  string  $instanceId  instance id
+     * @param string $instanceId instance id
+     *
      * @return void
      */
     public function setInstanceId(string $instanceId)
@@ -106,7 +119,7 @@ class InstanceConfig extends Singleton
     /**
      * Get first url segment
      *
-     * @return string
+     * @return string|null
      */
     public function getUrl()
     {
@@ -116,7 +129,8 @@ class InstanceConfig extends Singleton
     /**
      * Set first url segment
      *
-     * @param  string  $url  url of instanceRoute
+     * @param string $url url of instanceRoute
+     *
      * @return void
      */
     public function setUrl(string $url)
@@ -127,7 +141,7 @@ class InstanceConfig extends Singleton
     /**
      * Get module id
      *
-     * @return string
+     * @return string|null
      */
     public function getModule()
     {
@@ -137,7 +151,8 @@ class InstanceConfig extends Singleton
     /**
      * Set module id
      *
-     * @param  string  $module  module id
+     * @param string $module module id
+     *
      * @return void
      */
     public function setModule(string $module)
@@ -148,7 +163,7 @@ class InstanceConfig extends Singleton
     /**
      * Get menu item instance
      *
-     * @return MenuItem
+     * @return MenuItem|null
      */
     public function getMenuItem()
     {
@@ -158,7 +173,8 @@ class InstanceConfig extends Singleton
     /**
      * Set menu item instance
      *
-     * @param  MenuItem  $item  menu item instance
+     * @param MenuItem $item menu item instance
+     *
      * @return void
      */
     public function setMenuItem(MenuItem $item)
@@ -171,21 +187,26 @@ class InstanceConfig extends Singleton
      */
     public function getSelectedInstanceIds()
     {
-        return $this->selectedInstanceIds ?? [];
+        return $this->selectedInstanceIds;
     }
 
     /**
      * @param array|string $selectedInstanceId
+     *
      * @return void
      */
     public function addSelectedInstanceId($selectedInstanceId)
     {
         $selectedInstanceId = is_array($selectedInstanceId) ? $selectedInstanceId : [$selectedInstanceId];
-        $this->selectedInstanceIds = array_unique(array_merge($this->selectedInstanceIds, $selectedInstanceId));
+        $this->selectedInstanceIds = array_unique(array_merge(
+            $this->selectedInstanceIds,
+            $selectedInstanceId,
+        ));
     }
 
     /**
      * @param array|string $selectedInstanceId
+     *
      * @return void
      */
     public function removeSelectedInstanceId($selectedInstanceId)
@@ -196,7 +217,7 @@ class InstanceConfig extends Singleton
             $this->selectedInstanceIds,
             static function ($selectedInstanceId) use ($selectedInstanceIds) {
                 return in_array($selectedInstanceId, $selectedInstanceIds, true) === false;
-            }
+            },
         );
     }
 }

@@ -1,28 +1,19 @@
-import { EditorDefineError, EditorToolDefineError, EditorUsedContainer, EditorUndefinedContainer } from './errors/editor.error'
+import {
+  EditorDefineError,
+  EditorToolDefineError,
+  EditorUsedContainer,
+  EditorUndefinedContainer
+} from './errors/editor.error'
 
 /**
  * @private
  */
 const requireOptions = {
-  editorSettings: [
-    'name'
-  ],
-  interfaces: [
-    'initialize',
-    'addContents',
-    'getContents',
-    'setContents',
-    'getContentDom'
-  ],
+  editorSettings: ['name'],
+  interfaces: ['initialize', 'addContents', 'getContents', 'setContents', 'getContentDom'],
   tools: {
-    property: [
-      'id',
-      'events'
-    ],
-    events: [
-      'iconClick',
-      'elementDoubleClick'
-    ]
+    property: ['id', 'events'],
+    events: ['iconClick', 'elementDoubleClick']
   }
 }
 
@@ -39,7 +30,7 @@ class EditorValidation {
    * @throws {EditorUndefinedContainer}
    * @throws {EditorUsedContainer}
    */
-  static isValidBeforeCreateInstance (sel, toolIdList, editorParent) {
+  static isValidBeforeCreateInstance(sel, toolIdList, editorParent) {
     if (!sel) {
       // selector가 없음
       throw new EditorUndefinedContainer('Editor가 사용할 field를 지정해야 합니다.')
@@ -81,26 +72,32 @@ class EditorValidation {
    * @return {boolean}
    * @throws {EditorDefineError}
    */
-  static isValidEditorOptions (editorSettings, interfaces) {
+  static isValidEditorOptions(editorSettings, interfaces) {
     let valid = true
     for (let eSettings in requireOptions.editorSettings) {
       if (!editorSettings.hasOwnProperty(requireOptions.editorSettings[eSettings])) {
         valid = false
-        throw new EditorDefineError(`Editor 규격이 맞지 않음 (구현 필요 [editorSettings: ${requireOptions.editorSettings[eSettings]}])`)
+        throw new EditorDefineError(
+          `Editor 규격이 맞지 않음 (구현 필요 [editorSettings: ${requireOptions.editorSettings[eSettings]}])`
+        )
       }
     }
 
     for (let eInterface in requireOptions.interfaces) {
       if (!interfaces.hasOwnProperty(requireOptions.interfaces[eInterface])) {
         valid = false
-        throw new EditorDefineError(`Editor 규격이 맞지 않음 (구현 필요 [interface: ${requireOptions.interfaces[eInterface]}])`)
+        throw new EditorDefineError(
+          `Editor 규격이 맞지 않음 (구현 필요 [interface: ${requireOptions.interfaces[eInterface]}])`
+        )
       }
     }
 
-    if (editorSettings.hasOwnProperty('plugins') &&
+    if (
+      editorSettings.hasOwnProperty('plugins') &&
       editorSettings.plugins instanceof Array &&
       editorSettings.plugins.length > 0 &&
-      !editorSettings.hasOwnProperty('addPlugins')) {
+      !editorSettings.hasOwnProperty('addPlugins')
+    ) {
       valid = false
       throw new EditorDefineError(`Editor 규격이 맞지 않음 (구현 필요 [fn:addPlugins])`)
     }
@@ -110,7 +107,7 @@ class EditorValidation {
       throw new EditorDefineError(`이미 같은 이름의 에디터가 등록되어 있음: ${editorSettings.name}`)
     }
 
-    return !(!valid)
+    return !!valid
   }
 
   /**
@@ -128,20 +125,24 @@ class EditorValidation {
    * @return {boolean}
    * @throws {EditorToolDefineError}
    */
-  static isValidToolsObject (toolDefine) {
+  static isValidToolsObject(toolDefine) {
     let valid = true
 
     for (let i = 0, max = requireOptions.tools.property.length; i < max; i += 1) {
       if (!toolDefine.hasOwnProperty(requireOptions.tools.property[i])) {
         valid = false
-        throw new EditorToolDefineError(`EditorTool 규격이 맞지 않음 (속성이 없음: ${requireOptions.tools.property[i]})`)
+        throw new EditorToolDefineError(
+          `EditorTool 규격이 맞지 않음 (속성이 없음: ${requireOptions.tools.property[i]})`
+        )
       }
     }
 
     for (let i = 0, max = requireOptions.tools.events.length; i < max; i += 1) {
       if (!toolDefine.events.hasOwnProperty(requireOptions.tools.events[i])) {
         valid = false
-        throw new EditorToolDefineError(`EditorTool 규격이 맞지 않음 (이벤트가 정의되지 않음: ${requireOptions.tools.events[i]})`)
+        throw new EditorToolDefineError(
+          `EditorTool 규격이 맞지 않음 (이벤트가 정의되지 않음: ${requireOptions.tools.events[i]})`
+        )
       }
     }
 
@@ -151,6 +152,4 @@ class EditorValidation {
 
 export default EditorValidation
 
-export {
-  requireOptions
-}
+export { requireOptions }

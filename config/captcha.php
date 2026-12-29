@@ -1,27 +1,27 @@
 <?php
+
 /**
- * captcha.php
- *
- * PHP version 7
+ * This file defines captcha.php.
  *
  * @category    Config
+ * @package     Config
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
-return [
-    'driver' => env('CAPTCHA_DRIVER', 'google'),
+$siteKey = env('XE_CAPTCHA_GOOGLE_SITE_KEY', env('CAPTCHA_APIS_GOOGLE_SITEKEY'));
+$secretKey = env('XE_CAPTCHA_GOOGLE_SECRET_KEY', env('CAPTCHA_APIS_GOOGLE_SECRET'));
 
-    'apis' => [
-        'google' => [
-            'siteKey' => env('CAPTCHA_APIS_GOOGLE_SITEKEY', null),
-            'secret' => env('CAPTCHA_APIS_GOOGLE_SECRET', null)
+return [
+    'xe' => [
+        'driver' => env('XE_CAPTCHA_DRIVER', env('CAPTCHA_DEFAULT_DRIVER', $siteKey && $secretKey ? 'google' : '')),
+        'apis' => [
+            'google' => [
+                'siteKey' => $siteKey,
+                'secretKey' => $secretKey,
+            ],
         ],
-        'naver' => [
-            'clientId' => env('CAPTCHA_APIS_NAVER_CLIENT_ID', null),
-            'secret' => env('CAPTCHA_APIS_NAVER_SECRET', null)
-        ],
-    ]
+    ],
 ];

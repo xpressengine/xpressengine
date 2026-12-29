@@ -1,16 +1,14 @@
 <?php
 
 /**
- * CanResetPassword.php
- *
- * PHP version 7
+ * Interface CanResetPassword
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Contracts
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Contracts;
@@ -23,9 +21,9 @@ use Illuminate\Contracts\Auth\CanResetPassword as BaseCanResetPassword;
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface CanResetPassword extends BaseCanResetPassword
 {

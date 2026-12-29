@@ -1,15 +1,14 @@
 <?php
+
 /**
- * ColumnEntity
- *
- * PHP version 7
+ * Class ColumnEntity
  *
  * @category    DynamicField
  * @package     Xpressengine\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\DynamicField;
@@ -18,14 +17,21 @@ use Illuminate\Database\Schema\Blueprint;
 use Xpressengine\Support\Entity;
 
 /**
- * ColumnEntity
+ * Class ColumnEntity
  *
  * @category    DynamicField
  * @package     Xpressengine\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
+ * @property string $name
+ * @property string $dataType
+ * @property array $params
+ * @property bool $unsigned
+ * @property bool $nullAble
+ * @property string|null $description
  */
 class ColumnEntity extends Entity
 {
@@ -43,7 +49,7 @@ class ColumnEntity extends Entity
     /**
      * create instance
      *
-     * @param string $name     table's column name
+     * @param string $name table's column name
      * @param string $dataType ColumnDataType class's member attribute
      */
     public function __construct($name, $dataType)
@@ -56,6 +62,7 @@ class ColumnEntity extends Entity
      * set params
      *
      * @param array $params param's value
+     *
      * @return $this
      */
     public function setParams($params)
@@ -93,11 +100,12 @@ class ColumnEntity extends Entity
      * set default attribute
      *
      * @param string $default table's default value
+     *
      * @return $this
      */
     public function setDefault($default)
     {
-        $this->{'default'} = $default;
+        $this->attributes['default'] = $default;
 
         return $this;
     }
@@ -106,6 +114,7 @@ class ColumnEntity extends Entity
      * set description attribute
      *
      * @param string $description description
+     *
      * @return $this
      */
     public function setDescription($description)
@@ -118,15 +127,16 @@ class ColumnEntity extends Entity
     /**
      * parameter $table 에 설정에 맞는 adding column 구문을 수행한다.
      *
-     * @param \Illuminate\Database\Schema\Blueprint $table  schema builder
-     * @param string                                $prefix column 이름 앞에 붙일 문자열
+     * @param Blueprint $table schema builder
+     * @param string $prefix column 이름 앞에 붙일 문자열
+     *
      * @return void
      */
     public function add(Blueprint $table, $prefix = '')
     {
         // make all names to camel case
         if ($prefix) {
-            $this->{'name'} = snake_case($prefix . '_' .  $this->{'name'});
+            $this->{'name'} = snake_case($prefix.'_'.$this->{'name'});
         }
 
         if (method_exists($table, $this->{'dataType'}) === false) {
@@ -136,14 +146,19 @@ class ColumnEntity extends Entity
         $params = $this->{'params'} != null ? $this->{'params'} : [];
         array_unshift($params, $this->{'name'});
 
-        $column = call_user_func_array(array($table, $this->{'dataType'}), $params);
+        $column = call_user_func_array([
+            $table,
+            $this->{'dataType'},
+        ], $params);
 
         if ($this->get('nullAble') != null) {
             $column->nullable($this->get('nullAble'));
         }
+
         if ($this->get('unsigned') != null) {
             $column->unsigned($this->get('unsigned'));
         }
+
         if ($this->get('default') != null) {
             $column->default($this->get('default'));
         }
@@ -152,12 +167,13 @@ class ColumnEntity extends Entity
     /**
      * 컬럼 제거
      *
-     * @param \Illuminate\Database\Schema\Blueprint $table  schema builder
-     * @param string                                $prefix column 이름 앞에 붙일 문자열
+     * @param Blueprint $table schema builder
+     * @param string $prefix column 이름 앞에 붙일 문자열
+     *
      * @return void
      */
     public function drop(Blueprint $table, $prefix = '')
     {
-        $table->dropColumn(snake_case($prefix . '_' .  $this->{'name'}));
+        $table->dropColumn(snake_case($prefix.'_'.$this->{'name'}));
     }
 }

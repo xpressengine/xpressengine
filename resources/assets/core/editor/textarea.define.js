@@ -1,7 +1,7 @@
 import $ from 'jquery'
 import XE from 'xe'
 
-XE.app('Editor', (Editor) => {
+XE.app('Editor', Editor => {
   Editor.define({
     editorSettings: {
       name: 'XEtextarea',
@@ -36,21 +36,25 @@ XE.app('Editor', (Editor) => {
      */
     interfaces: {
       initialize: function (selector, options) {
-        options = $.extend(true, {
-          fileUpload: {},
-          suggestion: {},
-          names: {
-            file: {
-              image: {}
+        options = $.extend(
+          true,
+          {
+            fileUpload: {},
+            suggestion: {},
+            names: {
+              file: {
+                image: {}
+              },
+              tag: {},
+              mention: {}
             },
-            tag: {},
-            mention: {}
+            extensions: [],
+            fontFamily: [],
+            perms: {},
+            files: []
           },
-          extensions: [],
-          fontFamily: [],
-          perms: {},
-          files: []
-        }, options)
+          options
+        )
 
         let $editor = $('#' + selector)
         let height = options.height
@@ -58,7 +62,9 @@ XE.app('Editor', (Editor) => {
         let fontSize = options.fontSize
 
         this.addProps({
-          editor: $editor, selector: selector, options: options
+          editor: $editor,
+          selector: selector,
+          options: options
         })
 
         if (height) {
@@ -90,7 +96,9 @@ XE.app('Editor', (Editor) => {
             for (let i = 0, max = files.length; i < max; i += 1) {
               let file = files[i]
 
-              $paramWrap.append("<input type='hidden'name='" + fileInput + "[]' value='" + file.id + "' />")
+              $paramWrap.append(
+                "<input type='hidden'name='" + fileInput + "[]' value='" + file.id + "' />"
+              )
             }
           }
         })
