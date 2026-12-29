@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 use Xpressengine\Http\Request;
 use Xpressengine\Menu\MenuHandler;
@@ -39,7 +40,9 @@ final class LocalizedSeoTest extends TestCase
         self::assertStringContainsString('hreflang="x-default" href="https://example.test/ko/news?page=2&amp;tag=food"', $html);
     }
 
-    public function test_sitemap_only_lists_guest_visible_module_routes_with_reciprocal_alternates(): void
+    #[TestWith([''])]
+    #[TestWith(['/public-news'])]
+    public function test_sitemap_only_lists_guest_visible_module_routes_with_reciprocal_alternates(string $base): void
     {
         config(['xe.lang.locales' => ['ko', 'en'], 'xe.lang.locale_type' => 'route']);
         $site = app(SiteHandler::class)->getCurrentSiteKey();
@@ -67,19 +70,23 @@ final class LocalizedSeoTest extends TestCase
             $permissions->register($menu.'.'.$id, $grant, $site);
         }
 
-        $response = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+        $root = request()->root().$base;
+        $response = $this->withServerVariables([
+            'SCRIPT_NAME' => $base.'/index.php',
+            'SCRIPT_FILENAME' => '/public'.$base.'/index.php',
+        ])->get($root.'/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $xml = simplexml_load_string($response->getContent());
         self::assertNotFalse($xml);
         $xml->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
         $xml->registerXPathNamespace('x', 'http://www.w3.org/1999/xhtml');
 
         foreach (['ko', 'en'] as $locale) {
-            $loc = url('/'.$locale.'/public-news');
+            $loc = $root.'/'.$locale.'/public-news';
             $entry = '//s:url[s:loc="'.$loc.'"]';
             self::assertCount(1, $xml->xpath($entry));
 
             foreach (['ko' => 'ko', 'en' => 'en', 'x-default' => 'ko'] as $language => $target) {
-                $href = url('/'.$target.'/public-news');
+                $href = $root.'/'.$target.'/public-news';
                 self::assertCount(1, $xml->xpath($entry.'/x:link[@hreflang="'.$language.'" and @href="'.$href.'"]'));
             }
         }

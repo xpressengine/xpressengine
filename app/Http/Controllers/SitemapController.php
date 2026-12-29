@@ -20,7 +20,7 @@ final class SitemapController
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
 
         foreach ($this->publicPaths($sites) as $path) {
-            $urls = $links->forPage($request, $path);
+            $urls = $links->forPage($request, $path, moduleRelative: true);
             $alternates = '';
 
             foreach ($links->alternates($urls) as $language => $url) {

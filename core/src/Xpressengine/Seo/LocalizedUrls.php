@@ -16,7 +16,7 @@ final class LocalizedUrls
     /**
      * @return array<string, string> Enabled locale codes mapped to absolute URLs.
      */
-    public function forPage(Request $request, ?string $contentUrl = null): array
+    public function forPage(Request $request, ?string $contentUrl = null, bool $moduleRelative = false): array
     {
         $locales = config('xe.lang.locales');
         $path = $contentUrl === null ? $request->path() : (string) parse_url($contentUrl, PHP_URL_PATH);
@@ -31,6 +31,10 @@ final class LocalizedUrls
             return [];
         }
 
+        // The generator strips one installation prefix, even when the module has the same slug.
+        if ($moduleRelative) {
+            $contentUrl = $request->getBaseUrl().$contentUrl;
+        }
         $urls = [];
 
         foreach ($locales as $locale) {
