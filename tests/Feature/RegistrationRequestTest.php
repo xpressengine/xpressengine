@@ -102,6 +102,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
     public function test_form_display_skips_post_validation(): void
     {
         app(ConfigManager::class)->setVal('user.register.joinable', true);
+        app(ConfigManager::class)->setVal('user.register.use_password_confirm', false);
 
         DB::table('user_terms')->update([
             'is_enabled' => false,
@@ -110,7 +111,24 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
         $this->get(route('auth.register'))
             ->assertOk()
             ->assertSee('name="email"', false)
-            ->assertSee('name="password"', false);
+            ->assertSee('name="password"', false)
+            ->assertDontSee('name="password_confirmation"', false);
+    }
+
+    public function test_password_confirmation_label_targets_the_enabled_field(): void
+    {
+        $config = app(ConfigManager::class);
+        $config->setVal('user.register.joinable', true);
+        DB::table('user_terms')->update(['is_enabled' => false]);
+
+        $config->setVal('user.register.use_password_confirm', true);
+        $response = $this->get(route('auth.register'))->assertOk();
+        $page = new \Symfony\Component\DomCrawler\Crawler($response->getContent());
+        $field = $page->filter('input[type="password"][name="password_confirmation"][required]');
+        self::assertCount(1, $field);
+        $id = $field->attr('id');
+        self::assertNotEmpty($id);
+        self::assertCount(1, $page->filter('label[for="'.$id.'"]'));
     }
 
     public function test_failed_part_validation_keeps_agreements(): void

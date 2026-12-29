@@ -411,6 +411,10 @@
                                         </td>
                                         @include('settings._registerFieldFlags', ['fieldName' => null, 'enabled' => true])
                                     </tr>
+                                    <tr class="__regsetting-passwordconfirm-wrap">
+                                        <td>{{ xe_trans('xe::passwordConfirm') }}</td>
+                                        @include('settings._registerFieldFlags', ['fieldName' => 'password_confirm', 'enabled' => $config->get('use_password_confirm') === true])
+                                    </tr>
                                     </tbody>
                                 </table>
                             </div>
