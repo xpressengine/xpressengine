@@ -197,6 +197,21 @@ final class SwapImageTest extends ModelTestCase
         $this->assertUnchanged('media', $entry);
     }
 
+    public function test_cancelled_original_tracking_restores_files_and_metadata(): void
+    {
+        [$entry, $replacement] = $this->files('media');
+        MediaLibraryFile::updating(static fn (MediaLibraryFile $item): bool => ! $item->isDirty('origin_file_id'));
+
+        try {
+            app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+            $this->fail('A cancelled update was committed.');
+        } catch (RuntimeException $error) {
+            $this->assertStringContainsString('cancelled', $error->getMessage());
+        }
+
+        $this->assertUnchanged('media', $entry);
+    }
+
     public function test_repeated_swaps_keep_original_until_commit(): void
     {
         [$entry, $replacement] = $this->files('other');

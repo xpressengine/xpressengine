@@ -656,14 +656,18 @@ window.jQuery(function ($) {
         this.ui.messageText.text(message)
       },
 
-      save: function () {
-        var input = this.$element.find('input#__xe_chkLeave:checked').val()
-
-        if (input != 'Y') {
-          return
+      save: function (event) {
+        var input = this.$element.find('input#__xe_chkLeave')
+        if (!input.is(':checked') || input.val() !== 'Y') {
+          this.setStatus(false, input.attr('data-required-message') || '')
+          input.trigger('focus')
+          return false
         }
 
-        this.ui.form.submit()
+        if (!event || event.currentTarget.type !== 'submit') {
+          this.ui.form.trigger('submit')
+          return false
+        }
       }
     }
   )

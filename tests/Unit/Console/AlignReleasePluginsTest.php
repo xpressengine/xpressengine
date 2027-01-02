@@ -13,6 +13,26 @@ final class AlignReleasePluginsTest extends TestCase
 {
     private string $root;
 
+    public function test_327_keeps_custom_pins_and_recognizes_its_own_release_defaults(): void
+    {
+        file_put_contents($this->root.'/storage/app/installed', '3.2.7');
+        $this->prepare(
+            ['board' => '1.0.21', 'comment' => '1.0.13', 'page' => '1.0.9'],
+            ['board' => '1.0.28', 'comment' => '1.0.14', 'page' => '1.0.8'],
+        );
+
+        $preview = $this->align();
+        self::assertStringContainsString('Manual review: xpressengine-plugin/board', $preview);
+        self::assertStringContainsString('Manual review: xpressengine-plugin/page', $preview);
+        self::assertSame($preview, $this->align('--apply'));
+        $file = $this->root.'/storage/app/composer.plugins.json';
+        self::assertSame([
+            'xpressengine-plugin/board' => '1.0.21',
+            'xpressengine-plugin/comment' => '1.0.14',
+            'xpressengine-plugin/page' => '1.0.9',
+        ], json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR)['require']);
+    }
+
     public function test_only_release_defaults_move_and_a_second_run_preserves_the_backup(): void
     {
         $file = $this->root.'/storage/app/composer.plugins.json';

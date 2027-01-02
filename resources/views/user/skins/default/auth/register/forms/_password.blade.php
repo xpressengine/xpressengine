@@ -16,8 +16,14 @@
                 data-valid-name="{{ xe_trans('xe::password') }}"
         />
 
-        <button type="button" class="xu-form-group__icon __xe-toggle-password">
-            <i class="xi-eye"></i>
+        <button
+                type="button"
+                class="xu-form-group__icon __xe-toggle-password"
+                aria-label="{{ xe_trans('xe::showPassword') }}"
+                aria-controls="f-password"
+                aria-pressed="false"
+        >
+            <i class="xi-eye" aria-hidden="true"></i>
         </button>
     </div>
 </div>
@@ -28,19 +34,10 @@
             const $self = $(this);
             const $prev = $self.prev();
 
-            if ($prev.attr('type') === 'password') {
-                $prev.attr('type', 'text');
-                $self
-                    .find('i')
-                    .addClass('xi-eye-off')
-                    .removeClass('xi-eye');
-            } else {
-                $prev.attr('type', 'password');
-                $self
-                    .find('i')
-                    .addClass('xi-eye')
-                    .removeClass('xi-eye-off');
-            }
+            const visible = $prev.attr('type') === 'password';
+            $prev.attr('type', visible ? 'text' : 'password');
+            $self.attr('aria-pressed', String(visible));
+            $self.find('i').toggleClass('xi-eye-off', visible).toggleClass('xi-eye', !visible);
         });
     });
 </script>

@@ -18,6 +18,7 @@ use Illuminate\Config\Repository;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -104,6 +105,45 @@ final class InstallPermissionTest extends TestCase
 
             Container::setInstance($previous);
 
+            $files->deleteDirectory($root);
+        }
+    }
+
+    public function test_installed_auth_config_contains_only_a_password_digest(): void
+    {
+        $root = sys_get_temp_dir().'/xe-install-auth-'.bin2hex(random_bytes(8));
+        $files = new Filesystem;
+        $previous = Container::getInstance();
+        $app = new Application($root);
+        $config = new Repository(['app' => ['env' => 'testing']]);
+        $app->instance('config', $config);
+        $command = new XeInstallCommand($files);
+        $command->setLaravel($app);
+        $resolve = new ReflectionMethod($command, 'administratorAuthHash');
+        $write = new ReflectionMethod($command, 'writeAdministratorAuthConfig');
+        $account = bin2hex(random_bytes(16));
+        $secondary = bin2hex(random_bytes(16));
+
+        try {
+            foreach ([null, password_hash($secondary, PASSWORD_BCRYPT, ['cost' => 4])] as $hash) {
+                $config->set('auth.admin.password_hash', $hash);
+                $write->invoke($command, $resolve->invoke($command, $account));
+                $path = $root.'/config/testing/auth.php';
+                $contents = $files->get($path);
+                self::assertFalse(str_contains($contents, $account));
+                self::assertFalse(str_contains($contents, $secondary));
+                $admin = (require $path)['admin'];
+                self::assertFalse(array_key_exists('password', $admin));
+                self::assertSame($hash === null, password_verify($account, $admin['password_hash']));
+                self::assertSame($hash !== null, password_verify($secondary, $admin['password_hash']));
+            }
+
+            $config->set('auth.admin.password_hash', 'not-a-hash');
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage('Invalid administrator authentication hash.');
+            $resolve->invoke($command, $account);
+        } finally {
+            Container::setInstance($previous);
             $files->deleteDirectory($root);
         }
     }

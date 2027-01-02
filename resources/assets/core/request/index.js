@@ -161,6 +161,7 @@ class Request extends App {
     axiosConfig.method = options.method || 'get'
     axiosConfig.data = options.data
     axiosConfig.params = options.params
+    if (options.useXeToast === false) axiosConfig.useXeToast = false
     axiosConfig.headers = Object.assign(
       {},
       this.axiosInstance.defaults.headers[axiosConfig.method],

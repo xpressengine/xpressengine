@@ -132,6 +132,7 @@ final class SettingsController extends Controller
                 }
                 $item['id'] = 'settings.'.$item['id'];
                 $item['permission'] = $permission;
+                $item['access'] = $permission->pure('access');
             }
         }
 
@@ -153,11 +154,20 @@ final class SettingsController extends Controller
         UpdatePermissionRequest $request,
         $permissionId,
     ) {
-        $permissionHandler->register(
-            $permissionId,
-            $this->createAccessGrant($request->validated()),
-            $request->siteKey(),
-        );
+        $inputs = $request->validated();
+        $siteKey = $request->siteKey();
+        $grant = $this->createAccessGrant($inputs);
+
+        // Older forms omit group exclusions. Only an explicit empty field clears them.
+        if (! array_key_exists('accessExceptGroup', $inputs)) {
+            $access = $permissionHandler->get($permissionId, $siteKey)?->pure('access');
+
+            if (isset($access[Grant::EXCEPT_GROUP_TYPE])) {
+                $grant->add('access', Grant::EXCEPT_GROUP_TYPE, $access[Grant::EXCEPT_GROUP_TYPE]);
+            }
+        }
+
+        $permissionHandler->register($permissionId, $grant, $siteKey);
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -557,6 +567,10 @@ final class SettingsController extends Controller
         $grant->add('access', 'group', $group);
         $grant->add('access', 'user', $user);
         $grant->add('access', 'except', $except);
+
+        if (array_key_exists('accessExceptGroup', $inputs)) {
+            $grant->add('access', Grant::EXCEPT_GROUP_TYPE, $this->innerParamParsing($inputs['accessExceptGroup'] ?? ''));
+        }
 
         return $grant;
     }

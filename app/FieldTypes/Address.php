@@ -65,9 +65,9 @@ final class Address extends AbstractType
     public function getColumns()
     {
         return [
-            'postcode' => (new ColumnEntity('postcode', ColumnDataType::STRING))->setParams([8]),
-            'address1' => (new ColumnEntity('address1', ColumnDataType::STRING))->setParams([255]),
-            'address2' => (new ColumnEntity('address2', ColumnDataType::STRING))->setParams([255]),
+            'postcode' => (new ColumnEntity('postcode', ColumnDataType::STRING))->setParams([8])->setDefault(''),
+            'address1' => (new ColumnEntity('address1', ColumnDataType::STRING))->setParams([255])->setDefault(''),
+            'address2' => (new ColumnEntity('address2', ColumnDataType::STRING))->setParams([255])->setDefault(''),
         ];
     }
 

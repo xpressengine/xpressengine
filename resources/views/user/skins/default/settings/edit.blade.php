@@ -412,13 +412,13 @@
     </div>
 @endif
 
-<div class="setting-card">
+<div class="setting-card" id="delete-account">
     <h2>
         {{ xe_trans('xe::deleteAccount') }}
     </h2>
 
     <div class="__xe_setting __xe_settingLeave">
-        <div class="setting-group setting-account">
+        <div class="setting-group setting-account" @error('confirm_leave') style="display: none;" @enderror>
             <div class="setting-group-content">
                 <div class="setting-left">
                     <p>
@@ -440,7 +440,7 @@
         </div>
         <div
                 class="setting-detail"
-                style="display: none;"
+                @unless($errors->has('confirm_leave')) style="display: none;" @endunless
         >
             <form
                     method="post"
@@ -468,6 +468,8 @@
                                 id="__xe_chkLeave"
                                 name="confirm_leave"
                                 value="Y"
+                                aria-describedby="xe-leave-error"
+                                data-required-message="{{ xe_trans('xe::AgreementIsRequired') }}"
                         >
                         <span class="xe-input-helper"></span>
                         <span
@@ -475,8 +477,8 @@
                         >
                             {{ xe_trans('xe::agreeAccountDeleteCaution') }}
                         </span>
-                        <em class="text-message __xe_message">
-                            &nbsp;
+                        <em id="xe-leave-error" class="text-message __xe_message" role="alert">
+                            {{ $errors->first('confirm_leave') }}
                         </em>
                     </label>
                 </div>

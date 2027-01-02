@@ -4,6 +4,8 @@
      * @var string $skinInstanceId
      * @var mixed $view
      */
+    $settingsHtml = (string) $view;
+    $hasSettings = trim($settingsHtml) !== '';
 @endphp
 
 <form
@@ -39,7 +41,11 @@
         </h4>
     </div>
     <div class="modal-body">
-        {!! $view ?? xe_trans('xe::skinNotSupportSetting') !!}
+        @if ($hasSettings)
+            {!! $settingsHtml !!}
+        @else
+            {{ xe_trans('xe::skinNotSupportSetting') }}
+        @endif
     </div>
     <div class="modal-footer">
         <button
@@ -50,7 +56,7 @@
             {{ xe_trans('xe::close') }}
         </button>
 
-        @if ($view)
+        @if ($hasSettings)
             <button type="submit" class="btn btn-primary">
                 {{ xe_trans('xe::save') }}
             </button>

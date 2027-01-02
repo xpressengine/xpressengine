@@ -72,10 +72,14 @@ final class WidgetPresenterServiceProvider extends ServiceProvider
         $widgetHandler = $this->app->make(WidgetHandler::class);
 
         AbstractWidgetLayoutPresenter::setWidgetCodeGenerator(
-            fn (string $widgetId, array $inputs): string => $widgetHandler->generateCode(
-                $widgetId,
-                $inputs,
-            ),
+            static function (string $widgetId, array $inputs) use ($widgetHandler): string {
+                // 비활성 플러그인의 위젯은 저장된 배치에 남겨 두고 출력에서만 제외한다.
+                if ($widgetHandler->getClassName($widgetId) === null) {
+                    return '';
+                }
+
+                return $widgetHandler->generateCode($widgetId, $inputs);
+            },
         );
     }
 

@@ -390,7 +390,8 @@ class FormImage extends AbstractUIObject implements NormalizesValue
      */
     private function resolveImagePath(array $args): ?string
     {
-        $imagePath = Arr::get($this->value, key: 'path');
+        // File의 path는 미리보기 URL이 아니라 파일명이 빠진 저장 디렉터리다.
+        $imagePath = $this->value instanceof File ? null : Arr::get($this->value, key: 'path');
 
         if (is_string($imagePath) && $imagePath !== '') {
             return $imagePath;

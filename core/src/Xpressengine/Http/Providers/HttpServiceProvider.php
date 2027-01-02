@@ -141,7 +141,7 @@ final class HttpServiceProvider extends ServiceProvider
     /**
      * route locale 전략에서 첫 번째 path 세그먼트와 허용 locale 목록을 대조한다.
      *
-     * 유효한 locale 세그먼트가 있으면 URL generator host도 같은 prefix 기준으로 보정한다.
+     * 유효한 locale 세그먼트가 있으면 페이지 URL에 같은 언어 경로를 붙인다.
      *
      * @throws BindingResolutionException
      */
@@ -167,9 +167,11 @@ final class HttpServiceProvider extends ServiceProvider
             return $this->resolveFallbackLocale();
         }
 
-        // 이후 생성되는 URL도 현재 locale 세그먼트를 포함하도록 host formatter를 같은 문맥으로 보정한다.
-        $application['url']->formatHostUsing(
-            static fn (string $root): string => rtrim($root, '/').'/'.$resolvedLocale,
+        // 플러그인 정적 파일은 언어별 경로가 아닌 설치 경로에서 제공한다.
+        $application['url']->formatPathUsing(
+            static fn (string $path): string => preg_match('#^/plugins/[^/]+/assets/#', $path) === 1
+                ? $path
+                : '/'.$resolvedLocale.$path,
         );
 
         $request->enableLocaleSegment();

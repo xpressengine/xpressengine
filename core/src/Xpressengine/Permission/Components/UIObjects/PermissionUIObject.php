@@ -131,10 +131,10 @@ final class PermissionUIObject extends AbstractUIObject
         'xe::guest',
         'xe::userRating',
         'xe::includeUserOrGroup',
-        'xe::excludeUser',
+        'xe::excludeUserOrGroup',
         'xe::includeVGroup',
         'xe::explainIncludeUserOrGroup',
-        'xe::explainExcludeUser',
+        'xe::explainExcludeUserOrGroup',
     ];
 
     protected static string $id = 'uiobject/xpressengine@permission';

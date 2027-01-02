@@ -857,9 +857,12 @@
         padding: 20px;
         background-color: transparent;
         transform: translate(-50%, -50%);
+        // Let the backdrop receive clicks through the transparent padding.
+        pointer-events: none;
       }
 
       .media-library-layer-popup-content-inner {
+        pointer-events: auto;
         overflow: hidden;
         border-radius: 4px;
       }

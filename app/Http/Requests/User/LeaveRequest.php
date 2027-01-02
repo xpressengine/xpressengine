@@ -15,9 +15,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\User;
 
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
-use Xpressengine\Support\Exceptions\InvalidArgumentException;
 
 /**
  * Class LeaveRequest
@@ -42,11 +40,11 @@ final class LeaveRequest extends FormRequest
         ];
     }
 
-    protected function failedValidation(Validator $validator): never
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
     {
-        $exception = new InvalidArgumentException;
-        $exception->setMessage(xe_trans('xe::AgreementIsRequired'));
-
-        throw $exception;
+        return ['confirm_leave' => xe_trans('xe::AgreementIsRequired')];
     }
 }

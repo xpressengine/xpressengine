@@ -2,9 +2,11 @@
     /**
      * @var \Xpressengine\Menu\Models\Menu $menu
      * @var \Xpressengine\Menu\Models\MenuItem $item
+     * @var \Xpressengine\Menu\AbstractModule|null $menuType
      * @var array<string, mixed> $access
      * @var array<string, mixed> $visible
      */
+    $isRoutable = $menuType !== null && $menuType::isRouteAble();
 @endphp
 
 @section('page_title')
@@ -47,6 +49,11 @@
                             <label>
                                 {{ xe_trans('xe::accessPermission') }}
                             </label>
+                            @if ($isRoutable)
+                                <p class="help-block">{{ xe_trans('xe::menuItemAccessHelp') }}</p>
+                            @elseif ($menuType instanceof \Xpressengine\Menu\MenuType\DirectLink)
+                                <p class="help-block">{{ xe_trans('xe::menuItemDirectLinkAccessHelp') }}</p>
+                            @endif
                             {!! uio('permission', $access) !!}
                         </div>
 
@@ -56,8 +63,13 @@
                             <label>
                                 {{ xe_trans('xe::visiblePermission') }}
                             </label>
+                            <p class="help-block">{{ xe_trans('xe::menuItemVisibilityHelp') }}</p>
                             {!! uio('permission', $visible) !!}
                         </div>
+
+                        @if ($isRoutable)
+                            <p class="alert alert-info">{{ xe_trans('xe::menuItemModulePermissionHelp') }}</p>
+                        @endif
                     </div>
 
                     <div class="panel-footer">

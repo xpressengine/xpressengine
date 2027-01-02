@@ -1,6 +1,7 @@
 
 const types = {
   SET_FILTER: 'SET_FILTER',
+  SET_LOAD_STATE: 'SET_LOAD_STATE',
   SET_FOLDER_LIST: 'SET_FOLDER_LIST',
   SET_MEDIA_LIST: 'SET_MEDIA_LIST',
   SET_PATH: 'SET_PATH',
@@ -10,6 +11,7 @@ const types = {
   ADD_FOLDER: 'ADD_FOLDER',
   ADD_MEDIA: 'ADD_MEDIA',
   SET_MEDIA: 'SET_MEDIA',
+  SET_SAVING: 'SET_SAVING',
   SET_LIST_MODE: 'SET_LIST_MODE',
   SET_IMPORT_MODE: 'SET_IMPORT_MODE'
 }
@@ -35,6 +37,11 @@ const initialFilter = {
 }
 
 const state = {
+  // XE.config and the lazy bundle share state, but not module-local request caches.
+  pendingLoad: null,
+  loading: false,
+  loadError: null,
+  saving: new Set(),
   listMode: LIST_MODE_USER,
   importMode: 'download',
   disk: [
@@ -150,6 +157,49 @@ const getters = {
   }
 }
 
+function invalidateList(state) {
+  state.pendingLoad = null
+  state.loading = false
+}
+
+function loadList({ commit, state }, filter, refresh = false) {
+  const query = {
+    ...filter,
+    index_mode: state.listMode,
+    mime: state.importMode === 'embed' ? embedFilter : null
+  }
+  const key = JSON.stringify(Object.keys(query).sort().map(name => [name, query[name]]))
+  const pending = state.pendingLoad
+  if (!refresh && pending && pending.key === key) return pending.promise
+
+  const request = { key }
+  state.pendingLoad = request
+  commit(types.SET_LOAD_STATE, { loading: true })
+  request.promise = fetchList()
+  return request.promise
+
+  async function fetchList() {
+    try {
+      const { data } = await window.XE.get('media_library.index', query, { useXeToast: false })
+      if (state.pendingLoad !== request) return false
+
+      commit(types.SET_FOLDER_LIST, data.folder)
+      commit(types.SET_MEDIA_LIST, data.file.data)
+      commit(types.SET_PAGINATE, data.file)
+      commit(types.SET_PATH, data.path)
+    } catch (error) {
+      if (state.pendingLoad !== request) return false
+      state.pendingLoad = null
+      commit(types.SET_LOAD_STATE, { loading: false, error })
+      throw error
+    }
+
+    state.pendingLoad = null
+    commit(types.SET_LOAD_STATE, { loading: false })
+    return true
+  }
+}
+
 const actions = {
   changeListMode({ commit, dispatch }, mode = LIST_MODE_USER) {
     commit(types.SET_LIST_MODE, mode)
@@ -174,17 +224,12 @@ const actions = {
     commit(types.SET_FILTER, payload)
     return dispatch('loadData', state.filter)
   },
-  loadData({ commit, state }, filter = {}) {
-    return window.XE.get('media_library.index', {
-      ...filter,
-      index_mode: state.listMode,
-      mime: state.importMode === 'embed' ? embedFilter : null
-    }).then(response => {
-      commit(types.SET_FOLDER_LIST, response.data.folder)
-      commit(types.SET_MEDIA_LIST, response.data.file.data)
-      commit(types.SET_PAGINATE, response.data.file)
-      commit(types.SET_PATH, response.data.path)
-    })
+  loadData(context, filter = context.state.filter) {
+    return loadList(context, filter)
+  },
+  refreshData(context) {
+    // A read started before an upload or folder creation cannot include that write.
+    return loadList(context, context.state.filter, true)
   },
   addMedia({ commit }, payload) {
     commit(types.ADD_MEDIA, payload)
@@ -196,9 +241,8 @@ const actions = {
     commit(types.DELETE_FILE, payload)
   },
   viewFolder({ dispatch, getters }, payload) {
-    return dispatch('setFilter', { filter: { folder_id: payload } }).then(function () {
-      return getters['parentFolder']
-    })
+    return dispatch('setFilter', { filter: { folder_id: payload, page: 1, file_page: 1 } })
+      .then(loaded => loaded && getters['parentFolder'])
   },
   addFolder({ commit }, payload) {
     commit(types.ADD_FOLDER, payload)
@@ -217,6 +261,10 @@ const actions = {
 }
 
 const mutations = {
+  [types.SET_LOAD_STATE](state, { loading, error = null }) {
+    state.loading = loading
+    state.loadError = error
+  },
   [types.SET_FILTER](state, payload) {
     if (typeof payload.filter === 'undefined' || !payload.filter) {
       payload.filter = {}
@@ -241,6 +289,12 @@ const mutations = {
   },
   [types.SET_MEDIA_LIST](state, payload) {
     state.media = normalizeList(payload)
+    const edits = state.pendingLoad?.edits
+    if (edits) {
+      state.media.forEach((item, index) => {
+        if (edits.has(item.id)) state.media[index] = { ...item, ...edits.get(item.id) }
+      })
+    }
   },
   [types.SET_PAGINATE](state, payload) {
     state.paginate = payload
@@ -249,6 +303,7 @@ const mutations = {
     state.path = normalizeList(payload)
   },
   [types.DELETE_FILE](state, payload) {
+    invalidateList(state)
     let target = payload
 
     if (!Array.isArray(target)) {
@@ -261,6 +316,7 @@ const mutations = {
     })
   },
   [types.DELETE_FOLDER](state, payload) {
+    invalidateList(state)
     let target = payload
 
     if (!Array.isArray(target)) {
@@ -273,13 +329,25 @@ const mutations = {
     })
   },
   [types.ADD_FOLDER](state, payload) {
+    invalidateList(state)
     state.folder.push(payload)
   },
   [types.ADD_MEDIA](state, payload) {
+    invalidateList(state)
     const media = Array.isArray(payload) ? payload : [payload]
     state.media.unshift(...media)
   },
+  [types.SET_SAVING](state, { id, saving }) {
+    if (saving) state.saving.add(id)
+    else state.saving.delete(id)
+  },
   [types.SET_MEDIA](state, payload) {
+    // An older listing can still arrive after a save, including during folder navigation.
+    const pending = state.pendingLoad
+    if (pending) {
+      if (!pending.edits) pending.edits = new Map()
+      pending.edits.set(payload.id, payload.data)
+    }
     const mediaIndex = state.media.findIndex(item => item.id === payload.id)
     if (mediaIndex !== -1) {
       state.media[mediaIndex] = { ...state.media[mediaIndex], ...payload.data }

@@ -44,10 +44,29 @@ final class MediaLibraryRuntimeConfigStore
         $dimensions = $file['dimensions'] ?? [];
         $dimensions = is_array($dimensions) ? $dimensions : [];
         $existing = config(self::THUMBNAIL_DIMENSIONS_CONFIG_KEY);
-        config([self::THUMBNAIL_DIMENSIONS_CONFIG_KEY => array_merge(
-            is_array($existing) ? $existing : [],
-            $dimensions,
-        )]);
+        $sizes = is_array($existing) ? $existing : [];
+
+        foreach ($dimensions as $code => $dimension) {
+            if (! is_array($dimension)) {
+                continue;
+            }
+
+            $size = $sizes[$code] ?? [];
+
+            foreach (['width', 'height'] as $axis) {
+                $value = filter_var($dimension[$axis] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+                if ($value !== false) {
+                    $size[$axis] = $value;
+                }
+            }
+
+            if (isset($size['width'], $size['height'])) {
+                $sizes[$code] = $size;
+            }
+        }
+
+        config([self::THUMBNAIL_DIMENSIONS_CONFIG_KEY => $sizes]);
         config([self::MEDIA_LIBRARY_CONFIG_KEY => [
             'max_size' => $file['max_size'] ?? '',
             'disallow_extensions' => $file['disallow_extensions'] ?? '',

@@ -556,10 +556,11 @@ final class XeInstallCommand extends Command
     protected function createAdminAndLogin(#[SensitiveParameter] $config)
     {
         $config = $this->normalizeAdministratorConfig($config);
+        $adminHash = $this->administratorAuthHash((string) $config['password']);
         $admin = $this->createAdministratorAccount($config);
 
         $this->writeAdministratorMailConfig($config);
-        $this->writeAdministratorAuthConfig($config);
+        $this->writeAdministratorAuthConfig($adminHash);
         $this->loginAsAdministrator($admin);
     }
 
@@ -668,13 +669,29 @@ final class XeInstallCommand extends Command
         );
     }
 
-    private function writeAdministratorAuthConfig(#[SensitiveParameter] array $adminConfig): void
+    private function administratorAuthHash(#[SensitiveParameter] string $accountPassword): string
+    {
+        $hash = config('auth.admin.password_hash');
+
+        if ($hash === null) {
+            // Web and unattended installations may supply only the account password.
+            return password_hash($accountPassword, PASSWORD_DEFAULT);
+        }
+
+        if (! is_string($hash) || password_get_info($hash)['algo'] === null) {
+            throw new InvalidArgumentException('Invalid administrator authentication hash.');
+        }
+
+        return $hash;
+    }
+
+    private function writeAdministratorAuthConfig(#[SensitiveParameter] string $hash): void
     {
         $authConfig = [
             'admin' => [
                 'session' => self::ADMIN_SESSION,
                 'expire' => self::ADMIN_SESSION_EXPIRE_MINUTES,
-                'password' => $adminConfig['password'],
+                'password_hash' => $hash,
             ],
         ];
 

@@ -52,8 +52,8 @@ final readonly class MediaLibraryConfigStores
         if (isset($attributes['file']) && is_array($attributes['file'])) {
             $config->set(
                 'file',
-                array_merge(
-                    $config->get('file'),
+                array_replace_recursive(
+                    $config->get('file') ?? [],
                     $this->normalizeFileConfig($attributes['file']),
                 ),
             );
@@ -87,7 +87,9 @@ final readonly class MediaLibraryConfigStores
             $keys = explode('_', $key);
 
             if ($keys[0] === 'dimensions' && count($keys) === 3) {
-                $normalizedConfig['dimensions'][strtoupper($keys[1])][$keys[2]] = $value;
+                if (filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false) {
+                    $normalizedConfig['dimensions'][strtoupper($keys[1])][$keys[2]] = (int) $value;
+                }
 
                 continue;
             }

@@ -16,6 +16,7 @@ namespace Xpressengine\Menu;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Events\Dispatcher;
 use Xpressengine\Menu\Models\MenuItem;
+use Xpressengine\Skin\Stores\SkinInstanceStore;
 
 /**
  * Class EventListener
@@ -99,5 +100,9 @@ class EventListener
         $handler = $this->container->make('xe.menu');
         $menu = $handler->menus()->find($item->menu_id);
         $handler->menus()->decrement($menu, $menu->getCountName());
+
+        if (! $item->exists) {
+            $this->container->make(SkinInstanceStore::class)->removeInstanceSelection($item->type, $item->id, $item->site_key);
+        }
     }
 }

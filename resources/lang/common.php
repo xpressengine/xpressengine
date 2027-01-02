@@ -2051,6 +2051,10 @@ return [
         'ko' => '설명을 입력하세요.',
         'en' => 'Please enter description.',
     ],
+    'showPassword' => [
+        'ko' => '비밀번호 표시',
+        'en' => 'Show password',
+    ],
     'enterPassword' => [
         'ko' => '비밀번호를 입력하세요.',
         'en' => 'Please enter password.',
@@ -2830,6 +2834,34 @@ return [
     'visiblePermission' => [
         'ko' => '노출 권한',
         'en' => 'Visible permission',
+    ],
+    'menuItemAccessHelp' => [
+        'ko' => '이 메뉴에 연결된 페이지를 열 수 있는 사용자를 지정합니다. 주소로 직접 방문할 때도 적용됩니다.',
+        'en' => 'Choose who can open the linked page, including visitors who use its URL directly.',
+        'ja' => 'このメニューのリンク先を開けるユーザーを指定します。URLを直接入力した場合にも適用されます。',
+        'zh' => '指定谁可以访问此菜单链接的页面。直接输入网址访问时也适用。',
+        'zh-TW' => '指定誰可以存取此選單連結的頁面。直接輸入網址時也適用。',
+    ],
+    'menuItemDirectLinkAccessHelp' => [
+        'ko' => '이 설정으로는 링크 주소로 직접 방문하는 사용자를 차단할 수 없습니다. 접근 권한은 링크 대상 페이지에서 별도로 설정하세요.',
+        'en' => 'This setting does not block direct visits to the linked page. Set access permissions on the destination page itself.',
+        'ja' => 'この設定ではリンク先のURLへの直接アクセスは制限できません。リンク先のページで別途アクセス権限を設定してください。',
+        'zh' => '此设置无法阻止用户通过网址直接访问链接的目标页面。请在目标页面单独设置访问权限。',
+        'zh-TW' => '此設定無法阻止使用者透過網址直接存取連結的目標頁面。請在目標頁面另行設定存取權限。',
+    ],
+    'menuItemVisibilityHelp' => [
+        'ko' => '메뉴 목록에서 이 항목을 볼 수 있는 사용자를 지정합니다. 메뉴를 숨겨도 페이지 접근은 차단되지 않습니다.',
+        'en' => 'Choose who sees this item in the menu. Hiding it does not block access to the page.',
+        'ja' => 'メニューにこの項目を表示するユーザーを指定します。非表示にしてもページへのアクセスは制限されません。',
+        'zh' => '指定谁可以在菜单中看到此项。隐藏菜单项不会阻止访问页面。',
+        'zh-TW' => '指定誰可以在選單中看到此項目。隱藏選單項目不會阻止存取頁面。',
+    ],
+    'menuItemModulePermissionHelp' => [
+        'ko' => '게시글 읽기·쓰기 등 모듈별 권한은 여기서 바뀌지 않습니다. 해당 게시판이나 모듈의 권한 설정에서 변경하세요.',
+        'en' => 'These settings do not change module permissions. Set permissions such as reading and writing posts in the board or module settings.',
+        'ja' => '投稿の閲覧・作成などの権限はここでは変更されません。各掲示板またはモジュールの権限設定で変更してください。',
+        'zh' => '这里的设置不会更改模块权限。请在相应的论坛或模块中设置阅读和发布帖子等权限。',
+        'zh-TW' => '這裡的設定不會變更模組權限。請在對應的討論區或模組中設定閱讀及發表文章等權限。',
     ],
     'needAuthForEditingTheme' => [
         'ko' => '테마를 편집하려면 비밀번호 인증을 한번 더 거쳐야 합니다.',

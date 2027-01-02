@@ -136,7 +136,7 @@ class MediaManager
         $type = strtolower($type ?: $this->config['type']);
         $path = $path ?: $this->config['path'];
         $disk = $disk ?: $this->config['disk'];
-        $dimensions = $dimensions ?: $this->config['dimensions'];
+        $dimensions = $dimensions ?: value($this->config['dimensions'] ?? []);
         $handler = $this->getHandlerByMedia($media);
 
         if (! $content = $handler->getPicture($media)) {

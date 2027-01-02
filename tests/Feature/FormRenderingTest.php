@@ -320,6 +320,25 @@ final class FormRenderingTest extends RenderingTestCase
         $this->assertSame('file-one', $hidden->getAttribute('value'));
     }
 
+    public function test_image_preview_distinguishes_storage_directories_from_explicit_paths(): void
+    {
+        $this->file->setAttribute('path', 'public/uploads/ab/cd');
+
+        foreach ([
+            '/media/file-one' => $this->file,
+            '/preview/cover.png' => ['id' => 'file-one', 'path' => '/preview/cover.png'],
+        ] as $path => $value) {
+            $image = new FormImage(['name' => 'hero', 'value' => $value]);
+            $document = $this->document($image->render());
+
+            $this->assertSame(
+                'http://render.test'.$path,
+                $document->getElementsByTagName('img')->item(0)->getAttribute('src'),
+            );
+            $this->assertSame($path, $image->toNormalizeValue()['path']);
+        }
+    }
+
     public function test_factories_keep_values_and_check_components(): void
     {
         $field = FormFeedback::make([

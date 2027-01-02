@@ -29,6 +29,8 @@ use Xpressengine\Device\Enums\DeviceMode;
 use Xpressengine\Http\Request;
 use Xpressengine\Migrations\ThemeMigration;
 use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Presenter\Html\Constants\OutputLocation;
+use Xpressengine\Presenter\Html\Tags\Html;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Storage\Storage as FileStorage;
@@ -40,7 +42,9 @@ use Xpressengine\Theme\Stores\SiteThemeConfigStore;
 use Xpressengine\Theme\Stores\ThemeInstanceHierarchyStore;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
+use Xpressengine\Translation\Translator;
 use Xpressengine\User\Models\User;
+use Xpressengine\User\Rating;
 
 /**
  * Class ThemeInstanceTest
@@ -197,6 +201,95 @@ final class ThemeInstanceTest extends TestCase
         app()->call([$controller, 'deleteConfig'], ['request' => $request]);
 
         $this->assertFalse($handler->hasThemeInstance('theme/test@first.0'));
+    }
+
+    public function test_theme_html_editors_save_reopen_render_and_clear_per_instance(): void
+    {
+        $this->actingAs(User::where('rating', Rating::SUPER)->firstOrFail());
+        app(PluginRegister::class)->add(HtmlThemeFixture::class);
+        $handler = app(ThemeHandler::class);
+        $translator = app(Translator::class);
+        $translator->setLocales(['ko', 'en']);
+        $instance = 'theme/test@html.0';
+        $other = 'theme/test@html.1';
+        $values = [
+            '_configHeaderHtml' => ['ko' => '<title>제목</title>', 'en' => '<title>Title</title>'],
+            '_configFooterHtml' => ['ko' => '<p>바닥글</p>', 'en' => '<p>Footer</p>'],
+        ];
+        $shared = [];
+
+        foreach ($values as $field => $lines) {
+            $shared[$field] = $translator->genUserKey();
+
+            foreach ($lines as $locale => $line) {
+                $translator->save($shared[$field], $locale, 'Old '.$line, true);
+            }
+        }
+        $handler->getThemeInstance('theme/test@html', true);
+        $handler->setThemeInstance($instance, ['_configTitle' => 'Edited'] + $shared);
+        $handler->setThemeInstance($other, ['_configTitle' => 'Other'] + $shared);
+
+        $url = route('settings.theme.config', ['theme' => $instance], false);
+        $form = $this->themeHtmlForm($url);
+
+        foreach ([$values, array_fill_keys(array_keys($values), ['ko' => '', 'en' => ''])] as $edits) {
+            $inputs = $form->form()->getPhpValues();
+            $inputs[Translator::PREPROCESSOR_FLAG] = 'Y';
+            $sequence = 0;
+
+            foreach ($edits as $field => $lines) {
+                $editor = $form->filter('.lang-editor-box[data-name="'.$field.'"]');
+                $prefix = 'xe_lang_preprocessor://lang/seq/'.++$sequence;
+                $inputs[$field] = $inputs[$prefix.'/key'] = $editor->attr('data-lang-key');
+                $inputs[$prefix.'/name'] = $field;
+                $inputs[$prefix.'/multiline'] = $editor->attr('data-multiline');
+
+                foreach ($lines as $locale => $line) {
+                    $inputs[$prefix.'/locale/'.$locale] = $line;
+                }
+            }
+
+            $this->from($url)->post($form->attr('action'), $inputs)
+                ->assertRedirect($url)->assertSessionHasNoErrors()->assertSessionHas('alert.type', 'success');
+
+            $form = $this->themeHtmlForm($url);
+            $theme = $handler->getTheme($instance);
+            $keys = [];
+
+            foreach (array_keys($edits) as $field) {
+                $key = $form->filter('.lang-editor-box[data-name="'.$field.'"]')->attr('data-lang-key');
+                self::assertStringStartsWith('user::', $key);
+                self::assertSame($key, $theme->setting()->get($field));
+                $keys[$field] = $key;
+            }
+
+            $translations = $this->postJson(route('lang.lines.many', [], false), ['keys' => array_values($keys)])
+                ->assertOk()->json();
+            $reopened = [];
+
+            foreach ($keys as $field => $key) {
+                $reopened[$field] = array_column($translations[$key], 'value', 'locale');
+            }
+            self::assertEquals($edits, $reopened);
+
+            foreach (['ko', 'en'] as $locale) {
+                $translator->setLocale($locale);
+                Html::init();
+
+                try {
+                    $theme->render();
+                    self::assertSame($edits['_configHeaderHtml'][$locale], trim(Html::output(OutputLocation::HEAD_APPEND)));
+                    self::assertSame($edits['_configFooterHtml'][$locale], trim(Html::output(OutputLocation::BODY_APPEND)));
+                } finally {
+                    Html::init();
+                }
+
+                foreach ($shared as $field => $key) {
+                    self::assertSame($key, $handler->getTheme($other)->setting()->get($field));
+                    self::assertSame('Old '.$values[$field][$locale], $translator->trans($key));
+                }
+            }
+        }
     }
 
     public function test_upload_keeps_client_and_binds_generated_name(): void
@@ -378,6 +471,11 @@ final class ThemeInstanceTest extends TestCase
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringContainsString('&lt;script&gt;', $html);
     }
+
+    private function themeHtmlForm(string $url): Crawler
+    {
+        return (new Crawler($this->get($url)->assertOk()->getContent(), $url))->filter('form#setting-form');
+    }
 }
 
 /**
@@ -412,6 +510,23 @@ class FirstThemeFixture extends AbstractTheme
     public function render()
     {
         return '';
+    }
+}
+
+class HtmlThemeFixture extends GenericTheme
+{
+    protected static $id = 'theme/test@html';
+
+    protected static $info = ['setting' => true];
+
+    public static function getTitle()
+    {
+        return 'HTML theme';
+    }
+
+    public static function view(string $view): string
+    {
+        return 'theme.error';
     }
 }
 

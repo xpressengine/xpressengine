@@ -5,7 +5,9 @@ import Cropper from 'cropperjs'
 import { LitElement, html, nothing } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import store from './store'
+import { extractErrorMessage } from 'xe/request'
+import store, { loadMedia } from './store'
+import { en, ko } from './labels'
 
 const LIST_MODE_ADMIN = 1
 const LIST_MODE_USER = 2
@@ -29,6 +31,7 @@ class MediaLibraryLitApp extends LitElement {
     return {
       headerTitle: { type: String },
       hasLoaded: { state: true },
+      uploadMenuOpen: { state: true },
       renderMode: { type: String },
       importMode: { type: String },
       listMode: { type: Number },
@@ -63,6 +66,9 @@ class MediaLibraryLitApp extends LitElement {
     this.listType = 'card'
     this.selectedMedia = []
     this.currentMedia = null
+    this.drafts = new Map()
+    this.imageVersions = new Map()
+    this.previewSession = Date.now()
     this.showModal = false
     this.dialog = null
     this.deleteTargetIds = null
@@ -72,6 +78,7 @@ class MediaLibraryLitApp extends LitElement {
     this.searchKeyword = ''
     this.selected = null
     this.imageReady = false
+    this.closeUploadMenu = this.closeUploadMenu.bind(this)
     this.previewUrl = null
     this.editMode = false
     this.editModeCommand = null
@@ -90,53 +97,40 @@ class MediaLibraryLitApp extends LitElement {
 
   connectedCallback () {
     super.connectedCallback()
+    this.uploadMenuOpen = false
+    this.tablet = window.matchMedia?.('(min-width: 768px)')
+    this.tablet?.addEventListener('change', this.closeUploadMenu)
     this.refreshFromStore()
-    this.unsubscribeMutation = store.subscribe((mutation) => {
-      if (mutation.type === 'media/SET_FILTER') {
+    const onChange = ({ type }) => {
+      if (type === 'media/SET_FILTER') {
         this.clearSelectedMedia()
+        if (this.showModal) {
+          this.closeDialog()
+          this.closeDetailModal()
+        }
       }
-
       this.refreshFromStore()
-    })
-    this.unsubscribeAction = store.subscribeAction({ after: () => this.refreshFromStore() })
-  }
-
-  firstUpdated () {
-    this.bindMobilePanelEvents()
-  }
-
-  updated (changedProperties) {
-    if (changedProperties.has('renderMode')) {
-      this.bindMobilePanelEvents()
     }
+    this.unsubscribeMutation = store.subscribe(onChange)
+    this.unsubscribeConfig = window.XE.config?.subscribe(({ type }) => {
+      if (type.startsWith('mediaLibrary/')) onChange({ type: type.replace('mediaLibrary/', 'media/') })
+    })
   }
 
-  bindMobilePanelEvents () {
-    const $mediaLibrary = $(this).find('.media-library')
-
-    $mediaLibrary.off('hide.mobilePanel.lit')
-    $mediaLibrary.off('click.mediaLibraryDimmed')
-
-    $mediaLibrary.on('hide.mobilePanel.lit', function () {
-      $mediaLibrary.find('.media-library-dimmed').hide()
-    })
-
-    $mediaLibrary.on('click.mediaLibraryDimmed', '.media-library-dimmed', function () {
-      $mediaLibrary.trigger('hide.mobilePanel')
-    })
+  closeUploadMenu () {
+    this.uploadMenuOpen = false
   }
 
   disconnectedCallback () {
     super.disconnectedCallback()
-    this.completeEditImage()
+    this.tablet?.removeEventListener('change', this.closeUploadMenu)
+    this.closeDetailModal()
 
     if (this.unsubscribeMutation) {
       this.unsubscribeMutation()
     }
 
-    if (this.unsubscribeAction) {
-      this.unsubscribeAction()
-    }
+    this.unsubscribeConfig?.()
   }
 
   applyOptions (options = {}) {
@@ -152,7 +146,7 @@ class MediaLibraryLitApp extends LitElement {
       ...options
     })
 
-    this.headerTitle = this.listMode === LIST_MODE_ADMIN ? 'Main Assets' : '내 최근 파일'
+    this.headerTitle = this.listMode === LIST_MODE_ADMIN ? 'Main Assets' : this.labels.recent
     store.commit('media/SET_LIST_MODE', this.listMode)
 
     let optionsApplied = Promise.resolve()
@@ -162,14 +156,14 @@ class MediaLibraryLitApp extends LitElement {
         store.commit('media/SET_IMPORT_MODE', this.importMode)
       }
 
-      optionsApplied = optionsApplied.then(() => store.dispatch('media/changeListMode', this.listMode))
+      optionsApplied = optionsApplied.then(() => loadMedia('changeListMode', this.listMode))
     } else if (importModeChanged) {
-      optionsApplied = optionsApplied.then(() => store.dispatch('media/changeImportMode', this.importMode))
+      optionsApplied = optionsApplied.then(() => loadMedia('changeImportMode', this.importMode))
     } else {
       optionsApplied = optionsApplied.then(() => {
         store.commit('media/SET_IMPORT_MODE', this.importMode)
         if (this.hasLoaded) {
-          return store.dispatch('media/loadData', store.state.media.filter)
+          return loadMedia('loadData')
         }
       })
     }
@@ -181,8 +175,9 @@ class MediaLibraryLitApp extends LitElement {
 
   loadData () {
     return Promise.all([window.XE.Router, window.XE.Lang]).then(() => {
-      return store.dispatch('media/loadData', { fileFilter: this.importMode })
-    }).then(() => {
+      return loadMedia('loadData', { ...store.state.media.filter, fileFilter: this.importMode })
+    }).then(loaded => {
+      if (!loaded || this.hasLoaded) return
       this.hasLoaded = true
       this.clearSelectedMedia()
       window.XE.MediaLibrary.$$emit('data.loaded')
@@ -195,6 +190,10 @@ class MediaLibraryLitApp extends LitElement {
       this.searchKeyword = this.filterKeyword = keyword
     }
     this.requestUpdate()
+  }
+
+  get labels () {
+    return /^ko(?:[-_]|$)/i.test(document.documentElement.lang || window.XE.locale) ? ko : en
   }
 
   get mediaItems () {
@@ -264,27 +263,36 @@ class MediaLibraryLitApp extends LitElement {
     this.selectedMedia = []
   }
 
+  handleListClick (event) {
+    if (this.selectedMedia.length && event.target.matches(
+      '.media-library-content, .media-library-content__card-type, .media-library-content__list-type, ' +
+      '.media-library-content-list-box, .media-library-content-list'
+    )) {
+      this.clearSelectedMedia()
+    }
+  }
+
   viewMyFiles (subject) {
     this.listMode = LIST_MODE_USER
     this.headerTitle = subject
-    return store.dispatch('media/changeListMode', LIST_MODE_USER)
+    return loadMedia('changeListMode', LIST_MODE_USER)
   }
 
   viewDisk (disk, subject) {
     this.listMode = LIST_MODE_ADMIN
     this.headerTitle = subject
-    return store.dispatch('media/changeListMode', LIST_MODE_ADMIN)
+    return loadMedia('changeListMode', LIST_MODE_ADMIN)
   }
 
   viewFolder (folderId) {
-    return store.dispatch('media/viewFolder', folderId)
+    return loadMedia('viewFolder', folderId)
   }
 
   viewParentFolder () {
     const parentFolder = store.getters['media/parentFolder']
 
     if (parentFolder && parentFolder.id) {
-      return store.dispatch('media/viewFolder', parentFolder.id)
+      return this.viewFolder(parentFolder.id)
     }
   }
 
@@ -296,14 +304,14 @@ class MediaLibraryLitApp extends LitElement {
     }
 
     const nextPage = Math.max(1, Math.min(page, paginate.last))
-    return store.dispatch('media/setFilter', { filter: { file_page: nextPage } })
+    return loadMedia('setFilter', { filter: { file_page: nextPage } })
   }
 
   search () {
     const keyword = this.searchKeyword.trim()
     if (keyword) {
       this.searchKeyword = keyword
-      return store.dispatch('media/setFilter', { filter: { keyword, page: 1, file_page: 1 } })
+      return loadMedia('setFilter', { filter: { keyword, page: 1, file_page: 1 } })
     }
     if (this.filterKeyword) return this.clearSearch()
     this.querySelector('.media-library__search').classList.add('search-open')
@@ -312,7 +320,7 @@ class MediaLibraryLitApp extends LitElement {
   clearSearch () {
     this.searchKeyword = ''
     this.querySelector('.media-library__search').classList.remove('search-open')
-    return store.dispatch('media/setFilter', { filter: { keyword: null, page: 1, file_page: 1 } })
+    return loadMedia('setFilter', { filter: { keyword: null, page: 1, file_page: 1 } })
   }
 
   changeListType (type = null) {
@@ -325,19 +333,12 @@ class MediaLibraryLitApp extends LitElement {
   }
 
   toggleAttachArea () {
-    $(this).find('.media-library').trigger('hide.mobilePanel')
+    this.closeUploadMenu()
     $(this).find('.media-library-upload').toggleClass('active')
   }
 
-  showMobileUploadPanel () {
-    const $panel = $(this).find('.media-library__button-group--state-upload')
-    $panel.addClass('open')
-    $(this).find('.media-library-dimmed').show()
-    $(this).find('.media-library').one('hide.mobilePanel', () => $panel.removeClass('open'))
-  }
-
   openCreateFolderDialog () {
-    $(this).find('.media-library').trigger('hide.mobilePanel')
+    this.closeUploadMenu()
     this.dialog = 'create-folder'
   }
 
@@ -356,24 +357,30 @@ class MediaLibraryLitApp extends LitElement {
       disk: 'media'
     }).then((response) => {
       this.dialog = null
-      return store.dispatch('media/loadData', { folder_id: response.data[0].parent_id })
+      return loadMedia('refreshData')
     })
   }
 
   removeConfirm (targetIds = null) {
     this.deleteTargetIds = targetIds ? (Array.isArray(targetIds) ? targetIds : [targetIds]) : null
     this.dialog = 'delete-file'
+    this.dialogOpener = document.activeElement
+    this.updateComplete.then(() => {
+      this.querySelector('.media-library-dialog-popup-footer button')?.focus()
+    })
   }
 
   closeDialog () {
     this.dialog = null
     this.deleteTargetIds = null
+    this.dialogOpener?.focus()
+    this.dialogOpener = null
   }
 
   deleteMedia (id) {
     return this.dropMedia([id]).then(() => {
       store.dispatch('media/deleteMedia', id)
-      window.XE.toast('success', '삭제했습니다.')
+      window.XE.toast('success', this.labels.deleted)
     })
   }
 
@@ -392,14 +399,17 @@ class MediaLibraryLitApp extends LitElement {
 
       this.closeDialog()
       this.closeDetailModal()
+      return loadMedia('refreshData')
     })
   }
 
-  dropMedia (targetIds) {
-    return window.XE.delete('media_library.drop', { target_ids: targetIds })
+  async dropMedia (targetIds) {
+    const result = await window.XE.delete('media_library.drop', { target_ids: targetIds })
+    targetIds.forEach(id => this.imageVersions.delete(id))
+    return result
   }
 
-  showDetailMedia (id) {
+  showDetailMedia (id, opener = document.activeElement) {
     const media = store.getters['media/media'](id)
 
     if (!media) {
@@ -407,14 +417,61 @@ class MediaLibraryLitApp extends LitElement {
     }
 
     this.completeEditImage()
-    this.currentMedia = media
-    this.showModal = true
+    const draft = this.drafts.get(id)
+    // Drafts own the text fields, not the file replaced while another item was open.
+    if (draft) draft.file = media.file
+    this.currentMedia = draft || media
+    if (!this.showModal) {
+      this.detailOpener = opener
+      this.showModal = true
+      this.updateComplete.then(() => {
+        const dialog = this.querySelector('.media-library-layer-popup--media-detail')
+        if (dialog && !this.dialog) this.dialogControls(dialog)[0]?.focus()
+      })
+    }
+  }
+
+  handleDetailBackdropClick (event) {
+    if (event.target !== event.currentTarget || this.editMode || this.dialog || this.saving || this.drafts.size) return
+
+    this.closeDetailModal()
   }
 
   closeDetailModal () {
     this.completeEditImage()
+    this.drafts.clear()
     this.currentMedia = null
     this.showModal = false
+    const opener = this.detailOpener
+    this.detailOpener = null
+    if (opener && this.isConnected) {
+      opener.focus()
+      this.updateComplete.then(() => {
+        if (!opener.isConnected && this.isConnected && !this.showModal && document.activeElement === document.body) {
+          this.querySelector('.media-library-header [aria-pressed="true"]')?.focus()
+        }
+      })
+    }
+  }
+
+  dialogControls (dialog) {
+    // Desktop layouts hide the mobile close button.
+    return Array.from(dialog.querySelectorAll(
+      'a[href], button, input, textarea, select, [tabindex]'
+    )).filter(element => element.tabIndex >= 0 && !element.matches(':disabled') &&
+      !element.closest('[hidden], [inert]') && element.checkVisibility?.({ visibilityProperty: true }) !== false)
+  }
+
+  handleDetailKeydown (event) {
+    if (event.key !== 'Tab' || (this.dialog && event.currentTarget.classList.contains('media-library-layer-popup--media-detail'))) return
+    const controls = this.dialogControls(event.currentTarget)
+    const first = controls[0]
+    const last = controls[controls.length - 1]
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault()
+      const destination = event.shiftKey ? last : first
+      destination.focus()
+    }
   }
 
   hideDetailMedia () {
@@ -422,6 +479,7 @@ class MediaLibraryLitApp extends LitElement {
   }
 
   closeModal () {
+    this.closeDetailModal()
     $('#media-manager-modal-container').hide()
   }
 
@@ -429,9 +487,7 @@ class MediaLibraryLitApp extends LitElement {
     if (this.currentMedia && this.currentMedia.id) {
       const media = store.getters['media/prevMedia'](this.currentMedia.id)
 
-      if (media) {
-        this.currentMedia = media
-      }
+      if (media && media.id !== this.currentMedia.id) this.showDetailMedia(media.id)
     }
   }
 
@@ -439,32 +495,58 @@ class MediaLibraryLitApp extends LitElement {
     if (this.currentMedia && this.currentMedia.id) {
       const media = store.getters['media/nextMedia'](this.currentMedia.id)
 
-      if (media) {
-        this.currentMedia = media
-      }
+      if (media && media.id !== this.currentMedia.id) this.showDetailMedia(media.id)
     }
+  }
+
+  get saving () {
+    return store.state.media.saving.has(this.currentMedia?.id)
   }
 
   saveCurrentMedia () {
     const media = this.currentMedia
+    if (!media || this.saving || this.editMode) return
 
-    if (!media) {
-      return Promise.resolve()
-    }
-
-    return window.XE.put(['media_library.update_file', { mediaLibraryFileId: media.id }], {
+    return this.saveMedia(media, () => window.XE.put(['media_library.update_file', { mediaLibraryFileId: media.id }], {
       file_id: media.id,
       title: media.title,
       caption: media.caption,
       alt_text: media.alt_text,
       description: media.description
-    }).then((response) => {
+    }, { useXeToast: false }))
+  }
+
+  async saveMedia (submitted, request) {
+    const { id } = submitted
+    const session = this.editorSession
+    const image = this.editMode
+    store.commit('media/SET_SAVING', { id, saving: true })
+    try {
+      const response = await request()
+      if (!response && this.editorSession !== session) return
+      const saved = response.data.media
+      if (saved?.id !== id || !saved.file) throw new Error(this.labels.saveError)
+      if (image) this.imageVersions.set(id, (this.imageVersions.get(id) || 0) + 1)
+      store.commit('media/SET_MEDIA', { id, data: saved })
+      // A server response belongs to the submitted version, not a newer draft.
+      if (!image && this.drafts.get(id) === submitted) this.drafts.delete(id)
+      if (session !== this.editorSession || this.currentMedia?.id !== id) return
+      const draft = this.drafts.get(id)
+      this.currentMedia = draft ? { ...draft, file: saved.file } : saved
+      if (draft) this.drafts.set(id, this.currentMedia)
+      if (image) this.completeEditImage()
       window.XE.toast('success', response.data.message)
-    })
+    } catch (error) {
+      if (session !== this.editorSession) return
+      if (image) this.imageReady = true
+      window.XE.toast('danger', extractErrorMessage(error.data, error.status, error.statusText, error.message))
+    } finally {
+      store.commit('media/SET_SAVING', { id, saving: false })
+    }
   }
 
   startEditImage () {
-    if (!this.currentMedia) {
+    if (!this.currentMedia || this.saving) {
       return
     }
 
@@ -572,38 +654,30 @@ class MediaLibraryLitApp extends LitElement {
       Number(this.imageWidth), Number(this.imageHeight)))
   }
 
-  saveEditedImage () {
-    if (!this.imageReady || this.editModeCommand) return
+  async saveEditedImage () {
+    if (!this.editMode || !this.imageReady || this.editModeCommand || this.saving) return
     const session = this.editorSession
     const media = this.currentMedia
     const canvas = convertImageToCanvas(this.querySelector('#image-preview'))
-    const formData = new FormData()
-    formData.append('file', dataURItoBlob(canvas.toDataURL('image/jpeg')), 'test.jpg')
+    const mime = editorMime(media)
+    if (!mime) return
     this.imageReady = false
-    return window.XE.Request.axiosInstance.request({
-      url: window.XE.route('media_library.modify_file', { mediaLibraryFileId: media.id }),
-      data: formData,
-      method: 'post',
-      headers: {
-        'X-CSRF-TOKEN': window.XE.options.userToken,
-        'Content-Type': 'multipart/form-data'
-      }
-    }).then(() => {
+    return this.saveMedia(media, async () => {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, mime))
       if (session !== this.editorSession) return
-      if (this.previewUrl) {
-        const data = {
-          file: { ...media.file, width: canvas.width, height: canvas.height },
-          objectURL: this.previewUrl
+      if (!blob || blob.type !== mime) throw new Error(this.labels.saveError)
+      const formData = new FormData()
+      formData.append('file', blob, mime === 'image/png' ? 'image.png' : 'image.jpg')
+      return window.XE.Request.axiosInstance.request({
+        url: window.XE.route('media_library.modify_file', { mediaLibraryFileId: media.id }),
+        data: formData,
+        method: 'post',
+        useXeToast: false,
+        headers: {
+          'X-CSRF-TOKEN': window.XE.options.userToken,
+          Accept: 'application/json'
         }
-        this.previewUrl = null
-        if (media.objectURL) URL.revokeObjectURL(media.objectURL)
-        this.currentMedia = { ...media, ...data }
-        store.dispatch('media/replaceMedia', { id: media.id, data })
-      }
-      this.completeEditImage()
-      window.XE.toast('success', '저장했습니다.')
-    }).finally(() => {
-      if (session === this.editorSession) this.imageReady = true
+      })
     })
   }
 
@@ -641,17 +715,27 @@ class MediaLibraryLitApp extends LitElement {
     this.clearSelectedMedia()
   }
 
+  imageDisplayUrl (media, url) {
+    // An image swap replaces bytes at the same paths. Keep the copy/download URL canonical.
+    const version = this.imageVersions.get(media.id)
+    if (!url || (!version && !media.origin_file_id) || /^(blob|data):|[?&](?:x-amz-|signature=|x-goog-)/i.test(url)) {
+      return url
+    }
+    const [path, fragment] = url.split(/#(.*)/)
+    return `${path}${path.includes('?') ? '&' : '?'}xe_image=${this.previewSession}-${version || 0}${fragment === undefined ? '' : '#' + fragment}`
+  }
+
   mediaPreviewUrl (media) {
     if (media.objectURL) {
       return media.objectURL
     }
 
     if (media.file && typeof media.file.thumbnail_url !== 'undefined') {
-      return media.file.thumbnail_url
+      return this.imageDisplayUrl(media, media.file.thumbnail_url)
     }
 
     if (media.file && typeof media.file.url !== 'undefined') {
-      return media.file.url
+      return this.imageDisplayUrl(media, media.file.url)
     }
 
     return null
@@ -662,7 +746,7 @@ class MediaLibraryLitApp extends LitElement {
       return media.objectURL
     }
 
-    return media.file && media.file.url ? media.file.url : this.mediaPreviewUrl(media)
+    return media.file && media.file.url ? this.imageDisplayUrl(media, media.file.url) : this.mediaPreviewUrl(media)
   }
 
   formatFileSize (size) {
@@ -670,7 +754,18 @@ class MediaLibraryLitApp extends LitElement {
   }
 
   formatDate (date) {
-    return date ? moment(date).format('L') : ''
+    if (!date) return ''
+    const locale = document.documentElement.lang || window.XE.locale
+    if (!this.siteDates) {
+      const timeZone = document.querySelector('script[data-media-timezone]')?.dataset.mediaTimezone || 'UTC'
+      this.siteDates = new Intl.DateTimeFormat(locale?.replaceAll('_', '-') || 'en', {
+        timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+      })
+    }
+    // SQL dates already represent site wall time.
+    if (/^\d{4}-\d\d-\d\d(?: |$)/.test(date)) return moment(date).locale(locale).format('L')
+    const instant = new Date(date)
+    return Number.isFinite(instant.getTime()) ? this.siteDates.format(instant) : ''
   }
 
   paginationItems (current, last) {
@@ -700,14 +795,15 @@ class MediaLibraryLitApp extends LitElement {
       return
     }
 
-    this.currentMedia = {
-      ...this.currentMedia,
-      [field]: event.target.value
-    }
-    store.dispatch('media/replaceMedia', {
-      id: this.currentMedia.id,
-      data: { [field]: event.target.value }
-    })
+    const draft = { ...this.currentMedia, [field]: event.target.value }
+    const original = store.getters['media/media'](draft.id)
+    // A background upload can move the open item off the current page.
+    const changed = !original || ['title', 'alt_text', 'caption', 'description'].some(
+      key => (draft[key] || '') !== (original[key] || '')
+    )
+    if (changed || this.saving) this.drafts.set(draft.id, draft)
+    else this.drafts.delete(draft.id)
+    this.currentMedia = draft
   }
 
   urlCopy (event, url) {
@@ -743,14 +839,14 @@ class MediaLibraryLitApp extends LitElement {
       >
         <div class="media-library-layer-popup-content">
           <div class="media-library-layer-popup-header">
-            <h3 class="blind">미디어 라이브러리</h3>
+            <h3 class="blind">${this.labels.library}</h3>
           </div>
           <div class="media-library-layer-popup-body">
             ${this.renderMainContainer()}
           </div>
           <div class="media-library-layer-popup-footer">
-            <button @click=${() => this.closeModal()} type="button" class="media-library__button media-library__button--subtle">닫기</button>
-            <button @click=${() => this.importMedia()} type="button" class="media-library__button media-library__button--primary">삽입</button>
+            <button @click=${() => this.closeModal()} type="button" class="media-library__button media-library__button--subtle">${this.labels.close}</button>
+            <button @click=${() => this.importMedia()} type="button" class="media-library__button media-library__button--primary">${this.labels.insert}</button>
           </div>
         </div>
       </div>
@@ -762,10 +858,10 @@ class MediaLibraryLitApp extends LitElement {
       <div class="media-library">
         <div class="media-library-upload">
           <form method="post" enctype="multipart/form-data">
-            <span class="update-message">여기에 선택한 파일을 드래그해 업로드 하거나 파일을 선택하세요.</span>
+            <span class="update-message">${this.labels.drop}</span>
             <br>
             <div class="media-library__button media-library__button--primary fileinput-button">
-              파일선택
+              ${this.labels.choose}
               <input type="file" name="file" multiple class="form-control--file">
             </div>
           </form>
@@ -776,7 +872,9 @@ class MediaLibraryLitApp extends LitElement {
           ${this.renderMediaList()}
         </div>
 
-        <div class="media-library-dimmed" style="display: none;"></div>
+        ${this.uploadMenuOpen ? html`
+          <div class="media-library-dimmed" style="display:block" @click=${this.closeUploadMenu}></div>
+        ` : nothing}
       </div>
     `
   }
@@ -785,7 +883,7 @@ class MediaLibraryLitApp extends LitElement {
     return html`
       <div class="media-library-aside">
         <div class="media-library-aside-inner">
-          <h3 class="media-library-aside__title">저장소</h3>
+          <h3 class="media-library-aside__title">${this.labels.storage}</h3>
           <div class="media-library-aside__content">
             <ul class="media-library-aside__list">
               <li class=${classMap({ on: this.listMode === LIST_MODE_ADMIN })}>
@@ -795,7 +893,7 @@ class MediaLibraryLitApp extends LitElement {
             <hr>
             <ul class="media-library-aside__list">
               <li class=${classMap({ on: this.listMode === LIST_MODE_USER })}>
-                <button type="button" @click=${() => this.viewMyFiles('내 최근 파일')} class="media-library-aside__button">내 최근 파일</button>
+                <button type="button" @click=${() => this.viewMyFiles(this.labels.recent)} class="media-library-aside__button">${this.labels.recent}</button>
               </li>
             </ul>
           </div>
@@ -810,21 +908,26 @@ class MediaLibraryLitApp extends LitElement {
     return html`
       <div class="media-library-main">
         ${this.renderHeaderTool()}
-        <div class="media-library-content" style="display: block;">
-          <h3 class="blind">파일정보 리스트형, 카드형</h3>
+        <div class="media-library-content" style="display: block;" aria-busy=${store.state.media.loading} @click=${this.handleListClick}>
+          ${store.state.media.loadError ? html`
+            <div role="alert">
+              ${this.labels.loadError}
+              <button type="button" @click=${this.loadData}>${this.labels.retry}</button>
+            </div>` : nothing}
+          <h3 class="blind">${this.labels.views}</h3>
           <div class="media-library-content__${this.listType}-type">
             <div class="media-library-content-header">
               <div class="media-library-content-header__title">
-                <button type="button" class="media-library-content-header__button">제목 <span class="media-library-sort-arrow"><span class="blind">정렬 화살표</span></span></button>
+                <button type="button" class="media-library-content-header__button">${this.labels.title} <span class="media-library-sort-arrow"><span class="blind">${this.labels.sort}</span></span></button>
               </div>
               <div class="media-library-content-header__writer">
-                <button type="button" class="media-library-content-header__button">글쓴이 <span class="media-library-sort-arrow"><span class="blind">정렬 화살표</span></span></button>
+                <button type="button" class="media-library-content-header__button">${this.labels.author} <span class="media-library-sort-arrow"><span class="blind">${this.labels.sort}</span></span></button>
               </div>
               <div class="media-library-content-header__size">
-                <button type="button" class="media-library-content-header__button">파일 크기 <span class="media-library-sort-arrow"><span class="blind">정렬 화살표</span></span></button>
+                <button type="button" class="media-library-content-header__button">${this.labels.size} <span class="media-library-sort-arrow"><span class="blind">${this.labels.sort}</span></span></button>
               </div>
               <div class="media-library-content-header__date">
-                <button type="button" class="media-library-content-header__button">날짜 <span class="media-library-sort-arrow"><span class="blind">정렬 화살표</span></span></button>
+                <button type="button" class="media-library-content-header__button">${this.labels.date} <span class="media-library-sort-arrow"><span class="blind">${this.labels.sort}</span></span></button>
               </div>
               <div class="media-library-content-header__more"></div>
             </div>
@@ -836,7 +939,7 @@ class MediaLibraryLitApp extends LitElement {
               </ul>
               ${this.hasLoaded && !folders.length && !files.length ? html`
                 <div role="status" style="padding: 32px 12px; text-align: center; color: #6b778c;">
-                  ${this.filterKeyword ? '검색 결과가 없습니다.' : '등록된 파일이나 폴더가 없습니다.'}
+                  ${this.filterKeyword ? this.labels.noResults : this.labels.empty}
                 </div>
               ` : nothing}
             </div>
@@ -860,16 +963,16 @@ class MediaLibraryLitApp extends LitElement {
               @keyup=${event => { if (event.key === 'Enter' || event.keyCode === 13) this.search() }}
               type="text"
               class="media-library__input-text"
-              placeholder="미디어 검색..."
+              placeholder=${this.labels.search}
             >
-            <button type="button" class="media-library__button-text-remove" aria-label="검색어 지우기"
+            <button type="button" class="media-library__button-text-remove" aria-label=${this.labels.clear}
               style=${styleMap({ display: this.searchKeyword ? 'block' : 'none' })}
               @click=${() => this.clearSearch()}></button>
           </div>
           <button @click=${() => this.search()} type="button" class="media-library__button media-library__button-icon media-library__button-icon--search">
             <i class="xi-search"></i>
           </button>
-          <button @click=${() => this.clearSearch()} type="button" class="media-library__button media-library__button-search-cancel">취소</button>
+          <button @click=${() => this.clearSearch()} type="button" class="media-library__button media-library__button-search-cancel">${this.labels.cancel}</button>
         </div>
 
         ${this.selectedMedia && this.selectedMedia.length ? html`
@@ -877,12 +980,12 @@ class MediaLibraryLitApp extends LitElement {
             <div class="media-library-header__button-box-inner">
               <button @click=${() => this.removeConfirm()} type="button" class="media-library__button media-library__button--danger">
                 <span class="media-library__icon media-library__icon-delete"></span>
-                삭제
+                ${this.labels.delete}
               </button>
               <div class="media-library__button-group">
                 <button type="button" @click=${() => this.clearSelectedMedia()} class="media-library__button media-library__button--default">
                   <span class="media-library__icon media-library__icon-deselect"></span>
-                  선택해제
+                  ${this.labels.deselect}
                 </button>
               </div>
             </div>
@@ -890,34 +993,42 @@ class MediaLibraryLitApp extends LitElement {
         ` : nothing}
 
         <div class="media-library__button-group-radio">
-          <button type="button" class=${classMap({ 'media-library__button': true, 'media-library__button-icon': true, 'button-selected': this.listType === 'card' })} @click=${() => this.changeListType()}>
-            <i class="xi-view-module"></i>
+          <button type="button" aria-label=${this.labels.cards} aria-pressed=${String(this.listType === 'card')}
+            class=${classMap({ 'media-library__button': true, 'media-library__button-icon': true, 'button-selected': this.listType === 'card' })} @click=${() => this.changeListType('card')}>
+            <i aria-hidden="true" class="xi-view-module"></i>
           </button>
-          <button type="button" class=${classMap({ 'media-library__button': true, 'media-library__button-icon': true, 'button-selected': this.listType === 'list' })} @click=${() => this.changeListType()}>
-            <i class="xi-view-list"></i>
+          <button type="button" aria-label=${this.labels.list} aria-pressed=${String(this.listType === 'list')}
+            class=${classMap({ 'media-library__button': true, 'media-library__button-icon': true, 'button-selected': this.listType === 'list' })} @click=${() => this.changeListType('list')}>
+            <i aria-hidden="true" class="xi-view-list"></i>
           </button>
         </div>
 
-        <div class="media-library__button-group media-library__button-group--state-upload">
+        <div class=${classMap({
+          'media-library__button-group': true,
+          'media-library__button-group--state-upload': true,
+          open: this.uploadMenuOpen
+        })}>
           <div class="media-library__button-group-inner">
             ${this.indexMode === LIST_MODE_ADMIN ? html`
               <button @click=${() => this.openCreateFolderDialog()} type="button" class="media-library__button media-library__button--default">
                 <i class="xi-folder-o"></i>
-                새폴더
+                ${this.labels.newFolder}
               </button>
             ` : nothing}
             ${this.renderMode !== 'modal' ? html`
               <button @click=${() => this.toggleAttachArea()} type="button" class="media-library__button media-library__button--default">
                 <i class="xi-upload"></i>
-                업로드
+                ${this.labels.upload}
               </button>
             ` : nothing}
           </div>
         </div>
 
-        <button @click=${() => this.showMobileUploadPanel()} type="button" class="media-library-header-mobile-upload-button open">
-          <span class="blind">모바일 화면 새폴더, 업로드 팝업 노출</span>
-        </button>
+        ${this.renderMode !== 'modal' || this.indexMode === LIST_MODE_ADMIN ? html`
+          <button @click=${() => { this.uploadMenuOpen = !this.uploadMenuOpen }}
+            type="button" class="media-library-header-mobile-upload-button"
+            aria-expanded=${String(this.uploadMenuOpen)} aria-label=${this.labels.actions}></button>
+        ` : nothing}
         <div class="media-library-header-mobile-search-area"></div>
       </div>
     `
@@ -967,10 +1078,10 @@ class MediaLibraryLitApp extends LitElement {
           </div>
           <div class="media-library-content-list__writer"></div>
           <div class="media-library-content-list__size">
-            <span class="media-library-content-list__text">${folder.file_count} 개</span>
+            <span class="media-library-content-list__text">${folder.file_count} ${this.labels.items}</span>
           </div>
           <div class="media-library-content-list__date">
-            <span class="media-library-content-list__text">${folder.created_at}</span>
+            <span class="media-library-content-list__text">${this.formatDate(folder.created_at)}</span>
           </div>
         </div>
       </li>
@@ -987,7 +1098,9 @@ class MediaLibraryLitApp extends LitElement {
     const userName = media.user ? media.user.display_name || '' : ''
 
     return html`
-      <li class=${classMap({ active: selected })} @dblclick=${() => this.showDetailMedia(media.id)} @click=${() => this.toggleSelected(media.id)}>
+      <li class=${classMap({ active: selected })}
+        @dblclick=${event => this.showDetailMedia(media.id, event.currentTarget.querySelector('.media-library-content-list__title button'))}
+        @click=${() => this.toggleSelected(media.id)}>
         <div class="media-library__input-group media-library-content-list__checkbox">
           <label class="media-library__label" @click=${event => event.stopPropagation()}>
             <input type="checkbox" class="media-library__input-checkbox" .checked=${selected} @click=${event => event.stopPropagation()} @change=${event => { event.stopPropagation(); this.toggleSelected(media.id) }}>
@@ -1006,7 +1119,13 @@ class MediaLibraryLitApp extends LitElement {
         </div>
         <div class="media-library-content-list__content-box">
           <div class="media-library-content-list__title">
-            <button type="button" class="media-library-content-list__text">
+            <button type="button" class="media-library-content-list__text"
+              @click=${event => {
+                if (event.target === event.currentTarget && event.detail === 0) {
+                  event.stopPropagation()
+                  this.showDetailMedia(media.id, event.currentTarget)
+                }
+              }}>
               <span class="media-library-content-list__text-ellipsis">${media.title}</span>
             </button>
           </div>
@@ -1017,7 +1136,7 @@ class MediaLibraryLitApp extends LitElement {
             <span class="media-library-content-list__text">${this.formatFileSize(media.file.size)}</span>
           </div>
           <div class="media-library-content-list__date">
-            <span class="media-library-content-list__text">${this.formatDate(media.updated_at)}</span>
+            <span class="media-library-content-list__text">${this.formatDate(media.created_at)}</span>
           </div>
         </div>
       </li>
@@ -1063,7 +1182,7 @@ class MediaLibraryLitApp extends LitElement {
 
     return html`
       <div class="media-library-breadcrumbs">
-        <h3 class="blind">현재 폴더 정보</h3>
+        <h3 class="blind">${this.labels.currentFolder}</h3>
         <div class="media-library-breadcrumbs-info">
           <span class="media-library-breadcrumbs-info__image"></span>
           ${this.pathItems.map(path => html`
@@ -1083,20 +1202,21 @@ class MediaLibraryLitApp extends LitElement {
       return nothing
     }
 
-    const editable = ['image/gif', 'image/png', 'image/jpeg'].includes(media.file.mime) ||
-      ['gif', 'png', 'jpeg', 'jpg'].includes(media.ext)
+    const editable = !!editorMime(media)
 
     return html`
-      <div class="media-library-layer-popup media-library-layer-popup--align-center media-library-layer-popup--media-detail">
+      <div class="media-library-layer-popup media-library-layer-popup--align-center media-library-layer-popup--media-detail"
+        role="dialog" aria-modal="true" aria-label=${this.editMode ? this.labels.edit : this.labels.details}
+        @keydown=${this.handleDetailKeydown} @click=${this.handleDetailBackdropClick}>
         <div class="media-library-layer-popup-content">
           <div class="media-library-layer-popup-content-inner">
             <div class="media-library-layer-popup-header">
               <h3 class="media-library-layer-popup-header__title">
-                ${this.editMode ? '이미지 편집' : '파일 상세정보'}
-                <span class="blind">레이어 팝업</span>
+                ${this.editMode ? this.labels.edit : this.labels.details}
+                <span class="blind">${this.labels.popup}</span>
               </h3>
               <button @click=${() => this.closeDetailModal()} type="button" class="media-library-layer-popup__button-close">
-                <span class="blind">파일 상세정보 레이어 팝업 닫기</span>
+                <span class="blind">${this.labels.closeDetails}</span>
                 <span class="media-library-layer-popup__button-close-image"></span>
               </button>
               ${this.editMode ? this.renderImageEditorToolbar() : html`
@@ -1117,8 +1237,8 @@ class MediaLibraryLitApp extends LitElement {
                       <span class="media-library__button-icon media-library__button-icon--ellipsis"></span>
                     </button>
                     <ul class="media-library-button-data__list">
-                      <li><button type="button" class="media-library-button-data__button">새 창에서 열기</button></li>
-                      <li><button type="button" class="media-library-button-data__button">이동</button></li>
+                      <li><button type="button" class="media-library-button-data__button">${this.labels.open}</button></li>
+                      <li><button type="button" class="media-library-button-data__button">${this.labels.move}</button></li>
                     </ul>
                   </div>
                 </div>
@@ -1144,10 +1264,10 @@ class MediaLibraryLitApp extends LitElement {
       <div class="media-library-layer-popup-detail-view">
         <div class="media-library-layer-popup-detail-view__inner">
           <button @click=${() => this.showPrevMedia()} type="button" class="media-library-layer-popup-detail-view__button-left">
-            <i class="xi-angle-left-min"><span class="blind">이전 파일 보기</span></i>
+            <i class="xi-angle-left-min"><span class="blind">${this.labels.previous}</span></i>
           </button>
 
-          ${editable && previewUrl ? html`
+          ${previewUrl && (editable || media.file.mime === 'image/gif' || media.ext === 'gif') ? html`
             <div class="media-library-layer-popup-detail-view__image-box">
               <img src=${previewUrl} class="media-library-layer-popup-detail-view__image" alt="">
             </div>
@@ -1158,11 +1278,11 @@ class MediaLibraryLitApp extends LitElement {
           `}
 
           <button @click=${() => this.showNextMedia()} type="button" class="media-library-layer-popup-detail-view__button-right">
-            <i class="xi-angle-right-min"><span class="blind">다음 파일 보기</span></i>
+            <i class="xi-angle-right-min"><span class="blind">${this.labels.next}</span></i>
           </button>
 
           ${editable ? html`
-            <button @click=${() => this.startEditImage()} type="button" class="media-library-layer-popup-detail-view__button-update">이미지 편집</button>
+            <button @click=${() => this.startEditImage()} type="button" class="media-library-layer-popup-detail-view__button-update">${this.labels.edit}</button>
           ` : nothing}
         </div>
       </div>
@@ -1182,9 +1302,9 @@ class MediaLibraryLitApp extends LitElement {
             <span class="media-library__button-icon media-library__button-icon--crop"></span>
           </button>
           <ul class="media-library-button-data__list">
-            <li><button @click=${() => this.startCrop('free')} type="button" class="media-library-button-data__button">임의</button></li>
-            <li><button @click=${() => this.startCrop('original')} type="button" class="media-library-button-data__button">원본 비율</button></li>
-            <li><button @click=${() => this.startCrop(1)} type="button" class="media-library-button-data__button">정사각형</button></li>
+            <li><button @click=${() => this.startCrop('free')} type="button" class="media-library-button-data__button">${this.labels.free}</button></li>
+            <li><button @click=${() => this.startCrop('original')} type="button" class="media-library-button-data__button">${this.labels.originalRatio}</button></li>
+            <li><button @click=${() => this.startCrop(1)} type="button" class="media-library-button-data__button">${this.labels.square}</button></li>
             <li><button @click=${() => this.startCrop(1.777777778)} type="button" class="media-library-button-data__button">16:9</button></li>
             <li><button @click=${() => this.startCrop(1.333333333)} type="button" class="media-library-button-data__button">4:3</button></li>
             <li><button @click=${() => this.startCrop(1.5)} type="button" class="media-library-button-data__button">3:2</button></li>
@@ -1202,7 +1322,7 @@ class MediaLibraryLitApp extends LitElement {
           </button>
         ` : nothing}
 
-        <button @click=${() => this.completeEditImage()} type="button" class="media-library__button media-library__button--subtle">재설정</button>
+        <button @click=${() => this.completeEditImage()} type="button" class="media-library__button media-library__button--subtle">${this.labels.reset}</button>
       </div>
     `
   }
@@ -1227,7 +1347,7 @@ class MediaLibraryLitApp extends LitElement {
 
         ${this.editModeCommand === 'crop' ? html`
           <div class="editor-toolbar" style="position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center;">
-            <button @click=${() => this.completeCrop()} type="button">자르기</button>
+            <button @click=${() => this.completeCrop()} type="button">${this.labels.crop}</button>
           </div>
         ` : nothing}
       </div>
@@ -1241,12 +1361,12 @@ class MediaLibraryLitApp extends LitElement {
           <div class="media-library-layer-popup-detail-info-content media-library-layer-popup-detail-info-content--edit-mode">
             ${!this.editModeCommand ? html`
               <dl>
-                <dt><label for="mediaLibraryDetailImageSize">이미지 크기 조정</label></dt>
+                <dt><label for="mediaLibraryDetailImageSize">${this.labels.resize}</label></dt>
                 <dd>
                   <div class="media-library-layer-popup-detail-info-content__description-box">
-                    <p class="media-library-layer-popup-detail-info-content__description-text">원본 이미지를 비율대로 크기를 줄일 수 있습니다.</p>
+                    <p class="media-library-layer-popup-detail-info-content__description-text">${this.labels.resizeDescription}</p>
                     <p class="media-library-layer-popup-detail-info-content__description-text">
-                      원본크기 :
+                      ${this.labels.originalSize}
                       <span class="media-library-layer-popup-detail-info-content__size-text">${media.file.width}x${media.file.height}</span>
                     </p>
                   </div>
@@ -1257,7 +1377,7 @@ class MediaLibraryLitApp extends LitElement {
                       id="mediaLibraryDetailImageSize"
                       style="width: 80px;"
                       .value=${String(this.imageWidth || '')}
-                      aria-label="너비"
+                      aria-label=${this.labels.width}
                       ?disabled=${!this.imageReady}
                       @input=${event => this.updateImageSize('width', event)}
                     >
@@ -1269,13 +1389,13 @@ class MediaLibraryLitApp extends LitElement {
                       class="media-library__input-text"
                       style="width: 80px;"
                       .value=${String(this.imageHeight || '')}
-                      aria-label="높이"
+                      aria-label=${this.labels.height}
                       ?disabled=${!this.imageReady}
                       @input=${event => this.updateImageSize('height', event)}
                     >
                   </div>
                   <button
-                    aria-label="크기 적용"
+                    aria-label=${this.labels.apply}
                     ?disabled=${!this.canResize}
                     @click=${() => this.applyResize()}
                     type="button"
@@ -1289,7 +1409,7 @@ class MediaLibraryLitApp extends LitElement {
 
             ${this.editModeCommand === 'crop' ? html`
               <dl>
-                <dt><label for="mediaLibraryDetailImageCut">이미지 자르기</label></dt>
+                <dt><label for="mediaLibraryDetailImageCut">${this.labels.cropImage}</label></dt>
                 <dd>
                   <div class="media-library__input-group">
                     <input .value=${String(this.cropWidth || '')} type="text" class="media-library__input-text" id="mediaLibraryDetailImageCut" style="width: 80px;" disabled>
@@ -1304,8 +1424,8 @@ class MediaLibraryLitApp extends LitElement {
           </div>
         </div>
         <div class="media-library-layer-popup-detail-info-footer">
-          <button @click=${() => this.completeEditImage()} type="button" class="media-library__button media-library__button--subtle">취소</button>
-          <button @click=${() => this.saveEditedImage()} ?disabled=${!this.imageReady || !!this.editModeCommand} type="button" class="media-library__button media-library__button--primary">저장하기</button>
+          <button @click=${() => this.completeEditImage()} type="button" class="media-library__button media-library__button--subtle">${this.labels.cancel}</button>
+          <button @click=${() => this.saveEditedImage()} ?disabled=${!this.imageReady || !!this.editModeCommand} type="button" class="media-library__button media-library__button--primary">${this.labels.save}</button>
         </div>
       </div>
     `
@@ -1317,60 +1437,60 @@ class MediaLibraryLitApp extends LitElement {
         <div class="media-library-layer-popup-detail-info__inner">
           <div class="media-library-layer-popup-detail-info-file">
             <dl>
-              <dt>파일명</dt>
+              <dt>${this.labels.filename}</dt>
               <dd>${media.file.clientname}</dd>
-              <dt>파일 형식</dt>
+              <dt>${this.labels.type}</dt>
               <dd>${media.file.mime}</dd>
-              <dt>파일 크기</dt>
+              <dt>${this.labels.size}</dt>
               <dd>${this.formatFileSize(media.file.size)}</dd>
               ${media.file.url ? html`
-                <dt>파일 URL</dt>
+                <dt>${this.labels.url}</dt>
                 <dd>
                   <div class="media-library__input-group">
                     <input @click=${event => this.urlCopy(event, media.file.url)} type="text" class="media-library__input-text" .value=${media.file.url} readonly>
                   </div>
                 </dd>
               ` : nothing}
-              <dt>업로드 날짜</dt>
-              <dd>${media.created_at}</dd>
+              <dt>${this.labels.uploaded}</dt>
+              <dd>${this.formatDate(media.created_at)}</dd>
               ${media.file.width && media.file.height ? html`
-                <dt>규격</dt>
+                <dt>${this.labels.dimensions}</dt>
                 <dd>${media.file.width}x${media.file.height}</dd>
               ` : nothing}
             </dl>
           </div>
           <div class="media-library-layer-popup-detail-info-content">
             <dl>
-              <dt><label for="mediaLibraryDetailFileTitle">제목</label></dt>
+              <dt><label for="mediaLibraryDetailFileTitle">${this.labels.title}</label></dt>
               <dd>
                 <div class="media-library__input-group">
-                  <input type="text" class="media-library__input-text" id="mediaLibraryDetailFileTitle" placeholder="제목 입력..." .value=${media.title || ''} @input=${event => this.updateCurrentMediaField('title', event)}>
+                  <input type="text" class="media-library__input-text" id="mediaLibraryDetailFileTitle" placeholder=${this.labels.enterTitle} .value=${media.title || ''} @input=${event => this.updateCurrentMediaField('title', event)}>
                 </div>
               </dd>
-              <dt><label for="mediaLibraryDetailFileAltText">대체 텍스트</label></dt>
+              <dt><label for="mediaLibraryDetailFileAltText">${this.labels.alt}</label></dt>
               <dd>
                 <div class="media-library__input-group">
-                  <input type="text" class="media-library__input-text" id="mediaLibraryDetailFileAltText" placeholder="대체 텍스트 입력..." .value=${media.alt_text || ''} @input=${event => this.updateCurrentMediaField('alt_text', event)}>
+                  <input type="text" class="media-library__input-text" id="mediaLibraryDetailFileAltText" placeholder=${this.labels.enterAlt} .value=${media.alt_text || ''} @input=${event => this.updateCurrentMediaField('alt_text', event)}>
                 </div>
               </dd>
-              <dt><label for="mediaLibraryDetailFileCaption">캡션</label></dt>
+              <dt><label for="mediaLibraryDetailFileCaption">${this.labels.caption}</label></dt>
               <dd>
                 <div class="media-library__input-group">
-                  <textarea class="media-library__textarea" id="mediaLibraryDetailFileCaption" rows="3" placeholder="캡션 입력..." .value=${media.caption || ''} @input=${event => this.updateCurrentMediaField('caption', event)}></textarea>
+                  <textarea class="media-library__textarea" id="mediaLibraryDetailFileCaption" rows="3" placeholder=${this.labels.enterCaption} .value=${media.caption || ''} @input=${event => this.updateCurrentMediaField('caption', event)}></textarea>
                 </div>
               </dd>
-              <dt><label for="mediaLibraryDetailFileDescription">설명</label></dt>
+              <dt><label for="mediaLibraryDetailFileDescription">${this.labels.description}</label></dt>
               <dd>
                 <div class="media-library__input-group">
-                  <input type="text" class="media-library__input-text" id="mediaLibraryDetailFileDescription" placeholder="설명 입력..." .value=${media.description || ''} @input=${event => this.updateCurrentMediaField('description', event)}>
+                  <input type="text" class="media-library__input-text" id="mediaLibraryDetailFileDescription" placeholder=${this.labels.enterDescription} .value=${media.description || ''} @input=${event => this.updateCurrentMediaField('description', event)}>
                 </div>
               </dd>
             </dl>
           </div>
         </div>
         <div class="media-library-layer-popup-detail-info-footer">
-          <button @click=${() => this.closeDetailModal()} type="button" class="media-library__button media-library__button--subtle">취소</button>
-          <button @click=${() => this.saveCurrentMedia()} type="button" class="media-library__button media-library__button--primary">저장하기</button>
+          <button @click=${() => this.closeDetailModal()} type="button" class="media-library__button media-library__button--subtle">${this.labels.cancel}</button>
+          <button @click=${() => this.saveCurrentMedia()} ?disabled=${this.saving} type="button" class="media-library__button media-library__button--primary">${this.labels.save}</button>
         </div>
       </div>
     `
@@ -1382,7 +1502,7 @@ class MediaLibraryLitApp extends LitElement {
     }
 
     return html`
-      <div class="media-library-dialog-popup">
+      <div class="media-library-dialog-popup" role="dialog" aria-modal="true" @keydown=${this.handleDetailKeydown}>
         <div class="media-library-dialog-popup-table">
           <div class="media-library-dialog-popup-table-cell">
             <div class="media-library-dialog-popup-content-box">
@@ -1398,12 +1518,12 @@ class MediaLibraryLitApp extends LitElement {
     return html`
       <div class="media-library-dialog-popup-content">
         <div class="media-library-dialog-popup-header">
-          <h3 class="media-library-dialog-popup-header__title">새 폴더</h3>
+          <h3 class="media-library-dialog-popup-header__title">${this.labels.folder}</h3>
         </div>
         <div class="media-library-dialog-popup-body">
           <div class="media-library__input-group-box">
             <span class="media-library__input-group-title">
-              <label for="createFolderName">폴더 이름</label>
+              <label for="createFolderName">${this.labels.folderName}</label>
             </span>
             <div class="media-library__input-group">
               <input id="createFolderName" type="text" class="media-library__input-text" data-media-library-folder-name>
@@ -1411,8 +1531,8 @@ class MediaLibraryLitApp extends LitElement {
           </div>
         </div>
         <div class="media-library-dialog-popup-footer">
-          <button @click=${() => this.closeDialog()} type="button" class="media-library__button media-library__button--subtle">취소</button>
-          <button @click=${() => this.createFolder()} type="button" class="media-library__button media-library__button--subtle">만들기</button>
+          <button @click=${() => this.closeDialog()} type="button" class="media-library__button media-library__button--subtle">${this.labels.cancel}</button>
+          <button @click=${() => this.createFolder()} type="button" class="media-library__button media-library__button--subtle">${this.labels.create}</button>
         </div>
       </div>
     `
@@ -1422,18 +1542,18 @@ class MediaLibraryLitApp extends LitElement {
     return html`
       <div class="media-library-dialog-popup-content">
         <div class="media-library-dialog-popup-header">
-          <h3 class="media-library-dialog-popup-header__title">파일 삭제</h3>
+          <h3 class="media-library-dialog-popup-header__title">${this.labels.deleteFile}</h3>
         </div>
         <div class="media-library-dialog-popup-body">
           <div class="media-library__input-group-box">
             <span class="media-library__input-group-title">
-              <p>파일을 삭제하시겠습니까?<br>삭제한 파일은 복구할 수 없습니다.</p>
+              <p>${this.labels.confirmDelete}<br>${this.labels.irreversible}</p>
             </span>
           </div>
         </div>
         <div class="media-library-dialog-popup-footer">
-          <button @click=${() => this.closeDialog()} type="button" class="media-library__button media-library__button--subtle">취소</button>
-          <button @click=${() => this.removeSelectedItems()} type="button" class="media-library__button media-library__button--subtle">삭제</button>
+          <button @click=${() => this.closeDialog()} type="button" class="media-library__button media-library__button--subtle">${this.labels.cancel}</button>
+          <button @click=${() => this.removeSelectedItems()} type="button" class="media-library__button media-library__button--subtle">${this.labels.delete}</button>
         </div>
       </div>
     `
@@ -1481,15 +1601,14 @@ function rotateImage (image, degree) {
   return canvas
 }
 
-function dataURItoBlob (dataURI) {
-  const byteString = atob(dataURI.split(',')[1])
-  const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]
-  const ab = new ArrayBuffer(byteString.length)
-  const ia = new Uint8Array(ab)
-
-  for (let i = 0; i < byteString.length; i += 1) {
-    ia[i] = byteString.charCodeAt(i)
+function editorMime (media) {
+  // Canvas cannot encode GIF. Prefer the retained extension over stale MIME metadata.
+  switch ((media.ext || '').toLowerCase()) {
+    case 'png': return 'image/png'
+    case 'jpg':
+    case 'jpe':
+    case 'jpeg': return 'image/jpeg'
+    case '': return ['image/png', 'image/jpeg'].includes(media.file.mime) ? media.file.mime : null
+    default: return null
   }
-
-  return new Blob([ab], { type: mimeString })
 }
