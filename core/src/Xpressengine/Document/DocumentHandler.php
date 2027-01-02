@@ -113,6 +113,12 @@ class DocumentHandler
         }
         $document->checkRequired($attributes);
         $document->fill($attributes);
+
+        // Preserve the creating module's type without making it mass-assignable on edits.
+        if (isset($attributes['type']) && is_string($attributes['type'])) {
+            $document->type = $attributes['type'];
+        }
+
         $document->setProxyOptions($this->proxyOption($this->getConfig($attributes['instance_id'])));
         $document->save();
         $this->addRevision($document);

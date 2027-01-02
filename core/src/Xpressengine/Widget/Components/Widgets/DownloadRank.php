@@ -23,6 +23,8 @@ use Psr\Container\NotFoundExceptionInterface;
 use Xpressengine\Database\Eloquent\Builder;
 use Xpressengine\Device\Enums\DeviceMode;
 use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Policies\FilePolicy;
+use Xpressengine\Storage\Stores\FilesystemConfigStore;
 use Xpressengine\Widget\Constructs\AbstractWidget;
 
 /**
@@ -136,17 +138,33 @@ final class DownloadRank extends AbstractWidget
      */
     private function fetchDownloadRankFiles(): Collection
     {
-        return $this->newFileQuery()->whereNull('origin_id')
-            ->orderBy('download_count', 'desc')
-            ->orderBy('created_at', 'desc')
-            ->limit($this->resolveLimit())
-            ->get();
+        $filesystems = app(FilesystemConfigStore::class);
+        $policy = app(FilePolicy::class);
+        $limit = $this->resolveLimit();
+        $files = new Collection;
+
+        foreach ($this->newFileQuery()->whereNull('origin_id')
+            ->where('disk', '!=', 'private')
+            ->orderByDesc('download_count')
+            ->orderByDesc('created_at')
+            ->orderBy('id')
+            ->lazy(100) as $file) {
+            if ($file->isPublicPath($filesystems) && $policy->view(null, $file)->allowed()) {
+                $files->push($file);
+
+                if ($files->count() === $limit) {
+                    break;
+                }
+            }
+        }
+
+        return $files;
     }
 
     /**
      * File 모델 조회에 사용할 XE Eloquent builder를 생성한다.
      *
-     * @noinspection PhpIncompatibleReturnTypeInspection
+     * @return Builder<File>
      */
     private function newFileQuery(): Builder
     {

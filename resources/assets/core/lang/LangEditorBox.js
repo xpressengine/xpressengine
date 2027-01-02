@@ -98,9 +98,6 @@ class LangEditorBox {
     var resource = 'xe_lang_preprocessor://lang/seq/' + this.seq
     var value = this.getValueFromLinesWithLocale(locale.code) || ''
     var inputClass = this.multiline ? 'textarea' : 'text'
-    var multiline = this.multiline
-      ? `<input type="hidden" name="${resource + '/multiline'}" value="true" />`
-      : ''
 
     var editor = this.getEditor(resource, locale.code, value)
     var subTemplate = ''
@@ -123,11 +120,6 @@ class LangEditorBox {
 
     var template = [
       `<div class="${inputClass}">`,
-      `<input type="hidden" name="xe_use_request_preprocessor" value="Y"/>`,
-      `<input type="hidden" name="${resource + '/name'}" value="${this.name}" />`,
-      `<input type="hidden" name="${resource + '/key'}" value="${this.langKey || ''}" />`,
-      `${multiline}`,
-      `<input type="hidden" name="${this.name}" value="${this.langKey || ''}" />`,
       `<div key="${locale.code}" class="input-group">`,
       `${editor}`,
       `<span class="input-group-addon">`,
@@ -141,6 +133,14 @@ class LangEditorBox {
     ].join('\n')
 
     this.$wrapper.html(template)
+    const hidden = (name, value) => $('<input type="hidden">').prop({ name, value })
+    this.$wrapper.children().first().prepend(
+      hidden('xe_use_request_preprocessor', 'Y'),
+      hidden(resource + '/name', this.name),
+      hidden(resource + '/key', this.langKey || ''),
+      ...(this.multiline ? [hidden(resource + '/multiline', 'true')] : []),
+      hidden(this.name, this.langKey || '')
+    )
     this.applyFieldMetadata()
   }
 

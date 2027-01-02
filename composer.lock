@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3791f756ab7fdb67cc9c8bf50097308b",
+    "content-hash": "fc8ae0e7c6ecfc2de93bcfc43b8c083e",
     "packages": [
         {
             "name": "asika/agent",
@@ -1285,16 +1285,16 @@
         },
         {
             "name": "egulias/email-validator",
-            "version": "4.0.5",
+            "version": "4.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102"
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/9bef884e12278a7b89b64adbfb9379c021d3c102",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
                 "shasum": ""
             },
             "require": {
@@ -1340,7 +1340,7 @@
             ],
             "support": {
                 "issues": "https://github.com/egulias/EmailValidator/issues",
-                "source": "https://github.com/egulias/EmailValidator/tree/4.0.5"
+                "source": "https://github.com/egulias/EmailValidator/tree/4.0.7"
             },
             "funding": [
                 {
@@ -1348,7 +1348,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-22T16:52:20+00:00"
+            "time": "2026-12-28T15:37:14+00:00",
+            "published-time": "2026-12-28T15:38:22+00:00"
         },
         {
             "name": "erusev/parsedown",
@@ -2946,16 +2947,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.11.4",
+            "version": "2.12.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "40183ae4b7f5c89f504adce530d2f3925faff961"
+                "reference": "1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/40183ae4b7f5c89f504adce530d2f3925faff961",
-                "reference": "40183ae4b7f5c89f504adce530d2f3925faff961",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9",
+                "reference": "1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9",
                 "shasum": ""
             },
             "require": {
@@ -2992,7 +2993,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.12-dev"
+                    "dev-main": "2.13-dev"
                 }
             },
             "autoload": {
@@ -3045,7 +3046,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-24T17:52:04+00:00"
+            "time": "2026-12-29T05:16:52+00:00",
+            "published-time": "2026-12-29T05:23:37+00:00"
         },
         {
             "name": "league/config",
@@ -3630,16 +3632,16 @@
         },
         {
             "name": "masterminds/html5",
-            "version": "2.13.0",
+            "version": "2.15.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Masterminds/html5-php.git",
-                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd"
+                "reference": "22508b6c6e2c2755476053289eb98a7241717519"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/a0d4fa584963d60c6abef6606e1f11ad91df07fd",
-                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd",
+                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/22508b6c6e2c2755476053289eb98a7241717519",
+                "reference": "22508b6c6e2c2755476053289eb98a7241717519",
                 "shasum": ""
             },
             "require": {
@@ -3692,9 +3694,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Masterminds/html5-php/issues",
-                "source": "https://github.com/Masterminds/html5-php/tree/2.13.0"
+                "source": "https://github.com/Masterminds/html5-php/tree/2.15.1"
             },
-            "time": "2026-12-08T21:56:46+00:00"
+            "time": "2026-12-28T19:30:37+00:00",
+            "published-time": "2026-12-28T19:32:46+00:00"
         },
         {
             "name": "mobiledetect/mobiledetectlib",
@@ -4098,16 +4101,16 @@
         },
         {
             "name": "nette/utils",
-            "version": "v4.1.6",
+            "version": "v4.1.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/utils.git",
-                "reference": "6bf24518accf32cf845bca305e0b92078700fd01"
+                "reference": "08d394957db169a7295fcd455f63af200721610d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/utils/zipball/6bf24518accf32cf845bca305e0b92078700fd01",
-                "reference": "6bf24518accf32cf845bca305e0b92078700fd01",
+                "url": "https://api.github.com/repos/nette/utils/zipball/08d394957db169a7295fcd455f63af200721610d",
+                "reference": "08d394957db169a7295fcd455f63af200721610d",
                 "shasum": ""
             },
             "require": {
@@ -4157,35 +4160,29 @@
                 {
                     "name": "David Grudl",
                     "homepage": "https://davidgrudl.com"
-                },
-                {
-                    "name": "Nette Community",
-                    "homepage": "https://nette.org/contributors"
                 }
             ],
-            "description": "🛠  Nette Utils: lightweight utilities for string & array manipulation, image handling, safe JSON encoding/decoding, validation, slug or strong password generating etc.",
-            "homepage": "https://nette.org",
+            "description": "🛠 Nette Utils: small, well-tested helpers you would otherwise write yourself. Strings and arrays with UTF-8 in mind, safe JSON, images, validators, the file system and more.",
+            "homepage": "https://doc.nette.org/utils",
             "keywords": [
-                "array",
-                "core",
-                "datetime",
+                "arrays",
+                "filesystem",
+                "helpers",
                 "images",
                 "json",
                 "nette",
-                "paginator",
-                "password",
-                "slugify",
-                "string",
-                "unicode",
+                "slug",
+                "strings",
                 "utf-8",
-                "utility",
+                "utilities",
                 "validation"
             ],
             "support": {
                 "issues": "https://github.com/nette/utils/issues",
-                "source": "https://github.com/nette/utils/tree/v4.1.6"
+                "source": "https://github.com/nette/utils/tree/v4.1.7"
             },
-            "time": "2026-10-20T17:07:56+00:00"
+            "time": "2026-12-26T19:58:23+00:00",
+            "published-time": "2026-12-26T20:01:47+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -9128,16 +9125,16 @@
         },
         {
             "name": "xpressengine-plugin/board",
-            "version": "1.0.21",
+            "version": "1.0.28",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.21.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.28.0"
             },
             "require": {
                 "php": ">=7.1",
                 "xpressengine-plugin/ckeditor": "*",
                 "xpressengine-plugin/comment": "*",
-                "xpressengine/xpressengine": "^3.2.0"
+                "xpressengine/xpressengine": "~3.2.7"
             },
             "type": "xpressengine-plugin",
             "extra": {
@@ -9355,21 +9352,21 @@
                 "Xpressengine3 board",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-26T18:51:41+09:00"
+            "time": "2027-01-02T14:06:56+09:00"
         },
         {
             "name": "xpressengine-plugin/ckeditor",
-            "version": "1.1.1",
+            "version": "1.1.4",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/ckeditor?version_normalized=1.1.1.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/ckeditor?version_normalized=1.1.4.0"
             },
             "require": {
                 "xpressengine/xpressengine": "^3.2.0"
             },
             "require-dev": {
                 "mockery/mockery": "dev-master@dev",
-                "phpunit/phpunit": "~4.0"
+                "phpunit/phpunit": "^12.5.22"
             },
             "type": "xpressengine-plugin",
             "extra": {
@@ -9438,21 +9435,21 @@
                 "XE CkEditor",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-23T22:41:09+09:00"
+            "time": "2027-01-02T14:14:28+09:00"
         },
         {
             "name": "xpressengine-plugin/claim",
-            "version": "1.0.4",
+            "version": "1.0.9",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/claim?version_normalized=1.0.4.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/claim?version_normalized=1.0.9.0"
             },
             "require": {
                 "xpressengine/xpressengine": "^3.0.2"
             },
             "require-dev": {
                 "mockery/mockery": "dev-master@dev",
-                "phpunit/phpunit": "~4.0"
+                "phpunit/phpunit": "^12.5.22"
             },
             "type": "xpressengine-plugin",
             "extra": {
@@ -9500,22 +9497,22 @@
                 "XE claim",
                 "xpressengine bundle"
             ],
-            "time": "2023-02-01T15:15:54+09:00"
+            "time": "2027-01-02T14:20:14+09:00"
         },
         {
             "name": "xpressengine-plugin/comment",
-            "version": "1.0.8",
+            "version": "1.0.13",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.8.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.13.0"
             },
             "require": {
                 "xpressengine-plugin/ckeditor": "*",
-                "xpressengine/xpressengine": "^3.2.0"
+                "xpressengine/xpressengine": "~3.2.7"
             },
             "require-dev": {
                 "mockery/mockery": "dev-master@dev",
-                "phpunit/phpunit": "~4.0"
+                "phpunit/phpunit": "^12.5.22"
             },
             "type": "xpressengine-plugin",
             "extra": {
@@ -9579,7 +9576,7 @@
                 "comment service",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-26T18:49:41+09:00"
+            "time": "2027-01-02T14:10:48+09:00"
         },
         {
             "name": "xpressengine-plugin/demo_import",
@@ -9624,10 +9621,10 @@
         },
         {
             "name": "xpressengine-plugin/news_client",
-            "version": "1.1.0",
+            "version": "1.1.1",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/news_client?version_normalized=1.1.0.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/news_client?version_normalized=1.1.1.0"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.2",
@@ -9682,19 +9679,19 @@
                 "plugin",
                 "xpressengine"
             ],
-            "time": "2026-08-13T17:43:21+09:00"
+            "time": "2027-01-02T14:21:27+09:00"
         },
         {
             "name": "xpressengine-plugin/page",
-            "version": "1.0.7",
+            "version": "1.0.9",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/page?version_normalized=1.0.7.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/page?version_normalized=1.0.9.0"
             },
             "require": {
                 "xpressengine-plugin/ckeditor": "*",
                 "xpressengine-plugin/comment": "*",
-                "xpressengine/xpressengine": "^3.2.0"
+                "xpressengine/xpressengine": "~3.2.7"
             },
             "type": "xpressengine-plugin",
             "extra": {
@@ -9748,7 +9745,7 @@
                 "Xpressengine3 page",
                 "xpressengine bundle"
             ],
-            "time": "2026-12-26T22:06:50+09:00"
+            "time": "2027-01-02T14:12:05+09:00"
         },
         {
             "name": "xpressengine-plugin/together",
@@ -10417,16 +10414,16 @@
         },
         {
             "name": "fruitcake/laravel-debugbar",
-            "version": "v4.4.5",
+            "version": "v4.4.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fruitcake/laravel-debugbar.git",
-                "reference": "679c389306cd6255dbb3d2a9350d846c2e991dcc"
+                "reference": "c090cacd2cfc657c11a93adc2cfdad7f8c55604a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fruitcake/laravel-debugbar/zipball/679c389306cd6255dbb3d2a9350d846c2e991dcc",
-                "reference": "679c389306cd6255dbb3d2a9350d846c2e991dcc",
+                "url": "https://api.github.com/repos/fruitcake/laravel-debugbar/zipball/c090cacd2cfc657c11a93adc2cfdad7f8c55604a",
+                "reference": "c090cacd2cfc657c11a93adc2cfdad7f8c55604a",
                 "shasum": ""
             },
             "require": {
@@ -10504,7 +10501,7 @@
             ],
             "support": {
                 "issues": "https://github.com/fruitcake/laravel-debugbar/issues",
-                "source": "https://github.com/fruitcake/laravel-debugbar/tree/v4.4.5"
+                "source": "https://github.com/fruitcake/laravel-debugbar/tree/v4.4.6"
             },
             "funding": [
                 {
@@ -10516,7 +10513,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-28T13:25:29+00:00"
+            "time": "2026-12-27T16:21:27+00:00",
+            "published-time": "2026-12-27T16:22:50+00:00"
         },
         {
             "name": "hamcrest/hamcrest-php",

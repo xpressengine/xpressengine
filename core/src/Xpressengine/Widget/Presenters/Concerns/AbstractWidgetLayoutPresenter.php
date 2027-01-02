@@ -55,7 +55,7 @@ abstract class AbstractWidgetLayoutPresenter implements PresenterInterface
     /**
      * layout wrapper에 허용할 HTML attribute 이름 집합이다.
      */
-    private const string SAFE_ATTRIBUTE_NAME_PATTERN = '/^(?:id|role|title|tabindex|class|style|data-[A-Za-z0-9_.:-]+|aria-[A-Za-z0-9_.:-]+)$/D';
+    private const string SAFE_ATTRIBUTE_NAME_PATTERN = '/^(?:id|role|title|tabindex|class|style|aria-[A-Za-z0-9_.:-]+)$/D';
 
     /**
      * inline style에서 script 실행이나 외부 resource 참조로 이어질 수 있는 표현이다.

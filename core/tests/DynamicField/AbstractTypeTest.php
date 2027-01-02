@@ -493,90 +493,28 @@ final class AbstractTypeTest extends TestCase
     /**
      * test update
      */
-    public function test_update_field_value(): void
+    public function test_updates_upsert_only_the_current_group_and_target(): void
     {
-        $registerHandler = $this->registerHandler;
-        $handler = $this->handler;
-        $typeInstance = new TestType($handler);
-        /** @var ConfigHandler&m\MockInterface $configHandler */
-        $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
+        $this->handler->shouldReceive('connection')->andReturn($connection);
+        $type = new Text($this->handler);
+        $this->registerHandler->shouldReceive('getType')->andReturn($type);
+        $type->createTypeTable();
+        $config = new ConfigEntity;
+        $config->set('id', 'nickname');
+        $config->set('typeId', Text::getId());
+        $type->setConfig($config);
+        $conditions = [['column' => 'id', 'operator' => '=', 'value' => 1]];
+        $config->set('group', 'other');
+        $type->update(['nickname_text' => 'Bob'], $conditions);
+        $config->set('group', 'user');
+        $type->update(['nickname_text' => 'Alice'], $conditions);
+        $type->update(['nickname_text' => 'Alicia'], $conditions);
 
-        /** @var ConfigEntity&m\MockInterface $config */
-        $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')
-            ->with('id')
-            ->andReturn('instance_id');
-        $config->shouldReceive('get')
-            ->with('group')
-            ->andReturn('group');
-        $config->shouldReceive('get')
-            ->with('required')
-            ->andReturn(true);
-        $config->shouldReceive('get')
-            ->with('joinColumnName')
-            ->andReturn('id');
-        $config->shouldReceive('get')
-            ->with('typeId')
-            ->andReturn('typeId');
-        $config->shouldReceive('get')
-            ->with('group', null)
-            ->andReturn('group');
-        $config->shouldReceive('get')
-            ->with('id', null)
-            ->andReturn('id');
-
-        $registerHandler->shouldReceive('getType')
-            ->andReturn($typeInstance);
-
-        $typeInstance->setConfig($config);
-
-        /** @var QueryBuilder&m\MockInterface $query */
-        $query = m::mock('Illuminate\Database\Query\Builder');
-        $query->shouldReceive('where')->andReturnSelf();
-        $query->shouldReceive('update');
-        $query->shouldReceive('insert');
-        $query->shouldReceive('first')
-            ->once()
-            ->andReturn(['id' => 'id']);
-
-        /** @var VirtualConnectionInterface&m\MockInterface $connection */
-        $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
-        $connection->shouldReceive('table')->andReturn($query);
-
-        $handler->shouldReceive('getConfigHandler')
-            ->andReturn($configHandler);
-        $handler->shouldReceive('connection')->andReturn($connection);
-
-        $args = [
-            'id' => 'id',
-            'instance_id_id' => 'value',
-        ];
-
-        $typeInstance->update(
-            $args,
-            [
-                [
-                    'column' => 'id',
-                    'operator' => '=',
-                    'value' => 'id',
-                ],
-            ],
-        );
-
-        // use insert query
-        $query->shouldReceive('first')
-            ->once()
-            ->andReturn(null);
-
-        $typeInstance->update(
-            $args,
-            [
-                [
-                    'column' => 'id',
-                    'operator' => '=',
-                    'value' => 'id',
-                ],
-            ],
+        $this->assertSame(
+            ['Bob', 'Alicia'],
+            $db->table($type->getTableName())->orderBy('group')->pluck('text')->all(),
         );
     }
 
@@ -754,6 +692,10 @@ final class AbstractTypeTest extends TestCase
             ->twice()
             ->with('instance_id.field_id', 'instance_id')
             ->andReturnSelf();
+        $join->shouldReceive('where')
+            ->twice()
+            ->with('instance_id.group', 'group')
+            ->andReturnSelf();
 
         $query->shouldReceive('leftJoin')
             ->twice()
@@ -804,20 +746,23 @@ final class AbstractTypeTest extends TestCase
 
         $db->statement('create table users (id integer primary key)');
         $db->statement(
-            'create table '.$type->getTableName().' (field_id text, target_id integer, text text)',
+            'create table '.$type->getTableName().' ("group" text, field_id text, target_id integer, text text)',
         );
 
         $db->table('users')->insert(['id' => 1]);
 
-        $db->table($type->getTableName())->insert([
-            'field_id' => 'nickname',
-            'target_id' => 1,
-            'text' => 'Alice',
-        ]);
+        foreach (['other' => 'Bob', 'user' => 'Alice'] as $group => $name) {
+            $db->table($type->getTableName())->insert([
+                'group' => $group,
+                'field_id' => 'nickname',
+                'target_id' => 1,
+                'text' => $name,
+            ]);
+        }
 
-        $user = $type->get($connection->table('users'))->first();
-
+        $user = $type->first($connection->table('users'))->first();
         $this->assertSame('Alice', $user->nickname_text);
+        $this->assertSame(['Alice'], $type->get($connection->table('users'))->get()->pluck('nickname_text')->all());
 
         $config->set('id', 'invalid field');
 

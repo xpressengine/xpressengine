@@ -8,6 +8,16 @@ import PluginMarker from './marker'
 
 const originalRules = {}
 
+// Laravel의 date_format 규칙은 PHP 형식이며, Moment의 d는 날짜가 아닌 요일이다.
+const phpDateTokens = {
+  d: 'DD', j: 'D', m: 'MM', n: 'M', Y: 'YYYY', y: 'YY',
+  H: 'HH', G: 'H', h: 'hh', g: 'h', i: 'mm', s: 'ss', A: 'A', a: 'a'
+}
+const toMomentFormat = format =>
+  format.replace(/\\(.)|[djmnYyHGhgisAa]/g, (token, escaped) =>
+    escaped ? `[${escaped}]` : phpDateTokens[token]
+  )
+
 /**
 * @class
 */
@@ -222,7 +232,7 @@ class Validator extends App {
         const value = that.getValue($dst)
         if (!value) return
 
-        if (!moment(value, parameters).isValid()) {
+        if (!moment(value, toMomentFormat(parameters), true).isValid()) {
           that.error(
             $dst,
             that.$$xe.Lang.trans('validation.date_format', {
@@ -899,7 +909,9 @@ class Validator extends App {
     $form.data('valid-result', true)
 
     $.each(parts, function (index, part) {
-      const [evaluatorName, options] = part.split(':')
+      const separator = part.indexOf(':')
+      const evaluatorName = separator < 0 ? part : part.slice(0, separator)
+      const options = separator < 0 ? undefined : part.slice(separator + 1)
 
       if (typeof that.evaluator[evaluatorName] === 'function') {
         // that.errorClear($form)

@@ -35,6 +35,15 @@ final class SafeModeTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_https_policy_applies_before_rendering_recovery_login(): void
+    {
+        $this->app->register(SafeModeServiceProvider::class);
+        $this->app->make('router')->getRoutes()->refreshNameLookups();
+        config(['xe.ssl.always' => true]);
+        $path = route('__safe_mode.auth', [], false);
+        $this->get('http://localhost'.$path)->assertRedirect('https://localhost'.$path);
+    }
+
     public function test_active_administrator_can_sign_in_and_leave_recovery(): void
     {
         $this->app->register(SafeModeServiceProvider::class);
@@ -53,7 +62,9 @@ final class SafeModeTest extends TestCase
         $this->post(route('__safe_mode.login'), ['email' => $user->email, 'password' => $password])
             ->assertRedirect(route('__safe_mode.dashboard'));
         self::assertSame($user->getAuthIdentifier(), auth('safe')->id());
-        $this->get(route('__safe_mode.logout'))->assertRedirect(route('__safe_mode.auth'));
+        $this->get(route('__safe_mode.logout'))->assertMethodNotAllowed();
+        $this->assertAuthenticated('safe');
+        $this->post(route('__safe_mode.logout'))->assertRedirect(route('__safe_mode.auth'));
         $this->assertGuest('safe');
     }
 
@@ -118,5 +129,9 @@ final class SafeModeTest extends TestCase
             ->assertSee('value="disabled-a"', false)
             ->assertSee('value="disabled-z"', false)
             ->assertDontSee('pending-plugin');
+
+        DB::table('user')->where('id', $id)->update(['rating' => Rating::USER]);
+        $this->get(route('__safe_mode.dashboard'))->assertRedirect(route('__safe_mode.auth'));
+        $this->assertGuest('safe');
     }
 }

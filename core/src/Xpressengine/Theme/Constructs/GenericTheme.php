@@ -245,7 +245,8 @@ abstract class GenericTheme extends AbstractTheme
 
     private function loadConfigHeaderHtml(ConfigEntity $configEntity): void
     {
-        $html = xe_trans($configEntity->get(self::CONFIG_HEADER_HTML_KEY, default: ''));
+        $key = $configEntity->get(self::CONFIG_HEADER_HTML_KEY, default: '');
+        $html = $key === '' ? '' : xe_trans($key);
 
         if ($html !== '') {
             XeFrontend::html(self::FRONTEND_HEADER_HANDLE)
@@ -257,7 +258,8 @@ abstract class GenericTheme extends AbstractTheme
 
     private function loadConfigFooterHtml(ConfigEntity $configEntity): void
     {
-        $html = xe_trans($configEntity->get(self::CONFIG_FOOTER_HTML_KEY, default: ''));
+        $key = $configEntity->get(self::CONFIG_FOOTER_HTML_KEY, default: '');
+        $html = $key === '' ? '' : xe_trans($key);
 
         if ($html !== '') {
             XeFrontend::html(self::FRONTEND_FOOTER_HANDLE)

@@ -54,9 +54,6 @@ final class FormLangTextArea extends FormTextArea
             Arr::set($arguments, 'langKey', $value);
         }
 
-        return $this->setElementContent(
-            element: $textarea,
-            content: (string) uio('langTextArea', $arguments),
-        );
+        return $textarea->html((string) uio('langTextArea', $arguments));
     }
 }

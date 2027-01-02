@@ -77,6 +77,29 @@ describe('Validator', function () {
     })
   })
 
+  describe('date_format', function () {
+    const check = (value, format) =>
+      validator.getEvaluator('date_format')($('<input name="date" />').val(value), format)
+
+    it('PHP 날짜 형식으로 월말과 윤일을 허용해야 함', function () {
+      for (const value of ['1990-05-03', '1990-05-15', '1968-11-27', '2000-02-29', '1999-12-31']) {
+        expect(check(value, 'Y-m-d'), value).to.be.true
+      }
+    })
+
+    it('존재하지 않는 날짜와 잘못된 구분자를 거부해야 함', function () {
+      for (const value of ['2000-02-30', '2000-13-01', '2025-02-29', '2026/12/27']) {
+        expect(check(value, 'Y-m-d'), value).to.be.false
+      }
+    })
+
+    it('시간 형식의 콜론과 이스케이프 문자를 보존해야 함', async function () {
+      const form = $('<form><input name="date" value="2026-12-27T10:30"></form>')
+      await validator.validate(form, 'date', 'date_format:Y-m-d\\TH:i')
+      expect(check('2026-12-27T10:60', 'Y-m-d\\TH:i')).to.be.false
+    })
+  })
+
   describe('getValue()', function () {
     describe('input type=checkbox', function () {
       it('checked 항목의 값을 반환해야 함', function () {

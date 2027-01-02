@@ -162,9 +162,10 @@ class CacheDecorator implements ConfigRepository
      */
     public function save(ConfigEntity $config)
     {
+        $saved = $this->repo->save($config);
         $this->erase($config->site_key, $config->name);
 
-        return $this->repo->save($config);
+        return $saved;
     }
 
     /**
@@ -177,9 +178,8 @@ class CacheDecorator implements ConfigRepository
      */
     public function clearLike(ConfigEntity $config, $excepts = [])
     {
-        $this->erase($config->site_key, $config->name);
-
         $this->repo->clearLike($config, $excepts);
+        $this->erase($config->site_key, $config->name);
     }
 
     /**
@@ -192,9 +192,8 @@ class CacheDecorator implements ConfigRepository
      */
     public function remove($siteKey, $name)
     {
-        $this->erase($siteKey, $name);
-
         $this->repo->remove($siteKey, $name);
+        $this->erase($siteKey, $name);
     }
 
     /**
@@ -207,10 +206,10 @@ class CacheDecorator implements ConfigRepository
      */
     public function foster(ConfigEntity $config, $to)
     {
-        $this->erase($config->site_key, $config->name);
-        $this->erase($config->site_key, $to);
-
+        $from = $config->name;
         $this->repo->foster($config, $to);
+        $this->erase($config->site_key, $from);
+        $this->erase($config->site_key, $to);
     }
 
     /**
@@ -223,10 +222,10 @@ class CacheDecorator implements ConfigRepository
      */
     public function affiliate(ConfigEntity $config, $to)
     {
-        $this->erase($config->site_key, $config->name);
-        $this->erase($config->site_key, $to);
-
+        $from = $config->name;
         $this->repo->affiliate($config, $to);
+        $this->erase($config->site_key, $from);
+        $this->erase($config->site_key, $to);
     }
 
     /**
@@ -243,8 +242,18 @@ class CacheDecorator implements ConfigRepository
     {
         $key = $this->makeKey($siteKey, $head);
 
-        if (isset($this->bag[$key]) === false) {
-            $cacheKey = $this->getCacheKey($key);
+        // Publish the generation before reading the database. A concurrent
+        // invalidation detaches any late fill, even if the key is evicted.
+        $generationKey = $this->getCacheKey($key).':generation';
+        $generation = $this->cache->get($generationKey);
+
+        if ($generation === null) {
+            $generation = bin2hex(random_bytes(16));
+            $this->cache->put($generationKey, $generation, $this->seconds);
+        }
+
+        if (($this->bag[$key]['generation'] ?? null) !== $generation) {
+            $cacheKey = $this->getCacheKey($key).':'.$generation;
             $data = $this->cache->get($cacheKey);
 
             if ($data === null) {
@@ -260,10 +269,10 @@ class CacheDecorator implements ConfigRepository
                 $this->cache->put($cacheKey, $data, $this->seconds);
             }
 
-            $this->bag[$key] = $data;
+            $this->bag[$key] = ['generation' => $generation, 'data' => $data];
         }
 
-        return $this->bag[$key];
+        return $this->bag[$key]['data'];
     }
 
     /**
@@ -279,7 +288,7 @@ class CacheDecorator implements ConfigRepository
         $key = $this->makeKey($siteKey, $this->getHead($name));
         $invalidate = function () use ($key): void {
             unset($this->bag[$key]);
-            $this->cache->forget($this->getCacheKey($key));
+            $this->cache->forget($this->getCacheKey($key).':generation');
         };
 
         if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {

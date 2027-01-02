@@ -61,6 +61,8 @@ return [
     'hostTooltip' => '',
     'port' => 'Port Number',
     'portTooltip' => '',
+    'installToken' => 'Installation token',
+    'installTokenHelp' => 'Run openssl rand -hex 32 on the server, set XE_INSTALL_TOKEN in .env to the output and enter it here. Remove it after installation.',
     'databaseName' => 'Database Name',
     'databaseNameTooltip' => '',
     'databaseUserName' => 'Database Account',

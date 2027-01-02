@@ -13,6 +13,7 @@
 
 namespace App\Providers;
 
+use App\Listeners\RestrictBoardSearch;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 /**
@@ -27,8 +28,7 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
  */
 final class EventServiceProvider extends ServiceProvider
 {
-    /**
-     * @var array<class-string|string, list<class-string|string>>
-     */
-    protected $listen = [];
+    protected $listen = [
+        'xe.plugin.board.articles' => [RestrictBoardSearch::class],
+    ];
 }

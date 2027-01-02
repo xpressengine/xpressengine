@@ -16,7 +16,7 @@
     $editPermission = new Instance('widgetbox.' . $id);
     $editLabel = $link ?? $widgetbox?->title . ' ' . xe_trans('xe::editWidgetBox');
     $canCreateWidgetBox = auth()->user()?->isAdmin() === true;
-    $editUrl = $widgetbox ? route('widgetbox.edit', ['id' => $id]) : null;
+    $editUrl = $widgetbox ? route('widgetbox.edit', ['id' => $id], false) : null;
 @endphp
 
 <div id="widgetbox-{{ $id }}">
@@ -31,15 +31,21 @@
                     <button
                             class="xe-btn widget-control__btn"
                             type="button"
-                            data-widgetbox-editor="{{ $editUrl }}"
-                            data-edit-url="{{ $editUrl }}"
-                            data-window-features="directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no"
                     >
                         <i class="xi-xpressengine" style="user-select: auto;"></i>
                         <span class="widget-control__btn-label">
                             {{ $editLabel }}
                         </span>
                     </button>
+                    <script>
+                        document.currentScript.previousElementSibling.addEventListener('click', function () {
+                            const path = {{ Illuminate\Support\Js::from($editUrl) }};
+                            const editor = new URL(path, window.location.origin);
+                            if (editor.origin !== window.location.origin || editor.pathname !== path) return;
+                            window.open(editor.href, 'widgetboxEditor',
+                                'directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no');
+                        });
+                    </script>
                 </p>
             </div>
         @endcan
@@ -68,15 +74,6 @@
     XeFrontend::html('widgetbox.preview')->content(
         "
 <script>
-    jQuery(document)
-      .off('click.xeWidgetbox', '[data-widgetbox-editor]')
-      .on('click.xeWidgetbox', '[data-widgetbox-editor]', function () {
-        window.open(
-          this.dataset.editUrl,
-          'widgetboxEditor',
-          this.dataset.windowFeatures
-        );
-      });
     window.previewWidgetBox = function (id, html) {
       jQuery(document.getElementById('widgetbox-' + id))
         .find('.widgetbox-content')

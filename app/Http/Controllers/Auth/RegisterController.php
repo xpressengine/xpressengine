@@ -94,7 +94,9 @@ final class RegisterController extends Controller
 
     public function getRegister(RegisterRequest $request): Presentable
     {
-        $request->session()->forget('user_agree_terms');
+        if (! $request->session()->pull('pass_agree')) {
+            $request->session()->forget('user_agree_terms');
+        }
 
         // 약관을 회원정보 입력 전에 받는 경우 처리
         $agreeType = app(ConfigManager::class)->getVal(
@@ -104,28 +106,10 @@ final class RegisterController extends Controller
 
         $terms = $this->termsHandler->fetchEnabled();
 
-        $isAllRequireTermAgree = true;
-        $requireTerms = $this->termsHandler->fetchRequireEnabled();
-
-        foreach ($requireTerms as $requireTerm) {
-            if ($request->hasTermAgreement($requireTerm->id) === false) {
-                $isAllRequireTermAgree = false;
-
-                break;
-            }
-        }
-
         if (
             $agreeType === UserRegisterHandler::TERM_AGREE_PRE
-            && $terms->isNotEmpty()  // 가입 정보 이전에 약관 동의 출력 여부
-            && (
-                $isAllRequireTermAgree === false // 필수 조건이 있는데 선택 안했을 경우
-                || (
-                    $requireTerms->isEmpty()
-                    && $request->session()->has('pass_agree') === false
-                )
-            )
-            // 약관에 선택 약관만 존재하는데 session에 약관 동의에 대한 데이터가 없을 경우
+            && $terms->isNotEmpty()
+            && ! $request->session()->has('user_agree_terms')
         ) {
             return XePresenter::make('register.agreement', ['terms' => $terms]);
         }
@@ -135,7 +119,8 @@ final class RegisterController extends Controller
 
     public function postTermAgree(TermAgreementRequest $request): RedirectResponse
     {
-        $request->session()->flash('pass_agree');
+        $request->session()->put('user_agree_terms', array_keys($request->safe()->except('agree')));
+        $request->session()->flash('pass_agree', true);
 
         return redirect()->route('auth.register', $request->validated());
     }
@@ -215,28 +200,23 @@ final class RegisterController extends Controller
         }
 
         $code = $request->code();
-        $email = $this->handler->pendingEmails()
-            ->findByConfirmationCode($token->value('user_id'), $code);
-
-        if ($email === null || $email->getAddress() !== $token->value('email')) {
-            throw new HttpException(
-                Response::HTTP_FORBIDDEN,
-                xe_trans('xe::invalidConfirmationCode'),
-            );
-        }
-
         XeDB::beginTransaction();
 
         try {
-            // 이메일 승인 처리
+            $user = User::query()->whereKey($token->value('user_id'))->lockForUpdate()->first();
+
+            if ($user === null || $user->status !== User::STATUS_PENDING_EMAIL) {
+                throw new HttpException(Response::HTTP_FORBIDDEN, xe_trans('xe::invalidConfirmationCode'));
+            }
+
+            $email = $this->handler->pendingEmails()->findByConfirmationCode($user->getId(), $code);
+
+            if ($email === null || $email->getAddress() !== $token->value('email')) {
+                throw new HttpException(Response::HTTP_FORBIDDEN, xe_trans('xe::invalidConfirmationCode'));
+            }
+
             $this->emailBroker->approvalEmail($email, $code);
-
-            // 회원 상태 변경
-            $user = $email->user;
             $this->handler->update($user, ['status' => User::STATUS_ACTIVATED]);
-
-            // register token 삭제
-            $tokenRepository->delete($tokenId);
         } catch (InvalidConfirmationCodeException $e) {
             XeDB::rollback();
 
@@ -328,22 +308,10 @@ final class RegisterController extends Controller
 
         XeFrontend::rule('join', $rules);
 
-        $userAgreeTerms = [];
-        $enableTerms = $this->termsHandler->fetchEnabled();
-
-        foreach ($enableTerms as $enableTerm) {
-            if ($request->hasTermAgreement($enableTerm->id) === true) {
-                $userAgreeTerms[] = $enableTerm->id;
-            }
-        }
-
-        if (filled($userAgreeTerms)) {
-            $request->session()->put('user_agree_terms', $userAgreeTerms);
-        }
-
         expose_trans('xe::passwordIncludeNumber');
         expose_trans('xe::passwordIncludeCharacter');
         expose_trans('xe::passwordIncludeSpecialCharacter');
+        expose_trans('xe::enterPasswordConfirmation');
 
         return XePresenter::make('register.create', [
             'config' => $config,

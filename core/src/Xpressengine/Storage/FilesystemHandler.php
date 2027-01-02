@@ -14,11 +14,13 @@
 namespace Xpressengine\Storage;
 
 use Illuminate\Contracts\Filesystem\Filesystem as StorageDisk;
+use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Filesystem\LocalFilesystemAdapter;
 use League\Flysystem\UnableToReadFile;
 use League\Flysystem\Visibility;
 use League\Flysystem\WhitespacePathNormalizer;
+use RuntimeException;
 use Xpressengine\Storage\Exceptions\FileDoesNotExistException;
 use Xpressengine\Storage\Models\File;
 
@@ -75,27 +77,79 @@ class FilesystemHandler
     {
         $filesystem = $this->getDisk($disk);
 
-        if (
-            $disk === 'local'
-            && $filesystem instanceof LocalFilesystemAdapter
-            && \Illuminate\Container\Container::getInstance() instanceof \Illuminate\Contracts\Foundation\Application
-            && $filesystem->path('public') === storage_path('app/public')
-        ) {
-            $config = $filesystem->getConfig();
-            $option = is_string($option) ? ['visibility' => $option] : (array) $option;
+        return $filesystem->put($pathname, $content, $this->writeOptions($filesystem, $disk, $pathname, $option));
+    }
 
-            if (
-                ! isset($config['directory_visibility'])
-                && ! isset($config['visibility'])
-                && ! isset($option['directory_visibility'])
-                && ($option['visibility'] ?? Visibility::PUBLIC) === Visibility::PUBLIC
-                && $this->isPublicUpload($pathname)
-            ) {
-                $option['directory_visibility'] = Visibility::PUBLIC;
+    /**
+     * Returns null only when another object already owns the destination.
+     */
+    public function storeExclusive(string $content, string $pathname, string $disk, mixed $options = []): ?bool
+    {
+        $filesystem = $this->getDisk($disk);
+        $pathname = (new WhitespacePathNormalizer)->normalizePath($pathname);
+
+        if ($filesystem instanceof LocalFilesystemAdapter) {
+            $options = $this->writeOptions($filesystem, $disk, $pathname, $options);
+            $destination = $filesystem->path($pathname);
+
+            if (! is_dir(dirname($destination))) {
+                $directoryVisibility = $options['directory_visibility'] ?? $filesystem->getConfig()['directory_visibility']
+                    ?? $options['visibility'] ?? $filesystem->getConfig()['visibility'] ?? Visibility::PRIVATE;
+                $filesystem->getDriver()->createDirectory(dirname($pathname), ['visibility' => $directoryVisibility]);
+            }
+            $stream = @fopen($destination, 'xb');
+
+            if ($stream === false) {
+                return file_exists($destination) || is_link($destination) ? null : false;
+            }
+
+            $written = false;
+
+            try {
+                $visibility = $options['visibility'] ?? $filesystem->getConfig()['visibility'] ?? null;
+
+                if ($visibility !== null && ! $filesystem->setVisibility($pathname, $visibility)) {
+                    return false;
+                }
+
+                $written = fwrite($stream, $content) === strlen($content) && fflush($stream);
+
+                return $written;
+            } finally {
+                fclose($stream);
+
+                if (! $written) {
+                    $filesystem->delete($pathname);
+                }
             }
         }
 
-        return $filesystem->put($pathname, $content, $option);
+        if ($filesystem instanceof AwsS3V3Adapter) {
+            $config = $filesystem->getConfig();
+            $options = is_string($options) ? ['visibility' => $options] : (array) $options;
+            $visibility = $options['visibility'] ?? $config['visibility'] ?? Visibility::PRIVATE;
+            unset($options['visibility']);
+
+            try {
+                $filesystem->getClient()->putObject([
+                    'Bucket' => $config['bucket'],
+                    'Key' => $filesystem->path($pathname),
+                    'Body' => $content,
+                    'IfNoneMatch' => '*',
+                    'ACL' => $visibility === Visibility::PUBLIC ? 'public-read' : 'private',
+                ] + $options + ($config['options'] ?? []));
+
+                return true;
+            } catch (\Aws\S3\Exception\S3Exception $exception) {
+                if ($exception->getStatusCode() === 412 || $exception->getAwsErrorCode() === 'ConditionalRequestConflict') {
+                    return null;
+                }
+
+                throw $exception;
+            }
+        }
+
+        throw new RuntimeException('Storage disk does not support exclusive creation: '.$disk);
     }
 
     public function delete(File $file): bool
@@ -115,6 +169,32 @@ class FilesystemHandler
     protected function getDisk(string $name): StorageDisk
     {
         return $this->filesystem->disk($name);
+    }
+
+    private function writeOptions(StorageDisk $filesystem, string $disk, string $pathname, mixed $option): array
+    {
+        $option = is_string($option) ? ['visibility' => $option] : (array) $option;
+
+        if (
+            $disk === 'local'
+            && $filesystem instanceof LocalFilesystemAdapter
+            && \Illuminate\Container\Container::getInstance() instanceof \Illuminate\Contracts\Foundation\Application
+            && $filesystem->path('public') === storage_path('app/public')
+        ) {
+            $config = $filesystem->getConfig();
+
+            if (
+                ! isset($config['directory_visibility'])
+                && ! isset($config['visibility'])
+                && ! isset($option['directory_visibility'])
+                && ($option['visibility'] ?? Visibility::PUBLIC) === Visibility::PUBLIC
+                && $this->isPublicUpload($pathname)
+            ) {
+                $option['directory_visibility'] = Visibility::PUBLIC;
+            }
+        }
+
+        return $option;
     }
 
     private function isPublicUpload(string $pathname): bool

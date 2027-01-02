@@ -211,7 +211,9 @@ final class FilesystemHandlerTest extends TestCase
                     0700,
                 ],
             ] as [$path, $options, $mode]) {
-                $this->assertTrue($handler->store('content', $path.'/file', 'local', $options));
+                $this->assertTrue($handler->storeExclusive('content', $path.'/file', 'local', $options));
+                $this->assertNull($handler->storeExclusive('replacement', $path.'/file', 'local', $options));
+                $this->assertSame('content', file_get_contents($root.'/'.$path.'/file'));
                 $this->assertSame($mode, fileperms($root.'/'.$path) & 0777, $path);
             }
 

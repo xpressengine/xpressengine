@@ -201,16 +201,15 @@ final class MediaLibraryFileRepository
             return (string) $fileItem->title;
         }
 
-        $increment = 0;
+        for ($increment = 1; $increment <= 3; $increment++) {
+            $candidate = $fileItem->title.' ('.$increment.')';
 
-        while ($this->checkExistTitle($fileItem, $increment)) {
-            $increment++;
+            if (! $this->newScopedQuery()->existsSiblingTitled((string) $fileItem->folder_id, $candidate, $fileItem->getKey())) {
+                return $candidate;
+            }
         }
 
-        return $this->attachTitleIncrement(
-            (string) $fileItem->title,
-            $increment,
-        );
+        return $fileItem->title.' ('.bin2hex(random_bytes(8)).')';
     }
 
     protected function getPaginate(Builder $query, array $attributes): LengthAwarePaginator
@@ -286,29 +285,6 @@ final class MediaLibraryFileRepository
             $url,
             $url,
         ];
-    }
-
-    private function checkExistTitle(MediaLibraryFile $fileItem, int $increment): bool
-    {
-        $candidateTitle = $this->attachTitleIncrement(
-            (string) $fileItem->title,
-            $increment,
-        );
-
-        return $this->newScopedQuery()->existsSiblingTitled(
-            (string) $fileItem->folder_id,
-            $candidateTitle,
-            $fileItem->getKey(),
-        );
-    }
-
-    private function attachTitleIncrement(string $title, int $increment): string
-    {
-        if ($increment > 0) {
-            $title .= ' ('.$increment.')';
-        }
-
-        return $title;
     }
 
     private function currentUser(): User

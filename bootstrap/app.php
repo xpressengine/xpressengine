@@ -63,7 +63,7 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  * Define Xpressengine Version
  */
 if (! defined('__XE_VERSION__')) {
-    define('__XE_VERSION__', '3.2.6');
+    define('__XE_VERSION__', '3.2.7');
 }
 
 // 콘솔 부트스트래퍼가 Illuminate\Http\Request::create()로 만드는 요청도 XE 요청이어야 한다.
@@ -119,7 +119,6 @@ $app = (new ApplicationBuilder(new Application(dirname(__DIR__))))
             HttpProtocol::class,
             RequiredDF::class,
             VerifyCsrfToken::class,
-            LangPreprocessor::class,
             Purifying::class,
             'xe.seo.freeze:manage',
             AsyncExpose::class,
@@ -131,12 +130,18 @@ $app = (new ApplicationBuilder(new Application(dirname(__DIR__))))
         ]);
 
         $middleware->group('safe', [
+            HttpProtocol::class,
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
             ShareErrorsFromSession::class,
             SubstituteBindings::class,
             VerifyCsrfToken::class,
+        ]);
+
+        $middleware->group('settings', [
+            SettingsMiddleware::class,
+            LangPreprocessor::class,
         ]);
 
         $middleware->alias([
@@ -148,7 +153,6 @@ $app = (new ApplicationBuilder(new Application(dirname(__DIR__))))
             'throttle' => XeThrottleRequests::class,
             'signed' => ValidateSignature::class,
             'verified' => EnsureEmailIsVerified::class,
-            'settings' => SettingsMiddleware::class,
             'access' => AccessMiddleware::class,
             'xe.seo.freeze' => FreezeSeo::class,
         ]);

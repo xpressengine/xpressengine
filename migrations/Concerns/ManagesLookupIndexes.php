@@ -41,9 +41,13 @@ trait ManagesLookupIndexes
     private function missingLookupIndexes(string $table, array $indexes, ?Builder $schema = null): array
     {
         $schema ??= Schema::getFacadeRoot();
-        $missing = $indexes;
 
-        foreach ($schema->getIndexes($table) as $index) {
+        return self::uncoveredLookupIndexes($indexes, $schema->getIndexes($table));
+    }
+
+    private static function uncoveredLookupIndexes(array $missing, array $existing): array
+    {
+        foreach ($existing as $index) {
             foreach ($missing as $name => $columns) {
                 // 더 긴 복합 인덱스도 선두 열이 같으면 같은 조회를 지원한다.
                 if (array_slice($index['columns'], 0, count($columns)) === $columns) {
@@ -59,13 +63,32 @@ trait ManagesLookupIndexes
     {
         $schema ??= Schema::getFacadeRoot();
 
-        $missing = $this->missingLookupIndexes($table, $indexes, $schema);
+        $existing = $schema->getIndexes($table);
+        $missing = self::uncoveredLookupIndexes($indexes, $existing);
 
-        if ($missing !== []) {
-            $schema->table(
-                $table,
-                static fn (Blueprint $blueprint) => self::addLookupIndexes($blueprint, $missing),
-            );
+        if ($missing === []) {
+            return;
         }
+
+        $schema->table($table, static function (Blueprint $blueprint) use ($existing, $missing): void {
+            // 3.2.4의 WIDGETBOX_INDEX처럼 이름은 같고 열 순서만 다른 일반 인덱스를 교체한다.
+            foreach ($existing as $index) {
+                if ($index['primary'] || $index['unique']) {
+                    continue;
+                }
+
+                foreach ($missing as $name => $columns) {
+                    if (
+                        strcasecmp($index['name'], $name) === 0
+                        && count($index['columns']) === count($columns)
+                        && array_diff($index['columns'], $columns) === []
+                    ) {
+                        $blueprint->dropIndex($index['name']);
+                    }
+                }
+            }
+
+            self::addLookupIndexes($blueprint, $missing);
+        });
     }
 }

@@ -91,20 +91,11 @@ final class WidgetController extends Controller
     public function skin(WidgetQueryRequest $request, SkinHandler $skinHandler)
     {
         $widget = $request->widgetId();
-        $code = $request->code();
-
-        try {
-            $code = json_dec($code, true);
-        } catch (JsonException) {
-            $code = null;
-        }
-
         $skins = $skinHandler->getList($widget);
 
         return api_render('widget.skins', [
             'widget' => $widget,
             'skins' => $skins,
-            'code' => $code,
         ]);
     }
 
@@ -130,6 +121,13 @@ final class WidgetController extends Controller
         $skinId = $request->skinId();
         $skin = $skinId === null ? null : $skinHandler->get($skinId);
         abort_if($skinId !== null && $skin === null, 404);
+
+        if ($request->skinOnly()) {
+            return api_render('widget.skin-settings', [
+                'skin' => $skin,
+                'skinForm' => $skin?->renderSetting(),
+            ]);
+        }
 
         $code = $request->code();
         $localeSelectOptions = $this->getLocaleSelectOptions([]);

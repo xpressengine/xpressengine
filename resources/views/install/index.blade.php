@@ -339,6 +339,17 @@
 
                 <div class="xe-row form-row">
                     <div class="xe-col-sm-5 form-label-col">
+                        <label for="install_token">{{ trans('xe::install.installToken') }}</label>
+                    </div>
+                    <div class="xe-col-sm-7 form-input-col">
+                        <input type="password" class="xe-form-control" id="install_token"
+                               name="install_token" autocomplete="off" required />
+                        <small>{{ trans('xe::install.installTokenHelp') }}</small>
+                    </div>
+                </div>
+
+                <div class="xe-row form-row">
+                    <div class="xe-col-sm-5 form-label-col">
                         <label>
                             {{ trans('xe::install.databaseName') }}<span
                                     style="color: #ef4444; margin-left: 2px;"
@@ -970,7 +981,7 @@
                 return false;
             }
 
-            var fields = ['database_name', 'admin_email', 'admin_password', 'admin_password_confirmation'];
+            var fields = ['install_token', 'database_name', 'admin_email', 'admin_password', 'admin_password_confirmation'];
             for (var i in fields) {
                 var field = fields[i];
                 if ($.trim($(f[field]).val()) == '') {
@@ -1032,7 +1043,7 @@
 
             function runDbTest() {
                 var fields = $form.serializeArray().filter(function (field) {
-                    return field.name.indexOf('database_') === 0 || field.name === '_token';
+                    return field.name.indexOf('database_') === 0 || field.name === '_token' || field.name === 'install_token';
                 });
                 $btn.prop('disabled', true).find('.btn-text').text({{ Js::from(trans('xe::install.testingConnection')) }});
                 $result.css('color', '#3b82f6').text('Connecting...');

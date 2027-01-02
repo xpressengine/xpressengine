@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\ApplicationUserTestCase;
+use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
@@ -97,6 +98,50 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
             $answers,
             $query,
         );
+    }
+
+    public function test_pre_agreement_requires_current_server_record_even_with_posted_answers(): void
+    {
+        $config = app(ConfigManager::class);
+        $config->setVal('user.register.joinable', true);
+        $config->setVal('user.register.term_agree_type', 'pre');
+        DB::table('user_terms')->update(['is_enabled' => false]);
+        $term = (string) Str::uuid();
+        DB::table('user_terms')->insert([
+            'id' => $term,
+            'title' => 'Required',
+            'is_enabled' => true,
+            'is_require' => true,
+        ]);
+
+        $input = [
+            'email' => 'member@example.org',
+            'display_name' => 'Member',
+            'login_id' => 'member47',
+            'password' => 'Register!47Secure',
+            'agree' => 'on',
+            'user_agree_terms' => [$term],
+        ];
+        $url = route('auth.register.store');
+        $this->postJson($url, $input)->assertJsonValidationErrors('user_agree_terms');
+        $this->withSession(['user_agree_terms' => [(string) Str::uuid()]])
+            ->postJson($url, $input)->assertJsonValidationErrors('user_agree_terms');
+    }
+
+    public function test_required_captcha_rejects_an_unavailable_driver(): void
+    {
+        $config = app(ConfigManager::class);
+        $config->setVal('user.register.joinable', true);
+        $config->setVal('user.register.forms', ['captcha']);
+        DB::table('user_terms')->update(['is_enabled' => false]);
+        app(CaptchaRuntimeConfigStore::class)->setDefaultDriverName('');
+
+        $this->postJson(route('auth.register.store'), [
+            'email' => 'member@example.org',
+            'display_name' => 'Member',
+            'login_id' => 'member47',
+            'password' => 'Register!47Secure',
+        ])->assertJsonValidationErrors('__logic');
     }
 
     public function test_form_display_skips_post_validation(): void

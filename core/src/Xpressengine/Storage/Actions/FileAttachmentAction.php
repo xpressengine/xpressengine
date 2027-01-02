@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Xpressengine\Storage\Actions;
 
 use Carbon\Carbon;
+use XeSite;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Repositories\FileRepository;
 
@@ -36,11 +37,13 @@ final readonly class FileAttachmentAction
     ) {
     }
 
-    public function attach(string $fileableId, File $file): void
+    public function attach(string $fileableId, File $file, ?string $editorInstance = ''): void
     {
         $file->getConnection()->table($file->getFileableTable())->insert([
             'file_id' => $file->getKey(),
             'fileable_id' => $fileableId,
+            'site_key' => $file->site_key,
+            'editor_instance_id' => $editorInstance,
             'created_at' => Carbon::now(),
         ]);
         $this->fileRepository->increment($file, 'use_count');
@@ -66,10 +69,22 @@ final readonly class FileAttachmentAction
             ->where('file_id', '=', $file->getKey())->where('fileable_id', '=', $fileableId)->first() !== null;
     }
 
-    public function sync(string $fileableId, array $fileIds): array
+    public function sync(string $fileableId, array $fileIds, ?string $editorInstance = null): array
     {
         $files = $this->fileRepository->fetchIn($fileIds)->getDictionary();
-        $attachedFilesById = $this->fileRepository->fetchByFileable($fileableId)->getDictionary();
+
+        if ($editorInstance !== null && $files !== []) {
+            $site = XeSite::getCurrentSiteKey();
+
+            foreach ($files as $file) {
+                if (! $file->belongsToSite($site)) {
+                    throw new \Illuminate\Auth\Access\AuthorizationException;
+                }
+            }
+        }
+        $attachedFilesById = ($editorInstance === null
+            ? $this->fileRepository->fetchByFileable($fileableId)
+            : $this->fileRepository->fetchAttachmentLinks($fileableId))->getDictionary();
 
         foreach ($fileIds as $fileId) {
             $file = $files[$fileId] ?? null;
@@ -81,15 +96,26 @@ final readonly class FileAttachmentAction
             unset($files[$fileId]);
 
             if (isset($attachedFilesById[$fileId])) {
+                $link = $attachedFilesById[$fileId];
+
+                if ($editorInstance !== null && $link->getAttribute('attachment_editor') === null
+                    && FileRepository::belongsToEditor($link, $editorInstance)) {
+                    $link->getConnection()->table($link->getFileableTable())
+                        ->where('fileable_id', $fileableId)->where('file_id', $fileId)
+                        ->whereNull('editor_instance_id')->update(['editor_instance_id' => $editorInstance]);
+                }
                 unset($attachedFilesById[$fileId]);
             } else {
-                $this->attach($fileableId, $file);
+                $this->attach($fileableId, $file, $editorInstance);
             }
         }
 
         $filesToDelete = [];
 
         foreach ($attachedFilesById as $attachedFile) {
+            if ($editorInstance !== null && ! FileRepository::belongsToEditor($attachedFile, $editorInstance)) {
+                continue;
+            }
             $detachedFile = $this->detach($fileableId, $attachedFile, remove: true);
 
             if ($detachedFile !== null) {

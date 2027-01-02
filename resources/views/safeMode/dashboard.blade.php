@@ -72,9 +72,10 @@
     <div class="container">
         <div class="header">
             <div style="float:right;">
-                <a href="{{ route('__safe_mode.logout') }}" class="btn btn-primary">
-                    logout
-                </a>
+                <form method="post" action="{{ route('__safe_mode.logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">logout</button>
+                </form>
             </div>
 
             <h1>

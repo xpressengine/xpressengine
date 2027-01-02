@@ -261,18 +261,23 @@ class DynamicQuery extends Builder
             return parent::update($args);
         }
 
-        $updatedCount = 0;
+        $update = $this->filter($args, $this->schema());
 
-        if (filled($update = $this->filter($args, $this->schema()))) {
-            $updatedCount = parent::update($update);
+        if (! $this->proxy) {
+            return $update ? parent::update($update) : 0;
         }
 
-        if ($this->proxy === true) {
-            $wheres = $this->wheres === null ? [] : $this->wheres;
-            $this->getProxyManager()->update($args, $wheres);
-        }
+        return $this->connection->transaction(function () use ($args, $update) {
+            $this->applyBeforeQueryCallbacks();
+            $ids = $this->lockedProxyIds();
+            $updatedCount = $update ? parent::update($update) : 0;
 
-        return $updatedCount;
+            foreach ($ids as $id) {
+                $this->getProxyManager()->update($args, [$this->proxyTarget($id)]);
+            }
+
+            return $updatedCount;
+        });
     }
 
     /**
@@ -291,24 +296,28 @@ class DynamicQuery extends Builder
             return parent::delete($id);
         }
 
-        // Resolve the ID and any late-added joins before validating the delete.
-        if ($this->joins || $this->beforeQueryCallbacks) {
-            if ($id !== null) {
-                $this->where($this->from.'.id', '=', $id);
-                $id = null;
+        if ($id !== null) {
+            $this->where($this->from.'.id', '=', $id);
+        }
+
+        return $this->connection->transaction(function () {
+            $this->applyBeforeQueryCallbacks();
+
+            if ($this->joins) {
+                $this->validateJoinedDelete();
             }
 
-            $this->applyBeforeQueryCallbacks();
-        }
+            $ids = $this->lockedProxyIds();
+            $deletedCount = parent::delete();
 
-        $target = $this->joins ? $this->joinedDeleteTarget() : null;
-        $deletedCount = parent::delete($id);
+            if ($deletedCount > 0) {
+                foreach ($ids as $id) {
+                    $this->getProxyManager()->delete([$this->proxyTarget($id)]);
+                }
+            }
 
-        if ($target === null || $deletedCount > 0) {
-            $this->getProxyManager()->delete($target === null ? $this->wheres : [$target]);
-        }
-
-        return $deletedCount;
+            return $deletedCount;
+        });
     }
 
     /**
@@ -434,10 +443,29 @@ class DynamicQuery extends Builder
         }
     }
 
+    private function lockedProxyIds(): array
+    {
+        $column = $this->from.'.id';
+        $ids = (clone $this)->useProxy(false)->select($column)->lockForUpdate()->pluck($column)->all();
+
+        return $this->joins ? array_unique($ids) : $ids;
+    }
+
+    private function proxyTarget($id): array
+    {
+        return [
+            'type' => 'Basic',
+            'column' => 'id',
+            'operator' => '=',
+            'value' => $id,
+            'boolean' => 'and',
+        ];
+    }
+
     /**
      * A proxy cannot replay a join. Only forward the base row's ID, never a joined table's ID.
      */
-    private function joinedDeleteTarget(): array
+    private function validateJoinedDelete(): void
     {
         $target = null;
 
@@ -467,11 +495,6 @@ class DynamicQuery extends Builder
             LogicException::class,
             'Joined proxy deletes require a single base table ID.',
         );
-
-        // The proxy receives the base column, not a schema-qualified SQL identifier.
-        $target['column'] = 'id';
-
-        return $target;
     }
 
     private function preparePagination(): bool

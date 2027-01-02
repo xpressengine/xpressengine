@@ -22,6 +22,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
@@ -283,6 +284,17 @@ final class DynamicFieldDdlTest extends TestCase
         $this->handler->getConfigHandler()->put($fieldConfig);
 
         $schema = $this->db->getSchemaBuilder();
+        $current = $this->type->getTableName();
+        $schema->drop($current);
+        $schema->create($current, function (Blueprint $table) {
+            $table->string('group');
+            $table->string('field_id', 36);
+            $table->string('target_id', 36);
+            $table->text('text');
+        });
+        $row = $this->valueRow(false);
+        $this->db->table($current)->insert([$row, $row, array_replace($row, ['group' => 'other'])]);
+
         $schema->create('field_user_legacy', function (Blueprint $table) {
             $table->string('dynamic_field_target_id');
             $table->string('legacy_text');
@@ -316,8 +328,24 @@ final class DynamicFieldDdlTest extends TestCase
             $this->app->instance(DynamicFieldHandler::class, $this->handler);
 
             $migration = new DynamicFieldMigration;
+            $this->db->table($current)->insert(array_replace($row, ['text' => 'conflicting']));
+
+            try {
+                $migration->update();
+                self::fail('Conflicting field values must not be silently discarded.');
+            } catch (RuntimeException $exception) {
+                self::assertStringContainsString('conflicting current field values', $exception->getMessage());
+            }
+            self::assertSame(3, $this->db->table($current)->where('group', 'user')->where('field_id', 'existing')->count());
+            $this->db->table($current)->where('text', 'conflicting')->delete();
             $migration->update();
             $migration->update();
+
+            $this->assertTrue($schema->hasIndex($current, ['group', 'field_id', 'target_id'], 'unique'));
+            $this->assertSame(
+                ['other', 'user'],
+                $this->db->table($current)->where('field_id', 'existing')->orderBy('group')->pluck('group')->all(),
+            );
 
             $values = $this->db->table($this->type->getTableName())
                 ->where('field_id', 'legacy');

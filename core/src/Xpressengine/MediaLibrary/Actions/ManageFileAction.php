@@ -172,16 +172,7 @@ final class ManageFileAction
         });
     }
 
-    private function cleanup(File $file): void
-    {
-        try {
-            XeStorage::delete($file);
-        } catch (Throwable $cleanupError) {
-            report($cleanupError);
-        }
-    }
-
-    private function resolveTargetFolderItem(array $args): MediaLibraryFolder
+    public function resolveTargetFolderItem(array $args): MediaLibraryFolder
     {
         if ($instanceId = Arr::get($args, 'instance_id')) {
             if (
@@ -202,6 +193,15 @@ final class ManageFileAction
         }
 
         return $this->fetchFoldersAction->getFolderItem(Arr::get($args, 'folder_id', ''));
+    }
+
+    private function cleanup(File $file): void
+    {
+        try {
+            XeStorage::delete($file);
+        } catch (Throwable $cleanupError) {
+            report($cleanupError);
+        }
     }
 
     private function targetIds($ids): array

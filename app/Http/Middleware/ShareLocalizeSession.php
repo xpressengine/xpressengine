@@ -1,113 +1,113 @@
 <?php
 
-/**
- * Class ShareLocalizeSession
- *
- * @category    Middleware
- * @package     App\Http\Middleware
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://www.xpressengine.com/
- */
-
 namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
 
-/**
- * Class ShareLocalizeSession
- *
- * @category    Middleware
- * @package     App\Http\Middleware
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xpressengine.com/>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://www.xpressengine.com/
- */
 final class ShareLocalizeSession
 {
-    /**
-     * Application instance
-     *
-     * @var Application
-     */
-    private $app;
+    private const int EXCHANGE_SECONDS = 60;
 
-    /**
-     * LangPreprocessor constructor.
-     *
-     * @param Application $app Application instance
-     */
-    public function __construct(Application $app)
+    public static function invitation(Request $request, string $destination): string
     {
-        $this->app = $app;
+        // Rendering language links must not create server-side tickets for every page view.
+        return 'invite.'.Crypt::encryptString(json_encode([
+            'source' => $request->getSchemeAndHttpHost(),
+            'destination' => $request->getScheme().'://'.$destination,
+            'sender' => hash('sha256', $request->session()->getId()),
+            'expires' => now()->addMinutes(10)->timestamp,
+        ], JSON_THROW_ON_ERROR));
     }
 
-    /**
-     * Handle an incoming request.
-     *
-     * @param Request $request request
-     * @param Closure $next to be called next
-     *
-     * @return mixed
-     *
-     * @throws BindingResolutionException
-     * @throws DecryptException
-     */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next)
     {
-        if ($id = $this->getShareSessionId($request)) {
-            $this->app->make('session')->flush();
-            $this->app->make('session')->setId($id);
-            $this->app->make('session')->start();
+        if (! $request->isMethod('GET') || ! $request->query->has('_s')) {
+            return $next($request);
         }
 
-        if ($request->method() === 'GET' && array_has($queries = $request->query->all(), '_s')) {
-            $queries = array_except($queries, '_s');
+        $url = $request->fullUrlWithoutQuery('_s');
+        $token = $request->query->all()['_s'];
 
-            return redirect($request->url().(filled($queries) ? '?'.http_build_query($queries) : ''));
+        if (! is_string($token) || config('xe.lang.locale_type') !== 'domain'
+            || ! in_array($request->getHttpHost(), config('xe.lang.locale_domains'), true)
+            || (config('xe.ssl.always') && ! $request->secure())) {
+            return $this->redirect($url);
         }
 
-        return $next($request);
+        if (str_starts_with($token, 'invite.')) {
+            try {
+                $invite = json_decode(Crypt::decryptString(substr($token, 7)), true);
+            } catch (DecryptException) {
+                return $this->redirect($url);
+            }
+
+            if (($invite['destination'] ?? null) !== $request->getSchemeAndHttpHost()
+                || $invite['expires'] <= now()->timestamp || auth()->guard()->check()) {
+                return $this->redirect($url);
+            }
+
+            // Only the receiving browser can redeem the eventual response. The source
+            // must independently see the session that generated the language link.
+            return $this->issue($invite['source'].'/', [
+                'source' => $invite['source'],
+                'sender' => $invite['sender'],
+                'recipient' => hash('sha256', $request->session()->getId()),
+                'url' => $url,
+            ]);
+        }
+
+        if (! preg_match('/\A[a-zA-Z0-9]{64}\z/', $token)) {
+            return $this->redirect($url);
+        }
+
+        $key = 'locale-transfer:'.$token;
+        $ticket = Cache::lock($key.':lock', 5)->get(static fn () => Cache::pull($key));
+
+        if (! $ticket) {
+            return $this->redirect($url);
+        }
+
+        $session = $request->session();
+        $browser = hash('sha256', $session->getId());
+
+        if (isset($ticket['sender'])) {
+            if ($ticket['source'] !== $request->getSchemeAndHttpHost() || ! hash_equals($ticket['sender'], $browser)) {
+                return $this->redirect($url);
+            }
+
+            return $this->issue($ticket['url'], [
+                'recipient' => $ticket['recipient'],
+                'url' => $ticket['url'],
+                'session' => $session->getId(),
+            ]);
+        }
+
+        // Never replace an authenticated account, even with a valid transfer.
+        if ($ticket['url'] === $url && hash_equals($ticket['recipient'], $browser) && ! auth()->guard()->check()) {
+            $session->flush();
+            $session->setId($ticket['session']);
+            $session->start();
+        }
+
+        return $this->redirect($url);
     }
 
-    /**
-     * Get the session id for shared
-     *
-     * @param Request $request request
-     *
-     * @return null|string
-     *
-     * @throws BindingResolutionException
-     * @throws DecryptException
-     */
-    protected function getShareSessionId($request)
+    private function issue(string $url, array $ticket): RedirectResponse
     {
-        if (! $this->isShouldSessionBeShared($request)) {
-            return null;
-        }
+        $token = Str::random(64);
+        Cache::put('locale-transfer:'.$token, $ticket, self::EXCHANGE_SECONDS);
 
-        return $this->app->make('session')->isValidId($id = decrypt($request->query('_s'))) ? $id : null;
+        return $this->redirect($url.(str_contains($url, '?') ? '&' : '?').'_s='.$token);
     }
 
-    /**
-     * Determine if the session id should be shared
-     *
-     * @param Request $request request
-     *
-     * @return bool
-     *
-     * @throws BindingResolutionException
-     */
-    protected function isShouldSessionBeShared($request)
+    private function redirect(string $url): RedirectResponse
     {
-        return $this->app->make('config')['xe.lang.locale_type'] === 'domain'
-            && $request->method() === 'GET'
-            && $request->query('_s');
+        return redirect()->away($url, 302, ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
     }
 }

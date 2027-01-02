@@ -95,7 +95,7 @@
                                         'id' => '__xe_introduction',
                                         'label' => xe_trans('xe::introduction'),
                                         'placeholder' => xe_trans('xe::enterIntroduction'),
-                                        'value' => e($user->introduction),
+                                        'value' => $user->introduction,
                                         'name' => 'introduction',
                                     ]) !!}
 

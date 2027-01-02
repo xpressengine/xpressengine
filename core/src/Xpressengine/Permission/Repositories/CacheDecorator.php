@@ -31,7 +31,7 @@ use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
  * 권한 저장소 조회를 캐시 계층으로 감싸는 데코레이터.
  *
  * 읽기 경로는 "요청 스코프 1차 캐시 + 영속 캐시 + 영속 저장소" 순으로 폴백한다.
- * 쓰기 계열 연산은 대상 루트 캐시 묶음을 즉시 무효화해 캐시 오염을 막는다.
+ * 쓰기가 커밋되면 루트별 캐시 세대를 교체한다.
  *
  * @category    Permission
  * @package     Xpressengine\Permission\Repositories
@@ -50,7 +50,7 @@ final class CacheDecorator implements PermissionRepository
     /**
      * 요청 스코프에서 동일 요청 내 중복 조회를 피하기 위한 1회성 버킷.
      *
-     * @var array<string, array<int, Permission>>
+     * @var array<string, array{generation: string, permissions: array<int, Permission>}>
      */
     private array $requestScopeCacheBuckets = [];
 
@@ -117,41 +117,38 @@ final class CacheDecorator implements PermissionRepository
     }
 
     /**
-     * 생성(write) 연산은 대상 루트 캐시를 무효화한 뒤 원본 저장소에 위임한다.
-     *
      * @throws JsonException
      * @throws Throwable
      */
     public function insert(Permission $permission): Permission
     {
+        $result = $this->permissionRepository->insert($permission);
         $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
 
-        return $this->permissionRepository->insert($permission);
+        return $result;
     }
 
     /**
-     * 갱신(write) 연산은 대상 루트 캐시를 무효화한 뒤 원본 저장소에 위임한다.
-     *
      * @throws JsonException
      * @throws Throwable
      */
     public function update(Permission $permission): Permission
     {
+        $result = $this->permissionRepository->update($permission);
         $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
 
-        return $this->permissionRepository->update($permission);
+        return $result;
     }
 
     /**
-     * 삭제(write) 연산은 대상 루트 캐시를 무효화한 뒤 원본 저장소에 위임한다.
-     *
      * @throws Throwable
      */
     public function delete(Permission $permission): int
     {
+        $result = $this->permissionRepository->delete($permission);
         $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
 
-        return $this->permissionRepository->delete($permission);
+        return $result;
     }
 
     /**
@@ -205,30 +202,23 @@ final class CacheDecorator implements PermissionRepository
     }
 
     /**
-     * 하위 권한을 다른 부모로 재배치할 때 계층 캐시가 쉽게 불일치해질 수 있어
-     * 이동 대상과 목적지 루트를 모두 무효화한 뒤 원본 저장소를 호출한다.
-     *
      * @throws Throwable
      */
     public function foster(Permission $permission, ?string $targetParentName): void
     {
-        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
-        $this->invalidateRootPermissionCache($permission->site_key, $targetParentName);
-
         $this->permissionRepository->foster($permission, $targetParentName);
+        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
+        $this->invalidateRootPermissionCache($permission->site_key, $targetParentName ?? Str::afterLast($permission->name, '.'));
     }
 
     /**
-     * 부모를 재연결(affiliate)할 때도 관련 루트 캐시를 무효화한 뒤 원본 저장소를 호출한다.
-     *
      * @throws Throwable
      */
     public function affiliate(Permission $permission, ?string $targetParentName): void
     {
+        $this->permissionRepository->affiliate($permission, $targetParentName);
         $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
         $this->invalidateRootPermissionCache($permission->site_key, $targetParentName);
-
-        $this->permissionRepository->affiliate($permission, $targetParentName);
     }
 
     /**
@@ -246,46 +236,46 @@ final class CacheDecorator implements PermissionRepository
      */
     private function getCachedPermissionSetForRoot(?string $siteKey, string $rootPermissionName): array
     {
-        $rootCacheBucketKey = $this->buildRequestScopeBucketKey(
-            $siteKey,
-            $rootPermissionName,
+        if ($this->permissionRepository instanceof DatabaseRepository && $this->permissionRepository->activeTransaction()) {
+            return $this->loadPermissionSet($siteKey, $rootPermissionName);
+        }
+
+        // 조회 도중 커밋이 발생해도 이전 세대의 결과는 새 세대에서 읽히지 않는다.
+        $bucket = $this->buildRequestScopeBucketKey($siteKey, $rootPermissionName);
+        $generation = $this->cacheContract->remember(
+            $this->buildPersistentCacheKey($bucket),
+            $this->cacheTtlSeconds,
+            static fn (): string => bin2hex(random_bytes(16)),
         );
 
-        // 요청 스코프 버킷은 같은 요청 내 동일 루트 조회를 한 번만 수행한다.
-        if (! isset($this->requestScopeCacheBuckets[$rootCacheBucketKey])) {
-            $persistentCacheKey = $this->buildPersistentCacheKey($rootCacheBucketKey);
-            $cachedPermissionSet = $this->cacheContract->get($persistentCacheKey);
+        if (($this->requestScopeCacheBuckets[$bucket]['generation'] ?? null) !== $generation) {
+            $key = $this->cacheNamespace.'@'.$generation;
+            $permissions = $this->cacheContract->get($key);
 
-            // 영속 캐시에 miss가 발생하면 루트 권한을 조회하고, 없으면 빈 결과로 종료한다.
-            // 존재하면 하위 권한까지 함께 읽어 루트 캐시 묶음을 구성한 뒤 영속 캐시에 저장한다.
-            if ($cachedPermissionSet === null) {
-                $rootPermission = $this->permissionRepository->findByName(
-                    $siteKey,
-                    $rootPermissionName,
-                );
+            if ($permissions === null) {
+                $permissions = $this->loadPermissionSet($siteKey, $rootPermissionName);
 
-                if ($rootPermission === null) {
+                if ($permissions === []) {
                     return [];
                 }
 
-                $descendantPermissions = $this->permissionRepository->fetchDescendant(
-                    $siteKey,
-                    $rootPermissionName,
-                );
-
-                $cachedPermissionSet = array_merge([$rootPermission], $descendantPermissions);
-
-                $this->cacheContract->put(
-                    key: $persistentCacheKey,
-                    value: $cachedPermissionSet,
-                    ttl: $this->cacheTtlSeconds,
-                );
+                $this->cacheContract->put($key, $permissions, $this->cacheTtlSeconds);
             }
 
-            $this->requestScopeCacheBuckets[$rootCacheBucketKey] = $cachedPermissionSet;
+            $this->requestScopeCacheBuckets[$bucket] = compact('generation', 'permissions');
         }
 
-        return $this->requestScopeCacheBuckets[$rootCacheBucketKey];
+        return $this->requestScopeCacheBuckets[$bucket]['permissions'];
+    }
+
+    private function loadPermissionSet(?string $siteKey, string $rootPermissionName): array
+    {
+        $root = $this->permissionRepository->findByName($siteKey, $rootPermissionName);
+
+        return $root === null ? [] : array_merge(
+            [$root],
+            $this->permissionRepository->fetchDescendant($siteKey, $rootPermissionName),
+        );
     }
 
     /**
@@ -301,7 +291,7 @@ final class CacheDecorator implements PermissionRepository
      */
     private function buildPersistentCacheKey(string $bucketKey): string
     {
-        return $this->cacheNamespace.'@'.$bucketKey;
+        return $this->cacheNamespace.'@generation@'.hash('sha256', $bucketKey);
     }
 
     /**
@@ -329,9 +319,15 @@ final class CacheDecorator implements PermissionRepository
         );
 
         unset($this->requestScopeCacheBuckets[$rootCacheBucketKey]);
+        $key = $this->buildPersistentCacheKey($rootCacheBucketKey);
+        $invalidate = fn () => $this->cacheContract->forget($key);
 
-        $this->cacheContract->forget(
-            $this->buildPersistentCacheKey($rootCacheBucketKey),
-        );
+        if ($this->permissionRepository instanceof DatabaseRepository && ($transaction = $this->permissionRepository->activeTransaction())) {
+            $transaction->afterCommit($invalidate);
+
+            return;
+        }
+
+        $invalidate();
     }
 }

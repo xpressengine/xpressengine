@@ -105,19 +105,11 @@ final class BindServiceProvider extends ServiceProvider implements DeferrablePro
                     $application['xe.db']->connection(),
                 );
 
-                // 캐시 스토어가 허용되는 환경이면 Repository를 캐시 데코레이터로 감싸
-                // 요청을 넘어서는 반복 조회의 I/O 비용을 줄인다.
-                if ($this->isCacheEnabled()) {
-                    $repository = new CacheDecorator(
-                        $repository,
-                        $application['cache.store'],
-                    );
-                }
-
-                // 요청 생명주기 안에서는 최종 Repository 호출 자체를 메모리로 재사용한다.
-                // 쓰기 작업은 메모리 캐시를 먼저 비우고 내부 Repository의 영속 캐시 무효화로 이어진다.
+                // 영속 캐시 사용 시 요청 캐시도 같은 세대를 확인해야 한다.
                 return new PermissionHandler(
-                    new MemoryDecorator($repository),
+                    $this->isCacheEnabled()
+                        ? new CacheDecorator($repository, $application['cache.store'])
+                        : new MemoryDecorator($repository),
                 );
             },
         );

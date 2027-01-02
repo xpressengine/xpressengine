@@ -192,11 +192,9 @@ class EditorHandler
     /**
      * @return list<\Xpressengine\Storage\Models\File>
      */
-    public function getFiles(string $targetId): array
+    public function getFiles(string $targetId, ?string $instanceId = null): array
     {
-        return $this->resolveAttachedFilesAction->resolve(
-            $targetId,
-        );
+        return $this->resolveAttachedFilesAction->resolve($targetId, $instanceId);
     }
 
     public function setConfig(string $instanceId, array $data): ConfigEntity

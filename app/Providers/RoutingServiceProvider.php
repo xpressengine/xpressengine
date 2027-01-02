@@ -65,6 +65,9 @@ final class RoutingServiceProvider extends ServiceProvider
         RequestRebinding::listen(
             $this->app,
             static function ($app): void {
+                // A cached controller would skip the constructor that selects the new request's skin.
+                $app->make(Router::class)->current()?->flushController();
+
                 // Unmatched requests and failures never reach RouteMatched.
                 InstanceConfig::instance()->reset();
                 $routes = $app->make(RouteRepository::class);

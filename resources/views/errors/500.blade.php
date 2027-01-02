@@ -13,7 +13,7 @@
     <div @class(['login-header error-'.e($exception->getStatusCode())])>
         <i class="xi-error-o xi-5x"></i>
         <h1>
-            {!! $exception->getMessage() !!}
+            {{ $exception->getMessage() }}
         </h1>
     </div>
 

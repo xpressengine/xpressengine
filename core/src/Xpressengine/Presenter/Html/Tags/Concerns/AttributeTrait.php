@@ -47,4 +47,21 @@ trait AttributeTrait
 
         return $this;
     }
+
+    /**
+     * @return array{url: string, integrity?: string, crossorigin?: string}
+     */
+    private function asyncAsset(string $url): array
+    {
+        $attributes = array_change_key_case($this->attributes);
+        $asset = ['url' => $url];
+
+        foreach (['integrity', 'crossorigin'] as $name) {
+            if (isset($attributes[$name]) && $attributes[$name] !== false) {
+                $asset[$name] = $attributes[$name] === true ? '' : (string) $attributes[$name];
+            }
+        }
+
+        return $asset;
+    }
 }

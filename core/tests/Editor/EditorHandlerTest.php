@@ -727,7 +727,8 @@ final class EditorHandlerTest extends TestCase
         /** @var Media&MockInterface $thumbnail */
         $thumbnail = m::mock(Media::class);
 
-        $mock->shouldReceive('fetchByFileable')
+        $file->setAttribute('attachment_editor', 'instance-id');
+        $mock->shouldReceive('fetchAttachmentLinks')
             ->once()
             ->with('target-id')
             ->andReturn(new EloquentCollection([$file]));
@@ -774,7 +775,8 @@ final class EditorHandlerTest extends TestCase
 
         $file = new File;
 
-        $mock->shouldReceive('fetchByFileable')
+        $file->setAttribute('attachment_editor', 'instance-id');
+        $mock->shouldReceive('fetchAttachmentLinks')
             ->once()
             ->with('target-id')
             ->andReturn(new EloquentCollection([$file]));

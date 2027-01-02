@@ -1,4 +1,4 @@
-# XE 3.2.6 설치·업데이트·복구
+# XE 3.2.7 설치·업데이트·복구
 
 ## 실행 환경
 
@@ -8,16 +8,31 @@ Laravel 13, PHP 8.3~8.6, Composer 2, Git을 준비합니다. 기준 DB는 MariaD
 
 빈 데이터베이스와 새 배포 디렉터리에서 `composer install --no-dev --prefer-dist`를 실행합니다. 웹 설치 화면(`/install`) 또는 `php artisan xe:install` 중 하나만 사용하세요. 실제 서비스의 HTTPS 주소와 포트, 하위 경로를 정확히 입력합니다. `php artisan xe:doctor`와 `php artisan plugin:list`로 결과를 확인합니다. CAPTCHA 키가 없으면 사용 안 함을 선택하고, 인증이 필요한 기능을 켜기 전에 키와 도메인을 검증합니다.
 
-## 3.1.2·3.1.3에서 전환
+웹으로 설치할 때는 서버에서 `openssl rand -hex 32`를 실행하고 출력값을 `.env`의 `XE_INSTALL_TOKEN`에 설정하세요. 설치 화면에 같은 값을 입력하고 설치가 끝나면 설정을 삭제하세요. 명령줄 설치에는 이 토큰이 필요하지 않습니다.
+
+## 보안 패치 적용 시 주의사항
+
+쓰기 작업을 중지하고 DB를 백업한 뒤 회원 및 확장 필드 마이그레이션을 적용하세요. 식별자가 중복된 가입 인증 링크는 무효화되므로 해당 회원에게 인증 메일을 다시 보내야 합니다. 확장 필드의 현재 값이 같은 중복 행은 하나로 통합됩니다. 같은 `group`, `field_id`, `target_id`에 서로 다른 값이 있으면 업데이트가 중단됩니다. 표시된 테이블에서 유지할 값을 확인하고 중복을 정리한 뒤 다시 실행하세요.
+
+복구 모드는 HTTPS에서만 사용할 수 있습니다. 프록시를 사용하면 신뢰할 프록시와 HTTPS 전달 헤더를 먼저 설정하세요. 새 파일 업로드에는 기존 파일을 덮어쓰지 않는 로컬 또는 S3 저장소가 필요합니다.
+
+## 3.1.2·3.1.3·3.2.4·3.2.5·3.2.6에서 전환
+
+3.2.4와 3.2.5는 3.2.6을 거치지 않고 3.2.7로 직접 업데이트할 수 있습니다. 두 버전의 공식 플러그인 기본값은 서로 같지만 3.2.6과는 다릅니다. `storage/app/installed`에 기록된 기존 버전을 임의로 바꾸지 마세요.
 
 1. 먼저 격리된 복제본에서 연습합니다. 쓰기 트래픽, 예약 작업과 큐를 중지하고 DB, 코드, PHP 환경, 파일 저장소, `config/production`, 애플리케이션 키, `composer.lock`, `composer.user.json`, `privates` 및 `storage/app`을 같은 시점으로 백업합니다. 복원도 확인하세요.
-2. 새 디렉터리에 3.2.6 소스를 풉니다. 기존 환경 설정과 키, 업로드, `storage/app/installed`, `storage/app/composer.plugins.json` 및 사용자 패키지 설정을 옮깁니다. 생성된 프록시, 캐시와 이전 `vendor`는 복사하지 않습니다. 기존 DB에 `xe:install`을 실행하지 마세요.
-3. 아래 명령을 순서대로 실행합니다. `--apply` 전에는 반드시 출력 목록을 검토합니다. 첫 도구는 기존 공식 플러그인의 낮은 고정 버전만 배포 잠금 파일에 맞추며 원본 옆에 `.before-3.2.6` 백업을 만듭니다. 백업은 웹 루트 밖으로 옮기세요. 사용자 지정 고정 버전·패키지·경로 저장소는 별도로 검토합니다. 사이트 전용 잠금 파일이 있다면 덮어쓰지 말고 준비 환경에서 호환 버전을 해석하고 검토한 잠금 파일로 배포합니다.
+2. 새 디렉터리에 3.2.7 소스를 풉니다. 기존 환경 설정과 키, 업로드, `storage/app/installed`, `storage/app/composer.plugins.json` 및 사용자 패키지 설정을 옮깁니다. 생성된 프록시, 캐시와 이전 `vendor`는 복사하지 않습니다. 기존 DB에 `xe:install`을 실행하지 마세요.
+3. `--apply` 전에 미리보기 목록을 검토합니다. 3.2.4~3.2.6에서는 기존 배포본의 공식 기본 버전과 일치하는 항목만 배포 잠금 파일의 더 높은 버전에 맞춥니다. 3.1.2·3.1.3에서는 더 낮은 고정 버전이 대상입니다. `Manual review`가 표시되거나 사용자 지정 저장소·고정값이 있으면 중단하고 사이트에 맞는 잠금 파일을 별도로 검토하세요. 기본값과 같은 버전을 의도적으로 고정했는지는 자동으로 구분할 수 없습니다. 변경 시 원본 옆에 생성되는 `.before-3.2.7` 백업은 웹 루트 밖으로 옮기세요.
+4. 아래 명령을 한 단계씩 실행합니다. Composer가 성공해도 기존 고정값 때문에 구버전이 다시 설치될 수 있습니다. `cmp`에서 차이가 나면 코어 업데이트를 중단하고 플러그인 설정과 설치 버전을 대조하세요. 사이트 전용 잠금 파일은 배포본으로 덮어쓰지 마세요.
 
 ```sh
 php tools/align-release-plugins.php
 php tools/align-release-plugins.php --apply
+lock_copy=$(mktemp)
+cp composer.lock "$lock_copy"
 composer install --no-dev --prefer-dist
+cmp "$lock_copy" composer.lock
+rm "$lock_copy"
 composer check-platform-reqs --no-dev
 php artisan xe:update --skip-download --skip-composer -n
 php tools/update-release-plugins.php

@@ -15,9 +15,9 @@ namespace Xpressengine\User\Repositories;
 
 use Carbon\Carbon;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Fluent;
 use SensitiveParameter;
-use Xpressengine\Keygen\Keygen;
 
 /**
  * Class RegisterTokenRepository
@@ -37,32 +37,37 @@ class RegisterTokenRepository
 
     private $expires;
 
-    private $keygen;
-
     public function __construct(
         ConnectionInterface $connection,
-        Keygen $keygen,
         $table,
         $expires = 60,
     ) {
         $this->table = $table;
         $this->expires = $expires * 60;
         $this->connection = $connection;
-        $this->keygen = $keygen;
     }
 
     public function create($guard, $data)
     {
-        $id = $this->createNewToken();
         $payload = [
-            'id' => $id,
+            'user_id' => $data['user_id'] ?? null,
             'guard' => $guard,
             'data' => serialize($data),
             'created_at' => new Carbon,
         ];
-        $this->getTable()->insert($payload);
+        do {
+            $id = bin2hex(random_bytes(18));
 
-        return $this->resolveToken($id, $guard, $data);
+            try {
+                $this->getTable()->insert(['id' => $id] + $payload);
+
+                return $this->resolveToken($id, $guard, $data);
+            } catch (UniqueConstraintViolationException $e) {
+                if (! $this->getTable()->where('id', $id)->exists()) {
+                    throw $e;
+                }
+            }
+        } while (true);
     }
 
     public function find(#[SensitiveParameter] $id)
@@ -107,6 +112,11 @@ class RegisterTokenRepository
     public function getConnection()
     {
         return $this->connection;
+    }
+
+    public function deleteForUser(string $userId): void
+    {
+        $this->getTable()->where('guard', 'register')->where('user_id', $userId)->delete();
     }
 
     protected function resolveToken(
@@ -155,11 +165,6 @@ class RegisterTokenRepository
     private function getCurrentTime()
     {
         return time();
-    }
-
-    private function createNewToken()
-    {
-        return $this->keygen->generate();
     }
 
     private function getTable()

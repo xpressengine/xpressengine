@@ -16,14 +16,18 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\SafeModePluginRequest;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use JsonException;
+use LogicException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Xpressengine\Foundation\Application;
+use Xpressengine\User\Models\User;
+use Xpressengine\User\Rating;
 
 /**
  * Class SafeModeController
@@ -43,6 +47,18 @@ final class SafeModeController extends Controller
     public function __construct()
     {
         $this->middleware('auth:safe')->except('auth', 'login');
+        $this->middleware(static function ($request, $next) {
+            $guard = self::safeGuard();
+
+            if (! DB::table('user')->useWritePdo()->where('id', $guard->id())
+                ->where('rating', Rating::SUPER)->where('status', User::STATUS_ACTIVATED)->exists()) {
+                $guard->logout();
+
+                return redirect()->route('__safe_mode.auth');
+            }
+
+            return $next($request);
+        })->except('auth', 'login', 'logout');
     }
 
     /**
@@ -65,9 +81,9 @@ final class SafeModeController extends Controller
     public function login(LoginRequest $request)
     {
         /** @var \Illuminate\Contracts\Auth\StatefulGuard $guard */
-        $guard = Auth::guard('safe');
+        $guard = self::safeGuard();
 
-        if ($guard->attempt(['rating' => 'super', 'status' => \Xpressengine\User\Models\User::STATUS_ACTIVATED] + $request->validated())) {
+        if ($guard->attempt(['rating' => Rating::SUPER, 'status' => User::STATUS_ACTIVATED] + $request->validated())) {
             return redirect()->route('__safe_mode.dashboard');
         }
 
@@ -83,7 +99,7 @@ final class SafeModeController extends Controller
      */
     public function logout()
     {
-        Auth::logout();
+        self::safeGuard()->logout();
 
         return redirect()->route('__safe_mode.auth');
     }
@@ -228,5 +244,16 @@ final class SafeModeController extends Controller
         ]);
 
         return redirect()->route('__safe_mode.dashboard')->with('ok', 'complete');
+    }
+
+    private static function safeGuard(): StatefulGuard
+    {
+        $guard = Auth::guard('safe');
+
+        if (! $guard instanceof StatefulGuard) {
+            throw new LogicException('Safe mode requires a stateful authentication guard.');
+        }
+
+        return $guard;
     }
 }

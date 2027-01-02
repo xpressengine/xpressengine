@@ -118,6 +118,28 @@ describe('XE', function () {
   })
 
   describe('function', function () {
+    it('keeps the selected language and native names when refreshing the request token', async function () {
+      const previous = XE.options
+      const locales = [{ code: 'ko', nativeName: '한국어' }, { code: 'en', nativeName: 'English' }]
+      try {
+        XE.configure({ locale: 'ko', defaultLocale: 'en', translation: { locales } })
+        await XE.config.dispatch('request/setXsrfToken', 'refreshed')
+
+        assert.equal(XE.options.userToken, 'refreshed')
+        assert.strictEqual(XE.options.locale, 'ko')
+        assert.strictEqual(XE.Lang.getCurrentLocale(), 'ko')
+        assert.equal(XE.config.getters['lang/current'].nativeName, '한국어')
+        assert.deepEqual(XE.config.getters['lang/fallback'], [locales[0]])
+
+        XE.locale = 'en'
+        XE.locale = 'unknown'
+        assert.strictEqual(XE.options.locale, 'en')
+        assert.strictEqual(XE.options.translation.locale, 'en')
+      } finally {
+        XE.configure(previous)
+      }
+    })
+
     it('locale', function () {
       XE.configure({
         locale: 'ko',

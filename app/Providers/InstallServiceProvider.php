@@ -66,7 +66,7 @@ final class InstallServiceProvider extends ServiceProvider
     private function configureInstallEnvironment(): void
     {
         $this->app->make('config')->set([
-            'app.debug' => true,
+            'app.debug' => false,
             'app.key' => Str::random(32),
         ]);
     }

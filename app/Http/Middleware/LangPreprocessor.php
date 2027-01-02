@@ -69,7 +69,10 @@ final class LangPreprocessor
         $editors = $this->prepare($request);
         $response = $next($request);
 
-        $this->conduct($request, $editors);
+        if ($response->isSuccessful() || ($response->isRedirect()
+            && ! in_array('errors', $request->session()->get('_flash.new', []), true))) {
+            $this->conduct($request, $editors);
+        }
 
         return $response;
     }
@@ -83,14 +86,29 @@ final class LangPreprocessor
      */
     private function available(Request $request)
     {
-        if (! $request->has(Translator::PREPROCESSOR_FLAG)) {
+        if (! in_array($request->method(), ['POST', 'PUT', 'PATCH'], true)
+            || ! $request->post(Translator::PREPROCESSOR_FLAG)
+            || ! $request->routeIs(
+                'settings.lang.save',
+                'manage.category.edit.item.store',
+                'manage.category.edit.item.update',
+                'manage.dynamicField.store',
+                'manage.dynamicField.update',
+                'settings.register.postSetting',
+                'settings.setting.update',
+                'settings.menu.store.item',
+                'settings.menu.update.item',
+                'settings.user.setting.terms.store',
+                'settings.user.setting.terms.update',
+                'settings.*.config.update',
+            )) {
             return false;
         }
 
-        return in_array($this->app->make('auth')->user()->getRating(), [
+        return in_array($this->app->make('auth')->user()?->getRating(), [
             Rating::SUPER,
             Rating::MANAGER,
-        ]);
+        ], true);
     }
 
     /**
@@ -105,7 +123,10 @@ final class LangPreprocessor
         $translator = $this->app->make(Translator::class);
         $editors = [];
 
-        foreach ($request->all() as $fieldName => $value) {
+        $fields = $request->post();
+        $locales = $translator->getLocales();
+
+        foreach ($fields as $fieldName => $value) {
             $segments = $translator->parsePreprocessor($fieldName);
 
             if (! isset($segments[2])) {
@@ -114,7 +135,9 @@ final class LangPreprocessor
 
             [, $sequence, $command] = $segments;
 
-            if ($command === 'locale' && isset($segments[3])) {
+            if ($command === 'locale' && isset($segments[3])
+                && in_array($segments[3], $locales, true)
+                && ($value === null || is_string($value))) {
                 $editors[$sequence]['locales'][$segments[3]] = $fieldName;
             } elseif (in_array($command, [
                 'name',
@@ -134,17 +157,63 @@ final class LangPreprocessor
                 continue;
             }
 
-            $key = ! empty($editor['key']) ? $editor['key'] : $translator->genUserKey();
-            $editors[$sequence]['key'] = $key;
-            $translationKeys[$editor['name']] = $key;
+            $name = $editor['name'];
+
+            if (! is_string($name) || $name === '') {
+                unset($editors[$sequence]);
+
+                continue;
+            }
+
+            // Only the translation-management route authorizes editing a global key.
+            if ($request->routeIs('settings.lang.save')) {
+                abort_unless(($editor['key'] ?? null) === $name && str_contains($name, '::'), 422);
+
+                continue;
+            }
+
+            // Resource forms own their field, not the translation named by the browser.
+            // Copy on write so even a previously stored foreign key cannot confer access.
+            if (! array_key_exists($name, $fields) || ! $this->acceptsField($request, $name)) {
+                unset($editors[$sequence]);
+
+                continue;
+            }
+
+            $translationKeys[$name] = $editors[$sequence]['key'] = $translator->genUserKey();
         }
         $request->merge($translationKeys);
 
         return $editors;
     }
 
+    private function acceptsField(Request $request, string $name): bool
+    {
+        return match ($request->route()->getName()) {
+            'manage.category.edit.item.store', 'manage.category.edit.item.update' => in_array($name, [
+                'word', 'description',
+            ], true),
+            'manage.dynamicField.store', 'manage.dynamicField.update' => in_array($name, [
+                'label', 'placeholder',
+            ], true),
+            'settings.register.postSetting' => $name === 'display_name_caption',
+            'settings.setting.update' => in_array($name, [
+                'site_title', 'mainTitle', 'subTitle', 'description', 'keywords',
+            ], true),
+            'settings.menu.store.item', 'settings.menu.update.item' => in_array($name, [
+                'itemTitle', 'itemDescription',
+            ], true),
+            'settings.user.setting.terms.store', 'settings.user.setting.terms.update' => in_array($name, [
+                'title', 'description', 'content',
+            ], true),
+            // Theme and plugin configuration fields are defined by the component.
+            default => $request->routeIs('settings.*.config.update')
+                && preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $name) === 1,
+        };
+    }
+
     /**
-     * Read the translated text after downstream input purification.
+     * Read the translated text after downstream validation.
      *
      * @throws BindingResolutionException
      */
@@ -155,7 +224,7 @@ final class LangPreprocessor
             return;
         }
 
-        $requestFields = $request->all();
+        $requestFields = $request->post();
 
         foreach ($editors as $editor) {
             foreach ($editor['locales'] as $locale => $fieldName) {

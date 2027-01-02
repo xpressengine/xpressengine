@@ -23,8 +23,16 @@
     }
   });
 
+  function percentage(value) {
+    if (typeof value === "string" && value.trim() !== "") {
+      value = Number(value);
+    }
+    return typeof value === "number" && value >= 0 && value <= 100 ? value : null;
+  }
+
   function PercentCompleteFormatter(row, cell, value, columnDef, dataContext) {
-    if (value == null || value === "") {
+    value = percentage(value);
+    if (value === null) {
       return "-";
     } else if (value < 50) {
       return "<span style='color:red;font-weight:bold;'>" + value + "%</span>";
@@ -34,7 +42,8 @@
   }
 
   function PercentCompleteBarFormatter(row, cell, value, columnDef, dataContext) {
-    if (value == null || value === "") {
+    value = percentage(value);
+    if (value === null) {
       return "";
     }
 

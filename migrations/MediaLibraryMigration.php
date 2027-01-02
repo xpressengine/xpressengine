@@ -43,8 +43,17 @@ use Xpressengine\Support\Migration;
  */
 final class MediaLibraryMigration extends Migration
 {
+    public function __construct(
+        private readonly string $fileTableName = 'media_library_files',
+        private readonly string $folderTableName = 'media_library_folders',
+        private readonly string $closureTableName = 'media_library_folder_closure',
+    ) {
+    }
+
     public function install(): void
     {
+        $this->createUploadSessions();
+
         if (! $this->tableExists($this->fileTableName)) {
             $this->createMediaFileTable();
         }
@@ -76,6 +85,7 @@ final class MediaLibraryMigration extends Migration
     public function checkUpdated($installedVersion = null): bool
     {
         return $this->isStoredConfig()
+            && Schema::hasTable('media_uploads')
             && $this->tablesExist()
             && $this->isStoredRootFolder()
             && $this->hasOriginFileIdColumn()
@@ -87,6 +97,7 @@ final class MediaLibraryMigration extends Migration
 
     public function update($installedVersion = null): void
     {
+        $this->createUploadSessions();
         $this->migrateFileTable();
         $this->migrateFolderTable();
         $this->migrateClosureTable();
@@ -101,6 +112,21 @@ final class MediaLibraryMigration extends Migration
 
         if (! $this->isEveryFileBound()) {
             $this->bindFilesToMediaLibrary();
+        }
+    }
+
+    private function createUploadSessions(): void
+    {
+        if (! Schema::hasTable('media_uploads')) {
+            Schema::create('media_uploads', static function (Blueprint $table): void {
+                $table->engine = 'InnoDB';
+                $table->char('id', 64)->primary();
+                $table->char('context', 64);
+                $table->unsignedInteger('received')->default(0);
+                $table->char('last_digest', 64)->nullable();
+                $table->string('media_id', 36)->nullable();
+                $table->unsignedBigInteger('expires_at')->index();
+            });
         }
     }
 
@@ -164,7 +190,7 @@ final class MediaLibraryMigration extends Migration
                 $blueprint->primary('id');
                 $blueprint->index('site_key');
                 $blueprint->index('folder_id');
-            }
+            },
         );
     }
 
@@ -195,7 +221,7 @@ final class MediaLibraryMigration extends Migration
                         ->after('file_id');
 
                 }
-            }
+            },
         );
     }
 
@@ -237,7 +263,7 @@ final class MediaLibraryMigration extends Migration
                 $blueprint->timestamps();
 
                 $blueprint->index('site_key');
-            }
+            },
         );
     }
 
@@ -267,7 +293,7 @@ final class MediaLibraryMigration extends Migration
 
                     $blueprint->index('site_key');
                 }
-            }
+            },
         );
     }
 
@@ -298,7 +324,7 @@ final class MediaLibraryMigration extends Migration
 
                 $blueprint->index('ancestor');
                 $blueprint->index('descendant');
-            }
+            },
         );
     }
 
@@ -409,7 +435,7 @@ final class MediaLibraryMigration extends Migration
         $connection->transaction(function () use ($connection, $mediaLibraryId, $file): void {
             $storedFile = $connection->table($file->getTable())->where(
                 $file->getKeyName(),
-                $file->getKey()
+                $file->getKey(),
             );
             $useCount = (int) $storedFile->lockForUpdate()->value('use_count');
 
@@ -465,12 +491,5 @@ final class MediaLibraryMigration extends Migration
     private function hasOriginFileIdColumn(): bool
     {
         return Schema::hasColumn($this->fileTableName, 'origin_file_id');
-    }
-
-    public function __construct(
-        private readonly string $fileTableName = 'media_library_files',
-        private readonly string $folderTableName = 'media_library_folders',
-        private readonly string $closureTableName = 'media_library_folder_closure',
-    ) {
     }
 }

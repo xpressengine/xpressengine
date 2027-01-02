@@ -18,6 +18,7 @@ namespace Xpressengine\Tag\Actions;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Expression;
+use XeSite;
 use Xpressengine\Database\Eloquent\Builder;
 use Xpressengine\Tag\Models\Builders\TagBuilder;
 use Xpressengine\Tag\Models\Tag;
@@ -173,6 +174,13 @@ readonly class FetchTagsAction
      * 위 model scope들이 기대하는 XE 전용 Eloquent builder를 노출한다.
      */
     public function query(): TagBuilder
+    {
+        $query = $this->newTagQuery();
+
+        return $query->where($query->getModel()->qualifyColumn('site_key'), XeSite::getCurrentSiteKey());
+    }
+
+    protected function newTagQuery(): TagBuilder
     {
         return Tag::query();
     }

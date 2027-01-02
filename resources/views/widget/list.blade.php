@@ -53,9 +53,10 @@
         const form = $list.find('.widget-form')[0];
 
         new MutationObserver(() => {
-            button.disabled = !form.querySelector('#widgetForm');
+            button.disabled = !form.querySelector('#widgetForm [name="@skin-id"]');
         }).observe(form, {
-            childList: true
+            childList: true,
+            subtree: true
         });
 
         $list.widgetGenerator(

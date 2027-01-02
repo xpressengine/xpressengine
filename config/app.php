@@ -188,6 +188,8 @@ return [
 
     'debug' => env('APP_DEBUG', false),
 
+    'install_token' => env('XE_INSTALL_TOKEN'),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL
@@ -345,7 +347,6 @@ return [
         PolicyServiceProvider::class,
         PresenterServiceProvider::class,
         CategoryServiceProvider::class,
-        CaptchaServiceProvider::class,
         WidgetServiceProvider::class,
         CounterServiceProvider::class,
         TagServiceProvider::class,
@@ -355,6 +356,7 @@ return [
         ProvidersTranslationServiceProvider::class,
         SeoBindServiceProvider::class,
         SiteServiceProvider::class,
+        CaptchaServiceProvider::class,
         PurifierServiceProvider::class,
         LogServiceProvider::class,
         MediaLibraryProvider::class,

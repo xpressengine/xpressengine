@@ -138,18 +138,47 @@ final class WebInstallerResponseTest extends TestCase
             ]);
     }
 
+    public function test_both_endpoints_require_a_server_configured_token_before_validation(): void
+    {
+        Artisan::shouldReceive('call')->never();
+
+        foreach (['/install/post', '/install/test-db'] as $path) {
+            $this->postJson($path)->assertForbidden();
+            $this->postJson($path, ['install_token' => str_repeat('b', 64)])->assertForbidden();
+        }
+
+        config(['app.install_token' => null]);
+        $this->postJson('/install/test-db', ['install_token' => str_repeat('a', 64)])->assertForbidden();
+    }
+
+    public function test_installation_disables_http_debug_output(): void
+    {
+        config(['app.debug' => true]);
+        (new \App\Providers\InstallServiceProvider($this->app))->register();
+        $this->assertFalse(config('app.debug'));
+    }
+
+    public function test_directory_diagnostics_hide_server_paths(): void
+    {
+        config(['app.env' => 'missing-'.bin2hex(random_bytes(8))]);
+        $this->getJson('/install/check?key=directoryPermission')
+            ->assertOk()
+            ->assertJsonPath('result', false)
+            ->assertJsonPath('message', 'Write permission required for installation directories.');
+    }
+
     public function test_invalid_input_returns_json_or_form_errors(): void
     {
         Artisan::shouldReceive('call')->never();
 
-        $this->postJson('/install/test-db')
+        $this->postJson('/install/test-db', ['install_token' => str_repeat('a', 64)])
             ->assertUnprocessable()
             ->assertExactJson([
                 'result' => false,
                 'message' => 'Database name is required.',
             ]);
 
-        $this->post('/install/post', ['database_password' => 'private-test-value'])
+        $this->post('/install/post', ['install_token' => str_repeat('a', 64), 'database_password' => 'private-test-value'])
             ->assertUnprocessable()
             ->assertSee('history.back()', false)
             ->assertDontSee('private-test-value')
@@ -167,6 +196,7 @@ final class WebInstallerResponseTest extends TestCase
         (new Filesystem)->makeDirectory($this->ownedStorage.'/app', 0700, true);
 
         $this->app->useStoragePath($this->ownedStorage);
+        config(['app.install_token' => str_repeat('a', 64)]);
         Route::prefix('install')->group(base_path('routes/install.php'));
     }
 
@@ -186,6 +216,7 @@ final class WebInstallerResponseTest extends TestCase
         return $this->post(
             'http://installer.example.test/install/post',
             [
+                'install_token' => str_repeat('a', 64),
                 'admin_email' => 'owner@example.test',
                 'admin_password' => 'local-test-password',
                 'admin_password_confirmation' => 'local-test-password',

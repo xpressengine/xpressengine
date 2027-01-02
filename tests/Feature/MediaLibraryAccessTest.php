@@ -29,6 +29,7 @@ use Tests\TestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Editor\EditorHandler;
 use Xpressengine\MediaLibrary\Actions\FetchFilesAction;
+use Xpressengine\MediaLibrary\Actions\ReceiveUploadChunk;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFolderException;
 use Xpressengine\MediaLibrary\MediaLibraryHandler;
@@ -370,6 +371,19 @@ final class MediaLibraryAccessTest extends TestCase
         );
     }
 
+    public function test_image_upload_without_an_instance_does_not_require_editor_permission(): void
+    {
+        $this->actingAs($this->owner)
+            ->postJson(route('media_library.upload'), [
+                'instance_id' => '',
+                'file' => UploadedFile::fake()->image('photo.png'),
+            ])
+            ->assertOk();
+
+        $entry = MediaLibraryFile::where('user_id', $this->owner->id)->sole();
+        self::assertTrue(Storage::disk('media')->exists($entry->file->getPathname()));
+    }
+
     public function test_editor_needs_upload_grant_to_create_media(): void
     {
         $this->actingAs($this->owner);
@@ -445,6 +459,70 @@ final class MediaLibraryAccessTest extends TestCase
 
         $this->get(route('media_library.download_file', [$entry->id]))
             ->assertOk();
+    }
+
+    public function test_chunk_retries_do_not_publish_or_duplicate_incomplete_files(): void
+    {
+        $this->actingAs($this->owner);
+        $id = bin2hex(random_bytes(16));
+        $url = route('media_library.upload');
+        $send = fn (string $range, string $data) => $this->post($url, [
+            'file' => UploadedFile::fake()->createWithContent('parts.txt', $data),
+        ], ['Accept' => 'application/json', 'Content-Range' => $range, 'X-XE-Upload-Id' => $id]);
+
+        $send('bytes 6-11/12', 'ghijkl')->assertConflict();
+        $send('bytes 0-5/12', 'abcdef')->assertStatus(202);
+        $send('bytes 0-5/12', 'abcdef')->assertStatus(202);
+        $send('bytes 0-5/12', 'ABCDEF')->assertConflict();
+        $send('bytes 7-11/12', 'hijkl')->assertConflict();
+        $send('bytes 6-11/13', 'ghijkl')->assertConflict();
+        $this->actingAs($this->user());
+        $send('bytes 6-11/12', 'ghijkl')->assertConflict();
+        $this->assertFalse(DB::table('files')->where('clientname', 'parts.txt')->exists());
+        $this->actingAs($this->owner);
+        $send('bytes 6-11/12', 'ghijkl')->assertOk();
+        $send('bytes 6-11/12', 'ghijkl')->assertOk();
+        $send('bytes 6-11/12', 'ghijkz')->assertConflict();
+        $entry = MediaLibraryFile::where('user_id', $this->owner->id)->sole();
+        $this->assertInstanceOf(MediaLibraryFile::class, $entry);
+        $this->assertSame('abcdefghijkl', Storage::disk('media')->get($entry->file->getPathname()));
+        $this->assertSame(1, DB::table('files')->where('clientname', 'parts.txt')->count());
+    }
+
+    public function test_cancel_expiry_and_invalid_ranges_never_register_chunks(): void
+    {
+        $this->actingAs($this->owner);
+        $id = bin2hex(random_bytes(16));
+        $url = route('media_library.upload');
+        $headers = ['Accept' => 'application/json', 'X-XE-Upload-Id' => $id];
+        $file = ['file' => UploadedFile::fake()->createWithContent('cancel.txt', 'abc')];
+        $this->postJson($url, $file, ['Content-Range' => 'bytes 0-2/6'])->assertUnprocessable();
+        $this->post($url, $file, $headers + ['Content-Range' => 'bytes 0-3/6'])->assertUnprocessable();
+        $this->post($url, $file, $headers + ['Content-Range' => 'bytes 0-2/9999999999'])->assertStatus(413);
+        $start = fn () => $this->post($url, $file, $headers + ['Content-Range' => 'bytes 0-2/6']);
+        $start()->assertStatus(202);
+        $key = hash('sha256', serialize([$this->site, $this->owner->id, $id]));
+        $path = storage_path('framework/media-uploads/'.$key);
+        $this->assertFileExists($path);
+        $this->post($url, [], $headers + ['X-XE-Upload-Cancel' => '1'])->assertOk();
+        $this->assertFileDoesNotExist($path);
+        $start()->assertStatus(202);
+        DB::table('media_uploads')->where('id', $key)->update(['expires_at' => 1]);
+        ReceiveUploadChunk::prune();
+        $this->assertFileDoesNotExist($path);
+        $this->post($url, $file, $headers + ['Content-Range' => 'bytes 3-5/6'])->assertConflict();
+        $this->assertFalse(DB::table('files')->where('clientname', 'cancel.txt')->exists());
+    }
+
+    public function test_reassembled_file_still_passes_normal_extension_and_mime_validation(): void
+    {
+        $this->actingAs($this->owner);
+        $url = route('media_library.upload');
+        $headers = ['Accept' => 'application/json', 'X-XE-Upload-Id' => bin2hex(random_bytes(16))];
+        $file = ['file' => UploadedFile::fake()->createWithContent('text.png', 'not an image')];
+        $this->post($url, $file, $headers + ['Content-Range' => 'bytes 0-11/12'])->assertUnprocessable();
+        $this->assertFalse(DB::table('files')->where('clientname', 'text.png')->exists());
+        $this->post($url, [], $headers + ['X-XE-Upload-Cancel' => '1'])->assertOk();
     }
 
     public function test_only_admin_can_delete_unshared_uploads(): void

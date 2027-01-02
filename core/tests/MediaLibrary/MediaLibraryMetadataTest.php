@@ -165,6 +165,36 @@ final class MediaLibraryMetadataTest extends ModelTestCase
         MediaLibraryFile::query()->whereSearchTarget('user_id', 'owner');
     }
 
+    public function test_title_generation_bounds_queries_for_long_runs_of_duplicates(): void
+    {
+        $rows = [];
+
+        for ($i = 0; $i <= 20; $i++) {
+            $rows[] = [
+                'id' => 'entry-'.$i,
+                'file_id' => 'stored-'.$i,
+                'folder_id' => 'root',
+                'site_key' => 'default',
+                'title' => $i === 0 ? 'photo' : 'photo ('.$i.')',
+            ];
+        }
+
+        DB::table('media_library_files')->insert($rows);
+        $entry = MediaLibraryFile::find('entry-20');
+        $entry->title = 'photo';
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $title = (new MediaLibraryFileRepository)->getGenerateTitle($entry);
+            self::assertLessThanOrEqual(4, count(DB::getQueryLog()));
+            self::assertStringStartsWith('photo (', $title);
+            self::assertNotContains($title, array_column($rows, 'title'));
+        } finally {
+            DB::disableQueryLog();
+        }
+    }
+
     public function test_zero_title_is_stored_and_displayed(): void
     {
         DB::table('media_library_files')->insert([

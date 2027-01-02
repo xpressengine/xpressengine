@@ -71,16 +71,17 @@ class XE {
       } else if (mutation.type === `router/${CHANGE_ORIGIN}`) {
         this.options.baseURL = state.router.origin
       } else if (mutation.type === `lang/${STORE_LOCALE}`) {
-        this.options.translation.locales = []
-        state.lang.locales.forEach(locale => {
-          this.options.translation.locales.push(locale.code)
+        this.options.translation = Object.assign({}, this.options.translation, {
+          locales: state.lang.locales.map(locale => locale.code),
+          defaultLocale: state.lang.default,
+          locale: state.lang.current
         })
-        this.options.translation.defaultLocale = state.lang.default
-        this.options.translation.locale = state.lang.current
+        this.options.locale = state.lang.current
       } else if (mutation.type === `lang/${CHANGE_LOCALE}`) {
         this.options.locale = state.lang.current
+        this.options.translation.locale = state.lang.current
       } else if (mutation.type === `request/${STORE_TOKEN}`) {
-        this.options.locale = state.lang.current
+        this.options.userToken = state.request.xsrfToken
       }
     })
 
@@ -332,7 +333,7 @@ class XE {
     if (config.translation.terms) {
       this.config.dispatch('lang/setTerms', config.translation.terms)
     }
-    this.config.dispatch('request/setXsrfToken', config.userToken)
+    this.config.dispatch('request/setXsrfToken', this.options.userToken)
     if (config.ruleSet) {
       this.config.dispatch('validator/setRuleSet', config.ruleSet)
     }
@@ -579,7 +580,6 @@ class XE {
    */
   set locale(locale) {
     this.config.dispatch('lang/changeLocale', locale)
-    this.options.locale = locale
   }
 
   /**

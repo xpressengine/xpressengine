@@ -4,6 +4,30 @@ import { parseResponseData, extractErrorMessage } from 'xe/request'
 import { LIST_MODE_ADMIN } from './store'
 import { createMediaLibraryElement, store } from './lit/app'
 
+const chunkSize = 1024 * 1024
+
+function submitUpload(event, data) {
+  if (data.files[0].size > chunkSize && window.crypto && window.crypto.getRandomValues) {
+    const bytes = window.crypto.getRandomValues(new Uint8Array(16))
+    const id = Array.from(bytes, byte => ('0' + byte.toString(16)).slice(-2)).join('')
+    data.maxChunkSize = chunkSize
+    data.headers = { ...data.headers, 'X-XE-Upload-Id': id }
+    if (typeof data.formData === 'function') data.formData = data.formData(data.form)
+    data.submit().fail((xhr, status) => {
+      if (status === 'abort') {
+        window.XE.ajax({
+          url: window.XE.route('media_library.upload'),
+          type: 'POST',
+          data: { _token: window.XE.options.userToken },
+          headers: { 'X-XE-Upload-Id': id, 'X-XE-Upload-Cancel': '1' }
+        })
+      }
+    })
+  } else {
+    data.submit()
+  }
+}
+
 /**
 * @class 미디어 매니저
 * @extends App
@@ -91,21 +115,15 @@ class MediaLibrary extends App {
 
   createUploader($el, data, options) {
     var that = this
-    var formData = $.extend(
-      {},
-      {
-        _token: window.XE.options.userToken,
-        instance_id: null
-      },
-      data
-    )
+    var formData = $.extend({ _token: window.XE.options.userToken }, data)
+    // FormData에서 null이 문자열 'null'로 바뀌면 서버가 인스턴스 권한을 검사한다.
+    if (formData.instance_id == null) formData.instance_id = ''
 
     $(function () {
       var setup = {
         url: window.XE.route('media_library.upload'),
         dataType: 'json',
         sequentialUploads: true,
-        // maxChunkSize: 1000000,
         formData: formData,
         progressall: function (e, data) {
           if (data.loaded === data.total) {
@@ -114,9 +132,7 @@ class MediaLibrary extends App {
             that.$$emit('update.progress.editor', { data })
           }
         },
-        add: function (e, data) {
-          data.submit()
-        },
+        add: submitUpload,
         done: function (e, data) {
           $($el.prevObject[0]).trigger('done.upload.editor', {
             file: data.result[0],
@@ -166,7 +182,6 @@ class MediaLibrary extends App {
         url: window.XE.route('media_library.upload'),
         dataType: 'json',
         sequentialUploads: true,
-        // maxChunkSize: 1000000,
         formData: () => {
           return [
             {
@@ -186,9 +201,7 @@ class MediaLibrary extends App {
             that.$$emit('update.progress', { data })
           }
         },
-        add: function (e, data) {
-          data.submit()
-        },
+        add: submitUpload,
         done: function (e, data) {
           $.each(data.result.files, function (index, file) {
             $('<p/>').text(file.name).appendTo(document.body)

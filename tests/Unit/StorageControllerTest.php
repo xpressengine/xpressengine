@@ -54,6 +54,20 @@ final class StorageControllerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
+    public function test_guest_cannot_delete_an_attachment_with_no_account_owner(): void
+    {
+        $app = new Application;
+        Facade::setFacadeApplication($app);
+        $app->instance(SiteHandler::class, Mockery::mock(SiteHandler::class, [
+            'getCurrentSiteKey' => 'site',
+        ]));
+        $policy = new \Xpressengine\Storage\Policies\FilePolicy(new FilesystemConfigStore(new Repository));
+        $file = (new File)->setRawAttributes(['site_key' => 'site', 'user_id' => null]);
+
+        self::assertTrue($policy->delete(null, $file)->denied());
+        self::assertTrue($policy->delete(new \Xpressengine\User\Models\Guest, $file)->denied());
+    }
+
     public static function readers(): iterable
     {
         yield 'public' => ['public', null, 'site', true];

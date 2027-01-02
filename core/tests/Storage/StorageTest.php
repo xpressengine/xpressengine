@@ -98,7 +98,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->with($uploaded)
             ->andReturn('local');
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->with($resource, m::on(function () {
                 return true;
@@ -184,7 +184,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->with($uploaded)
             ->andReturn('local');
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->with($resource, m::on(function ($pathname) {
                 return str_ends_with($pathname, '.png');
@@ -308,7 +308,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             ->with($uploaded)
             ->andReturn('local');
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->with(
                 $resource,
@@ -342,7 +342,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $storage = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
         $guest = m::mock(Guest::class);
         $guest->shouldReceive('getId')->andReturnNull();
-        $handler->shouldReceive('store')->once()
+        $handler->shouldReceive('storeExclusive')->once()
             ->with('text', m::type('string'), 'private', ['visibility' => 'private'])
             ->andReturnTrue();
         $repo->shouldReceive('create')->once()
@@ -380,7 +380,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->with('file_get_content', m::on(function () {
                 return true;
@@ -582,6 +582,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockFile->shouldReceive('getFileableTable')
             ->andReturn('fileable_table');
         $mockFile->shouldReceive('getKey')->andReturn('file-id');
+        $mockFile->shouldReceive('hasMacro')->andReturn(false);
+        $mockFile->shouldReceive('getAttribute')->with('site_key')->andReturn('tenant');
 
         $mockConn->shouldReceive('table')
             ->once()
@@ -590,7 +592,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $mockConn->shouldReceive('insert')
             ->once()
             ->with(m::on(function ($args) {
-                return $args['file_id'] == 'file-id' && $args['fileable_id'] == 'fileable-id';
+                return $args['file_id'] === 'file-id' && $args['fileable_id'] === 'fileable-id'
+                    && $args['site_key'] === 'tenant' && $args['editor_instance_id'] === '';
             }))
             ->andReturnSelf();
 
@@ -762,7 +765,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->andReturn(true);
 
@@ -833,7 +836,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->with(
                 file_get_contents(__DIR__.'/sample.png'),
@@ -876,7 +879,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_write_failure_skips_registration(): void
+    public function test_write_failure_aborts_registration(): void
     {
         list($repo, $handler, $keygen, $distributor, , $response, $filter) = $this->getMocks();
 
@@ -901,11 +904,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
 
-        $handler->shouldReceive('store')
+        $handler->shouldReceive('storeExclusive')
             ->once()
             ->andThrow($failure);
 
-        $repo->shouldNotReceive('create');
+        $repo->shouldReceive('create')->once()->andReturn(new File);
 
         try {
             $instance->create(
@@ -936,7 +939,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         ) = $this->getMocks();
 
-        $handler->shouldNotReceive('store');
+        $handler->shouldNotReceive('storeExclusive');
 
         $instance = $this->makeStorage(
             $repo,
@@ -1022,7 +1025,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(is_resource($stream));
     }
 
-    public function test_registration_failure_removes_only_new_files()
+    public function test_registration_precedes_exclusive_writes_and_path_collisions_retry()
     {
         $root = sys_get_temp_dir().'/xe-register-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container);
@@ -1050,6 +1053,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             {
                 $this->ids = new ArrayIterator([
                     'abcd1',
+                    'abcd',
                     'abcd2',
                     'abcd3',
                     'abcd4',
@@ -1093,12 +1097,12 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $failure = new RuntimeException('registration failed');
 
         $repo->shouldReceive('create')
-            ->times(4)
+            ->times(5)
             ->andReturnUsing(
                 function ($attributes, $id) use ($disk, $failure) {
                     $file = new File($attributes);
 
-                    $this->assertTrue($disk->exists($file->getPathname()));
+                    $this->assertSame($id === 'abcd', $disk->exists($file->getPathname()));
 
                     if ($id === 'abcd1' || $id === 'abcd3') {
                         throw $failure;
@@ -1149,8 +1153,15 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
     public function getMocks()
     {
+        $connection = m::mock(\Illuminate\Database\Connection::class);
+        $connection->shouldReceive('transaction')->andReturnUsing(fn ($callback) => $callback());
+        $connection->shouldReceive('afterRollBack');
+        $repo = m::mock('Xpressengine\Storage\Repositories\FileRepository');
+        $repo->shouldReceive('getConnection')->andReturn($connection);
+        $repo->shouldReceive('create')->andReturn(new File)->byDefault();
+
         return [
-            m::mock('Xpressengine\Storage\Repositories\FileRepository'),
+            $repo,
             m::mock('Xpressengine\Storage\FilesystemHandler'),
             new StorageTestKeygen,
             m::mock('Xpressengine\Storage\Distributors\Constructs\Distributor'),

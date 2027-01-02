@@ -21,9 +21,11 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
+use Xpressengine\Captcha\CaptchaManager;
 use Xpressengine\Captcha\Stores\CaptchaPersistedConfigStore;
 use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
+use Xpressengine\Http\RequestRebinding;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
 /**
@@ -47,6 +49,22 @@ final class CaptchaRuntimeServiceProvider extends ServiceProvider
             }
         }
 
+        if ($this->app instanceof Application && ! $this->app->runningInConsole()) {
+            $baseline = $this->app->make(CaptchaRuntimeConfigStore::class)->load();
+            RequestRebinding::listen($this->app, function ($app) use ($baseline): void {
+                $runtime = $app->make(CaptchaRuntimeConfigStore::class);
+                $runtime->setDefaultDriverName($baseline['driver'] ?? '');
+                $runtime->setDriverConfigs($baseline['apis']);
+                $app->make(CaptchaManager::class)->forgetDrivers();
+                $this->loadSiteSettings();
+            });
+        }
+
+        $this->loadSiteSettings();
+    }
+
+    private function loadSiteSettings(): void
+    {
         try {
             $settings = $this->app->make(CaptchaPersistedConfigStore::class)->loadCaptchaConfig();
         } catch (BindingResolutionException|RuntimeException|XpressengineException) {

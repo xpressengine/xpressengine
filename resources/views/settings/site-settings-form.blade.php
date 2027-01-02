@@ -22,6 +22,12 @@
 @endphp
 
 <div class="panel-group">
+    @if (auth()->user()?->getRating() === \Xpressengine\User\Rating::SUPER)
+        <form method="post" action="{{ route('settings.setting.cache.clear') }}">
+            @csrf
+            <button type="submit" class="btn btn-default">{{ xe_trans('xe::recreateCache') }}</button>
+        </form>
+    @endif
     <input
             type="hidden"
             id="defaultSettingMainTitle"

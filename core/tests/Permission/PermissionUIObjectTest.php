@@ -31,6 +31,29 @@ use Xpressengine\Presenter\Html\FrontendHandler;
  */
 final class PermissionUIObjectTest extends TestCase
 {
+    public function test_editor_includes_excluded_groups_separately_from_allowed_groups(): void
+    {
+        $container = new Container;
+        $container->instance('xe.user.groups', new class
+        {
+            public function findMany(array $ids): array
+            {
+                return array_map(static fn ($id) => ['id' => $id, 'name' => strtoupper($id)], $ids);
+            }
+        });
+        $editor = new PermissionUIObject(new FrontendHandler([]), $container, []);
+        $payload = (new ReflectionMethod($editor, 'buildPermissionPayloadJson'))->invoke(
+            $editor,
+            ['group' => ['staff'], 'exceptGroup' => ['blocked']],
+            null,
+        );
+
+        self::assertSame(
+            [['id' => 'blocked', 'name' => 'BLOCKED']],
+            json_decode($payload, true, flags: JSON_THROW_ON_ERROR)['exceptGroup'],
+        );
+    }
+
     public function test_escapes_data_attributes(): void
     {
         $uiObject = new PermissionUIObject(

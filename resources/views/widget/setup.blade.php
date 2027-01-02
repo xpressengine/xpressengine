@@ -25,7 +25,8 @@
         class="widget-skins"
         data-url="{{ route('settings.widget.skin') }}"
         @if (isset($code))
-            data-code="{{ json_enc($code) }}"
+            data-widget="{{ $widget }}"
+            data-code="{{ json_enc($code, JSON_HEX_AMP) }}"
         @endif
 >
     @isset($skins)

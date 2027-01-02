@@ -68,6 +68,13 @@ final class UserController extends Controller
      */
     public function index(Request $request)
     {
+        $allowedFields = ['email', 'display_name', 'login_id'];
+        $field = $request->query('keyfield');
+        abort_unless($field === null || is_string($field), 422);
+        $fields = $field === null || $field === '' ? $allowedFields : explode(',', $field);
+        abort_if(array_diff($fields, $allowedFields) !== [], 422);
+        $fields = array_intersect($allowedFields, $fields);
+
         $site_key = XeSite::getCurrentSiteKey();
         // get site groups
         $groups = $this->handler->groups()->query()->where('site_key', $site_key)->get();
@@ -105,12 +112,10 @@ final class UserController extends Controller
 
         // resolve search keyword
         // keyfield가 지정되지 않을 경우 email, display_name, login_id를 대상으로 검색함
-        $field = $request->query('keyfield') ?: 'email,display_name,login_id';
-
         if ($keyword = trim($request->query('keyword'))) {
             $query = $query->where(
-                function (Builder $q) use ($field, $keyword) {
-                    foreach (explode(',', $field) as $searchField) {
+                function (Builder $q) use ($fields, $keyword) {
+                    foreach ($fields as $searchField) {
                         $q->orWhere($searchField, 'like', '%'.$keyword.'%');
                     }
                 },

@@ -30,6 +30,7 @@ use Xpressengine\User\Models\User;
 use Xpressengine\User\Models\UserTermAgree;
 use Xpressengine\User\Repositories\PendingEmailRepository;
 use Xpressengine\User\Repositories\PendingEmailRepositoryInterface;
+use Xpressengine\User\Repositories\RegisterTokenRepository;
 use Xpressengine\User\Repositories\UserAccountRepository;
 use Xpressengine\User\Repositories\UserAccountRepositoryInterface;
 use Xpressengine\User\Repositories\UserEmailRepository;
@@ -289,7 +290,15 @@ class UserHandler
             'group_id',
             'profile_img_file',
         ]);
+        $leavingEmailApproval = isset($userData['status'])
+            && $userData['status'] !== User::STATUS_PENDING_EMAIL
+            && $user->getStatus() === User::STATUS_PENDING_EMAIL;
         $user = $this->users()->update($user, $userData);
+
+        if ($leavingEmailApproval) {
+            app(RegisterTokenRepository::class)->deleteForUser($user->getId());
+            $this->pendingEmails()->deleteByUserIds($user->getId());
+        }
 
         if ($groups !== null) {
             $user->groups()->sync($groups);
