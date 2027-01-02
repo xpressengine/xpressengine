@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -36,6 +37,7 @@ use XeSite;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Http\Request;
+use Xpressengine\Permission\Instance;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
@@ -179,16 +181,18 @@ final class UserController extends Controller
     public function store(StoreUserRequest $request)
     {
         $userData = $request->userData();
+        $delegated = $this->isDelegatedEditor();
 
-        if ($this->isDelegatedEditor()) {
+        if ($delegated) {
             $this->checkDelegatedFields($userData);
+            unset($userData['group_id']);
         }
         $userData['emailConfirmed'] = 1;
 
         XeDB::beginTransaction();
 
         try {
-            $this->handler->create($userData);
+            $user = $this->handler->create($userData);
         } catch (Exception $e) {
             XeDB::rollback();
 
@@ -196,13 +200,14 @@ final class UserController extends Controller
         }
         XeDB::commit();
 
-        return redirect()->route('settings.user.index')->with(
-            'alert',
-            [
-                'type' => 'success',
-                'message' => xe_trans('xe::saved'),
-            ],
-        );
+        $redirect = $delegated && Gate::denies('access', new Instance('settings.user.list'))
+            ? redirect()->route('settings.user.edit', $user->getId())
+            : redirect()->route('settings.user.index');
+
+        return $redirect->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**

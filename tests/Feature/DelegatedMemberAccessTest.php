@@ -21,6 +21,7 @@ final class DelegatedMemberAccessTest extends ApplicationUserTestCase
         $this->managerWith('list');
         $member = $this->user();
         $this->getJson(route('settings.user.search'))->assertOk();
+        $this->postJson(route('settings.user.store'), $this->creationFields())->assertUnauthorized();
         $this->putJson(route('settings.user.update', $member->id), $this->fields())->assertUnauthorized();
         $this->deleteJson(route('settings.user.destroy'), ['userId' => [$member->id]])->assertUnauthorized();
         self::assertSame(User::STATUS_ACTIVATED, $member->fresh()->status);
@@ -102,14 +103,37 @@ final class DelegatedMemberAccessTest extends ApplicationUserTestCase
         self::assertSame(User::STATUS_ACTIVATED, $super->fresh()->status);
     }
 
+    #[TestWith([[]])]
+    #[TestWith([['group_id' => '']])]
+    #[TestWith([['group_id' => []]])]
+    public function test_editor_without_list_access_lands_on_the_created_member(array $groups): void
+    {
+        $this->managerWith('edit');
+        $fields = $this->creationFields();
+        $response = $this->post(route('settings.user.store'), $groups + $fields)->assertSessionHasNoErrors();
+        $member = User::where('email', $fields['email'])->firstOrFail();
+        self::assertSame(Rating::USER, $member->rating);
+        $response->assertRedirect(route('settings.user.edit', $member->id));
+        $this->get($response->headers->get('Location'))->assertOk()->assertSee($member->display_name);
+        $this->getJson(route('settings.user.index'))->assertUnauthorized();
+    }
+
+    public function test_editor_with_list_access_returns_to_the_member_list_after_creation(): void
+    {
+        $this->managerWith('edit');
+        XePermission::register('settings.user.list', (new Grant)->setAction('access', [Grant::RATING_TYPE => Rating::MANAGER]));
+        $fields = $this->creationFields();
+        $this->post(route('settings.user.store'), $fields)->assertRedirect(route('settings.user.index'));
+        $this->get(route('settings.user.index'))->assertOk()->assertSee($fields['display_name']);
+    }
+
     public function test_editor_cannot_create_privileged_accounts(): void
     {
         $this->managerWith('edit');
-        $fields = $this->fields();
-        $fields['password'] = 'Aa!2'.bin2hex(random_bytes(8));
-        $fields['email'] = $fields['login_id'].'@example.org';
+        $fields = $this->creationFields();
         $this->postJson(route('settings.user.store'), ['rating' => Rating::SUPER] + $fields)->assertUnauthorized();
-        self::assertFalse(User::where('login_id', $fields['login_id'])->exists());
+        $this->postJson(route('settings.user.store'), ['group_id' => ['staff']] + $fields)->assertUnauthorized();
+        self::assertFalse(User::where('email', $fields['email'])->exists());
     }
 
     public function test_bulk_deletion_rejects_the_entire_selection_if_a_manager_is_included(): void
@@ -163,6 +187,19 @@ final class DelegatedMemberAccessTest extends ApplicationUserTestCase
         XePermission::register('settings.user.'.$permission, (new Grant)->setAction('access', [Grant::RATING_TYPE => Rating::MANAGER]));
 
         return $manager;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function creationFields(): array
+    {
+        $fields = $this->fields();
+        $fields['status'] = User::STATUS_ACTIVATED;
+        $fields['password'] = 'Aa!2'.bin2hex(random_bytes(8));
+        $fields['email'] = $fields['login_id'].'@example.org';
+
+        return $fields;
     }
 
     /**
