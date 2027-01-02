@@ -205,15 +205,8 @@ abstract class AbstractType implements ComponentInterface
         $insertValues['target_id'] = $args[$config->get('joinColumnName')];
         $insertValues['group'] = $config->get('group');
 
-        foreach ($this->getColumns() as $column) {
-            $key = $config->get('id').'_'.$column->name;
+        $this->fillInsertColumns($insertValues, $args);
 
-            $value = $args[$key] ?? $column->get('default');
-
-            if ($value !== null) {
-                $insertValues[$column->name] = $value;
-            }
-        }
         $this->handler->getRegisterHandler()->fireEvent(sprintf(
             'dynamicField.%s.%s.before_insert',
             $config->get('group'),
@@ -472,13 +465,8 @@ abstract class AbstractType implements ComponentInterface
         $insertValues['revision_id'] = $args['revision_id'];
         $insertValues['revision_no'] = $args['revision_no'];
 
-        foreach ($this->getColumns() as $column) {
-            $key = $this->config->get('id').'_'.$column->name;
+        $this->fillInsertColumns($insertValues, $args);
 
-            if (isset($args[$key])) {
-                $insertValues[$column->name] = $args[$key];
-            }
-        }
         $this->handler->connection()->table($this->getRevisionTableName())->insert($insertValues);
     }
 
@@ -686,6 +674,19 @@ abstract class AbstractType implements ComponentInterface
                     }
                 },
             );
+        }
+    }
+
+    private function fillInsertColumns(array &$insertValues, array $args): void
+    {
+        $prefix = $insertValues['field_id'].'_';
+
+        foreach ($this->getColumns() as $column) {
+            $value = $args[$prefix.$column->name] ?? $column->get('default');
+
+            if ($value !== null) {
+                $insertValues[$column->name] = $value;
+            }
         }
     }
 

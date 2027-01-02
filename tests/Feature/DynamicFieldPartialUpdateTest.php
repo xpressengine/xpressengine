@@ -74,6 +74,33 @@ final class DynamicFieldPartialUpdateTest extends TestCase
         $this->assertAddress(['postcode' => '01234', 'address1' => '', 'address2' => '']);
     }
 
+    public function test_address_revisions_apply_defaults_on_create_and_clear(): void
+    {
+        $this->useType(Address::class);
+        $address = ['id' => 'user-1', 'home_postcode' => '01234', 'home_address1' => 'Main St'];
+        $this->type->insert($address);
+        $this->type->insertRevision($address + ['revision_id' => 'created', 'revision_no' => 0]);
+
+        $withUnit = $address + ['home_address2' => 'Unit 2'];
+        $this->type->update($withUnit, self::TARGET);
+        $this->type->insertRevision($withUnit + ['revision_id' => 'edited', 'revision_no' => 1]);
+
+        $cleared = $address + ['home_address2' => null];
+        $this->type->update($cleared, self::TARGET);
+        $this->type->insertRevision($cleared + ['revision_id' => 'cleared', 'revision_no' => 2]);
+
+        $withoutUnit = array_replace(self::ADDRESS, ['address2' => '']);
+        $this->assertAddress($withoutUnit);
+        $revisions = $this->db->table($this->type->getRevisionTableName())
+            ->orderBy('revision_no')->get(['revision_id', 'postcode', 'address1', 'address2']);
+
+        $this->assertSame([
+            ['revision_id' => 'created'] + $withoutUnit,
+            ['revision_id' => 'edited'] + self::ADDRESS,
+            ['revision_id' => 'cleared'] + $withoutUnit,
+        ], $revisions->map(fn ($row) => (array) $row)->all());
+    }
+
     public function test_numeric_zero_is_not_an_empty_string(): void
     {
         $this->useType(Number::class);

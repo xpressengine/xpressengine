@@ -15,12 +15,15 @@ namespace Tests\Feature;
 
 use App\Facades\XeConfig;
 use App\FieldTypes\Text;
+use Error;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
@@ -36,6 +39,7 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
 use Xpressengine\Migrations\DynamicFieldMigration;
 use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Register\Container;
 
 /**
  * Class DynamicFieldDdlTest
@@ -323,6 +327,74 @@ final class DynamicFieldDdlTest extends TestCase
         }
     }
 
+    public function test_migration_revisits_unregistered_secondary_fields_after_reactivation(): void
+    {
+        $this->configManager->set('dynamicField', ['protect' => false]);
+        $inactive = new RevisionFailureText($this->handler);
+        $schema = $this->db->getSchemaBuilder();
+        $identity = ['group', 'field_id', 'target_id'];
+
+        foreach (['secondary' => $inactive, 'third' => $this->type] as $site => $type) {
+            $this->configManager->add('dynamicField', ['protect' => false], $site);
+            $field = $this->field('existing', $type::getId());
+            $field->set('migration', true);
+            $this->handler->getConfigHandler()->add($field, $site);
+            $type->createTypeTable();
+            $current = $type->getTableName();
+            $index = collect($schema->getIndexes($current))->sole('unique', true);
+            $schema->table($current, fn (Blueprint $table) => $table->dropUnique($index['name']));
+        }
+
+        $deferred = $inactive->getTableName();
+        $revision = $inactive->getRevisionTableName();
+        $before = $this->seedBothTables($inactive);
+        $warnings = [];
+        Log::listen(static function (MessageLogged $event) use (&$warnings) {
+            if ($event->level === 'warning') {
+                $warnings[] = $event->message;
+            }
+        });
+
+        $originalConfig = app(ConfigManager::class);
+        $originalHandler = app(DynamicFieldHandler::class);
+
+        try {
+            XeConfig::swap($this->configManager);
+            $this->app->instance(DynamicFieldHandler::class, $this->handler);
+            $migration = new DynamicFieldMigration;
+            self::assertFalse($migration->checkUpdated('3.2.7'));
+            $migration->update('3.2.7');
+            self::assertTrue($schema->hasIndex($this->type->getTableName(), $identity, 'unique'));
+            self::assertFalse($schema->hasIndex($deferred, $identity, 'unique'));
+            self::assertTrue($migration->checkUpdated('3.2.7'));
+            $log = implode("\n", $warnings);
+            self::assertStringContainsString('secondary', $log);
+            self::assertStringContainsString($inactive::getId(), $log);
+            $this->assertBothTablesUnchanged($before);
+
+            // A registered plugin with a broken autoload target must still fail the upgrade.
+            app(Container::class)->set($inactive::getId(), 'MissingPluginFieldType');
+
+            try {
+                $migration->checkUpdated('3.2.8');
+                self::fail('A broken registration must not be treated as an inactive plugin.');
+            } catch (Error $error) {
+                self::assertStringContainsString('MissingPluginFieldType', $error->getMessage());
+            }
+
+            $this->handler->getRegisterHandler()->add(RevisionFailureText::class);
+            self::assertFalse($migration->checkUpdated('3.2.8'));
+            $migration->update('3.2.8');
+            self::assertTrue($migration->checkUpdated('3.2.8'));
+            self::assertTrue($schema->hasIndex($deferred, $identity, 'unique'));
+            self::assertFalse($schema->hasIndex($revision, $identity, 'unique'));
+            $this->assertBothTablesUnchanged($before);
+        } finally {
+            XeConfig::swap($originalConfig);
+            $this->app->instance(DynamicFieldHandler::class, $originalHandler);
+        }
+    }
+
     public function test_migration_keeps_legacy_rows_and_revisions(): void
     {
         $this->handler->create($this->field('legacy'));
@@ -592,13 +664,14 @@ final class DynamicFieldDdlTest extends TestCase
         ] : $row;
     }
 
-    private function seedBothTables(): array
+    private function seedBothTables(?Text $type = null): array
     {
+        $type ??= $this->type;
         $before = [];
 
         foreach ([
-            $this->type->getTableName(),
-            $this->type->getRevisionTableName(),
+            $type->getTableName(),
+            $type->getRevisionTableName(),
         ] as $revision => $table) {
             $this->db->table($table)
                 ->insert($this->valueRow((bool) $revision));

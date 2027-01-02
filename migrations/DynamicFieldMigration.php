@@ -19,6 +19,7 @@ use App\Facades\XeConfig;
 use Generator;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
@@ -138,8 +139,19 @@ final class DynamicFieldMigration extends Migration
         $seen = [];
 
         foreach ($this->fieldsAcrossSites($handler) as $config) {
+            $typeId = $config->get('typeId');
+
+            if (! $handler->hasDynamicField($typeId)) {
+                Log::warning(
+                    "Deferred index check for [{$config->name}] on site [{$config->site_key}]: field type [{$typeId}] is not registered. "
+                    .'Run php artisan xe:update --migrations-only after reactivating the plugin.',
+                );
+
+                continue;
+            }
+
             // getType(group, id) would resolve the field on the current site instead.
-            $type = $handler->getRegisterHandler()->getType($handler, $config->get('typeId'));
+            $type = $handler->getRegisterHandler()->getType($handler, $typeId);
             $type->setConfig($config);
             $table = $type->getTableName();
 
