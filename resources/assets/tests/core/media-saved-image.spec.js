@@ -57,6 +57,26 @@ describe('Media library after an upload', function () {
     expect(root.mediaDetailUrl({ id: 'other', file: { url } })).to.equal(url)
   })
 
+  it('keeps the caption but reads the saved image dimensions after navigating away', async function () {
+    const input = root.querySelector('#mediaLibraryDetailFileCaption')
+    input.value = 'Unsubmitted caption'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    root.startEditImage()
+    let finish
+    const pending = root.saveMedia(root.currentMedia, () => new Promise(resolve => { finish = resolve }))
+    const other = { id: 'other', file: { clientname: 'other.txt' } }
+    store.commit('media/ADD_MEDIA', other)
+    root.showDetailMedia(other.id)
+    const updated = { ...media, file: { ...media.file, width: 80, height: 50 } }
+    finish({ data: { media: updated } })
+    await pending
+    expect(root.currentMedia).to.equal(other)
+    root.showDetailMedia(media.id)
+    await root.updateComplete
+    expect(root.currentMedia.caption).to.equal('Unsubmitted caption')
+    expect(root.querySelector('.media-library-layer-popup-detail-info-file').textContent).to.include('80x50')
+  })
+
   it('keeps edits when a refresh moves the open item off the current page', async function () {
     store.commit('media/SET_MEDIA_LIST', [])
     const input = root.querySelector('#mediaLibraryDetailFileCaption')

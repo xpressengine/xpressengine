@@ -417,7 +417,10 @@ class MediaLibraryLitApp extends LitElement {
     }
 
     this.completeEditImage()
-    this.currentMedia = this.drafts.get(id) || media
+    const draft = this.drafts.get(id)
+    // Drafts own the text fields, not the file replaced while another item was open.
+    if (draft) draft.file = media.file
+    this.currentMedia = draft || media
     if (!this.showModal) {
       this.detailOpener = opener
       this.showModal = true
