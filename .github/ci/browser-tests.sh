@@ -109,6 +109,8 @@ read -r http_port driver_port < <("$phpbin" -r '
 export APP_URL="http://127.0.0.1:$http_port"
 export DUSK_HUB="http://127.0.0.1:$driver_port"
 export XE_BROWSER_TEST_CONFIG="$work/browser.json"
+XE_INSTALL_TOKEN=$("$phpbin" -r 'echo bin2hex(random_bytes(32));')
+export XE_INSTALL_TOKEN
 BROWSER_DB_PASSWORD=$password "$phpbin" -r '
     [$script,$work,$url,$port]=$argv;
     $settings=["site"=>$work."/site","url"=>$url,"database_host"=>"127.0.0.1","database_port"=>(int)$port,

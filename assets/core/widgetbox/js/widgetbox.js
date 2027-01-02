@@ -127,7 +127,11 @@
 
   var Col = function (grid) {
     this.uid = guid()
-    this.grid = grid
+    this.grid = {}
+    var self = this
+    Object.keys(grid || {}).forEach(function (mode) {
+      self.setGrid(mode, grid[mode])
+    })
     this.rows = []
     this.widgets = []
     this.parent = null
@@ -160,7 +164,9 @@
       })
     },
     setGrid: function (mode, span) {
-      this.grid[mode] = span
+      if (['xs', 'sm', 'md', 'lg'].indexOf(mode) === -1) return
+      if (typeof span === 'string' && /^\d+$/.test(span)) span = Number(span)
+      if (Number.isInteger(span) && span >= 1 && span <= _cols) this.grid[mode] = span
     },
     removeGrid: function (mode) {
       var self = this
@@ -246,12 +252,11 @@
     },
     getLabel: function (mode, span) {
       var l = { xs: 'primary', sm: 'success', md: 'info', lg: 'warning' }[mode] || 'default'
-      return [
-        '<span class="tag label label-' + l + '" data-mode="' + mode + '" data-span="' + span + '">',
-        '<span>' + mode + ':' + span + '</span>',
-        '<a class="btn-span-remove"><i class="remove glyphicon glyphicon-remove-sign glyphicon-white"></i></a>',
-        '</span>'
-      ].join('')
+      return $('<span>')
+        .addClass('tag label label-' + l)
+        .attr({ 'data-mode': mode, 'data-span': span })
+        .append($('<span>').text(mode + ':' + span))
+        .append('<a class="btn-span-remove"><i class="remove glyphicon glyphicon-remove-sign glyphicon-white"></i></a>')[0].outerHTML
     },
     wrapWidget: function (content) {
       return '<div class="widgetarea">' + content + '</div>'
@@ -284,9 +289,9 @@
       }
       return [
         '<div class="xe-well widget" data-uid="' + this.uid + '" style=" background-color:' + _activateColor + '">',
-        '<strong>' + this.data['@attributes'].title + '</strong>',
-        '<span class="widget-name">' + this.data['widgetName'] + '</span>',
-        '<span class="skin-name">(' + this.data['skinName'] + ')</span>',
+        $('<strong>').text(this.data['@attributes'].title || '')[0].outerHTML,
+        $('<span class="widget-name">').text(this.data.widgetName)[0].outerHTML,
+        $('<span class="skin-name">').text('(' + this.data.skinName + ')')[0].outerHTML,
         '<div class="xe-pull-right widget-config-btn">',
         '<a href="#" class="xe-btn xe-btn-link btn-widget-config" title="위젯 편집"><i class="xi-cog"></i><span class="widget-config-btn__label">편집</span></a>',
         '<button type="button" class="xe-btn xe-btn-link btn-remove-widget" title="위젯 삭제"><i class="xi-trash"></i><span class="widget-config-btn__label">삭제</span></button>',
@@ -901,9 +906,9 @@
         $('.dimd').hide()
         $('body').css('overflow', '')
 
-        // reset form
-        $('.widget-form').empty()
-        $('.__xe_select_widget').find('option:eq(0)').prop('selected', 'selected').trigger('change')
+        // Discard the previous widget's saved code as well as its draft.
+        $('#widgetGen .widget-skins').removeAttr('data-code')
+        $('#widgetGen .__xe_select_widget').val('').trigger('change')
       },
       toJSON: function () {
         if (_this._supportContainer) {

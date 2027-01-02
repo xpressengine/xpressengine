@@ -352,6 +352,22 @@ final class ThemeInstanceTest extends TestCase
         $this->assertStringContainsString('data-config-id="theme/test@plain"', $html);
     }
 
+    public function test_http_error_titles_display_exception_messages_as_text(): void
+    {
+        foreach ([404, 500] as $status) {
+            $html = view("errors.{$status}", [
+                'exception' => new \Symfony\Component\HttpKernel\Exception\HttpException($status, '<b>message</b>'),
+                'path' => 'errors',
+                'errorBackUrl' => '/',
+                'errorBackLabelKey' => 'xe::back',
+                'xe' => false,
+            ])->render();
+
+            self::assertStringContainsString('&lt;b&gt;message&lt;/b&gt;', $html);
+            self::assertStringNotContainsString('<b>message</b>', $html);
+        }
+    }
+
     public function test_error_template_escapes_exception_messages(): void
     {
         $html = view(

@@ -47,6 +47,9 @@ final class InstallPermissionTest extends TestCase
         $root = sys_get_temp_dir().'/xe-install-permission-'.bin2hex(random_bytes(8));
         $files = new Filesystem;
         $files->makeDirectory($root.'/'.$directory.'/nested', 0700, true);
+        $manifest = $root.'/'.$directory.'/nested/plugins.php';
+        file_put_contents($manifest, '');
+        chmod($manifest, 0777);
 
         $previous = Container::getInstance();
         $app = new Application($root);
@@ -85,6 +88,10 @@ final class InstallPermissionTest extends TestCase
             $this->assertSame($expected, fileperms($root.'/'.$directory) & 0777);
             $this->assertSame($expected, fileperms($root.'/'.$directory.'/nested') & 0777);
             $this->assertFileDoesNotExist($root.'/injected');
+
+            if ($directory === 'bootstrap/cache') {
+                $this->assertSame($expected & 0666, fileperms($manifest) & 0777);
+            }
 
             if ($answer === 'invalid') {
                 $this->assertSame(
@@ -138,7 +145,8 @@ final class InstallPermissionTest extends TestCase
             foreach ([
                 '755' => 0755,
                 '0755' => 0755,
-                '' => 0707,
+                '' => $directory === 'bootstrap/cache' ? 0700 : 0707,
+                '0777' => $directory === 'bootstrap/cache' ? 0775 : 0777,
                 'invalid' => 0755,
             ] as $answer => $expected) {
                 $cases[$method.':'.$answer] = [

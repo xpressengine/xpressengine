@@ -28,14 +28,7 @@ class Lang extends App {
 
     return new Promise(resolve => {
       const boot = super.boot(XE)
-      if (options.translation.locales) {
-        this.$$config.dispatch('lang/setLocales', {
-          locales: options.translation.locales,
-          default: options.defaultLocale,
-          current: options.locale
-        })
-      }
-
+      // XE.configure() already registered the locales, including their native names.
       if (options.translation) {
         this.set(options.translation.terms)
       }

@@ -96,6 +96,8 @@ final class PermissionUIObject extends AbstractUIObject
 
     private const string PAYLOAD_EXCEPT = Grant::EXCEPT_TYPE;
 
+    private const string PAYLOAD_EXCEPT_GROUP = Grant::EXCEPT_GROUP_TYPE;
+
     private const string PAYLOAD_VGROUP = Grant::VGROUP_TYPE;
 
     /**
@@ -268,6 +270,10 @@ final class PermissionUIObject extends AbstractUIObject
 
             self::PAYLOAD_EXCEPT => $this->resolveUsers(
                 $this->extractIdCollection($grant[self::PAYLOAD_EXCEPT] ?? []),
+            ),
+
+            self::PAYLOAD_EXCEPT_GROUP => $this->resolveGroups(
+                $this->extractIdCollection($grant[self::PAYLOAD_EXCEPT_GROUP] ?? []),
             ),
 
             self::PAYLOAD_VGROUP => $grant[self::PAYLOAD_VGROUP] ?? [],

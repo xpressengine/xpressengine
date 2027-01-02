@@ -19,14 +19,15 @@
     </small>
 @endsection
 
+<form id="theme-preview" method="post" action="{{ route('settings.theme.set_preview') }}" target="_blank">
+    @csrf
+</form>
 @if (file_exists(app_storage_path('theme_preview.json')))
-    <a
-            href="{{ route('settings.theme.stop_preview') }}"
-            class="xe-btn xe-btn-positive"
-    >
-        미리보기
-        종료(임시)
-    </a>
+    <form method="post" action="{{ route('settings.theme.stop_preview') }}">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="xe-btn xe-btn-positive">미리보기 종료(임시)</button>
+    </form>
 @endif
 
 <div class="container-fluid container-fluid--part">

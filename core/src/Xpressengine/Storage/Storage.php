@@ -14,6 +14,7 @@
 namespace Xpressengine\Storage;
 
 use Illuminate\Support\Arr;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -189,16 +190,16 @@ class Storage
 
     public function sync(string|int $fileableId, array|string $fileIds = []): void
     {
-        $fileIds = Arr::wrap($fileIds);
+        $this->syncAttachments((string) $fileableId, Arr::wrap($fileIds), null);
+    }
 
-        $detachedFilesToDelete = $this->fileAttachmentAction->sync(
-            (string) $fileableId,
-            $fileIds,
-        );
-
-        foreach ($detachedFilesToDelete as $detachedFileToDelete) {
-            $this->delete($detachedFileToDelete);
+    public function syncEditor(string $targetId, string $instanceId, array $fileIds): void
+    {
+        if ($instanceId === '') {
+            throw new InvalidArgumentException('An editor instance is required.');
         }
+
+        $this->syncAttachments($targetId, $fileIds, $instanceId);
     }
 
     public function isAttached(string|int $fileableId, File $file): bool
@@ -256,5 +257,14 @@ class Storage
         throw new InvalidFileException(
             $validationFailure,
         );
+    }
+
+    private function syncAttachments(string $targetId, array $fileIds, ?string $instanceId): void
+    {
+        $detachedFilesToDelete = $this->fileAttachmentAction->sync($targetId, $fileIds, $instanceId);
+
+        foreach ($detachedFilesToDelete as $detachedFileToDelete) {
+            $this->delete($detachedFileToDelete);
+        }
     }
 }

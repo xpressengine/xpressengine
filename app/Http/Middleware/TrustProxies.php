@@ -39,10 +39,12 @@ class TrustProxies extends Middleware
      */
     protected function getTrustedHeaderNames(): int
     {
-        return Request::HEADER_X_FORWARDED_FOR
+        $headers = config('trustedproxy.headers', Request::HEADER_X_FORWARDED_FOR
             | Request::HEADER_X_FORWARDED_HOST
             | Request::HEADER_X_FORWARDED_PORT
-            | Request::HEADER_X_FORWARDED_PROTO;
+            | Request::HEADER_X_FORWARDED_PROTO);
+
+        return is_int($headers) ? $headers : 0;
     }
 
     /**
@@ -56,7 +58,11 @@ class TrustProxies extends Middleware
 
         parent::setTrustedProxyIpAddresses($request);
 
-        if (! $request->isFromTrustedProxy() || $request->headers->has('X-Forwarded-Proto')) {
+        if (
+            ! $request->isFromTrustedProxy()
+            || ! ($request::getTrustedHeaderSet() & Request::HEADER_X_FORWARDED_PROTO)
+            || $request->headers->has('X-Forwarded-Proto')
+        ) {
             return;
         }
 

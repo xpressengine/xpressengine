@@ -33,6 +33,16 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
      */
     protected $jsFile;
 
+    public function test_async_script_preserves_fetch_attributes_only(): void
+    {
+        (new JSFile('async.js'))->attr('integrity', 'sha384-js')
+            ->attr('crossOrigin', 'use-credentials')->attr('id', 'ignored')->loadAsync();
+
+        $this->assertSame([
+            ['url' => 'async.js', 'integrity' => 'sha384-js', 'crossorigin' => 'use-credentials'],
+        ], JSFile::getFileList());
+    }
+
     public function test_output()
     {
         $this->jsFile->load();

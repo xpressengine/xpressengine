@@ -26,7 +26,7 @@ Route::post('login', [
     'as' => '__safe_mode.login',
     'uses' => SafeModeController::class.'@login',
 ]);
-Route::get('logout', [
+Route::post('logout', [
     'as' => '__safe_mode.logout',
     'uses' => SafeModeController::class.'@logout',
 ]);

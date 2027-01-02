@@ -157,6 +157,8 @@ final class UserMigration extends Migration
             && $this->hasRegisterConfig()
             && $this->hasRequiredTermsColumns()
             && $this->hasTermAgreementsTable()
+            && Schema::hasColumn(self::USER_REGISTER_TOKEN_TABLE, 'user_id')
+            && Schema::hasIndex(self::USER_REGISTER_TOKEN_TABLE, ['id'], 'unique')
             && $this->hasLoginIdColumn()
             && Schema::hasIndex(self::USER_TABLE, [self::LOGIN_ID_COLUMN], 'unique')
             && ! $this->hasDisplayNameUniqueIndex()
@@ -165,6 +167,8 @@ final class UserMigration extends Migration
 
     public function update($installedVersion = null): void
     {
+        $this->createRegisterTokens();
+
         if ($this->hasLegacyJoinConfig()) {
             $this->mergeLegacyJoinConfig();
         }
@@ -527,6 +531,26 @@ final class UserMigration extends Migration
     private function createRegisterTokens(): void
     {
         if (Schema::hasTable(self::USER_REGISTER_TOKEN_TABLE)) {
+            $table = self::USER_REGISTER_TOKEN_TABLE;
+            if (! Schema::hasIndex($table, ['id'], 'unique')) {
+                // No link with an ambiguous owner can be retained safely.
+                $duplicates = DB::table($table)->groupBy('id')->havingRaw('COUNT(*) > 1')->pluck('id');
+                foreach ($duplicates as $id) {
+                    DB::table($table)->where('id', $id)->delete();
+                }
+                Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->unique('id'));
+            }
+
+            if (! Schema::hasColumn($table, 'user_id')) {
+                Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->string('user_id', 36)->nullable()->index());
+                foreach (DB::table($table)->where('guard', 'register')->lazyById() as $token) {
+                    $data = @unserialize($token->data, ['allowed_classes' => false]);
+                    if (is_array($data) && is_string($data['user_id'] ?? null)) {
+                        DB::table($table)->where('id', $token->id)->update(['user_id' => $data['user_id']]);
+                    }
+                }
+            }
+
             return;
         }
 
@@ -535,8 +559,8 @@ final class UserMigration extends Migration
             function (Blueprint $blueprint): void {
                 $blueprint->engine = 'InnoDB';
 
-                $blueprint->string('id', 36)
-                    ->comment('user ID');
+                $blueprint->string('id', 36)->unique();
+                $blueprint->string('user_id', 36)->nullable()->index();
 
                 $blueprint->string('guard', 100)
                     ->comment('the guard creating token');

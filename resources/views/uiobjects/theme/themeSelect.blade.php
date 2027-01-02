@@ -160,7 +160,12 @@
                                             <i class="xi-cog"></i><span class="hidden-xs">{{ xe_trans('xe::modify') }}</span>
                                         </a>
                                     @endif
-                                    {{--                                    <a href="{{ route('settings.theme.set_preview', ['configId' => $configId]) }}" target="_blank" class="btn btn-link"><i class="xi-search"></i><span class="hidden-xs">{{ xe_trans('xe::preview') }}</span></a> --}}
+                                    @if (request()->routeIs('settings.edit.theme'))
+                                        <button type="submit" form="theme-preview" class="btn btn-link"
+                                                name="configId" value="{{ $configId }}">
+                                            <i class="xi-search"></i><span class="hidden-xs">{{ xe_trans('xe::preview') }}</span>
+                                        </button>
+                                    @endif
                                     @if (!ThemeInstanceName::isDefault((string) $configId))
                                         <button
                                                 type="button"

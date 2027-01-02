@@ -117,6 +117,7 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
             }
 
             $request = Request::create('/', 'POST', $inputs);
+            $request->setRouteResolver(fn () => app('router')->getRoutes()->getByName('settings.register.postSetting'));
 
             $middleware->handle(
                 $request,
@@ -141,9 +142,13 @@ final class RegistrationTranslationSettingsTest extends ApplicationUserTestCase
                 $this->assertStringStartsNotWith('xe_lang_preprocessor://', $field);
             }
 
-            $key ??= $saved['display_name_caption'];
+            if ($key !== null) {
+                $this->assertNotSame($key, $saved['display_name_caption']);
+                $this->assertSame('Nickname', $translator->trans($key, [], 'en'));
+            }
 
-            $this->assertSame($key, $saved['display_name_caption']);
+            $key = $saved['display_name_caption'];
+            $this->assertStringStartsWith('user::', $key);
             $this->assertSame($caption, $translator->trans($key, [], 'en'));
             $this->assertSame('표시 이름', $translator->trans($key, [], 'ko'));
         }

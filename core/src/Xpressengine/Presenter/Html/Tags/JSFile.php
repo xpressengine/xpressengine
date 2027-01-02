@@ -156,12 +156,9 @@ final class JSFile
     }
 
     /**
-     * 주어진 location 에 로드된 JS 파일 경로 목록을 반환한다.
+     * 주어진 location의 JS 파일 경로와 무결성 검증 속성을 반환한다.
      *
-     * 렌더링 문자열이 아닌,
-     * 실제 파일 경로 목록이 필요한 경우 사용된다.
-     *
-     * @return string[]
+     * @return list<array{url: string, integrity?: string, crossorigin?: string}>
      *
      * @noinspection DuplicatedCode
      */
@@ -181,7 +178,7 @@ final class JSFile
             }
 
             $item = $list[$name] ?? new self([]);
-            $files[] = $item->getFile($name, $minified);
+            $files[] = $item->asyncAsset($item->getFile($name, $minified));
         }
 
         return $files;

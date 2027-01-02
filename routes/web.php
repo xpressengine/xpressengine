@@ -127,6 +127,7 @@ Route::settings('captcha', function () {
 Route::settings('lang', function () {
     Route::put('save', [
         'as' => 'settings.lang.save',
+        'permission' => 'setting.lang',
         'uses' => LangController::class.'@save',
     ]);
     Route::get('/', [
@@ -185,7 +186,7 @@ Route::group(
  * user/auth
  * */
 Route::group(
-    ['prefix' => 'auth', 'middleware' => \App\Http\Middleware\AccountOrigin::class],
+    ['prefix' => 'auth'],
     function () {
         // login
         Route::get('login', [
@@ -197,6 +198,33 @@ Route::group(
             'uses' => AuthController::class.'@postLogin',
         ]);
 
+        // logout
+        Route::get('logout', [
+            'as' => 'logout',
+            'uses' => AuthController::class.'@getLogout',
+        ]);
+
+        // pending user
+        Route::get(
+            '/pending_admin',
+            [
+                'as' => 'auth.pending_admin',
+                'uses' => AuthController::class.'@pendingAdmin',
+            ],
+        );
+        Route::get(
+            '/pending_email',
+            [
+                'as' => 'auth.pending_email',
+                'uses' => AuthController::class.'@pendingEmail',
+            ],
+        );
+    },
+);
+
+Route::group(
+    ['prefix' => 'auth', 'middleware' => \App\Http\Middleware\AccountOrigin::class],
+    function () {
         // register
         Route::get(
             'register',
@@ -284,12 +312,6 @@ Route::group(
             ],
         ); // confirm email
 
-        // logout
-        Route::get('logout', [
-            'as' => 'logout',
-            'uses' => AuthController::class.'@getLogout',
-        ]);
-
         // password reset request
         Route::get('reset', [
             'as' => 'auth.reset',
@@ -335,22 +357,6 @@ Route::group(
             [
                 'as' => 'auth.admin.store',
                 'uses' => AuthController::class.'@postAdminAuth',
-            ],
-        );
-
-        // pending user
-        Route::get(
-            '/pending_admin',
-            [
-                'as' => 'auth.pending_admin',
-                'uses' => AuthController::class.'@pendingAdmin',
-            ],
-        );
-        Route::get(
-            '/pending_email',
-            [
-                'as' => 'auth.pending_email',
-                'uses' => AuthController::class.'@pendingEmail',
             ],
         );
     },
@@ -654,7 +660,7 @@ Route::settings(
                         'uses' => SettingsUserController::class.'@update',
                     ],
                 );
-            }
+            },
         );
 
         // setting
@@ -841,7 +847,7 @@ Route::settings('setting', function () {
         'middleware' => 'admin',
     ]);
 
-    Route::get('cache/clear', [
+    Route::post('cache/clear', [
         'as' => 'settings.setting.cache.clear',
         'uses' => SettingsController::class.'@cacheClear',
         'middleware' => 'admin',
@@ -1084,17 +1090,17 @@ Route::settings(
                         'uses' => ThemeSettingsController::class.'@createConfig',
                     ],
                 );
-            }
+            },
         );
 
-        Route::get(
+        Route::post(
             'set_preview',
             [
                 'as' => 'settings.theme.set_preview',
                 'uses' => ThemeSettingsController::class.'@setStartPreview',
             ],
         );
-        Route::get(
+        Route::delete(
             'stop_preview',
             [
                 'as' => 'settings.theme.stop_preview',
@@ -1256,7 +1262,7 @@ Route::settings(
                             'as' => 'settings.plugins.manage.make.skin.store',
                             'uses' => PluginManageController::class.'@makeSkin',
                         ]);
-                    }
+                    },
                 );
             });
 
@@ -1285,7 +1291,7 @@ Route::settings(
                             'uses' => PluginController::class.'@install',
                         ],
                     );
-                }
+                },
             );
 
             Route::group(
@@ -1318,7 +1324,7 @@ Route::settings(
                         'as' => 'settings.plugins.renew',
                         'uses' => PluginManageController::class.'@renewPlugin',
                     ]);
-                }
+                },
             );
         });
     },
@@ -1438,7 +1444,7 @@ Route::group([
                 'as' => 'media_library.move_folder',
                 'uses' => MediaLibraryController::class.'@moveFolder',
             ]);
-        }
+        },
     );
 
     Route::group(
@@ -1468,7 +1474,7 @@ Route::group([
                 'as' => 'media_library.download_file',
                 'uses' => MediaLibraryController::class.'@download',
             ]);
-        }
+        },
     );
 });
 
@@ -1529,6 +1535,8 @@ Route::group(['prefix' => 'fieldType'], function () {
         '/storeCategory',
         [
             'as' => 'fieldType.storeCategory',
+            'middleware' => 'settings',
+            'permission' => 'contents.category',
             'uses' => FieldTypeController::class.'@storeCategory',
         ],
     );
@@ -1576,11 +1584,11 @@ Route::settings('widget', function () {
         'as' => 'settings.widget.list',
         'uses' => WidgetController::class.'@index',
     ]);
-    Route::get('skin', [
+    Route::post('skin', [
         'as' => 'settings.widget.skin',
         'uses' => WidgetController::class.'@skin',
     ]);
-    Route::get('form', [
+    Route::post('form', [
         'as' => 'settings.widget.form',
         'uses' => WidgetController::class.'@form',
     ]);
@@ -1779,7 +1787,7 @@ Route::settings('editor', function () {
                     'uses' => EditorController::class.'@postToolSetting',
                 ],
             );
-        }
+        },
     );
 });
 

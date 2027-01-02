@@ -32,37 +32,44 @@
   }
 
   var _applyPlugins = function () {
-    var isBinding = false
     $.fn.widgetGenerator = function (opt, cb) {
       var _this = this
 
       var _bindEvents = function () {
         _this.on('change', selectWidget, function () {
           var widget = this.value
-          var url = $('.widget-skins').data('url')
-          var code = $('.widget-skins').data('code')
-          url += '?widget=' + widget
-          if (typeof code !== 'undefined') {
-            url += '&code=' + code
-          }
-
-          $('.widget-form').empty()
-
+          var $inputs = $(this).closest(widgetInputs)
+          var $skins = $inputs.find('.widget-skins').empty()
+          $inputs.find('.widget-form').empty()
           if (widget) {
-            XE.page(url, '.widget-skins')
+            XE.page($skins.data('url'), $('<div>').appendTo($skins), { type: 'post', data: { widget: widget } })
           } else {
-            $('.widget-skins').empty()
-            $('.__xe_widget_code').val('')
+            _this.find(widgetCodeSel).val('')
           }
         })
 
         _this.on('change', selectWidgetSkin, function () {
-          var widget = this.value
+          if (this.value === 'select-skin') return
 
-          if (widget !== 'select-skin') {
-            var url = $(this).find('option:selected').data('url')
-            XE.page(url, '.widget-form')
+          var $inputs = $(this).closest(widgetInputs)
+          var $form = $inputs.find('.widget-form')
+          if ($form.find('[name="@skin-id"]').val() === this.value) return
+
+          var $settings = $form.find('.widget-skin-settings')
+          var data = {}
+          if ($settings.length) {
+            data.skin_only = 1
+          } else {
+            var $skins = $(this).closest('.widget-skins')
+            var code = $skins.attr('data-code')
+            if (code && $skins.attr('data-widget') === $inputs.find(selectWidget).val()) {
+              data.code = JSON.parse(code)
+            }
           }
+
+          // A late response must not replace a newer selection or a reopened form.
+          var $target = $('<div>').appendTo(($settings.length ? $settings : $form).empty())
+          XE.page($(this).find('option:selected').data('url'), $target, { type: 'post', data: data })
         })
 
         _this.on('click', setupCode, function () {
@@ -86,10 +93,10 @@
           )
         })
 
-        isBinding = true
+        _this.data('widgetGeneratorBound', true)
       }
 
-      if (!isBinding) {
+      if (!_this.data('widgetGeneratorBound')) {
         _bindEvents()
       }
 
@@ -112,7 +119,7 @@
               break
 
             case 'data':
-              return $(widgetForm).serializeObject()
+              return _this.find(widgetForm).serializeObject()
               break
           }
 

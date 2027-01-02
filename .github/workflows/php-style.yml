@@ -2,11 +2,12 @@ name: PHP style
 
 on:
   push:
-    branches: [develop, master, version-up/laravel130, upgrade/laravel13, integration/core]
+    branches: [develop, master, 'release/*', version-up/laravel130, upgrade/laravel13, integration/core]
   pull_request:
     branches:
       - develop
       - master
+      - 'release/*'
       - version-up/laravel130
       - upgrade/laravel13
       - integration/core
@@ -14,6 +15,7 @@ on:
     branches:
       - develop
       - master
+      - 'release/*'
       - version-up/laravel130
       - upgrade/laravel13
       - integration/core

@@ -77,6 +77,10 @@ final class CheckDatabaseRequest extends InstallationRequest
 
     protected function failedAuthorization(): never
     {
+        if (! $this->isInstalled()) {
+            $this->reject('Invalid installation token.', Response::HTTP_FORBIDDEN);
+        }
+
         $this->reject('Already installed.', Response::HTTP_CONFLICT);
     }
 

@@ -1,5 +1,4 @@
 @php
-    use Xpressengine\Translation\Translator;
     use App\Facades\XeLang;
     use App\Facades\XeFrontend;
     use Xpressengine\Presenter\Html\Constants\OutputLocation as Location;
@@ -14,7 +13,7 @@
      * @var string $userRating
      * @var bool $isSettingsUser
      * @var array<string, mixed> $xeConfig
-     * @var mixed $locale
+     * @var string $locale
      * @var bool $useDefaultViewport
      */
 
@@ -27,14 +26,14 @@
     $isSettingsUser = in_array($userRating, [Rating::SUPER, Rating::MANAGER], strict: true);
 
     $xeConfig = config('xe');
-    $locale = request()->cookie('locale') ?: app(Translator::class)->getLocale();
+    $locale = XeLang::getLocale();
 
     // 테마가 meta 또는 사용자 정의 head 슬롯에 지정한 viewport를 우선한다.
     $__viewport = '~<meta\b[^>]*?\sname\s*=\s*(?:"viewport"|\'viewport\'|viewport(?=[\s/>]))~i';
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ XeLang::getLocale() }}">
+<html lang="{{ $locale }}">
 
 <head>
     {{-- HEAD: custom tags (prepend) --}}

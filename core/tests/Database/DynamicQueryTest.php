@@ -221,6 +221,25 @@ final class DynamicQueryTest extends TestCase
         }
     }
 
+    public function test_proxy_mutations_require_a_matching_base_row_even_for_field_only_updates(): void
+    {
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $db->statement('create table posts (id integer primary key, owner integer)');
+        $db->statement('insert into posts values (1, 2)');
+        $proxy = m::mock(ProxyManager::class);
+        $proxy->shouldReceive('set');
+        $proxy->shouldReceive('update')->once()->with(['extra' => 'allowed'], m::any());
+        $proxy->shouldNotReceive('delete');
+        $connection = m::mock(VirtualConnection::class, [$db, $proxy])->makePartial();
+        $connection->shouldReceive('getSchema')->andReturn(['id', 'owner']);
+
+        $query = $connection->dynamic('posts')->where('id', 1);
+        $excluded = (clone $query)->where('owner', 3);
+        $this->assertSame(0, $excluded->update(['extra' => 'excluded']));
+        $this->assertSame(0, $excluded->delete());
+        $this->assertSame(0, $query->where('owner', 2)->update(['extra' => 'allowed']));
+    }
+
     public function test_joined_delete_scopes_proxy_data_to_base_row(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
@@ -624,6 +643,7 @@ final class DynamicQueryTest extends TestCase
         $connector->shouldReceive('delete')->andReturn(1);
         $connector->shouldReceive('select')->andReturn(1);
         $connector->shouldReceive('getSchema')->andReturn($params);
+        $connector->shouldReceive('transaction')->andReturnUsing(fn ($callback) => $callback());
 
         $query = new DynamicQuery($connector, $grammar, $processor);
         $query->useProxy(true);

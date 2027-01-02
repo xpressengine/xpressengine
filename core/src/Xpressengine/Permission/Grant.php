@@ -116,7 +116,6 @@ final class Grant extends Fluent
         }
 
         $this->attributes[$action] = array_merge($existing, $typeValues);
-        $this->attributes = array_filter($this->attributes);
 
         return $this;
     }
@@ -136,8 +135,6 @@ final class Grant extends Fluent
             $existing,
             Arr::wrap($payload),
         );
-
-        $this->attributes = array_filter($this->attributes);
 
         return $this;
     }
@@ -168,8 +165,11 @@ final class Grant extends Fluent
      */
     public function setAction(int|string $action, mixed $payload): self
     {
-        $this->attributes[$action] = $payload;
-        $this->attributes = array_filter($this->attributes);
+        if ($payload === null) {
+            unset($this->attributes[$action]);
+        } else {
+            $this->attributes[$action] = $payload;
+        }
 
         return $this;
     }
@@ -182,7 +182,6 @@ final class Grant extends Fluent
     public function setActionOption(int|string $action, string $type, mixed $payload): self
     {
         $this->attributes[$action][$type] = Arr::wrap($payload);
-        $this->attributes = array_filter($this->attributes);
 
         return $this;
     }

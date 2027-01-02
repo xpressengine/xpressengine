@@ -88,6 +88,10 @@ class LoadConfiguration extends BaseLoadConfiguration
                 $overrides['dynamicField']['required']['exceptRouteNames'] = $this->registrationExceptions($routes);
             }
 
+            if ($key === 'xe' && isset($overrides['settings']['trusts'])) {
+                unset($defaults['settings']['trusts']);
+            }
+
             $repository->set($key, array_replace_recursive($defaults, $overrides));
         }
     }

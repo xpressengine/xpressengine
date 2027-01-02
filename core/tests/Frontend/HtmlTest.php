@@ -43,6 +43,11 @@ final class HtmlTest extends TestCase
         $this->assertEquals('<div></div>', trim($output));
     }
 
+    public function test_callable_string_is_literal_content(): void
+    {
+        $this->assertSame('phpversion'.PHP_EOL, $this->html->content('phpversion')->render());
+    }
+
     public function test_output_composer()
     {
         $html = new Html('hi');

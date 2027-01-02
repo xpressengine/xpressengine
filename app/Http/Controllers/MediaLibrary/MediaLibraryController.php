@@ -30,12 +30,14 @@ use App\Http\Requests\MediaLibrary\UpdateMediaFileRequest;
 use App\Http\Requests\MediaLibrary\UpdateMediaFolderRequest;
 use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
+use Xpressengine\MediaLibrary\Actions\ReceiveUploadChunk;
 use Xpressengine\MediaLibrary\Consts\MediaLibraryIndexMode;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\MediaLibraryHandler;
@@ -253,24 +255,42 @@ final class MediaLibraryController extends Controller
      *
      * @throws Throwable
      */
-    public function upload(MediaFileUploadRequest $request): Presentable
+    public function upload(MediaFileUploadRequest $request): Presentable|JsonResponse
     {
         $currentUser = $this->resolveCurrentUser(
             $request,
         );
 
-        $uploadFile = $request->uploadedFile();
+        $uploadAttributes = $this->resolveUploadAttributes($request, $currentUser);
+        $id = $request->headers->get('X-XE-Upload-Id');
 
-        $uploadAttributes = $this->resolveUploadAttributes(
-            $request,
-            $currentUser,
-        );
+        if ($id !== null) {
+            $chunks = app(ReceiveUploadChunk::class);
 
-        $mediaLibraryFile = $this->mediaLibraryHandler->uploadMediaLibraryFile(
-            $uploadFile,
-            $uploadAttributes,
-            $currentUser,
-        );
+            if ($request->headers->has('X-XE-Upload-Cancel')) {
+                $chunks->cancel($id, $currentUser);
+
+                return response()->json(['cancelled' => true]);
+            }
+
+            $mediaLibraryFile = $chunks->receive(
+                $id,
+                (string) $request->headers->get('Content-Range'),
+                $request->uploadedFile(),
+                $currentUser,
+                $uploadAttributes,
+            );
+
+            if ($mediaLibraryFile === null) {
+                return response()->json(['complete' => false], 202);
+            }
+        } else {
+            $mediaLibraryFile = $this->mediaLibraryHandler->uploadMediaLibraryFile(
+                $request->uploadedFile(),
+                $uploadAttributes,
+                $currentUser,
+            );
+        }
 
         return XePresenter::makeApi([
             $mediaLibraryFile,

@@ -14,10 +14,15 @@
 namespace Tests\Feature;
 
 use App\Bootstrappers\LoadConfiguration;
+use App\Http\Middleware\TrustProxies;
 use Illuminate\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
 use Tests\TestCase;
+use Xpressengine\Settings\SettingsMiddleware;
+use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 
 /**
  * Class LegacyConfigurationTest
@@ -209,6 +214,41 @@ final class LegacyConfigurationTest extends TestCase
             $expected,
             $config->get('xe.dynamicField.required.exceptRouteNames'),
         );
+    }
+
+    public function test_empty_settings_trust_list_replaces_defaults_and_denies_access(): void
+    {
+        $config = $this->loadOverrides('xe', ['settings' => ['trusts' => []]]);
+        self::assertSame([], $config->get('xe.settings.trusts'));
+        config(['xe.settings.trusts' => $config->get('xe.settings.trusts')]);
+
+        $middleware = $this->app->make(SettingsMiddleware::class);
+        $this->expectException(AccessDeniedHttpException::class);
+        (new ReflectionMethod($middleware, 'checkTrustClient'))->invoke($middleware, Request::create('/settings'));
+    }
+
+    public function test_proxy_header_mask_controls_client_address_and_legacy_https(): void
+    {
+        $proxies = Request::getTrustedProxies();
+        $headers = Request::getTrustedHeaderSet();
+
+        try {
+            config(['trustedproxy.proxies' => ['192.0.2.1']]);
+
+            foreach ([0, Request::HEADER_X_FORWARDED_PROTO, Request::HEADER_X_FORWARDED_FOR] as $mask) {
+                config(['trustedproxy.headers' => $mask]);
+                $request = Request::create('/', server: [
+                    'REMOTE_ADDR' => '192.0.2.1',
+                    'HTTP_X_FORWARDED_FOR' => '192.0.2.2',
+                    'HTTP_X_FORWARDED_SSL' => 'on',
+                ]);
+                (new TrustProxies)->configure($request);
+                self::assertSame($mask === Request::HEADER_X_FORWARDED_FOR ? '192.0.2.2' : '192.0.2.1', $request->ip());
+                self::assertSame($mask === Request::HEADER_X_FORWARDED_PROTO, $request->isSecure());
+            }
+        } finally {
+            Request::setTrustedProxies($proxies, $headers);
+        }
     }
 
     public function test_site_session_cookie_overrides_the_default(): void

@@ -158,13 +158,12 @@ final class CSSFile
     }
 
     /**
-     * 주어진 location 에 로드된 CSS 파일 경로 목록을 반환한다.
-     * 렌더링 문자열이 아닌, 실제 파일 경로 목록이 필요할 때 사용된다.
+     * 주어진 location의 CSS 파일 경로와 무결성 검증 속성을 반환한다.
      *
      * @param string $location CSS 출력 위치
      * @param bool $minified minified 파일 반환 여부
      *
-     * @return string[]
+     * @return list<array{url: string, integrity?: string, crossorigin?: string}>
      *
      * @noinspection DuplicatedCode
      */
@@ -184,7 +183,7 @@ final class CSSFile
             }
 
             $item = $list[$name] ?? new self([]);
-            $files[] = $item->getFile($name, $minified);
+            $files[] = $item->asyncAsset($item->getFile($name, $minified));
         }
 
         return $files;

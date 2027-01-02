@@ -88,11 +88,23 @@ final class CaptchaVerificationRuleTest extends TestCase
         }
     }
 
+    public function test_unavailable_driver_rejects_registration(): void
+    {
+        $captcha = m::mock(CaptchaManager::class);
+        $captcha->shouldReceive('available')->once()->with(null)->andReturn(false);
+        $captcha->shouldNotReceive('verify');
+        $this->app->instance(CaptchaManager::class, $captcha);
+
+        $this->expectException(ValidationException::class);
+        (new CaptchaPart(Request::create('/register', 'POST')))->validate();
+    }
+
     public function test_legacy_disable_flag_cannot_skip_checks(): void
     {
         $this->app->make('config')->set('captcha.disable', true);
 
         $captcha = m::mock(CaptchaManager::class);
+        $captcha->shouldReceive('available')->twice()->with(null)->andReturn(true);
         $captcha->shouldReceive('verify')
             ->twice()
             ->with(null)
@@ -116,6 +128,7 @@ final class CaptchaVerificationRuleTest extends TestCase
     public function test_selected_driver_checks_missing_fields(): void
     {
         $captcha = m::mock(CaptchaManager::class);
+        $captcha->shouldReceive('available')->twice()->with('google')->andReturn(true);
         $captcha->shouldReceive('verify')
             ->twice()
             ->with('google')

@@ -41,6 +41,38 @@ final class CounterTest extends TestCase
 
     private $request;
 
+    public function test_guest_replacement_only_changes_the_current_ip(): void
+    {
+        $counter = $this->getCounter('test');
+        $counter->setGuest();
+        $logs = [
+            '127.0.0.2' => (object) ['point' => 4],
+            '127.0.0.1' => (object) ['point' => 2],
+        ];
+        $query = $this->getCounterLogModel();
+        $counter->shouldReceive('newModel')->andReturn($query);
+        $conditions = [];
+        $query->shouldReceive('where')->andReturnUsing(function ($key, $value) use ($query, &$conditions) {
+            $conditions[$key] = $value;
+
+            return $query;
+        });
+        $query->shouldReceive('first')->andReturnUsing(function () use (&$conditions, $logs) {
+            self::assertSame('', $conditions['user_id']);
+            $log = $logs[$conditions['ipaddress']];
+            $model = $this->getCounterLogModel();
+            $model->shouldReceive('save')->andReturnUsing(function () use ($model, $log) {
+                $log->point = $model->point;
+            });
+
+            return $model;
+        });
+
+        $counter->putPoint('target', null, '', 9);
+        self::assertSame(4, $logs['127.0.0.2']->point);
+        self::assertSame(9, $logs['127.0.0.1']->point);
+    }
+
     /**
      * set up
      *

@@ -3,7 +3,6 @@
      * @var array<string, \Xpressengine\Skin\SkinEntity> $skins
      * @var \Xpressengine\Skin\SkinEntity|null $skin
      * @var string $widget
-     * @var mixed $code
      * @var string $id
      * @var \Xpressengine\Skin\SkinEntity $entity
      * @var mixed $screenshot
@@ -46,7 +45,6 @@
                         data-url="{{ route('settings.widget.form', [
                         'widget' => $widget,
                         'skin' => $id,
-                        'code' => $code,
                         ]) }}"
                 >
                     {{ $entity->getTitle() }}

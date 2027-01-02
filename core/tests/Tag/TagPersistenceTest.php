@@ -163,6 +163,24 @@ final class TagPersistenceTest extends TestCase
         self::assertSame(1, $this->database->table('tags')->value('count'));
     }
 
+    public function test_standalone_lookups_scope_shared_instances_to_the_current_site(): void
+    {
+        foreach (['default', 'other'] as $id => $site) {
+            $this->database->table('tags')->insert([
+                'id' => $id + 1,
+                'site_key' => $site,
+                'instance_id' => 'shared',
+                'word' => 'same',
+                'decomposed' => 'same',
+                'count' => 1,
+            ]);
+        }
+
+        self::assertSame([1], $this->fetch->fetchSimilar('sam', instanceId: 'shared')->modelKeys());
+        self::assertSame([1], $this->fetch->fetchByWords(['same'], 'shared')->modelKeys());
+        self::assertSame([1], $this->fetch->fetchPopularWhole()->modelKeys());
+    }
+
     public function test_word_lookup_respects_case_and_instance(): void
     {
         $this->database->table('tags')->insert([
@@ -412,7 +430,7 @@ final class TagPersistenceTest extends TestCase
 
         $this->fetch = new readonly class extends FetchTagsAction
         {
-            public function query(): TagBuilder
+            protected function newTagQuery(): TagBuilder
             {
                 return TagPersistenceTestTag::query();
             }

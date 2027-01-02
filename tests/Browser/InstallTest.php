@@ -48,6 +48,7 @@ final class InstallTest extends DuskTestCase
                 ->assertChecked('#__xe_agree')
                 ->click('.__xe_step[data-step="2"] .btn-next')
                 ->waitFor('input[name="database_name"]')
+                ->type('install_token', config('app.install_token'))
                 ->type('database_host', self::$browserSettings['database_host'])
                 ->type('database_port', (string) self::$browserSettings['database_port'])
                 ->type('database_name', self::$browserSettings['database_name'])

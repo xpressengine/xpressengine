@@ -61,6 +61,7 @@ final readonly class RenderEditorAction
         if ($renderContext->hasTarget()) {
             $attachedFiles = $this->resolveAttachedFilesAction->resolve(
                 $renderContext->targetId,
+                $editor->getInstanceId(),
             );
 
             $editor->setFiles(

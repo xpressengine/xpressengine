@@ -13,7 +13,7 @@
 
 namespace Xpressengine\User\Parts;
 
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Xpressengine\Config\ConfigManager;
@@ -40,10 +40,10 @@ class AgreementPart extends RegisterFormPart
 
     public const string DESCRIPTION = 'xe::descAcceptTerms';
 
-    private $enabled;
+    /** @var Collection<int, Term>|null */
+    private ?Collection $enabled = null;
 
-    /** @var bool $isUsePart 회원가입 설정에 따른 사용 여부 확인 */
-    private $isUsePart;
+    private string $mode;
 
     /**
      * Indicates if the form part is implicit
@@ -64,12 +64,10 @@ class AgreementPart extends RegisterFormPart
      */
     public function __construct(Request $request)
     {
-        $this->isUsePart = app(ConfigManager::class)->getVal(
+        $this->mode = app(ConfigManager::class)->getVal(
             'user.register.term_agree_type',
             UserRegisterHandler::TERM_AGREE_WITH,
-        ) === UserRegisterHandler::TERM_AGREE_WITH;
-
-        $this->getEnabled();
+        );
 
         parent::__construct($request);
     }
@@ -79,7 +77,7 @@ class AgreementPart extends RegisterFormPart
      */
     public function render()
     {
-        if ($this->isUsePart === false) {
+        if ($this->mode !== UserRegisterHandler::TERM_AGREE_WITH) {
             return '';
         }
 
@@ -95,52 +93,31 @@ class AgreementPart extends RegisterFormPart
      */
     public function validate()
     {
-        $rules = ['agree' => 'accepted'];
-        $requireTerms = $this->service(TermsHandler::class)->fetchRequireEnabled();
-
-        if (
-            $this->isUsePart === false
-            || $this->enabled->isEmpty()
-            || $requireTerms->isEmpty()
-        ) {
-            $rules = [];
-        } elseif ($this->request->has('agree') === true) {
-            $rules['agree'] = 'accepted';
-        } else {
-            $request = $this->request;
-
-            if ($requireTerms->isNotEmpty() && $request->has('user_agree_terms') === true) {
-                $requireTermValidator = Validator::make(
-                    $request->all(),
-                    [],
-                    ['user_agree_terms.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')],
-                );
-
-                $requireTermValidator->sometimes(
-                    'user_agree_terms',
-                    'accepted',
-                    function ($input) use ($requireTerms) {
-                        $userAgreeTerms = $input['user_agree_terms'];
-
-                        foreach ($requireTerms as $requireTerm) {
-                            if (in_array($requireTerm->id, $userAgreeTerms) === false) {
-                                return true;
-                            }
-                        }
-
-                        return false;
-                    },
-                )->validate();
-
-                $rules = [];
-            }
+        if ($this->mode === UserRegisterHandler::TERM_AGREE_NOT || $this->getEnabled()->isEmpty()) {
+            return;
         }
 
-        $this->traitValidate(
-            $this->request,
-            $rules,
-            ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')],
-        );
+        $pre = $this->mode === UserRegisterHandler::TERM_AGREE_PRE;
+
+        if (! $pre && $this->request->has('agree')) {
+            $this->traitValidate($this->request, ['agree' => 'accepted'], [
+                'agree.accepted' => xe_trans('xe::pleaseAcceptRequireTerms'),
+            ]);
+
+            return;
+        }
+
+        $accepted = $pre
+            ? $this->request->session()->get('user_agree_terms')
+            : $this->request->input('user_agree_terms', []);
+
+        foreach ($this->getEnabled() as $term) {
+            if (! is_array($accepted) || ($term->isRequire() && ! in_array($term->id, $accepted, true))) {
+                throw ValidationException::withMessages([
+                    'user_agree_terms' => xe_trans('xe::pleaseAcceptRequireTerms'),
+                ]);
+            }
+        }
     }
 
     /**
@@ -156,14 +133,10 @@ class AgreementPart extends RegisterFormPart
     /**
      * Get the terms of enabled
      *
-     * @return Term[]
+     * @return Collection<int, Term>
      */
     protected function getEnabled()
     {
-        if (! $this->enabled) {
-            $this->enabled = $this->service(TermsHandler::class)->fetchEnabled();
-        }
-
-        return $this->enabled;
+        return $this->enabled ??= $this->service(TermsHandler::class)->fetchEnabled();
     }
 }

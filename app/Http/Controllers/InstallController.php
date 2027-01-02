@@ -89,7 +89,8 @@ final class InstallController extends Controller
                 foreach ($paths as $path) {
                     if (! is_writable($path)) {
                         $requirementMet = false;
-                        $message = 'Write permission required to "'.$path.'" directory ';
+                        app('log')->warning('Installation directory is not writable.', ['path' => $path]);
+                        $message = 'Write permission required for installation directories.';
 
                         break;
                     }

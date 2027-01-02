@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Xpressengine\Migrations;
 
 use App\Facades\XeConfig;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
@@ -59,7 +60,8 @@ final class DynamicFieldMigration extends Migration
     public function checkUpdated($installedVersion = null): bool
     {
         return $this->needsProtectInDefault() === false
-            && $this->needsTableMerge() === false;
+            && $this->needsTableMerge() === false
+            && ! $this->tablesWithoutUniqueIdentity()->valid();
     }
 
     public function update($installedVersion = null): void
@@ -72,7 +74,54 @@ final class DynamicFieldMigration extends Migration
             $this->migrateTypeTables();
         }
 
+        $connection = app(DynamicFieldHandler::class)->connection();
+        foreach ($this->tablesWithoutUniqueIdentity() as $table) {
+            $identity = ['group', 'field_id', 'target_id'];
+            $connection->transaction(function () use ($connection, $table, $identity) {
+                $duplicates = $connection->table($table)->select($identity)
+                    ->groupBy(...$identity)->havingRaw('count(*) > 1')->get();
+
+                foreach ($duplicates as $key) {
+                    $rows = $connection->table($table)->where((array) $key);
+                    $retained = null;
+                    foreach ((clone $rows)->lockForUpdate()->cursor() as $row) {
+                        $retained ??= (array) $row;
+                        if ((array) $row !== $retained) {
+                            throw new \RuntimeException("Resolve conflicting current field values in {$table} before retrying.");
+                        }
+                    }
+
+                    if ($retained !== null) {
+                        $rows->delete();
+                        $connection->table($table)->insert($retained);
+                    }
+                }
+            });
+
+            $connection->getSchemaBuilder()->table($table, function (Blueprint $blueprint) use ($identity) {
+                $blueprint->unique($identity, 'field_identity_'.md5($blueprint->getTable()));
+            });
+        }
+
         parent::update($installedVersion);
+    }
+
+    private function tablesWithoutUniqueIdentity(): \Generator
+    {
+        $handler = app(DynamicFieldHandler::class);
+        $schema = $handler->connection()->getSchemaBuilder();
+        $seen = [];
+        foreach ($this->listFieldConfigs(app(ConfigManager::class), $handler->getConfigHandler()->getDefault()) as $config) {
+            $table = $handler->getType($config->get('group'), $config->get('id'))->getTableName();
+            if (isset($seen[$table])) {
+                continue;
+            }
+
+            $seen[$table] = true;
+            if ($schema->hasTable($table) && ! $schema->hasIndex($table, ['group', 'field_id', 'target_id'], 'unique')) {
+                yield $table;
+            }
+        }
     }
 
     private function needsTableMerge(): bool

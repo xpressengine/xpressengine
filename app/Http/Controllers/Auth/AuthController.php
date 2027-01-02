@@ -18,6 +18,7 @@ use App\Facades\XeFrontend;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use App\Http\LocalRedirect;
 use App\Http\Requests\Auth\AdminAuthRequest;
 use App\Http\Requests\Auth\ConfirmEmailRequest;
 use App\Http\Requests\Auth\LoginRequest;
@@ -175,10 +176,10 @@ final class AuthController extends Controller
      */
     public function getLogin(Request $request)
     {
-        $redirectUrl = $request->query(
+        $redirectUrl = LocalRedirect::validate($request, $request->query(
             'redirectUrl',
             $request->session()->pull('url.intended') ?: url()->previous(),
-        );
+        ));
 
         // The session also records a guest's logout request as the previous URL.
         if (
@@ -243,7 +244,7 @@ final class AuthController extends Controller
         };
 
         if ($guard->attemptWhen($credentials, $active, $request->rememberLogin())) {
-            return redirect()->intended($this->redirectPath());
+            return redirect()->to(LocalRedirect::intended($request, $this->redirectPath()));
         }
 
         if ($pending?->getStatus() === User::STATUS_PENDING_EMAIL) {
@@ -254,7 +255,7 @@ final class AuthController extends Controller
             return redirect()->route('auth.pending_admin')->with('pending_admin', true);
         }
 
-        return redirect()->back()
+        return redirect()->to(LocalRedirect::validate($request, url()->previous()) ?? route('login'))
             ->withInput($request->only('email', 'remember'))
             ->with('alert', [
                 'type' => 'danger',
@@ -337,7 +338,8 @@ final class AuthController extends Controller
             $themeHandler->selectBlankTheme();
         }
 
-        $redirectUrl = $request->query('redirectUrl', $urlGenerator->previous());
+        $redirectUrl = LocalRedirect::validate($request, $request->query('redirectUrl', $urlGenerator->previous()))
+            ?? route('settings.dashboard');
 
         return XePresenter::make('admin', [
             'redirectUrl' => $redirectUrl,
@@ -359,12 +361,10 @@ final class AuthController extends Controller
         $guard = $this->auth->guard();
 
         if ($guard->attemptAdminAuth($credentials)) {
-            $redirectUrl = $request->redirectUrl();
-
-            return redirect()->intended($redirectUrl);
+            return redirect()->to(LocalRedirect::intended($request, route('settings.dashboard'), $request->redirectUrl()));
         }
 
-        return redirect()->back()->with(
+        return redirect()->to(LocalRedirect::validate($request, url()->previous()) ?? route('auth.admin'))->with(
             'alert',
             [
                 'type' => 'failed',

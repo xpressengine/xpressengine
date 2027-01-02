@@ -39,6 +39,11 @@ final class WidgetFormRequest extends FormRequest
         return $this->validated('skin');
     }
 
+    public function skinOnly(): bool
+    {
+        return (bool) $this->validated('skin_only', false);
+    }
+
     public function code(): ?string
     {
         return $this->validated('code');
@@ -51,7 +56,12 @@ final class WidgetFormRequest extends FormRequest
                 'required',
                 'string',
             ],
+            'skin_only' => [
+                'sometimes',
+                'boolean',
+            ],
             'skin' => [
+                'required_if:skin_only,1',
                 'nullable',
                 'string',
             ],

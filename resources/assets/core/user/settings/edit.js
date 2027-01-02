@@ -129,52 +129,35 @@ var EmailBox = (function (XE, $) {
     },
 
     render: function (emails) {
-      var emailListMarkup = ''
-
-      emailListMarkup += '<div>'
+      var $content = $('<div>')
 
       if (emails.length > 0) {
-        emailListMarkup += '<ul class="list-group">'
+        var $list = $('<ul class="list-group">').appendTo($content)
+        emails.forEach(function (email) {
+          var selected = email.address === _email
+          var $item = $('<li class="list-group-item clearfix">').appendTo($list)
+          var $radio = $('<input type="radio" name="email">').val(email.address).prop('checked', selected)
+          $('<label>').text(' ' + email.address).prepend($radio).appendTo($item)
 
-        emails.forEach(function (email, i) {
-          var address = email.address
-          var checked = address === _email ? 'checked="checked"' : ''
-
-          emailListMarkup += '<li class="list-group-item clearfix">'
-          emailListMarkup +=
-            '<label><input type="radio" name="email" value="' +
-            address +
-            '" ' +
-            checked +
-            '/> ' +
-            address +
-            '</label>'
-
-          if (email.address !== _email) {
-            emailListMarkup += '<span class="pull-right">'
-            emailListMarkup +=
-              '<a href="#" class="btn btn-sm btn-link btnDeleteEmail" style="display: inline-block;">삭제</a>'
-            emailListMarkup +=
-              '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
-            emailListMarkup +=
-              '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancel" style="display: none;">취소</a>'
-            emailListMarkup += '</span>'
+          if (!selected) {
+            $item.append(
+              '<span class="pull-right">' +
+                '<a href="#" class="btn btn-sm btn-link btnDeleteEmail" style="display: inline-block;">삭제</a>' +
+                '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>' +
+                '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancel" style="display: none;">취소</a>' +
+              '</span>'
+            )
           }
-
-          emailListMarkup += '</li>'
         })
-
-        emailListMarkup += '</ul>'
       }
 
-      emailListMarkup += '<div class="input-group input-group-sm" style="margin-bottom: 20px;">'
-      emailListMarkup +=
-        '<input type="text" class="form-control" id="__xe_addedEmailInput" placeholder="이메일을 입력하세요">'
-      emailListMarkup +=
-        '<span class="input-group-btn"><buttion id="__xe_emailAddBtn" class="btn btn-default" type="button">추가</buttion></span>'
-      emailListMarkup += '</div>'
-
-      _$wrapper.html(emailListMarkup)
+      $content.append(
+        '<div class="input-group input-group-sm" style="margin-bottom: 20px;">' +
+          '<input type="text" class="form-control" id="__xe_addedEmailInput" placeholder="이메일을 입력하세요">' +
+          '<span class="input-group-btn"><button id="__xe_emailAddBtn" class="btn btn-default" type="button">추가</button></span>' +
+        '</div>'
+      )
+      _$wrapper.empty().append($content)
     }
   }
 })(window.XE, window.jQuery)

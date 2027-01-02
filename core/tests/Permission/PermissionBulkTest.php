@@ -15,6 +15,7 @@ namespace Xpressengine\Tests\Permission;
 
 use App\Facades\XePermission;
 use App\Facades\XeSite;
+use Closure;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository as CacheRepository;
 use Illuminate\Container\Container;
@@ -111,6 +112,68 @@ final class PermissionBulkTest extends TestCase
             )['board.news'],
         ));
         self::assertFalse($policy->undefined($guest, $item));
+    }
+
+    public function test_explicit_denial_survives_other_action_changes_until_removed(): void
+    {
+        $handler = new PermissionHandler($this->repository);
+        $grant = (new Grant)->setAction('read', [])
+            ->addAction('write', [])
+            ->addActionOption('write', Grant::GROUP_TYPE, ['staff'])
+            ->setActionOption('edit', Grant::USER_TYPE, ['member']);
+        $handler->register('board.news', $grant, 'A');
+        self::assertSame([], $handler->get('board.news', 'A')['read']);
+
+        $handler->register('board.news', $grant->setAction('read', null), 'A');
+        self::assertSame(['rating' => 'guest'], $handler->get('board.news', 'A')['read']);
+    }
+
+    public function test_cache_fill_started_before_revocation_cannot_republish_old_grants(): void
+    {
+        $cache = new class(new ArrayStore) extends CacheRepository
+        {
+            public ?Closure $beforeFill = null;
+
+            public function put($key, $value, $ttl = null)
+            {
+                if (is_array($value) && $this->beforeFill !== null) {
+                    $revoke = $this->beforeFill;
+                    $this->beforeFill = null;
+                    $revoke();
+                }
+
+                return parent::put($key, $value, $ttl);
+            }
+        };
+        $reader = new PermissionHandler(new CacheDecorator($this->repository, $cache));
+        $writer = new PermissionHandler(new CacheDecorator($this->repository, $cache));
+        $cache->beforeFill = fn () => $writer->register('board', (new Grant)->setAction('read', []), 'A');
+
+        $reader->get('board.news', 'A');
+        self::assertSame([], $reader->get('board.news', 'A')['read']);
+        $fresh = new PermissionHandler(new CacheDecorator($this->repository, $cache));
+        self::assertSame([], $fresh->get('board.news', 'A')['read']);
+    }
+
+    public function test_permission_cache_tracks_commits_and_ignores_rolled_back_writes(): void
+    {
+        $this->database->setTransactionManager(new \Illuminate\Database\DatabaseTransactionsManager);
+        $cache = new CacheRepository(new ArrayStore);
+        $reader = new PermissionHandler(new CacheDecorator($this->repository, $cache));
+        $writer = new PermissionHandler(new CacheDecorator($this->repository, $cache));
+        $read = static fn () => $reader->get('board.news', 'A')['read'];
+        self::assertSame(['rating' => 'guest'], $read());
+
+        $this->database->beginTransaction();
+        $writer->register('board', (new Grant)->setAction('read', []), 'A');
+        self::assertSame([], $read());
+        $this->database->rollBack();
+        self::assertSame(['rating' => 'guest'], $read());
+
+        $this->database->beginTransaction();
+        $writer->register('board', (new Grant)->setAction('read', []), 'A');
+        $this->database->commit();
+        self::assertSame([], $read());
     }
 
     public function test_cache_isolates_site_reads_and_writes(): void
@@ -353,7 +416,7 @@ final class PermissionBulkTest extends TestCase
     {
         parent::setUp();
 
-        $this->database = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $this->database = new SQLiteConnection(new PDO('sqlite::memory:'), config: ['name' => 'permissions']);
         $this->database
             ->statement(
                 'CREATE TABLE permissions ('

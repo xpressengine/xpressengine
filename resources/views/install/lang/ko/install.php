@@ -61,6 +61,8 @@ return [
     'hostTooltip' => 'Host Address',
     'port' => '포트 번호',
     'portTooltip' => 'Port Number',
+    'installToken' => '설치 인증 토큰',
+    'installTokenHelp' => '서버에서 openssl rand -hex 32를 실행한 뒤 출력값을 .env의 XE_INSTALL_TOKEN에 설정하고 여기에 입력하세요. 설치 후에는 설정을 삭제하세요.',
     'databaseName' => '데이터베이스 이름',
     'databaseNameTooltip' => 'Database Name',
     'databaseUserName' => '데이터베이스 계정',

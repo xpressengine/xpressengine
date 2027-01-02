@@ -34,7 +34,6 @@ use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Interception\InterceptionHandler;
-use Xpressengine\Keygen\Keygen;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Media\Thumbnailer;
 use Xpressengine\Plugin\PluginRegister;
@@ -198,12 +197,8 @@ final class UserServiceProvider extends ServiceProvider
 
     public static function validLoginId($value): bool
     {
-        $length = strlen($value);
-
-        return $length >= 5
-            && $length <= 20
-            && ! str_contains($value, ' ')
-            && preg_match('/[a-z0-9][a-z0-9-_][a-z0-9-_][a-z0-9-_]+[a-z0-9]+/', $value);
+        return is_string($value)
+            && preg_match('/\A[a-z0-9][a-z0-9_-]{3,18}[a-z0-9]\z/', $value) === 1;
     }
 
     /**
@@ -240,11 +235,9 @@ final class UserServiceProvider extends ServiceProvider
                 // their e-mail addresses. We will inject this table and hash key to it.
                 $table = $app['config']['auth.register.table'];
 
-                $keygen = $app[Keygen::class];
-
                 $expire = $app['config']->get('auth.register.expire', 10_080);
 
-                return new RegisterTokenRepository($connection, $keygen, $table, $expire);
+                return new RegisterTokenRepository($connection, $table, $expire);
             },
         );
 

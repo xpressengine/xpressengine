@@ -34,7 +34,7 @@ use Xpressengine\Storage\Models\File;
  * @method static ConfigEntity getConfig(string $instanceId) 인스턴스 설정 조회
  * @method static ConfigEntity getGlobalConfig() 전역 에디터 설정 조회
  * @method static ConfigEntity setGlobalConfig(array $data) 전역 에디터 설정 저장
- * @method static list<File> getFiles(string $targetId) 에디터에 첨부한 파일 조회
+ * @method static list<File> getFiles(string $targetId, ?string $instanceId = null) 에디터에 첨부한 파일 조회
  *
  * @see EditorHandler
  *

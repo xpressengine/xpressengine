@@ -13,11 +13,14 @@
 
 namespace Xpressengine\Storage\Repositories;
 
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Expression;
 use UnexpectedValueException;
+use XeSite;
 use Xpressengine\Database\Eloquent\Builder;
+use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Storage\Models\Builders\FileBuilder;
 use Xpressengine\Storage\Models\File;
 
@@ -43,6 +46,11 @@ class FileRepository
         return call_user_func_array([$model, $name], $arguments);
     }
 
+    public function getConnection(): Connection|VirtualConnectionInterface
+    {
+        return $this->createModel()->getConnection();
+    }
+
     public function create(array $data = [], ?string $id = null): File
     {
         $file = $this->createModel();
@@ -52,7 +60,9 @@ class FileRepository
             $file->setAttribute($file->getKeyName(), $id);
         }
 
-        $file->save();
+        if (! $file->save()) {
+            throw new \Xpressengine\Storage\Exceptions\WritingFailException;
+        }
 
         return $file;
     }
@@ -79,6 +89,34 @@ class FileRepository
         return $this->fileCollection(
             $this->fileQuery()->whereFileableAttached($fileableId, $columns)->get(),
         );
+    }
+
+    /**
+     * @return Collection<int, File>
+     */
+    public function fetchAttachmentLinks(string $targetId): Collection
+    {
+        $model = $this->createModel();
+        $table = $model->getFileableTable();
+        $files = $this->fileQuery()->whereFileableAttached($targetId)
+            ->where($model->qualifyColumn('site_key'), XeSite::getCurrentSiteKey())
+            ->addSelect($table.'.editor_instance_id as attachment_editor')->get();
+
+        return $this->fileCollection($files);
+    }
+
+    public static function belongsToEditor(File $file, ?string $instanceId): bool
+    {
+        $source = $file->getAttribute('attachment_editor');
+
+        if ($source !== null) {
+            return $source !== '' && ($instanceId === null || $source === $instanceId);
+        }
+
+        // Legacy links have no owner. Only historical editor paths are safe to manage.
+        $path = trim((string) $file->path, '/').'/';
+
+        return str_starts_with($path, 'editor/') || str_starts_with($path, 'public/editor/');
     }
 
     public function bytesByMime(?callable $scope = null): array

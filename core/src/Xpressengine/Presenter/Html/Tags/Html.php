@@ -158,7 +158,7 @@ final class Html
      */
     public function content(string|callable|Renderable $content): self
     {
-        if (is_callable($content) && ! $content instanceof Closure) {
+        if (! is_string($content) && ! $content instanceof Closure && ! $content instanceof Renderable) {
             $content = Closure::fromCallable($content);
         }
 

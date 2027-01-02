@@ -139,6 +139,27 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
+    public function test_history_lookup_replaces_the_same_named_index_from_3_2_4(string $engine): void
+    {
+        $this->useEngine($engine);
+        $migration = new WidgetboxMigration;
+        $migration->install();
+
+        Schema::table('widgetbox_history', static function (Blueprint $table): void {
+            $table->dropIndex('WIDGETBOX_INDEX');
+            $table->index(['widgetbox_id', 'site_key'], 'WIDGETBOX_INDEX');
+        });
+
+        self::assertFalse($migration->checkUpdated());
+        $migration->update();
+        $migration->update();
+
+        self::assertTrue($migration->checkUpdated());
+        self::assertTrue(Schema::hasIndex('widgetbox_history', ['site_key', 'widgetbox_id']));
+        self::assertFalse(Schema::hasIndex('widgetbox_history', ['widgetbox_id', 'site_key']));
+    }
+
+    #[DataProvider('engines')]
     public function test_widgetbox_site_isolation_and_ownership(string $engine): void
     {
         $this->useEngine($engine);

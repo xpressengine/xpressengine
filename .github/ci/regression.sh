@@ -106,7 +106,7 @@ export APP_ENV=testing
 status=0
 if [[ ${XE_VALIDATE_RELEASE:-0} == 1 ]]; then
     ./vendor/bin/phpunit -c phpunit.xml --do-not-cache-result --fail-on-all-issues \
-        tests/Local/OfficialPluginsTest.php || status=1
+        tests/Local/OfficialPluginsTest.php tests/Local/BoardSearchPrivacyTest.php || status=1
 fi
 for suite in Core Application; do
     config=phpunit.xml

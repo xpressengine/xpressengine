@@ -42,6 +42,16 @@ describe('Common frontend edge cases', function () {
     expect(state.locales).to.deep.equal([{ code: 'ko' }, { code: 'en' }, { code: 'ja' }])
   })
 
+  it('uses the configured default when the requested language is unavailable', function () {
+    const state = {}
+    const locales = ['ko', 'en']
+    lang.mutations.STORE_LOCALE(state, { locales, default: 'en', current: 'ja' })
+
+    expect(lang.getters.current(state).code).to.equal('en')
+    expect(lang.getters.fallback(state).map(locale => locale.code)).to.deep.equal(['ko'])
+    expect(locales).to.deep.equal(['ko', 'en'])
+  })
+
   it('clears locales through the public setter', function () {
     const state = { locales: [{ code: 'ko' }], default: 'ko', current: 'ko' }
     lang.mutations.STORE_LOCALE(state, { locales: [] })

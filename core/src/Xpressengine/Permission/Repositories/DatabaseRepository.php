@@ -55,6 +55,11 @@ final readonly class DatabaseRepository implements PermissionRepository
     ) {
     }
 
+    public function activeTransaction(): ?VirtualConnectionInterface
+    {
+        return $this->virtualConnection->transactionLevel() > 0 ? $this->virtualConnection : null;
+    }
+
     /**
      * 사이트와 이름으로 단건 권한을 조회한다.
      *

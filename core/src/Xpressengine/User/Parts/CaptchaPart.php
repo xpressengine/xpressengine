@@ -48,10 +48,6 @@ final class CaptchaPart extends RegisterFormPart
 
     public function validate()
     {
-        if (! self::isAvailable()) {
-            return [];
-        }
-
         $this->traitValidate($this->request, [
             '__logic' => [CaptchaVerificationRule::make()],
         ]);

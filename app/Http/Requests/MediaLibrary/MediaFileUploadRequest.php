@@ -60,6 +60,19 @@ final class MediaFileUploadRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->headers->has('Content-Range') || $this->headers->has('X-XE-Upload-Id') || $this->headers->has('X-XE-Upload-Cancel')) {
+            abort_unless($this->routeIs('media_library.upload') && $this->headers->has('X-XE-Upload-Id'), 422);
+
+            if ($this->headers->has('X-XE-Upload-Cancel')) {
+                abort_if($this->headers->has('Content-Range') || $this->hasFile('file'), 422);
+
+                return [];
+            }
+            abort_unless($this->headers->has('Content-Range'), 422);
+
+            return ['file' => ['required', 'file', 'max:1024']];
+        }
+
         return [
             'file' => [
                 'required',

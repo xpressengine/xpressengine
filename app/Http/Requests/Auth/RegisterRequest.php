@@ -22,6 +22,7 @@ use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\User\TermsHandler;
 use Xpressengine\User\UserHandler;
+use Xpressengine\User\UserRegisterHandler;
 
 /**
  * Class RegisterRequest
@@ -37,11 +38,6 @@ final class RegisterRequest extends XeFormRequest
 {
     private array $registrationData = [];
 
-    public function hasTermAgreement(string $termId): bool
-    {
-        return $this->has($termId);
-    }
-
     public function authorize(ConfigManager $config): bool
     {
         return $config->getVal('user.register.joinable') === true;
@@ -49,7 +45,7 @@ final class RegisterRequest extends XeFormRequest
 
     public function rules(): array
     {
-        if (! $this->isMethod('POST') || $this->session()->has('user_agree_terms') || $this->has('agree')) {
+        if (! $this->isMethod('POST') || $this->has('agree')) {
             return [];
         }
 
@@ -133,12 +129,16 @@ final class RegisterRequest extends XeFormRequest
             $data['group_id'] = [$joinGroup];
         }
 
-        if ($this->session()->has('user_agree_terms')) {
-            $data['user_agree_terms'] = $this->session()->pull('user_agree_terms');
-        } elseif ($this->has('agree')) {
-            $data['user_agree_terms'] = app(TermsHandler::class)->fetchEnabled()->pluck('id')->all();
-        } elseif ($this->has('user_agree_terms')) {
-            $data['user_agree_terms'] = $this->validated('user_agree_terms');
+        $mode = $config->get('term_agree_type', UserRegisterHandler::TERM_AGREE_WITH);
+
+        if ($mode === UserRegisterHandler::TERM_AGREE_PRE) {
+            $data['user_agree_terms'] = $this->session()->pull('user_agree_terms', []);
+        } elseif ($mode === UserRegisterHandler::TERM_AGREE_WITH) {
+            if ($this->has('agree')) {
+                $data['user_agree_terms'] = app(TermsHandler::class)->fetchEnabled()->pluck('id')->all();
+            } elseif ($this->has('user_agree_terms')) {
+                $data['user_agree_terms'] = $this->validated('user_agree_terms');
+            }
         }
 
         $this->registrationData = $data;

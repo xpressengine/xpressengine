@@ -35,6 +35,21 @@ use Xpressengine\Site\SiteHandler;
  */
 final class SettingsControllerTest extends TestCase
 {
+    public function test_audit_export_preserves_columns_and_disables_formulas(): void
+    {
+        $file = fopen('php://memory', 'w+');
+        $writer = new ReflectionMethod(SettingsController::class, 'writeLogRow');
+        $writer->invoke(null, $file, [
+            'date', '+type', "@name\tadmin", "\r\n=summary", '-id', '::1', "GET, /, key\t\"quoted\":value\nnext",
+        ]);
+        rewind($file);
+        self::assertSame([
+            'date', "'+type", "'@name admin", "'  =summary", "'-id", '::1', 'GET, /, key "quoted":value next',
+        ], fgetcsv($file, separator: "\t", escape: ''));
+        self::assertFalse(fgetcsv($file, separator: "\t", escape: ''));
+        fclose($file);
+    }
+
     #[DataProvider('siteTitleInputs')]
     public function test_site_title_updates_only_when_provided(
         array $inputs,

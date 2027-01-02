@@ -17,7 +17,6 @@ use App\UIObjects\Concerns\BuildsHtmlElements;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Arr;
 use Spatie\Html\Elements\Element;
-use Spatie\Html\Exceptions\InvalidHtml;
 use Xpressengine\UIObject\AbstractUIObject;
 use Xpressengine\UIObject\Exceptions\UnexpectedUIObjectException;
 use Xpressengine\UIObject\UIObjectHandler;
@@ -159,22 +158,8 @@ class FormTextArea extends AbstractUIObject
             return $textarea;
         }
 
-        return $this->setElementContent(
-            $textarea,
-            (string) $this->content,
-        );
-    }
-
-    /**
-     * HTML 조각 렌더링이 불가능하면 plain text로 안전하게 폴백한다.
-     */
-    protected function setElementContent(Element $element, string $content): Element
-    {
-        try {
-            return $element->html($content);
-        } catch (InvalidHtml) {
-            return $element->text($content);
-        }
+        // Spatie text() preserves existing entities; keep literal entity names editable too.
+        return $textarea->text(str_replace('&', '&amp;', (string) $this->content));
     }
 
     /**
@@ -228,10 +213,7 @@ class FormTextArea extends AbstractUIObject
             class: 'hidden',
         );
 
-        return $this->setElementContent(
-            $visibleLabel,
-            (string) $this->label,
-        );
+        return $visibleLabel->text((string) $this->label);
     }
 
     /**
@@ -247,10 +229,7 @@ class FormTextArea extends AbstractUIObject
             return $description;
         }
 
-        return $this->setElementContent(
-            $description,
-            (string) $this->description,
-        );
+        return $description->text((string) $this->description);
     }
 
     /**

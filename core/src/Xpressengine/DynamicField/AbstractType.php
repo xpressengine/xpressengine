@@ -246,11 +246,11 @@ abstract class AbstractType implements ComponentInterface
             }
         }
 
-        if ($group = $config->get('group', null)) {
+        if (($group = $config->get('group', null)) !== null) {
             $where['group'] = $group;
         }
 
-        if ($fieldId = $config->get('id', null)) {
+        if (($fieldId = $config->get('id', null)) !== null) {
             $where['field_id'] = $fieldId;
         }
 
@@ -291,15 +291,11 @@ abstract class AbstractType implements ComponentInterface
         ));
 
         if (filled($updateValues)) {
-            if ($this->handler->connection()->table($type->getTableName())->where($where)->first() != null) {
-                $this->handler->connection()->table($type->getTableName())->where($where)->update($updateValues);
-            } else {
-                $insertValues = $updateValues;
-                $insertValues['target_id'] = $where['target_id'];
-                $insertValues['field_id'] = $config->get('id');
-                $insertValues['group'] = $config->get('group');
-                $this->handler->connection()->table($type->getTableName())->insert($insertValues);
-            }
+            $this->handler->connection()->table($type->getTableName())->upsert(
+                $where + $updateValues,
+                ['group', 'field_id', 'target_id'],
+                array_keys($updateValues),
+            );
         }
         $this->handler->getRegisterHandler()->fireEvent(sprintf(
             'dynamicField.%s.%s.after_update',
@@ -402,7 +398,8 @@ abstract class AbstractType implements ComponentInterface
                         $config->get('id'),
                     ),
                 )
-                    ->where($config->get('id').'.field_id', $config->get('id'));
+                    ->where($config->get('id').'.field_id', $config->get('id'))
+                    ->where($config->get('id').'.group', $config->get('group'));
             },
         )->addSelect($columns);
         $query->setDynamicTable($config->get('group').'_'.$config->get('id'));
@@ -724,10 +721,11 @@ abstract class AbstractType implements ComponentInterface
                 'field_id',
             ], 'primaryKey');
         }
-        $table->index([
-            'field_id',
-            'target_id',
-            'group',
-        ], 'index');
+
+        if ($revision) {
+            $table->index(['field_id', 'target_id', 'group'], 'index');
+        } else {
+            $table->unique(['group', 'field_id', 'target_id'], $table->getTable().'_identity');
+        }
     }
 }

@@ -1,10 +1,52 @@
 import App from 'xe/app'
 import * as $$ from 'xe/utils'
-import $ from 'jquery'
 
-const assets = {
-  css: new Set(),
-  js: new Set()
+const bundledScripts = new Set()
+const pending = new Map()
+
+function loadAsset(asset, script) {
+  const { url, integrity, crossorigin } = typeof asset === 'string' ? { url: asset } : asset
+  // asset() canonicalizes the path but drops version and signature parameters.
+  const suffix = url.search(/[?#]/)
+  const src = $$.asset(url) + (suffix < 0 ? '' : url.slice(suffix))
+  const key = JSON.stringify([script, src, integrity, crossorigin])
+  if (pending.has(key)) return pending.get(key)
+
+  if (script && bundledScripts.has(src) && integrity == null && crossorigin == null) {
+    return Promise.resolve(src)
+  }
+
+  const target = script ? 'src' : 'href'
+  const selector = script ? 'script[src]' : 'link[rel="stylesheet"][href]'
+  const absolute = new URL(src, document.baseURI).href
+  for (const existing of document.querySelectorAll(selector)) {
+    if (existing[target] === absolute &&
+        (integrity == null || existing.getAttribute('integrity') === integrity) &&
+        (crossorigin == null || existing.getAttribute('crossorigin') === crossorigin)) {
+      return Promise.resolve(src)
+    }
+  }
+
+  const request = new Promise((resolve, reject) => {
+    const el = document.createElement(script ? 'script' : 'link')
+    if (script) el.async = true
+    else el.rel = 'stylesheet'
+    if (integrity != null) el.setAttribute('integrity', integrity)
+    if (crossorigin != null) el.setAttribute('crossorigin', crossorigin)
+    el.onload = () => {
+      pending.delete(key)
+      resolve(src)
+    }
+    el.onerror = event => {
+      pending.delete(key)
+      el.remove()
+      reject(event)
+    }
+    el[target] = src
+    document.head.appendChild(el)
+  })
+  pending.set(key, request)
+  return request
 }
 
 export default class DynamicLoadManager extends App {
@@ -20,9 +62,9 @@ export default class DynamicLoadManager extends App {
         resolve(this)
       } else {
         const boot = super.boot(XE)
-        assets.js.add(this.$$config.getters['router/origin'] + '/assets/vendor.js')
-        assets.js.add(this.$$config.getters['router/origin'] + '/assets/common.js')
-        assets.js.add(
+        bundledScripts.add(this.$$config.getters['router/origin'] + '/assets/vendor.js')
+        bundledScripts.add(this.$$config.getters['router/origin'] + '/assets/common.js')
+        bundledScripts.add(
           this.$$config.getters['router/origin'] + '/assets/core/common/js/xe.bundle.js'
         )
         resolve(boot)
@@ -45,122 +87,44 @@ export default class DynamicLoadManager extends App {
   *     - complete
   * </pre>
   */
-  jsLoadMultiple(arrjs, callbackObj) {
-    var loadedCount = 0
-    callbackObj = callbackObj || {}
-    let loadSequence = Promise.resolve()
-
-    for (let scriptIndex in arrjs) {
-      let scriptUrl = $$.asset(arrjs[scriptIndex])
-      if (!assets.js.has(scriptUrl)) {
-        loadSequence = loadSequence.then(
-          () =>
-            new Promise((resolve, reject) => {
-              this.$$xe.ajax({
-                url: scriptUrl,
-                dataType: 'script',
-                success: function () {
-                  loadedCount++
-
-                  if (callbackObj.load) {
-                    callbackObj.load()
-                  }
-
-                  if (loadedCount === arrjs.length && !!callbackObj.complete) {
-                    callbackObj.complete()
-                  }
-
-                  resolve()
-                },
-                error: callbackObj.error
-              })
-            })
-        )
-      } else {
-        loadedCount++
-
-        if (callbackObj.load) {
-          callbackObj.load()
-        }
-
-        if (loadedCount === arrjs.length && !!callbackObj.complete) {
-          callbackObj.complete()
-        }
+  async jsLoadMultiple(arrjs, callbackObj = {}) {
+    let failed = false
+    for (const script of arrjs) {
+      try {
+        await loadAsset(script, true)
+      } catch (event) {
+        failed = true
+        if (callbackObj.error) callbackObj.error(event)
+        continue
       }
+      if (callbackObj.load) callbackObj.load()
     }
+    if (!failed && callbackObj.complete) callbackObj.complete()
   }
 
   /**
   * js 파일을 동적으로 로드합니다.
   * @memberof DynamicLoadManager
-  * @param {string} url
+  * @param {string|object} url
   * @param {function} load
   * @param {function} error
   */
   jsLoad(url, load, error) {
-    var src = $$.asset(url)
-
-    if (!assets.js.has(src) && !$('script[src*="' + src + '"]').length) {
-      var el = document.createElement('script')
-
-      el.src = src
-      el.async = true
-
-      if (load) {
-        el.onload = load
-      }
-
-      if (error) {
-        el.onerror = error
-      }
-
-      document.head.appendChild(el)
-
-      assets.js.add(src)
-    } else {
-      if (load) {
-        load()
-      }
-    }
+    const request = loadAsset(url, true)
+    if (load || error) request.then(load, error)
+    return request
   }
 
   /**
   * css 파일을 동적으로 로드합니다.
   * @memberof DynamicLoadManager
-  * @param {string} url
+  * @param {string|object} url
   * @param {function} load
   * @param {function} error
   */
   cssLoad(url, load, error) {
-    return new Promise((resolve, reject) => {
-      const src = $$.asset(url)
-
-      if (!assets.css.has(src) && !$('link[href*="' + src + '"]').length) {
-        const $css = $('<link>', { rel: 'stylesheet', type: 'text/css', href: src })
-
-        $css.on('load', () => {
-          resolve(src)
-          if (load) {
-            load()
-          }
-        })
-
-        $css.on('error', err => {
-          reject(src)
-          if (error) {
-            error(err)
-          }
-        })
-
-        $('head').append($css)
-
-        assets.css.add(src)
-      } else {
-        resolve(src)
-        if (load) {
-          load()
-        }
-      }
-    })
+    const request = loadAsset(url, false)
+    if (load || error) request.then(load, error)
+    return request
   }
 }

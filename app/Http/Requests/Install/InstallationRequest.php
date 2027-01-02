@@ -68,7 +68,17 @@ abstract class InstallationRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return ! $this->isInstalled();
+        if ($this->isInstalled()) {
+            return false;
+        }
+
+        $expected = config('app.install_token');
+        $provided = $this->getInputSource()->all()['install_token'] ?? null;
+
+        return is_string($expected)
+            && preg_match('/\A[0-9a-f]{64}\z/i', $expected) === 1
+            && is_string($provided)
+            && hash_equals($expected, $provided);
     }
 
     public function isInstalled(): bool

@@ -366,7 +366,12 @@ if (function_exists('locale_url') === false) {
             }
 
             $url = $request->getScheme().'://'.$domains[$locale].'/'.ltrim($request->path(), '/');
-            array_set($queries, '_s', encrypt(session()->getId()));
+            unset($queries['_s'], $params['_s']);
+
+            if ($request->hasSession() && $request->getHttpHost() !== $domains[$locale]
+                && in_array($request->getHttpHost(), $domains, true)) {
+                $queries['_s'] = \App\Http\Middleware\ShareLocalizeSession::invitation($request, $domains[$locale]);
+            }
         } else {
             $url = $request->url();
             array_set($queries, '_l', $locale);

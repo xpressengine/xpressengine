@@ -58,6 +58,7 @@ final class StorageMigration extends Migration
     {
         return $this->hasSiteKeyColumn(self::FILES_TABLE)
             && $this->hasSiteKeyColumn(self::FILEABLES_TABLE)
+            && Schema::hasColumn(self::FILEABLES_TABLE, 'editor_instance_id')
             && $this->missingLookupIndexes(self::FILEABLES_TABLE, self::LOOKUP_INDEXES) === [];
     }
 
@@ -65,6 +66,7 @@ final class StorageMigration extends Migration
     {
         $this->ensureSiteKeyColumn(self::FILES_TABLE);
         $this->ensureSiteKeyColumn(self::FILEABLES_TABLE);
+        $this->ensureAttachmentSource();
         $this->ensureLookupIndexes(self::FILEABLES_TABLE, self::LOOKUP_INDEXES);
     }
 
@@ -144,6 +146,7 @@ final class StorageMigration extends Migration
     private function createFileables(): void
     {
         if (Schema::hasTable(self::FILEABLES_TABLE)) {
+            $this->ensureAttachmentSource();
             $this->ensureLookupIndexes(self::FILEABLES_TABLE, self::LOOKUP_INDEXES);
 
             return;
@@ -162,6 +165,7 @@ final class StorageMigration extends Migration
 
                 $blueprint->string('fileable_id', 36)
                     ->comment('target ID. If Document uploaded a file, [fileable_id] is document ID.');
+                $blueprint->string('editor_instance_id')->nullable();
 
                 $blueprint->timestamp('created_at')
                     ->nullable()
@@ -180,6 +184,15 @@ final class StorageMigration extends Migration
                 self::addLookupIndexes($blueprint, self::LOOKUP_INDEXES);
             },
         );
+    }
+
+    private function ensureAttachmentSource(): void
+    {
+        if (! Schema::hasColumn(self::FILEABLES_TABLE, 'editor_instance_id')) {
+            Schema::table(self::FILEABLES_TABLE, static function (Blueprint $table): void {
+                $table->string('editor_instance_id')->nullable();
+            });
+        }
     }
 
     private function hasSiteKeyColumn(string $tableName): bool

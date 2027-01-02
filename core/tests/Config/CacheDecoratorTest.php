@@ -13,6 +13,8 @@
 
 namespace Xpressengine\Tests\Config;
 
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Cache\Repository;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as m;
@@ -176,6 +178,31 @@ final class CacheDecoratorTest extends TestCase
         $this->assertEquals(3, count($descendant));
     }
 
+    public function test_late_fill_cannot_republish_a_superseded_registration_policy(): void
+    {
+        [$repo] = $this->getMocks();
+        $cache = new CacheRepository(new ArrayStore);
+        $reader = new CacheDecorator($repo, $cache);
+        $writer = new CacheDecorator($repo, $cache);
+        $root = new ConfigEntity(['name' => 'user']);
+        $old = new ConfigEntity(['site_key' => 'default', 'name' => 'user.register']);
+        $new = clone $old;
+        $repo->shouldReceive('find')->with('default', 'user')->andReturn($root);
+        $repo->shouldReceive('save')->with($new)->once()->andReturn($new);
+        $repo->shouldReceive('fetchDescendant')->once()->andReturnUsing(
+            static function () use ($writer, $old, $new) {
+                $writer->save($new);
+
+                return [$old];
+            },
+        );
+        $repo->shouldReceive('fetchDescendant')->once()->andReturn([$new]);
+
+        self::assertSame($old, $reader->find('default', 'user.register'));
+        self::assertSame($new, $reader->find('default', 'user.register'));
+        self::assertSame($new, $writer->find('default', 'user.register'));
+    }
+
     public function test_rollback_keeps_config_out_of_cache(): void
     {
         /** @var DatabaseRepository&MockInterface $repo */
@@ -184,7 +211,11 @@ final class CacheDecoratorTest extends TestCase
         $cache = m::mock('Illuminate\Contracts\Cache\Repository');
         $cache->shouldReceive('get')
             ->once()
-            ->with('config@default:document')
+            ->with('config@default:document:generation')
+            ->andReturn('current');
+        $cache->shouldReceive('get')
+            ->once()
+            ->with('config@default:document:current')
             ->andReturn(null);
         $cache->shouldNotReceive('put');
 

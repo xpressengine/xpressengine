@@ -615,7 +615,11 @@ final class FormRenderingTest extends RenderingTestCase
 
         /** @var FileRepository&MockInterface $repository */
         $repository = Mockery::mock(FileRepository::class);
-        $repository->shouldReceive('fetchByFileable')
+
+        foreach ([$this->file, $ordinary] as $attachment) {
+            $attachment->setAttribute('attachment_editor', 'body')->syncOriginalAttribute('attachment_editor');
+        }
+        $repository->shouldReceive('fetchAttachmentLinks')
             ->with('content-id')
             ->once()
             ->andReturn(new Collection([

@@ -59,7 +59,8 @@ final readonly class CaptchaVerificationRule implements ValidationRule
     public function passes(): bool
     {
         try {
-            return $this->captchaManager->verify($this->driverName);
+            return $this->captchaManager->available($this->driverName)
+                && $this->captchaManager->verify($this->driverName);
         } catch (CaptchaException|InvalidArgumentException|RuntimeException) {
             // An unavailable verification service must not authorize the request.
             return false;

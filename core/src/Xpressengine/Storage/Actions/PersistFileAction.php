@@ -15,10 +15,12 @@ declare(strict_types=1);
 
 namespace Xpressengine\Storage\Actions;
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File as BaseFile;
 use Throwable;
 use Xpressengine\Keygen\Keygen;
+use Xpressengine\Storage\Exceptions\StoragePathCollisionException;
 use Xpressengine\Storage\Exceptions\WritingFailException;
 use Xpressengine\Storage\FilesystemHandler;
 use Xpressengine\Storage\Models\File;
@@ -54,30 +56,11 @@ final readonly class PersistFileAction
         UserInterface $fileOwner,
     ): File {
         $this->validateUploadAction->assertStorable($pendingFile->filename, $pendingFile->mime);
-        $fileId = $this->keyGenerator->generate();
-        $storageDirectory = $this->buildStorageDirectory($fileId, $storagePlacement->basePath);
         $storageDisk = $this->resolveStorageDisk($storagePlacement, $sourceFile);
-        $storagePathname = $storageDirectory.'/'.$pendingFile->filename;
-
-        try {
-            $fileStored = $this->filesystemHandler->store(
-                $pendingFile->content,
-                $storagePathname,
-                $storageDisk,
-                $storagePlacement->options,
-            );
-        } catch (Throwable $exception) {
-            throw new WritingFailException(previous: $exception);
-        }
-
-        if ($fileStored === false) {
-            throw new WritingFailException;
-        }
-
+        $connection = $this->fileRepository->getConnection();
         $attributes = [
             'user_id' => $fileOwner->getId(),
             'disk' => $storageDisk,
-            'path' => $storageDirectory,
             'filename' => $pendingFile->filename,
             'clientname' => $pendingFile->clientName,
             'mime' => $pendingFile->mime,
@@ -85,24 +68,45 @@ final readonly class PersistFileAction
             'origin_id' => $pendingFile->originFileId,
         ];
 
-        try {
-            $file = $this->fileRepository->create($attributes, $fileId);
-        } catch (Throwable $exception) {
-            $this->discardWrite($attributes);
+        for ($attempt = 1; ; $attempt++) {
+            $fileId = $this->keyGenerator->generate();
+            $attributes['path'] = $this->buildStorageDirectory($fileId, $storagePlacement->basePath);
 
-            throw $exception;
-        }
+            try {
+                return $connection->transaction(function () use ($attributes, $fileId, $pendingFile, $storagePlacement, $connection) {
+                    $file = $this->fileRepository->create($attributes, $fileId);
 
-        // 썸네일도 원본과 같은 트랜잭션에서 저장된다. 롤백 시 최초 기록한 경로만 정리한다.
-        if ($file->wasRecentlyCreated) {
-            $connection = $file->getConnection();
+                    try {
+                        $stored = $this->filesystemHandler->storeExclusive(
+                            $pendingFile->content,
+                            $attributes['path'].'/'.$pendingFile->filename,
+                            $attributes['disk'],
+                            $storagePlacement->options,
+                        );
+                    } catch (Throwable $exception) {
+                        throw new WritingFailException(previous: $exception);
+                    }
 
-            if ($connection->transactionLevel() > 0) {
-                $connection->afterRollBack(fn () => $this->discardWrite($attributes));
+                    if ($stored === null) {
+                        throw new StoragePathCollisionException;
+                    }
+
+                    if (! $stored) {
+                        throw new WritingFailException;
+                    }
+
+                    $connection->afterRollBack(function () use ($attributes): void {
+                        $this->discardWrite($attributes);
+                    });
+
+                    return $file;
+                });
+            } catch (UniqueConstraintViolationException|StoragePathCollisionException $collision) {
+                if ($attempt === 3) {
+                    throw new WritingFailException(previous: $collision);
+                }
             }
         }
-
-        return $file;
     }
 
     private function discardWrite(array $attributes): void

@@ -17,6 +17,7 @@ use App\Console\Commands\Concerns\UsesDoctorPreflight;
 use App\Console\Commands\Concerns\ValidatesConsoleInput;
 use App\Facades\XePlugin;
 use Exception;
+use FilesystemIterator;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -1546,26 +1547,48 @@ final class XeInstallCommand extends Command
         $bootstrapCachePermission = $this->resolveDirectoryPermission(
             targetName: 'Bootstrap cache',
             label: './bootstrap/cache directory permission',
+            defaultPermission: '0700',
         );
 
-        $this->runChmod(
-            $bootstrapCachePath,
-            $bootstrapCachePermission,
-        );
+        // Only an explicitly selected group may share write access.
+        $directoryMode = 0700 | (octdec($bootstrapCachePermission) & 0075);
+        $this->secureCacheDirectory($bootstrapCachePath, $directoryMode);
     }
 
-    private function resolveDirectoryPermission(string $targetName, string $label): string
+    private function secureCacheDirectory(string $path, int $directoryMode): void
     {
+        if (is_link($path) || ! chmod($path, $directoryMode)) {
+            throw new RuntimeException('Cannot secure bootstrap cache directory.');
+        }
+
+        foreach (new FilesystemIterator($path) as $entry) {
+            if ($entry->isLink()) {
+                continue;
+            }
+
+            if ($entry->isDir()) {
+                $this->secureCacheDirectory($entry->getPathname(), $directoryMode);
+            } elseif ($entry->isFile() && ! chmod($entry->getPathname(), $directoryMode & 0666)) {
+                throw new RuntimeException('Cannot secure bootstrap cache file.');
+            }
+        }
+    }
+
+    private function resolveDirectoryPermission(
+        string $targetName,
+        string $label,
+        string $defaultPermission = self::DEFAULT_DIRECTORY_PERMISSION,
+    ): string {
         if ($this->noInteraction) {
             $this->line('passed');
 
-            return self::DEFAULT_DIRECTORY_PERMISSION;
+            return $defaultPermission;
         }
 
         return $this->promptDirectoryPermission(
             targetName: $targetName,
             label: $label,
-            defaultPermission: self::DEFAULT_DIRECTORY_PERMISSION,
+            defaultPermission: $defaultPermission,
         );
     }
 

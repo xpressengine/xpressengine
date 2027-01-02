@@ -62,13 +62,15 @@ final class WidgetLayoutSecurityTest extends TestCase
                 'color' => 'red',
                 'background' => 'url(javascript:alert(3))',
             ],
-            'data-label' => '한글 & text',
+            'aria-label' => '한글 & text',
+            'data-label' => 'ignored',
         ]);
 
         $this->assertStringNotContainsString('onclick', $html);
         $this->assertStringNotContainsString('url(', $html);
         $this->assertStringContainsString('style="color: red;"', $html);
-        $this->assertStringContainsString('data-label="한글 &amp; text"', $html);
+        $this->assertStringContainsString('aria-label="한글 &amp; text"', $html);
+        $this->assertStringNotContainsString('data-label=', $html);
         $this->assertStringNotContainsString('" onmouseover="', $html);
     }
 

@@ -48,15 +48,17 @@ final readonly class ResolveAttachedFilesAction
     ) {
     }
 
-    public function resolve(string $targetId): array
+    public function resolve(string $targetId, ?string $instanceId = null): array
     {
-        $fileableFiles = $this->fileRepository->fetchByFileable(
-            $targetId,
-        );
+        $fileableFiles = $this->fileRepository->fetchAttachmentLinks($targetId);
 
         $attachedFiles = [];
 
         foreach ($fileableFiles as $fileableFile) {
+            if (! FileRepository::belongsToEditor($fileableFile, $instanceId)) {
+                continue;
+            }
+            $fileableFile->makeHidden('attachment_editor');
             $thumbnail = $this->resolveThumbnail(
                 file: $fileableFile,
             );

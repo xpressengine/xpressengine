@@ -18,6 +18,7 @@ use App\Facades\XeMedia;
 use App\Facades\XeSEO;
 use App\Facades\XeSite;
 use App\Facades\XeStorage;
+use App\Http\LocalRedirect;
 use App\Http\Requests\Auth\AdminAuthRequest;
 use App\Http\Requests\Auth\ShowAdminAuthRequest;
 use App\Http\Requests\SearchLogRequest;
@@ -224,53 +225,35 @@ final class SettingsController extends Controller
 
             fputs($file, "\xEF\xBB\xBF");
 
-            fwrite($file, "일시\t타입\t관리자\t요약\t대상ID\tIP주소\t자세히\n");
+            fputcsv($file, ['일시', '타입', '관리자', '요약', '대상ID', 'IP주소', '자세히'], "\t", '"', '');
 
             foreach ($logs as $log) {
-                fwrite($file, $log->created_at->format('y-m-d H:i:s')."\t");
+                $logger = array_get($loggers, $log->type);
+                $user = $log->getUser();
+                $actor = $user->getDisplayName();
 
-                if ($logger = array_get($loggers, $log->type)) {
-                    fwrite($file, $logger::getLoggerTitle()."\t");
-                } else {
-                    fwrite($file, $log->type."\t");
+                if (! $user instanceof UnknownUser) {
+                    $actor .= '('.$user->email.')';
                 }
-
-                if ($log->getUser() instanceof UnknownUser) {
-                    fwrite($file, sprintf('%s', $log->getUser()->getDisplayName())."\t");
-                } else {
-                    fwrite(
-                        $file,
-                        sprintf('%s(%s)', $log->getUser()->getDisplayName(), $log->getUser()->email)."\t",
-                    );
-                }
-
-                fwrite($file, $log->summary."\t");
-                fwrite($file, $log->target_id."\t");
-                fwrite($file, $log->ipaddress."\t");
 
                 $detail = $logPersistenceService->find($log->id);
-                fwrite($file, $detail->method.', ');
-                fwrite($file, $detail->url);
+                $description = $detail->method.', '.$detail->url;
 
                 foreach ($detail->parameters as $key => $value) {
-                    fwrite($file, ', ');
-
-                    fwrite($file, $key.':');
-
-                    $parameterText = $value;
-
-                    if (is_array($parameterText)) {
-                        $parameterText = json_encode($parameterText);
-                    }
-
-                    $parameterText = str_replace("\n", ' ', $parameterText);
-                    $parameterText = str_replace("\r", ' ', $parameterText);
-                    $parameterText = str_replace("\t", ' ', $parameterText);
-
-                    fwrite($file, $parameterText);
+                    $description .= ', '.$key.':'.(is_array($value)
+                        ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
+                        : $value);
                 }
 
-                fwrite($file, "\n");
+                self::writeLogRow($file, [
+                    $log->created_at->format('y-m-d H:i:s'),
+                    $logger ? $logger::getLoggerTitle() : $log->type,
+                    $actor,
+                    $log->summary,
+                    $log->target_id,
+                    $log->ipaddress,
+                    $description,
+                ]);
             }
 
             fclose($file);
@@ -318,7 +301,8 @@ final class SettingsController extends Controller
      */
     public function getAdminAuth(ShowAdminAuthRequest $request, UrlGenerator $urlGenerator)
     {
-        $redirectUrl = $request->redirectUrl($urlGenerator->previous());
+        $redirectUrl = LocalRedirect::validate($request, $request->redirectUrl($urlGenerator->previous()))
+            ?? route('settings.dashboard');
 
         return XePresenter::make('settings.admin', ['redirectUrl' => $redirectUrl]);
     }
@@ -333,12 +317,10 @@ final class SettingsController extends Controller
         $credentials = $request->validated();
 
         if (app('auth')->guard()->attemptAdminAuth($credentials)) {
-            $redirectUrl = $request->redirectUrl();
-
-            return redirect()->intended($redirectUrl);
+            return redirect()->to(LocalRedirect::intended($request, route('settings.dashboard'), $request->redirectUrl()));
         }
 
-        return redirect()->back()->with(
+        return redirect()->to(LocalRedirect::validate($request, url()->previous()) ?? route('settings.auth.admin'))->with(
             'alert',
             [
                 'type' => 'failed',
@@ -640,5 +622,19 @@ final class SettingsController extends Controller
         }
 
         return $query;
+    }
+
+    /**
+     * @param resource $file
+     * @param list<mixed> $cells
+     */
+    private static function writeLogRow($file, array $cells): void
+    {
+        foreach ($cells as $index => $value) {
+            $text = str_replace(["\t", "\r", "\n"], ' ', (string) $value);
+            $cells[$index] = preg_match('/\A[\x00-\x20]*[=+@-]/', $text) ? "'".$text : $text;
+        }
+
+        fputcsv($file, $cells, "\t", '"', '');
     }
 }

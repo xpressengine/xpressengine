@@ -174,7 +174,8 @@ window.Category = (function (XE, $, Tree) {
             if (key) {
               $editor.data('lang-key', key)
             } else if (item[field] != null) {
-              $editor.data('lines', [{ locale: _config.defaultLocale, value: item[field] }])
+              var locale = _config.defaultLocale || XE.defaultLocale
+              $editor.data('lines', [{ locale: locale, value: item[field] }])
             }
             renderLanguageEditor($editor)
           })

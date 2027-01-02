@@ -1,5 +1,3 @@
-import _ from 'lodash'
-
 export const STORE_LOCALE = 'STORE_LOCALE'
 export const CHANGE_LOCALE = 'CHANGE_LOCALE'
 export const STORE_TERMS = 'STORE_TERMS'
@@ -19,10 +17,11 @@ const getters = {
     return state.locales.find(el => el.code === state.default)
   },
   current: state => {
-    return state.locales.find(el => el.code === state.current) || state.current
+    return state.locales.find(el => el.code === state.current) || null
   },
   fallback: state => {
-    return state.locales.slice(1)
+    if (!state.default) return state.locales.slice(1)
+    return state.locales.filter(locale => locale.code !== state.default)
   }
 }
 
@@ -52,22 +51,14 @@ const mutations = {
       return
     }
 
-    if (typeof payload.locales[0] === 'string') {
-      payload.locales.forEach((locale, localeIndex) => {
-        payload.locales[localeIndex] = { code: locale, nativeName: locale }
-      })
-    }
-
-    if (_.isNil(payload.default)) {
-      payload.default = payload.locales[0].code
-    }
-
-    state.locales = payload.locales
-    state.default = payload.default
-    state.current = findLocale(payload.current) || payload.default
+    state.locales = typeof payload.locales[0] === 'string'
+      ? payload.locales.map(code => ({ code, nativeName: code }))
+      : payload.locales
+    state.default = hasLocale(state, payload.default) ? payload.default : state.locales[0].code
+    state.current = hasLocale(state, payload.current) ? payload.current : state.default
   },
   [CHANGE_LOCALE]: (state, locale) => {
-    if (typeof findLocale(locale) !== 'undefined') {
+    if (hasLocale(state, locale)) {
       state.current = locale
     }
   },
@@ -76,10 +67,8 @@ const mutations = {
   }
 }
 
-function findLocale(locale) {
-  return state.locales.find(item => {
-    return item.code === locale
-  })
+function hasLocale(state, code) {
+  return state.locales.some(locale => locale.code === code)
 }
 
 const storeModule = {

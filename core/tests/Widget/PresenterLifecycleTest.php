@@ -162,7 +162,14 @@ final class PresenterLifecycleTest extends TestCase
                 'cols' => [],
                 'options' => [
                     'attributes' => [
-                        'data-safe' => 'kept',
+                        'aria-label' => 'kept',
+                        'data-toggle' => 'xe-page',
+                        'data-target' => '#content',
+                        'data-url' => '/other',
+                        'data-html' => 'true',
+                        'data-template' => 'custom',
+                        'data-widgetbox-editor' => 'true',
+                        'data-edit-url' => '/other',
                         'onclick' => 'alert(1)',
                         'style' => [
                             'color' => 'red',
@@ -175,7 +182,11 @@ final class PresenterLifecycleTest extends TestCase
 
         $html = $presenter->render();
 
-        self::assertStringContainsString('data-safe="kept"', $html);
+        self::assertStringContainsString('aria-label="kept"', $html);
+
+        foreach (['toggle', 'target', 'url', 'html', 'template', 'widgetbox-editor', 'edit-url'] as $attribute) {
+            self::assertStringNotContainsString("data-{$attribute}=", $html);
+        }
         self::assertStringContainsString('style="color: red;"', $html);
         self::assertStringNotContainsString('onclick', $html);
         self::assertStringNotContainsString('background-image', $html);

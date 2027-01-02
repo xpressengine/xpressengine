@@ -46,6 +46,7 @@ use Xpressengine\User\UserInterface;
  * @method static void unBindAll(string|int $fileableId, bool $remove = false) 대상의 모든 파일 연결 해제
  * @method static void detachAll(string|int $fileableId, bool $remove = false) 대상의 모든 파일 분리
  * @method static void sync(string|int $fileableId, array|string $fileIds = []) 파일 연결 동기화
+ * @method static void syncEditor(string $targetId, string $instanceId, array $fileIds) 해당 편집기의 첨부만 동기화
  *
  * @see Storage
  *

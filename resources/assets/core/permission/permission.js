@@ -455,15 +455,15 @@ class Permission {
       permissionMarkup += `<div class="checkbox">`
       permissionMarkup += `<label><input type="checkbox" name="${
         this.type + 'Mode'
-      }" class="chkModeAble" value="inherit" ${checked} /> ${XE.Lang.trans(
-        'xe::inheritMode'
+      }" class="chkModeAble" value="inherit" ${checked} /> ${_.escape(
+        XE.Lang.trans('xe::inheritMode')
       )}</label>`
       permissionMarkup += `</div>`
       permissionMarkup += `</div>`
     }
 
     permissionMarkup += `<div class="form-group">`
-    permissionMarkup += `<label>${XE.Lang.trans('xe::userRating')}</label>`
+    permissionMarkup += `<label>${_.escape(XE.Lang.trans('xe::userRating'))}</label>`
     permissionMarkup += '<div class="radio">'
     permissionTypes.forEach(function (permissionType) {
       var checked = permissionType.value == rating ? 'checked' : ''
@@ -471,13 +471,13 @@ class Permission {
       permissionMarkup += `<label><input type="radio" ${disabled ? 'disabled="disabled"' : ''} name="${
         _this.type + 'Rating'
       }" value="${permissionType.value}" ${checked ? 'checked="checked"' : ''} /> ${
-        permissionType.name
+        _.escape(permissionType.name)
       } &nbsp;</label>`
     })
     permissionMarkup += `</div>`
     permissionMarkup += `</div>`
     permissionMarkup += `<div class="form-group">`
-    permissionMarkup += `<label>${XE.Lang.trans('xe::includeUserOrGroup')}</label>`
+    permissionMarkup += `<label>${_.escape(XE.Lang.trans('xe::includeUserOrGroup'))}</label>`
     permissionMarkup += `<div class="ReactTags__tags">`
 
     permissionMarkup += `<div class="ReactTags__selected groupWrap" data-ptype="group">`
@@ -524,7 +524,7 @@ class Permission {
 
     if (this.vgroupAll.length >= 1) {
       permissionMarkup += `<div class="form-group">`
-      permissionMarkup += `<label>${XE.Lang.trans('xe::includeVGroup')}</label>`
+      permissionMarkup += `<label>${_.escape(XE.Lang.trans('xe::includeVGroup'))}</label>`
 
       permissionMarkup += _this.vgroupAll.map(function (data) {
         var checked = false
@@ -545,14 +545,14 @@ class Permission {
 
         return `<label><input type="checkbox" ${
           disabled ? 'disabled="disabled"' : ''
-        } name="${_this.type + 'VGroup[]'}" value="${data.id}" ${checked ? 'checked="checked"' : ''} /> ${data.title} &nbsp;</label>`
+        } name="${_this.type + 'VGroup[]'}" value="${_.escape(data.id)}" ${checked ? 'checked="checked"' : ''} /> ${_.escape(data.title)} &nbsp;</label>`
       })
 
       permissionMarkup += '</div>'
     }
 
     permissionMarkup += `<div class="form-group">`
-    permissionMarkup += `<label>${XE.Lang.trans('xe::excludeUserOrGroup')}</label>`
+    permissionMarkup += `<label>${_.escape(XE.Lang.trans('xe::excludeUserOrGroup'))}</label>`
     permissionMarkup += `<div class="ReactTags__tags">`
     permissionMarkup += `<div class="ReactTags__selected exceptWrap" data-ptype="except">`
 

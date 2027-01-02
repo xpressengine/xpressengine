@@ -210,6 +210,16 @@
    * @param {function} callback
    */
   var _page = function (options, callback) {
+    if (typeof options.url !== 'string' || !options.url.trim()) return
+
+    var endpoint
+    try {
+      endpoint = new URL(options.url, window.location.href)
+    } catch (error) {
+      return
+    }
+    if (!/^https?:$/.test(endpoint.protocol) || endpoint.origin !== window.location.origin) return
+
     var $target = options.target
     var addType = options.hasOwnProperty('addType') ? options.addType : ''
 
@@ -218,7 +228,7 @@
     }
 
     var defaultOptions = {
-      url: options.url,
+      url: endpoint.href,
       type: options.type || 'get',
       dataType: 'json',
       data: options.data || {},

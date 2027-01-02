@@ -1,4 +1,4 @@
-# XE 3.2.6 installation, upgrade and recovery
+# XE 3.2.7 installation, upgrade and recovery
 
 ## Requirements and new installations
 
@@ -6,18 +6,34 @@ Use PHP 8.3–8.6 with Laravel 13, Composer 2 and Git. The reference database is
 
 For a new site, use an empty database and a clean release directory. Run `composer install --no-dev --prefer-dist`, then use either `/install` or `php artisan xe:install`. Register the canonical HTTPS host, port and base path. Run `php artisan xe:doctor` and `php artisan plugin:list`. Leave CAPTCHA disabled until you have verified the provider keys and domain.
 
-## Upgrading 3.1.2 or 3.1.3
+For web installation, run `openssl rand -hex 32` on the server and set `XE_INSTALL_TOKEN` in `.env` to the result. Enter the same value in the installer and remove the setting after installation. Command-line installation does not require this token.
+
+## Applying the security fixes
+
+Pause writes and back up the database before running the user and dynamic field migrations. Resend registration emails for invalidated duplicate token IDs. Identical duplicate current field values are merged. If the same `group`, `field_id` and `target_id` have conflicting values, the migration stops. Reconcile those rows in the reported table before retrying.
+
+Recovery mode requires HTTPS. Configure trusted proxies and forwarded HTTPS headers first if applicable. New uploads require local or S3 storage with exclusive file creation.
+
+## Upgrading from 3.1.2, 3.1.3, 3.2.4, 3.2.5 or 3.2.6
+
+You can upgrade directly from 3.2.4 or 3.2.5 to 3.2.7 without installing 3.2.6 first. Both releases shipped the same official plugin pins, which differ from those in 3.2.6. Do not edit the original version in `storage/app/installed`.
 
 Rehearse on an isolated copy. Pause writes, schedules and workers. Back up the database, files, code, PHP environment, production configuration, application key, site lock, `composer.user.json`, `privates` and `storage/app` together. Verify that you can restore them.
 
-Extract 3.2.6 into a **new directory**. Carry over site configuration and keys, uploaded files, `storage/app/installed`, `storage/app/composer.plugins.json` and custom package settings. Do not copy stale proxies, caches or the old `vendor` tree. Never run `xe:install` against an existing database.
+Extract 3.2.7 into a **new directory**. Carry over site configuration and keys, uploaded files, `storage/app/installed`, `storage/app/composer.plugins.json` and custom package settings. Do not copy stale proxies, caches or the old `vendor` tree. Never run `xe:install` against an existing database.
 
-Review both previews before applying. The first tool raises older exact official plugin pins to match the release lock and creates a `.before-3.2.6` backup alongside the original manifest. Move the backup outside the web root. Review custom pins and path repositories separately. Do not overwrite a site-specific lock: resolve and review a compatible lock in staging first.
+Review both previews before applying. On 3.2.4 through 3.2.6, only official pins matching the original release defaults are eligible for an increase. On 3.1.2 and 3.1.3, the tool considers older exact pins. Stop for `Manual review` or custom repositories and constraints. An intentional pin identical to the default cannot be distinguished automatically. Move the `.before-3.2.7` backup created alongside the changed manifest outside the web root.
+
+Run one step at a time. Composer may succeed while reinstalling older plugins. If `cmp` reports a change, stop before upgrading core and reconcile the manifest and installed versions. Never overwrite a site-specific lock with the distribution lock.
 
 ```sh
 php tools/align-release-plugins.php
 php tools/align-release-plugins.php --apply
+lock_copy=$(mktemp)
+cp composer.lock "$lock_copy"
 composer install --no-dev --prefer-dist
+cmp "$lock_copy" composer.lock
+rm "$lock_copy"
 composer check-platform-reqs --no-dev
 php artisan xe:update --skip-download --skip-composer -n
 php tools/update-release-plugins.php

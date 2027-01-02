@@ -283,6 +283,8 @@ class Kernel extends ConsoleKernel
 
     protected function schedule(Schedule $schedule): void
     {
+        $schedule->call([\Xpressengine\MediaLibrary\Actions\ReceiveUploadChunk::class, 'prune'])
+            ->name('media-library:prune-uploads')->hourly();
         $this->registerPluginMethods();
 
         foreach ($this->scheduledPlugins as $siteKey => $plugins) {

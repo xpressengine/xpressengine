@@ -668,7 +668,10 @@ final class OperatorTest extends TestCase
         // 파일 크기 제한으로 실제 부분 쓰기를 유도한다.
         pcntl_signal(SIGXFSZ, SIG_IGN);
 
-        $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, 1_024, POSIX_RLIMIT_INFINITY));
+        $limits = posix_getrlimit();
+        $hard = is_int($limits['hard filesize']) ? $limits['hard filesize'] : POSIX_RLIMIT_INFINITY;
+        $soft = is_int($limits['soft filesize']) ? $limits['soft filesize'] : POSIX_RLIMIT_INFINITY;
+        $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, 1_024, $hard));
 
         try {
             $operator->save();
@@ -678,11 +681,7 @@ final class OperatorTest extends TestCase
             $this->assertSame($original, file_get_contents($this->path));
             $this->assertTrue($operator->isLocked());
         } finally {
-            posix_setrlimit(
-                POSIX_RLIMIT_FSIZE,
-                POSIX_RLIMIT_INFINITY,
-                POSIX_RLIMIT_INFINITY,
-            );
+            $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, $soft, $hard));
         }
 
         $operator->save();

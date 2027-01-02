@@ -36,7 +36,7 @@ final class StartThemePreviewRequest extends FormRequest
 
     public function validationData(): array
     {
-        return $this->query();
+        return $this->post();
     }
 
     public function rules(): array

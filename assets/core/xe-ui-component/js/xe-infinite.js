@@ -18,6 +18,90 @@ var XeInfinite = (function (XE, $) {
     showHeaderRow: false
   }
 
+  // Only attribute-free inline formatting is allowed in explicitly rich fields.
+  function appendFormatted (parent, value) {
+    var template = document.createElement('template')
+    template.innerHTML = value
+    function copy (source, target) {
+      Array.from(source.childNodes).forEach(function (node) {
+        if (node.nodeType === 3) {
+          target.appendChild(node.cloneNode())
+        } else if (/^(B|BR|EM|I|STRONG|U|S)$/.test(node.nodeName)) {
+          var child = document.createElement(node.nodeName)
+          target.appendChild(child)
+          copy(node, child)
+        } else {
+          target.appendChild(document.createTextNode(node.textContent))
+        }
+      })
+    }
+    copy(template.content, parent)
+  }
+
+  function rowFormatter (options) {
+    var template = document.createElement('template')
+    template.innerHTML = options.template
+    var fields = options.htmlFields || []
+    var placeholder = /{{([^{}]+)}}/g
+
+    return function (row, cell, value, columnDef, data) {
+      var result = template.cloneNode(true)
+      function substitute (token, name) {
+        return Object.prototype.hasOwnProperty.call(data, name) ? String(data[name]) : token
+      }
+      function render (node) {
+        if (node.nodeType === 3) {
+          var text = node.data
+          if (text.indexOf('{{') < 0) return
+          if (!fields.length) {
+            node.data = text.replace(placeholder, substitute)
+            return
+          }
+          var fragment = document.createDocumentFragment()
+          var start = 0
+          text.replace(placeholder, function (token, name, offset) {
+            fragment.appendChild(document.createTextNode(text.slice(start, offset)))
+            var content = substitute(token, name)
+            if (fields.indexOf(name) !== -1) appendFormatted(fragment, content)
+            else fragment.appendChild(document.createTextNode(content))
+            start = offset + token.length
+            return token
+          })
+          fragment.appendChild(document.createTextNode(text.slice(start)))
+          node.parentNode.replaceChild(fragment, node)
+          return
+        }
+        if (node.nodeType === 1) {
+          if (node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+              /^(SCRIPT|STYLE|XMP|IFRAME|NOEMBED|NOFRAMES|NOSCRIPT|PLAINTEXT)$/.test(node.nodeName)) return
+          Array.from(node.attributes).forEach(function (attr) {
+            if (attr.value.indexOf('{{') < 0) return
+            var content = attr.value.replace(placeholder, substitute)
+            if (/^(id|class|title|alt|value|name|placeholder|data-.+|aria-.+)$/.test(attr.name)) {
+              attr.value = content
+            } else if ((node.nodeName === 'A' && attr.name === 'href') ||
+                       (node.nodeName === 'IMG' && attr.name === 'src')) {
+              try {
+                if (/^https?:$/.test(new URL(content, document.baseURI).protocol)) {
+                  attr.value = content
+                  return
+                }
+              } catch (e) {
+                // Drop malformed URLs as well as unsupported schemes.
+              }
+              node.removeAttribute(attr.name)
+            } else {
+              node.removeAttribute(attr.name)
+            }
+          })
+        }
+        Array.from(node.childNodes).forEach(render)
+      }
+      render(result.content)
+      return result.innerHTML
+    }
+  }
+
   return {
     /**
      * infinite grid를 초기화한다.
@@ -26,6 +110,7 @@ var XeInfinite = (function (XE, $) {
      * <pre>
      *   - wrapper {string} selector
      *   - template {string}
+     *   - htmlFields {array} 속성 없는 인라인 서식만 허용할 필드 목록
      *   - data {array}
      *   - loadRowCount {number} onGetRows를 호출하기전 체크. 스크롤시 남아있는 row의 갯수. loadRowCount갯수만큼 스크롤이 남을 경우 onGetRows를 호출한다.
      *   - rowHeight {number} row height
@@ -45,15 +130,7 @@ var XeInfinite = (function (XE, $) {
         _this.dataView = new Slick.Data.DataView()
         _this.columns = [
           {
-            formatter: function (row, cell, value, columnDef, dataContext) {
-              var rowMarkup = options.template
-
-              for (var fieldName in dataContext) {
-                rowMarkup = rowMarkup.replace(new RegExp('{{' + fieldName + '}}', 'g'), dataContext[fieldName])
-              }
-
-              return rowMarkup
-            }
+            formatter: rowFormatter(options)
           }
         ]
 

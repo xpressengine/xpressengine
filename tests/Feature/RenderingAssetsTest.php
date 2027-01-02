@@ -161,6 +161,15 @@ final class RenderingAssetsTest extends RenderingTestCase
         );
     }
 
+    public function test_frontend_uses_the_resolved_page_language_over_a_previous_cookie(): void
+    {
+        $this->app['request']->cookies->set('locale', 'ko');
+        $html = $this->app['view']->make('common.base', ['content' => ''])->render();
+
+        self::assertStringContainsString('<html lang="en">', $html);
+        self::assertStringContainsString("locale: 'en'", $html);
+    }
+
     public function test_public_wrapper_preserves_theme_viewport(): void
     {
         $this->app[FrontendHandler::class]

@@ -329,9 +329,11 @@ class Counter
 
         if ($user == null || $user instanceof Guest) {
             $userId = '';
+            $query->where('ipaddress', $this->request->ip());
         } else {
             $userId = $user->getId();
         }
+
         $counterLog = $query->where('user_id', $userId)->first();
 
         if ($counterLog !== null) {

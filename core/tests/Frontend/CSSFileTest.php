@@ -62,7 +62,8 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         (new CSSFile('default.css'))->min('default.min.css')->load();
         (new CSSFile('early.css'))->prependTo('head')->load();
         (new CSSFile('late.css'))->appendTo('body')->load();
-        (new CSSFile('async.css'))->min('async.min.css')->loadAsync();
+        (new CSSFile('async.css'))->min('async.min.css')
+            ->attr('integrity', 'sha384-css')->attr('crossorigin', 'anonymous')->loadAsync();
 
         $this->assertStringContainsString(
             'default.min.css',
@@ -72,8 +73,10 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertStringNotContainsString('late.css', CSSFile::output());
         $this->assertStringContainsString('early.css', CSSFile::output('head.prepend'));
         $this->assertStringContainsString('late.css', CSSFile::output('body.append'));
-        $this->assertSame(['async.min.css'], CSSFile::getFileList('async.append', true));
-        $this->assertSame(['late.css'], CSSFile::getFileList('body.append'));
+        $this->assertSame([
+            ['url' => 'async.min.css', 'integrity' => 'sha384-css', 'crossorigin' => 'anonymous'],
+        ], CSSFile::getFileList('async.append', true));
+        $this->assertSame([['url' => 'late.css']], CSSFile::getFileList('body.append'));
     }
 
     public function test_output()

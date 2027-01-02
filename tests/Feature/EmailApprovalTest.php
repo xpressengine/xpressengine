@@ -26,6 +26,28 @@ class EmailApprovalTest extends ApplicationUserTestCase
         $this->get(route('auth.approve_email', $link))->assertBadRequest();
     }
 
+    public function test_old_link_cannot_reverse_a_rejection(): void
+    {
+        [$user, $link] = $this->pendingRegistration();
+        $user->status = User::STATUS_DENIED;
+        $user->save();
+
+        $this->get(route('auth.approve_email', $link))->assertForbidden();
+        self::assertSame(User::STATUS_DENIED, $user->fresh()->status);
+    }
+
+    public function test_switching_to_admin_approval_revokes_outstanding_links(): void
+    {
+        [$user, $link] = $this->pendingRegistration();
+        $handler = app(UserHandler::class);
+        $handler->update($user, ['status' => User::STATUS_PENDING_ADMIN]);
+
+        self::assertFalse(app(RegisterTokenRepository::class)->exists($link['token']));
+        self::assertNull($handler->pendingEmails()->findByUserId($user->getId()));
+        $this->get(route('auth.approve_email', $link))->assertBadRequest();
+        self::assertSame(User::STATUS_PENDING_ADMIN, $user->fresh()->status);
+    }
+
     public function test_wrong_code_keeps_member_token_valid(): void
     {
         [$user, $link] = $this->pendingRegistration();

@@ -108,6 +108,13 @@ final class InstallRequest extends InstallationRequest
 
     protected function failedAuthorization(): never
     {
+        if (! $this->isInstalled()) {
+            throw new HttpResponseException($this->failureResponse(
+                'Invalid installation token.',
+                Response::HTTP_FORBIDDEN,
+            ));
+        }
+
         throw new HttpResponseException(
             response(
                 'Already installed.',

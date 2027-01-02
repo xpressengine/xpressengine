@@ -274,6 +274,32 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
+    public function test_registration_upgrade_revokes_ambiguous_links_only(string $engine): void
+    {
+        $this->useEngine($engine);
+        $this->legacyUsers(true, true, true);
+        Schema::create('user_register_token', static function (Blueprint $table): void {
+            $table->string('id', 36);
+            $table->string('guard');
+            $table->text('data');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        foreach (['alice' => 'shared', 'bob' => 'shared', 'carol' => 'valid'] as $owner => $id) {
+            DB::table('user_register_token')->insert([
+                'id' => $id,
+                'guard' => 'register',
+                'data' => serialize(['user_id' => $owner]),
+            ]);
+        }
+
+        (new UserMigration)->update();
+
+        self::assertTrue(Schema::hasIndex('user_register_token', ['id'], 'unique'));
+        self::assertSame(['valid' => 'carol'], DB::table('user_register_token')->pluck('user_id', 'id')->all());
+    }
+
+    #[DataProvider('engines')]
     public function test_display_name_index_removal_preserves_users(string $engine): void
     {
         $this->useEngine($engine);

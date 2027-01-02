@@ -2,11 +2,11 @@ name: XE Laravel 13
 
 on:
   push:
-    branches: [develop, master, version-up/laravel130, upgrade/laravel13, integration/core]
+    branches: [develop, master, 'release/*', version-up/laravel130, upgrade/laravel13, integration/core]
   pull_request:
-    branches: [develop, master, version-up/laravel130, upgrade/laravel13, integration/core]
+    branches: [develop, master, 'release/*', version-up/laravel130, upgrade/laravel13, integration/core]
   merge_group:
-    branches: [develop, master, version-up/laravel130, upgrade/laravel13, integration/core]
+    branches: [develop, master, 'release/*', version-up/laravel130, upgrade/laravel13, integration/core]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,8 @@ jobs:
           tools: composer:2.11.4
           coverage: none
       - name: Install XE and run Core and Application
+        env:
+          XE_VALIDATE_RELEASE: ${{ (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.base_ref, 'release/') || startsWith(github.event.merge_group.base_ref, 'refs/heads/release/')) && '1' || '0' }}
         run: bash .github/ci/regression.sh
       - name: Audit production and development locks
         if: ${{ !cancelled() && matrix.php == '8.4' }}

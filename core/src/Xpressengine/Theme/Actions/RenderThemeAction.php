@@ -17,7 +17,7 @@ namespace Xpressengine\Theme\Actions;
 
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Container\BindingResolutionException;
-use Illuminate\View\View;
+use Illuminate\Contracts\View\View;
 use Throwable;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
@@ -77,7 +77,7 @@ final readonly class RenderThemeAction
         $themeView = $theme->render();
 
         if ($themeView instanceof View) {
-            return $themeView->with('content', $content);
+            return $themeView->with('content', $content)->render();
         }
 
         return $themeView;

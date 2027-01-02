@@ -161,7 +161,7 @@ final class ThemeCommonBehaviorTest extends TestCase
         /** @var ExceptionHandler&MockInterface $reporter */
         $reporter = Mockery::mock(ExceptionHandler::class);
         $reporter->shouldReceive('report')
-            ->times(6)
+            ->times(7)
             ->with(Mockery::type(TypeError::class));
         $container->instance(ExceptionHandler::class, $reporter);
 
@@ -185,8 +185,14 @@ final class ThemeCommonBehaviorTest extends TestCase
         try {
             /** @var ThemeHandler&MockInterface $handler */
             $handler = Mockery::mock(ThemeHandler::class);
+            $broken = new ThemeEntity(new BrokenThemeFixture);
+            $deferred = Mockery::mock(View::class);
+            $deferred->shouldReceive('with')->once()->with('content', 'body')->andReturnSelf();
+            $deferred->shouldReceive('render')->once()->andThrow(new TypeError('private theme failure'));
+            $theme = Mockery::mock(BrokenThemeFixture::class)->makePartial();
+            $theme->shouldReceive('render')->once()->andReturn($deferred);
             $handler->shouldReceive('resolveAssignedTheme')
-                ->andReturn(new ThemeEntity(new BrokenThemeFixture));
+                ->andReturn($broken, new ThemeEntity($theme), $broken);
 
             $ratings = new ThemeErrorDisplayRatingStore(
                 $container->make(RegisterContainer::class),
@@ -204,8 +210,10 @@ final class ThemeCommonBehaviorTest extends TestCase
             );
 
             $this->assertSame('authorized error view', $renderer->renderAssignedTheme(''));
-            $this->assertSame('', $renderer->renderAssignedTheme(''));
+            $this->assertSame('', $renderer->renderAssignedTheme('body'));
             $this->assertSame('authorized error view', $renderer->renderAssignedTheme(''));
+
+            $this->assertSame('', $renderer->renderAssignedTheme(''));
 
             $ratings->replaceDisplayRatings(['', false]);
             $ratings->addDisplayRating(' runtime ');

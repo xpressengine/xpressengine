@@ -17,7 +17,9 @@ use App\Console\Commands\XeInstallCommand;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 use Xpressengine\Http\Request;
@@ -27,6 +29,8 @@ use Xpressengine\Presenter\Presenter;
 use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Theme\Stores\ThemeSelectionStore;
+use Xpressengine\User\Models\User;
+use Xpressengine\User\UserHandler;
 
 /**
  * Class SiteSelectionTest
@@ -144,6 +148,79 @@ final class SiteSelectionTest extends TestCase
         }
     }
 
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_login_and_logout_stay_on_the_requested_host(bool $alternate): void
+    {
+        $host = DB::table('site')->where('site_key', 'default')->value('host');
+        $origin = $alternate ? 'https://unregistered.test' : 'https://'.$host;
+        [$user, $credentials] = $this->createMember(User::STATUS_ACTIVATED);
+
+        $this->get($origin.'/auth/login')->assertOk()->assertSee('name="password"', false);
+        self::assertSame('default', app(SiteHandler::class)->getCurrentSiteKey());
+        $this->post($origin.'/auth/login', $credentials + ['_token' => csrf_token()])
+            ->assertRedirect($origin.'/');
+        $this->assertAuthenticatedAs($user);
+
+        if ($alternate) {
+            $this->get($origin.'/auth/confirm')->assertNotFound();
+            $this->get($origin.'/user')->assertNotFound();
+            $this->post($origin.'/user/settings/name', ['_token' => csrf_token()])->assertNotFound();
+            $this->assertAuthenticatedAs($user);
+        }
+
+        $this->get($origin.'/auth/logout')->assertRedirect($origin);
+        $this->assertGuest();
+        self::assertSame($host, DB::table('site')->where('site_key', 'default')->value('host'));
+    }
+
+    #[TestWith([User::STATUS_PENDING_ADMIN])]
+    #[TestWith([User::STATUS_PENDING_EMAIL])]
+    public function test_pending_login_notice_is_available_once_on_an_alternate_host(string $notice): void
+    {
+        [, $credentials] = $this->createMember($notice);
+        $origin = 'https://unregistered.test';
+        $url = $origin.'/auth/'.$notice;
+        $this->get($origin.'/auth/login')->assertOk();
+        $this->post($origin.'/auth/login', $credentials + ['_token' => csrf_token()])
+            ->assertRedirect($url)->assertSessionHas($notice);
+        $this->assertGuest();
+        $this->get($url)->assertOk();
+        $this->get($url)->assertRedirect($origin);
+    }
+
+    public function test_alternate_host_cannot_register_or_reset_an_account(): void
+    {
+        $origin = 'https://unregistered.test';
+        $this->get($origin.'/auth/login')->assertOk();
+
+        foreach (['register', 'reset', 'password'] as $path) {
+            $this->get($origin.'/auth/'.$path)->assertNotFound();
+            $this->post($origin.'/auth/'.$path, ['_token' => csrf_token()])->assertNotFound();
+        }
+        $this->get($origin.'/auth/approve_email')->assertNotFound();
+        $this->get($origin.'/auth/confirm')->assertRedirect($origin.'/auth/login');
+    }
+
+    public function test_account_mail_uses_the_registered_host_after_an_alternate_host_login_request(): void
+    {
+        [$user] = $this->createMember(User::STATUS_ACTIVATED);
+        $this->get('https://unregistered.test/auth/login')->assertOk();
+        $host = DB::table('site')->where('site_key', 'default')->value('host');
+        $origin = parse_url(config('app.url'), PHP_URL_SCHEME).'://'.$host;
+        $mail = (object) ['address' => $user->email, 'display_name' => $user->display_name, 'confirmation_code' => 'example'];
+
+        foreach ([
+            ['password', 'password', ['user' => $user, 'token' => 'example']],
+            ['register_email_approve', 'approve_email', ['mail' => $mail, 'token' => (object) ['id' => 'example']]],
+            ['add-email', 'confirm', ['mail' => $mail]],
+        ] as [$view, $path, $data]) {
+            $html = view('emails.'.$view, $data)->render();
+            self::assertStringContainsString('href="'.$origin.'/auth/'.$path.'?', $html);
+            self::assertStringNotContainsString('unregistered.test/auth/', $html);
+        }
+    }
+
     public function test_unknown_host_requires_default_site(): void
     {
         DB::table('site')
@@ -240,5 +317,21 @@ final class SiteSelectionTest extends TestCase
                 $frontend->js('/admin.js')->load();
             }
         }
+    }
+
+    /**
+     * @return array{User, array{email: string, password: string}}
+     */
+    private function createMember(string $status): array
+    {
+        $name = 'member'.Str::lower(Str::random(10));
+        $credentials = ['email' => $name.'@example.org', 'password' => 'Login!47Secure'];
+        $user = app(UserHandler::class)->create($credentials + [
+            'login_id' => $name,
+            'display_name' => $name,
+            'status' => $status,
+        ]);
+
+        return [$user, $credentials];
     }
 }
