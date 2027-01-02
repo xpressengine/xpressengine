@@ -158,13 +158,11 @@ final class MediaLibraryFileRepository
 
     public function update(MediaLibraryFile $fileItem, array $data = []): MediaLibraryFile
     {
-        $fileItem->update($data);
+        $fileItem->fill($data);
+        $fileItem->title = $this->getGenerateTitle($fileItem);
 
-        $data['title'] = $this->getGenerateTitle($fileItem);
-
-        if ($fileItem->title !== $data['title']) {
-            $fileItem->title = $data['title'];
-            $fileItem->update($data);
+        if (! $fileItem->save()) {
+            throw new RuntimeException('Media information update was cancelled.');
         }
 
         return $fileItem;

@@ -47,6 +47,7 @@
                             <label>
                                 {{ xe_trans('xe::accessPermission') }}
                             </label>
+                            <p class="help-block">{{ xe_trans('xe::menuItemAccessHelp') }}</p>
                             {!! uio('permission', $access) !!}
                         </div>
 
@@ -56,8 +57,11 @@
                             <label>
                                 {{ xe_trans('xe::visiblePermission') }}
                             </label>
+                            <p class="help-block">{{ xe_trans('xe::menuItemVisibilityHelp') }}</p>
                             {!! uio('permission', $visible) !!}
                         </div>
+
+                        <p class="alert alert-info">{{ xe_trans('xe::menuItemModulePermissionHelp') }}</p>
                     </div>
 
                     <div class="panel-footer">

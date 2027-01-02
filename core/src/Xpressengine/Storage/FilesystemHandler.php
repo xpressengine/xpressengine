@@ -17,9 +17,12 @@ use Illuminate\Contracts\Filesystem\Filesystem as StorageDisk;
 use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Filesystem\LocalFilesystemAdapter;
+use League\Flysystem\AwsS3V3\AwsS3V3Adapter as S3Adapter;
+use League\Flysystem\AwsS3V3\PortableVisibilityConverter;
 use League\Flysystem\UnableToReadFile;
 use League\Flysystem\Visibility;
 use League\Flysystem\WhitespacePathNormalizer;
+use League\MimeTypeDetection\FinfoMimeTypeDetector;
 use RuntimeException;
 use Xpressengine\Storage\Exceptions\FileDoesNotExistException;
 use Xpressengine\Storage\Models\File;
@@ -126,18 +129,16 @@ class FilesystemHandler
 
         if ($filesystem instanceof AwsS3V3Adapter) {
             $config = $filesystem->getConfig();
-            $options = is_string($options) ? ['visibility' => $options] : (array) $options;
-            $visibility = $options['visibility'] ?? $config['visibility'] ?? Visibility::PRIVATE;
-            unset($options['visibility']);
+            $key = $filesystem->path($pathname);
+            $options = $this->writeOptions($filesystem, $disk, $pathname, $options);
 
             try {
                 $filesystem->getClient()->putObject([
                     'Bucket' => $config['bucket'],
-                    'Key' => $filesystem->path($pathname),
+                    'Key' => $key,
                     'Body' => $content,
                     'IfNoneMatch' => '*',
-                    'ACL' => $visibility === Visibility::PUBLIC ? 'public-read' : 'private',
-                ] + $options + ($config['options'] ?? []));
+                ] + $this->s3WriteOptions($key, $content, $config, $options));
 
                 return true;
             } catch (\Aws\S3\Exception\S3Exception $exception) {
@@ -195,6 +196,45 @@ class FilesystemHandler
         }
 
         return $option;
+    }
+
+    private function s3WriteOptions(string $key, string $content, array $config, array $options): array
+    {
+        $visibility = $options['visibility'] ?? $config['visibility'] ?? Visibility::PRIVATE;
+        $defaults = $config['options'] ?? [];
+        $options += $defaults;
+
+        // Match Flysystem's upload headers without letting the SDK switch to multipart upload.
+        $params = [];
+
+        foreach (S3Adapter::AVAILABLE_OPTIONS as $name) {
+            if (isset($options[$name])) {
+                $params[$name] = $options[$name];
+            }
+        }
+
+        if (! isset($params['ContentType'])) {
+            $mime = ($options['mimetype'] ?? null) ?: (new FinfoMimeTypeDetector)->detectMimeType($key, $content);
+
+            if ($mime !== null) {
+                $params['ContentType'] = $mime;
+            }
+        }
+
+        if (! array_key_exists('ACL', $options)) {
+            $params['ACL'] = (new PortableVisibilityConverter)->visibilityToAcl((string) $visibility);
+        } elseif (! $options['ACL'] || (array_key_exists('ACL', $defaults) && ! $defaults['ACL'])) {
+            // ACL-disabled buckets reject even an explicit private ACL.
+            unset(
+                $params['ACL'],
+                $params['GrantFullControl'],
+                $params['GrantRead'],
+                $params['GrantReadACP'],
+                $params['GrantWriteACP'],
+            );
+        }
+
+        return $params;
     }
 
     private function isPublicUpload(string $pathname): bool

@@ -18,8 +18,8 @@ $file = $root.'/storage/app/composer.plugins.json';
 $installed = trim((string) file_get_contents($root.'/storage/app/installed'));
 $legacy = in_array($installed, ['3.1.2', '3.1.3'], true);
 $early32 = in_array($installed, ['3.2.4', '3.2.5'], true);
-if ((! $legacy && ! $early32 && $installed !== '3.2.6') || ! is_file($file) || is_link($file)) {
-    throw new RuntimeException('Expected a 3.1.2, 3.1.3, 3.2.4, 3.2.5 or 3.2.6 installation with a regular plugin manifest.');
+if ((! $legacy && ! $early32 && ! in_array($installed, ['3.2.6', '3.2.7'], true)) || ! is_file($file) || is_link($file)) {
+    throw new RuntimeException('Expected a 3.1.2, 3.1.3, 3.2.4, 3.2.5, 3.2.6 or 3.2.7 installation with a regular plugin manifest.');
 }
 
 // The 3.2.4 and 3.2.5 release ZIPs shipped identical storage/app/composer.plugins.json pins.
@@ -35,6 +35,16 @@ $defaults = [
     'together' => $early32 ? '1.0.6' : '1.0.8',
     'widget_page' => '1.0.2',
 ];
+if ($installed === '3.2.7') {
+    $defaults = [
+        'board' => '1.0.28',
+        'ckeditor' => '1.1.4',
+        'claim' => '1.0.9',
+        'comment' => '1.0.13',
+        'news_client' => '1.1.1',
+        'page' => '1.0.9',
+    ] + $defaults;
+}
 
 $raw = file_get_contents($file);
 $manifest = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);

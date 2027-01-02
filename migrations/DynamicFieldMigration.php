@@ -16,10 +16,13 @@ declare(strict_types=1);
 namespace Xpressengine\Migrations;
 
 use App\Facades\XeConfig;
+use Generator;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
+use Xpressengine\DynamicField\ConfigHandler;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Support\Migration;
 
@@ -75,6 +78,7 @@ final class DynamicFieldMigration extends Migration
         }
 
         $connection = app(DynamicFieldHandler::class)->connection();
+
         foreach ($this->tablesWithoutUniqueIdentity() as $table) {
             $identity = ['group', 'field_id', 'target_id'];
             $connection->transaction(function () use ($connection, $table, $identity) {
@@ -84,10 +88,12 @@ final class DynamicFieldMigration extends Migration
                 foreach ($duplicates as $key) {
                     $rows = $connection->table($table)->where((array) $key);
                     $retained = null;
+
                     foreach ((clone $rows)->lockForUpdate()->cursor() as $row) {
                         $retained ??= (array) $row;
+
                         if ((array) $row !== $retained) {
-                            throw new \RuntimeException("Resolve conflicting current field values in {$table} before retrying.");
+                            throw new RuntimeException("Resolve conflicting current field values in {$table} before retrying.");
                         }
                     }
 
@@ -106,18 +112,43 @@ final class DynamicFieldMigration extends Migration
         parent::update($installedVersion);
     }
 
-    private function tablesWithoutUniqueIdentity(): \Generator
+    /**
+     * @return Generator<int, ConfigEntity>
+     */
+    private function fieldsAcrossSites(DynamicFieldHandler $handler): Generator
+    {
+        $configs = app(ConfigManager::class);
+        $sites = $handler->connection()->table('config')
+            ->where('name', ConfigHandler::CONFIG_NAME)
+            ->orderBy('site_key')
+            ->pluck('site_key');
+
+        foreach ($sites as $site) {
+            $root = $configs->get(ConfigHandler::CONFIG_NAME, siteKey: $site)
+                ?? throw new RuntimeException("Missing dynamic field root for {$site}.");
+
+            yield from $this->listFieldConfigs($configs, $root);
+        }
+    }
+
+    private function tablesWithoutUniqueIdentity(): Generator
     {
         $handler = app(DynamicFieldHandler::class);
         $schema = $handler->connection()->getSchemaBuilder();
         $seen = [];
-        foreach ($this->listFieldConfigs(app(ConfigManager::class), $handler->getConfigHandler()->getDefault()) as $config) {
-            $table = $handler->getType($config->get('group'), $config->get('id'))->getTableName();
+
+        foreach ($this->fieldsAcrossSites($handler) as $config) {
+            // getType(group, id) would resolve the field on the current site instead.
+            $type = $handler->getRegisterHandler()->getType($handler, $config->get('typeId'));
+            $type->setConfig($config);
+            $table = $type->getTableName();
+
             if (isset($seen[$table])) {
                 continue;
             }
 
             $seen[$table] = true;
+
             if ($schema->hasTable($table) && ! $schema->hasIndex($table, ['group', 'field_id', 'target_id'], 'unique')) {
                 yield $table;
             }
@@ -132,7 +163,7 @@ final class DynamicFieldMigration extends Migration
 
         foreach ($this->listFieldConfigs(
             $configManager,
-            $configHandler->getDefault()
+            $configHandler->getDefault(),
         ) as $fieldConfig) {
             if ($fieldConfig->get(self::MIGRATION_FLAG, false) === false) {
                 return true;
@@ -158,7 +189,7 @@ final class DynamicFieldMigration extends Migration
 
         foreach ($this->listFieldConfigs(
             $configManager,
-            $configHandler->getDefault()
+            $configHandler->getDefault(),
         ) as $fieldConfig) {
             $type = $dynamicFieldHandler->getType(
                 $fieldConfig->get('group'),

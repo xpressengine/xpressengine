@@ -13,6 +13,14 @@ const Keys = {
   ESCAPE: 27
 }
 
+function tagLabel(tag, prefix) {
+  const name = tag.display_name || tag.name
+  if (prefix !== '%') return prefix + name
+
+  const description = tag.description ? ` — ${tag.description}` : ''
+  return `%${name}${description} (#${tag.id})`
+}
+
 class Permission {
   constructor({ $wrapper, key, userSearchUrl, groupSearchUrl, permission, type, vgroupAll }) {
     this.$wrapper = $wrapper
@@ -142,7 +150,7 @@ class Permission {
                     .find('.' + pType + 'Wrap')
                     .append(
                       `<span class="ReactTags__tag">${_.escape(
-                        prefix + (tag.display_name || tag.name)
+                        tagLabel(tag, prefix)
                       )}<a class="ReactTags__remove btnRemoveTag" data-id="${_.escape(
                         tag.id
                       )}">x</a></span>`
@@ -239,7 +247,7 @@ class Permission {
           .find('.' + pType + 'Wrap')
           .append(
             `<span class="ReactTags__tag">${_.escape(
-              prefix + (tag.display_name || tag.name)
+              tagLabel(tag, prefix)
             )}<a class="ReactTags__remove btnRemoveTag" data-id="${_.escape(tag.id)}">x</a></span>`
           )
       }
@@ -294,10 +302,9 @@ class Permission {
     })
   }
 
-  makeIt(item, query) {
+  makeIt(itemName, query) {
     var escapedRegex = query.trim().replace(/[-\\^$*+?.()|[\]{}]/g, '\\$&')
     var r = RegExp(escapedRegex, 'gi')
-    var itemName = item.display_name || item.name
     var html = ''
     var lastIndex = 0
     itemName.replace(r, function (match, index) {
@@ -361,7 +368,7 @@ class Permission {
 
           data.forEach(function (item, i) {
             permissionMarkup += `<li class="" data-tag='${_.escape(JSON.stringify(item))}'>`
-            permissionMarkup += `<span>${_this.makeIt(item, keyword)}</span>`
+            permissionMarkup += `<span>${_this.makeIt(item.display_name || item.name, keyword)}</span>`
             permissionMarkup += `</li>`
           })
 
@@ -392,8 +399,9 @@ class Permission {
           permissionMarkup += `<ul data-target="group">`
 
           data.forEach(function (item, i) {
-            permissionMarkup += `<li data-tag='${_.escape(JSON.stringify(item))}'>`
-            permissionMarkup += `<span>${_this.makeIt(item, keyword)}</span>`
+            const label = tagLabel(item, '%')
+            permissionMarkup += `<li title="${_.escape(label)}" data-tag='${_.escape(JSON.stringify(item))}'>`
+            permissionMarkup += `<span>${_this.makeIt(label, keyword)}</span>`
             permissionMarkup += `</li>`
           })
 
@@ -483,7 +491,7 @@ class Permission {
     permissionMarkup += `<div class="ReactTags__selected groupWrap" data-ptype="group">`
     this.permission.group.forEach(function (g) {
       var tag = g
-      var label = '%' + (tag.display_name || tag.name)
+      var label = tagLabel(tag, '%')
 
       permissionMarkup += `<span class="ReactTags__tag">${_.escape(
         label
@@ -570,7 +578,7 @@ class Permission {
     permissionMarkup += `</div>`
     permissionMarkup += `<div class="ReactTags__selected exceptGroupWrap" data-ptype="exceptGroup">`
     this.permission.exceptGroup.forEach(function (tag) {
-      var label = '%' + (tag.display_name || tag.name)
+      var label = tagLabel(tag, '%')
       permissionMarkup += `<span class="ReactTags__tag">${_.escape(
         label
       )}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${_.escape(

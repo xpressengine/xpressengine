@@ -272,6 +272,57 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame(2, count($this->handler->gets('user')));
     }
 
+    public function test_migration_repairs_current_values_used_only_by_secondary_sites(): void
+    {
+        $this->configManager->set('dynamicField', ['protect' => false]);
+
+        foreach (['secondary', 'third'] as $site) {
+            $this->configManager->add('dynamicField', ['protect' => false], $site);
+            $field = $this->field('existing');
+            $field->set('migration', true);
+            $this->handler->getConfigHandler()->add($field, $site);
+        }
+
+        $this->type->createTypeTable();
+        $current = $this->type->getTableName();
+        $revision = $this->type->getRevisionTableName();
+        $schema = $this->db->getSchemaBuilder();
+        $identity = ['group', 'field_id', 'target_id'];
+        $index = collect($schema->getIndexes($current))->sole('unique', true);
+        $schema->table($current, fn (Blueprint $table) => $table->dropUnique($index['name']));
+        $before = $this->seedBothTables();
+        $this->db->table($current)->insert($this->valueRow(false));
+
+        $originalConfig = app(ConfigManager::class);
+        $originalHandler = app(DynamicFieldHandler::class);
+
+        try {
+            XeConfig::swap($this->configManager);
+            $this->app->instance(DynamicFieldHandler::class, $this->handler);
+            $migration = new DynamicFieldMigration;
+            self::assertFalse($migration->checkUpdated('3.2.7'));
+            $migration->update('3.2.7');
+            self::assertTrue($schema->hasIndex($current, $identity, 'unique'));
+            self::assertFalse($schema->hasIndex($revision, $identity, 'unique'));
+            $this->assertBothTablesUnchanged($before);
+            self::assertTrue($migration->checkUpdated('3.2.7'));
+
+            $this->type->setConfig($this->handler->getConfigHandler()->get('user', 'existing', 'secondary'));
+
+            foreach (['changed', 'latest'] as $value) {
+                $this->type->update(['existing_text' => $value], [
+                    ['column' => 'id', 'operator' => '=', 'value' => 'target'],
+                ]);
+            }
+
+            self::assertSame('latest', $this->db->table($current)->sole()->text);
+            self::assertSame($before[$revision], (array) $this->db->table($revision)->sole());
+        } finally {
+            XeConfig::swap($originalConfig);
+            $this->app->instance(DynamicFieldHandler::class, $originalHandler);
+        }
+    }
+
     public function test_migration_keeps_legacy_rows_and_revisions(): void
     {
         $this->handler->create($this->field('legacy'));

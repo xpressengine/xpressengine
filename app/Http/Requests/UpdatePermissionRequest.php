@@ -57,6 +57,10 @@ final class UpdatePermissionRequest extends FormRequest
                 'nullable',
                 'string',
             ],
+            'accessExceptGroup' => [
+                'nullable',
+                'string',
+            ],
         ];
     }
 }

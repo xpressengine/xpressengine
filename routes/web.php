@@ -584,6 +584,7 @@ Route::settings(
                         'as' => 'settings.user.create',
                         'uses' => SettingsUserController::class.'@create',
                         'settings_menu' => 'user.create',
+                        'permission' => 'user.edit',
                     ],
                 );
 
@@ -592,6 +593,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.store',
                         'uses' => SettingsUserController::class.'@store',
+                        'permission' => 'user.edit',
                     ],
                 );
 
@@ -601,6 +603,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.mail.list',
                         'uses' => SettingsUserController::class.'@getMailList',
+                        'permission' => 'user.edit',
                     ],
                 );
                 Route::post(
@@ -608,6 +611,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.mail.add',
                         'uses' => SettingsUserController::class.'@postAddMail',
+                        'permission' => 'user.edit',
                     ],
                 );
                 Route::post(
@@ -615,6 +619,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.mail.delete',
                         'uses' => SettingsUserController::class.'@postDeleteMail',
+                        'permission' => 'user.edit',
                     ],
                 );
                 Route::post(
@@ -622,6 +627,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.mail.confirm',
                         'uses' => SettingsUserController::class.'@postConfirmMail',
+                        'permission' => 'user.edit',
                     ],
                 );
 
@@ -631,6 +637,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.delete',
                         'uses' => SettingsUserController::class.'@deletePage',
+                        'permission' => 'user.edit',
                     ],
                 );
 
@@ -640,6 +647,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.destroy',
                         'uses' => SettingsUserController::class.'@destroy',
+                        'permission' => 'user.edit',
                     ],
                 );
                 Route::get(
@@ -658,6 +666,7 @@ Route::settings(
                     [
                         'as' => 'settings.user.update',
                         'uses' => SettingsUserController::class.'@update',
+                        'permission' => 'user.edit',
                     ],
                 );
             },
@@ -719,6 +728,7 @@ Route::settings(
         Route::get('search/{keyword?}', [
             'as' => 'settings.user.search',
             'uses' => SettingsUserController::class.'@search',
+            'permission' => 'user.list',
         ]);
     },
 );

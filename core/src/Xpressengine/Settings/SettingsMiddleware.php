@@ -152,11 +152,12 @@ class SettingsMiddleware
 
         $permissionId = array_get($route->getAction(), 'permission');
 
-        if ($permissionId === null) {
-            throw new AccessDeniedHttpException;
-        }
-
-        if ($this->gate->denies('access', new Instance('settings.'.$permissionId))) {
+        // A menu entry cannot substitute for an explicit route permission.
+        if (
+            (! is_string($permissionId) && ! is_int($permissionId))
+            || trim((string) $permissionId) === ''
+            || $this->gate->denies('access', new Instance('settings.'.$permissionId))
+        ) {
             throw new AccessDeniedHttpException;
         }
     }

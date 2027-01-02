@@ -13,6 +13,7 @@
 
 namespace Tests\Local;
 
+use Aws\S3\Exception\S3Exception;
 use Aws\S3\S3Client;
 use GuzzleHttp\Client;
 use Illuminate\Contracts\Console\Kernel;
@@ -321,6 +322,47 @@ final class ServiceIntegrationTest extends TestCase
         $this->expectException(FileDoesNotExistException::class);
 
         $filesystem->read($file);
+    }
+
+    public function test_s3_exclusive_write_preserves_object_headers_and_body(): void
+    {
+        $path = 'qa/metadata.bin';
+        $bytes = "exclusive\x00\xff";
+        $filesystem = self::$app[FilesystemHandler::class];
+
+        self::assertTrue($filesystem->storeExclusive($bytes, $path, 'local_s3', [
+            'mimetype' => 'application/x-xe-test',
+            'Metadata' => ['source' => 'xe'],
+            'CacheControl' => 'no-store',
+        ]));
+
+        // S3rver 3.7.1 ignores If-None-Match on PUT. Only repeat on a supporting endpoint.
+        if (self::$settings['s3_conditional_writes'] ?? false) {
+            self::assertNull($filesystem->storeExclusive('replacement', $path, 'local_s3'));
+        }
+
+        $object = self::$s3->getObject(['Bucket' => self::$bucket, 'Key' => $path]);
+        self::assertSame($bytes, (string) $object['Body']);
+        self::assertSame(['source' => 'xe'], $object['Metadata']);
+        self::assertSame('no-store', $object['CacheControl']);
+        self::assertSame('application/x-xe-test', $object['ContentType']);
+    }
+
+    public function test_s3_exclusive_write_propagates_missing_bucket(): void
+    {
+        $config = self::$app['config']->get('filesystems.disks.local_s3');
+        $config['bucket'] = self::$bucket.'-missing';
+        self::$app['config']->set('filesystems.disks.missing_s3', $config);
+
+        try {
+            self::$app[FilesystemHandler::class]->storeExclusive('bytes', 'qa/file.txt', 'missing_s3');
+            self::fail('Expected the missing bucket to reject the write.');
+        } catch (S3Exception $exception) {
+            self::assertSame('NoSuchBucket', $exception->getAwsErrorCode());
+        } finally {
+            self::$app['filesystem']->forgetDisk('missing_s3');
+            self::$app['config']->offsetUnset('filesystems.disks.missing_s3');
+        }
     }
 
     public function test_s3_derives_image_suffix_from_mime(): void

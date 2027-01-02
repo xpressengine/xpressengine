@@ -14,9 +14,12 @@
 namespace App\Providers;
 
 use App\Console\Commands\Storage\ProtectBoardAttachments;
+use App\Listeners\BoardKeywordSearch;
+use App\Listeners\PluginPagination;
 use App\Storage\BoardAttachmentAccess;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
@@ -61,8 +64,30 @@ final class AppServiceProvider extends ServiceProvider
         View::composer('together.Components.Theme.views.frame', $this->prepareTogetherImages(...));
 
         $this->app->make('events')->listen('booted.plugins', function (): void {
+            $container = $this->app->make(Container::class);
+
+            if ($container->isAlias('xe.comment')) {
+                intercept('XeComment@getItems', 'xe.comment.pagination', PluginPagination::comments(...));
+            }
+
             if ($this->app->bound('xe.board.config')) {
                 $this->app->bind(AttachmentAccess::class, BoardAttachmentAccess::class);
+
+                if ($container->isAlias('xe.board.service')) {
+                    intercept(
+                        $container->getAlias('xe.board.service').'@getItems',
+                        'xe.board.pagination',
+                        PluginPagination::board(...),
+                    );
+                }
+
+                if ($container->isAlias('xe.board.handler')) {
+                    intercept(
+                        $container->getAlias('xe.board.handler').'@makeWhere',
+                        'xe.board.literal-search',
+                        BoardKeywordSearch::apply(...),
+                    );
+                }
 
                 if ($this->app->runningInConsole()) {
                     $this->commands([ProtectBoardAttachments::class]);

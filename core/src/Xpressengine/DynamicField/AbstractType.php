@@ -208,8 +208,10 @@ abstract class AbstractType implements ComponentInterface
         foreach ($this->getColumns() as $column) {
             $key = $config->get('id').'_'.$column->name;
 
-            if (isset($args[$key]) == true) {
-                $insertValues[$column->name] = $args[$key];
+            $value = $args[$key] ?? $column->get('default');
+
+            if ($value !== null) {
+                $insertValues[$column->name] = $value;
             }
         }
         $this->handler->getRegisterHandler()->fireEvent(sprintf(
@@ -270,18 +272,20 @@ abstract class AbstractType implements ComponentInterface
             return null;
         }
 
-        foreach ($args as $index => $arg) {
-            if ($arg == null) {
-                $args[$index] = '';
-            }
-        }
-        $updateValues = [];
+        // Strict SQL validates the insert row even on conflict. Only submitted columns may replace existing values.
+        $defaults = [];
+        $updates = [];
+        $missingRequired = false;
 
         foreach ($this->getColumns() as $column) {
             $key = $config->get('id').'_'.$column->name;
 
-            if (isset($args[$key])) {
-                $updateValues[$column->name] = $args[$key];
+            if (array_key_exists($key, $args)) {
+                $updates[$column->name] = $args[$key] ?? '';
+            } elseif (($default = $column->get('default')) !== null) {
+                $defaults[$column->name] = $default;
+            } elseif (! $column->get('nullAble')) {
+                $missingRequired = true;
             }
         }
         $this->handler->getRegisterHandler()->fireEvent(sprintf(
@@ -290,12 +294,23 @@ abstract class AbstractType implements ComponentInterface
             $config->get('id'),
         ));
 
-        if (filled($updateValues)) {
-            $this->handler->connection()->table($type->getTableName())->upsert(
-                $where + $updateValues,
-                ['group', 'field_id', 'target_id'],
-                array_keys($updateValues),
-            );
+        if ($updates !== []) {
+            $table = $this->handler->connection()->table($type->getTableName());
+            $needsInsert = true;
+
+            if ($missingRequired) {
+                // Custom fields may have mandatory columns with no safe initial value.
+                $row = (clone $table)->where($where);
+                $needsInsert = $row->update($updates) === 0 && ! $row->useWritePdo()->exists();
+            }
+
+            if ($needsInsert) {
+                $table->upsert(
+                    $where + $updates + $defaults,
+                    ['group', 'field_id', 'target_id'],
+                    array_keys($updates),
+                );
+            }
         }
         $this->handler->getRegisterHandler()->fireEvent(sprintf(
             'dynamicField.%s.%s.after_update',

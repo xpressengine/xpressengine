@@ -79,15 +79,31 @@ class Guard extends SessionGuard implements GuardInterface
             return true;
         }
 
-        $password = $credentials['password'];
+        $password = $credentials['password'] ?? null;
 
-        if ($password && $this->adminAuthConfig['password'] === $password) {
-            $this->refreshAdminAuth();
-
-            return true;
+        if (! is_string($password) || $password === '') {
+            return false;
         }
 
-        return false;
+        $hash = $this->adminAuthConfig['password_hash'] ?? null;
+
+        if ($hash !== null) {
+            $verified = is_string($hash)
+                && password_get_info($hash)['algo'] !== null
+                && password_verify($password, $hash);
+        } else {
+            // Only sites without a configured hash may use the legacy setting.
+            $legacy = $this->adminAuthConfig['password'] ?? null;
+            $verified = is_string($legacy) && hash_equals($legacy, $password);
+        }
+
+        if (! $verified) {
+            return false;
+        }
+
+        $this->refreshAdminAuth();
+
+        return true;
     }
 
     /**

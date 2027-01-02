@@ -13,6 +13,11 @@
 
 namespace Xpressengine\Tests\Storage;
 
+use Aws\Command;
+use Aws\MockHandler;
+use Aws\Result;
+use Aws\S3\Exception\S3Exception;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Filesystem\Filesystem as FilesystemContract;
 use Illuminate\Filesystem\Filesystem;
@@ -266,6 +271,122 @@ final class FilesystemHandlerTest extends TestCase
         $instance->store('content', 'attached/filenamestring', 'local');
     }
 
+    #[DataProvider('s3WriteOptions')]
+    public function test_exclusive_s3_write_matches_flysystem_headers(
+        array $config,
+        array|string $options,
+        string $contentType,
+        string $acl,
+    ): void {
+        $transport = new MockHandler([new Result, new Result]);
+        $handler = $this->s3Handler($transport, $config);
+        $bytes = file_get_contents(__DIR__.'/sample.png');
+
+        self::assertTrue($handler->store($bytes, 'file.bin', 's3', $options));
+        $ordinary = $transport->getLastRequest();
+        self::assertSame($contentType, $ordinary->getHeaderLine('Content-Type'));
+        self::assertSame($acl, $ordinary->getHeaderLine('x-amz-acl'));
+
+        self::assertTrue($handler->storeExclusive($bytes, 'file.bin', 's3', $options));
+        $exclusive = $transport->getLastRequest();
+        self::assertSame($contentType, $exclusive->getHeaderLine('Content-Type'));
+        self::assertSame($acl, $exclusive->getHeaderLine('x-amz-acl'));
+        self::assertSame('*', $exclusive->getHeaderLine('If-None-Match'));
+    }
+
+    public static function s3WriteOptions(): iterable
+    {
+        yield 'detect from bytes, private by default' => [[], [], 'image/png', 'private'];
+        yield 'request MIME and public disk' => [
+            ['visibility' => 'public', 'options' => ['mimetype' => 'image/jpeg']],
+            ['mimetype' => 'image/webp'],
+            'image/webp', 'public-read',
+        ];
+        yield 'disk MIME and string visibility' => [
+            ['options' => ['mimetype' => 'image/gif']],
+            'public',
+            'image/gif', 'public-read',
+        ];
+        yield 'private request overrides public visibility' => [
+            ['visibility' => 'public'],
+            'private',
+            'image/png', 'private',
+        ];
+        yield 'explicit disk headers precede aliases' => [
+            ['options' => ['ContentType' => 'image/jpeg', 'ACL' => 'private']],
+            ['mimetype' => 'image/gif', 'visibility' => 'public'],
+            'image/jpeg', 'private',
+        ];
+        yield 'request headers override disk headers' => [
+            ['options' => ['ContentType' => 'image/jpeg', 'ACL' => 'public-read']],
+            ['ContentType' => 'image/webp', 'mimetype' => 'image/gif', 'ACL' => 'bucket-owner-full-control'],
+            'image/webp', 'bucket-owner-full-control',
+        ];
+    }
+
+    public function test_exclusive_s3_write_respects_disabled_acl_and_protects_destination(): void
+    {
+        $transport = new MockHandler([new Result]);
+        $handler = $this->s3Handler($transport, [
+            'root' => 'uploads',
+            'options' => ['ACL' => null, 'CacheControl' => 'no-store', 'Metadata' => ['owner' => 'disk']],
+        ]);
+
+        self::assertTrue($handler->storeExclusive('original', './qa/file.txt', 's3', [
+            'Bucket' => 'other',
+            'Key' => 'elsewhere',
+            'Body' => 'replacement',
+            'IfNoneMatch' => 'other',
+            'visibility' => 'public',
+            'Metadata' => ['owner' => 'request'],
+        ]));
+
+        $request = $transport->getLastRequest();
+        self::assertSame('PUT', $request->getMethod());
+        self::assertSame('/xe-test/uploads/qa/file.txt', $request->getUri()->getPath());
+        self::assertSame('original', (string) $request->getBody());
+        self::assertSame('*', $request->getHeaderLine('If-None-Match'));
+        self::assertSame('no-store', $request->getHeaderLine('Cache-Control'));
+        self::assertSame('request', $request->getHeaderLine('x-amz-meta-owner'));
+        self::assertFalse($request->hasHeader('x-amz-acl'));
+    }
+
+    public function test_s3_disk_without_acl_support_ignores_explicit_public_acl(): void
+    {
+        $transport = new MockHandler([new Result]);
+        $handler = $this->s3Handler($transport, ['options' => ['ACL' => false]]);
+
+        self::assertTrue($handler->storeExclusive('bytes', 'file.txt', 's3', [
+            'ACL' => 'public-read',
+            'GrantRead' => 'uri="http://acs.amazonaws.com/groups/global/AllUsers"',
+        ]));
+        self::assertFalse($transport->getLastRequest()->hasHeader('x-amz-acl'));
+        self::assertFalse($transport->getLastRequest()->hasHeader('x-amz-grant-read'));
+    }
+
+    public function test_exclusive_s3_write_only_treats_conditional_failures_as_collisions(): void
+    {
+        $transport = new MockHandler;
+        $handler = $this->s3Handler($transport);
+        $failure = new S3Exception('Conflict', new Command('PutObject'), [
+            'response' => new Response(409),
+            'code' => 'OperationAborted',
+        ]);
+        $transport->append(
+            new S3Exception('Exists', new Command('PutObject'), ['response' => new Response(412)]),
+            new S3Exception('Conflict', new Command('PutObject'), [
+                'response' => new Response(409),
+                'code' => 'ConditionalRequestConflict',
+            ]),
+            $failure,
+        );
+
+        self::assertNull($handler->storeExclusive('first', 'file.txt', 's3'));
+        self::assertNull($handler->storeExclusive('second', 'file.txt', 's3'));
+        $this->expectExceptionObject($failure);
+        $handler->storeExclusive('third', 'file.txt', 's3');
+    }
+
     public function test_delete_file(): void
     {
         list($filesystem) = $this->getMocks();
@@ -328,6 +449,22 @@ final class FilesystemHandlerTest extends TestCase
             ->andReturn($mockFilesystem);
 
         $this->assertTrue($instance->exists($mockFile));
+    }
+
+    private function s3Handler(MockHandler $transport, array $config = []): FilesystemHandler
+    {
+        $manager = new FilesystemManager(new Container);
+        $manager->set('s3', $manager->createS3Driver($config + [
+            'region' => 'us-east-1',
+            'bucket' => 'xe-test',
+            'credentials' => false,
+            'endpoint' => 'http://127.0.0.1',
+            'use_path_style_endpoint' => true,
+            'handler' => $transport,
+            'throw' => true,
+        ]));
+
+        return new FilesystemHandler($manager);
     }
 
     /**

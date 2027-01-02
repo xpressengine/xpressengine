@@ -189,6 +189,10 @@ final class LangPreprocessor
 
     private function acceptsField(Request $request, string $name): bool
     {
+        if (in_array($name, ['_configHeaderHtml', '_configFooterHtml'], true)) {
+            return $request->routeIs('settings.theme.config.update');
+        }
+
         return match ($request->route()->getName()) {
             'manage.category.edit.item.store', 'manage.category.edit.item.update' => in_array($name, [
                 'word', 'description',

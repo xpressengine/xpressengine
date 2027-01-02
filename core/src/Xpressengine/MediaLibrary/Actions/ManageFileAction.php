@@ -20,11 +20,13 @@ use App\Facades\XeStorage;
 use Illuminate\Support\Arr;
 
 use Illuminate\Support\Facades\Gate;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 use Xpressengine\Editor\EditorHandler;
 use Xpressengine\Media\MediaManager;
+use Xpressengine\Media\Models\Image;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFile;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
@@ -84,22 +86,39 @@ final class ManageFileAction
     {
         $item = $this->fetchFilesAction->getFileForAuthenticatedUpdate((string) $mediaLibraryFile->getKey());
         $this->assertValidUploadFile($uploadFile);
-        $file = XeStorage::upload(
-            $uploadFile,
-            self::STORAGE_PATH_MEDIA_LIBRARY_MODIFY,
-            null,
-            self::STORAGE_GROUP_MEDIA,
-        );
+        $original = $item->file;
+        $extensions = match ($original->mime) {
+            'image/png' => ['png'],
+            'image/jpeg' => ['jpg', 'jpeg'],
+            default => [],
+        };
 
-        try {
-            XeStorage::bind($item->getKey(), $file);
-        } catch (Throwable $error) {
-            $this->cleanup($file);
+        // The edit keeps both the public path and the download name.
+        $storedExtension = pathinfo($original->filename, PATHINFO_EXTENSION);
 
-            throw $error;
+        if (
+            ! in_array(strtolower($uploadFile->getClientOriginalExtension()), $extensions, true)
+            || ! in_array(strtolower(pathinfo($original->clientname, PATHINFO_EXTENSION)), $extensions, true)
+            || ($storedExtension !== '' && ! in_array(strtolower($storedExtension), $extensions, true))
+            || (filled($item->ext) && ! in_array(strtolower($item->ext), $extensions, true))
+            || $uploadFile->getMimeType() !== $original->mime
+            || (getimagesize($uploadFile->getPathname())['mime'] ?? null) !== $original->mime
+        ) {
+            throw new HttpException(422, xe_trans('xe::msgInvalidUploadedFile'));
         }
 
-        return $file;
+        return $item->getConnection()->transaction(function () use ($item, $uploadFile): File {
+            $file = XeStorage::upload(
+                $uploadFile,
+                self::STORAGE_PATH_MEDIA_LIBRARY_MODIFY,
+                null,
+                self::STORAGE_GROUP_MEDIA,
+            );
+            $this->createThumbnails($file);
+            XeStorage::bind($item->getKey(), $file);
+
+            return $file;
+        });
     }
 
     public function storeMediaLibraryFile(
@@ -121,10 +140,7 @@ final class ManageFileAction
         );
 
         try {
-            if ($this->mediaManager->is($storedFile) === true) {
-                $media = $this->mediaManager->make($storedFile);
-                $this->mediaManager->createThumbnails($media);
-            }
+            $this->createThumbnails($storedFile);
             $item = $this->fileRepository->storeItem([
                 'file_id' => $storedFile->getKey(),
                 'folder_id' => $folder->getKey(),
@@ -215,6 +231,25 @@ final class ManageFileAction
         }
 
         return array_unique($ids);
+    }
+
+    private function createThumbnails(File $file): void
+    {
+        if (! $this->mediaManager->is($file)) {
+            return;
+        }
+
+        $media = $this->mediaManager->make($file);
+
+        if ($media instanceof Image && ! $media->meta?->exists) {
+            throw new RuntimeException('Image metadata creation was cancelled.');
+        }
+
+        foreach ($this->mediaManager->createThumbnails($media) as $thumbnail) {
+            if (! $thumbnail->meta?->exists) {
+                throw new RuntimeException('Thumbnail metadata creation was cancelled.');
+            }
+        }
     }
 
     private function assertValidUploadFile(UploadedFile $uploadFile): void

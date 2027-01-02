@@ -15,16 +15,16 @@ declare(strict_types=1);
 
 namespace Xpressengine\MediaLibrary\Actions;
 
-use App\Facades\XeSite;
 use App\Facades\XeStorage;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage as StorageFacade;
+use RuntimeException;
 use Throwable;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Media\Models\Image;
+use Xpressengine\Media\Models\Meta\ImageMeta;
 use Xpressengine\Media\Repositories\ImageRepository;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFile;
@@ -54,143 +54,165 @@ final readonly class SwapImageAction
     public function execute(MediaLibraryFile $mediaLibraryFile, File $newFile): void
     {
         $item = app(FetchFilesAction::class)->getFileForAuthenticatedUpdate((string) $mediaLibraryFile->getKey());
-        $this->assertSite($newFile);
-        $originFile = $this->resolveMediaLibraryStorageFile($item);
-        $this->assertSite($originFile);
-        $item->getConnection()->transaction(function () use ($item, $originFile, $newFile): void {
-            $originImage = $this->mediaManager->make($originFile);
-            $newImage = $this->mediaManager->make($newFile);
 
-            if (! $originImage instanceof Image || ! $newImage instanceof Image) {
+        $item->getConnection()->transaction(function () use ($item, $newFile): void {
+            // Serialize edits and recheck the owner and current file before retaining the first original.
+            $entry = $item->newQuery()->whereKey($item->id)
+                ->where('site_key', $item->site_key)
+                ->where('user_id', $item->user_id)
+                ->where('file_id', $item->file_id)
+                ->lockForUpdate()->first();
+
+            if (! $entry instanceof MediaLibraryFile || $newFile->id === $entry->file_id
+                || $newFile->id === $entry->origin_file_id) {
                 throw new NotFoundFileException(statusCode: 404);
             }
 
-            $originThumbnails = $this->imageRepository->getThumbnails($originImage);
-            $newThumbnails = $this->imageRepository->getThumbnails($newImage);
+            $files = File::on($entry->getConnectionName())
+                ->whereKey([$entry->file_id, $newFile->id])
+                ->whereNull('origin_id')->where('site_key', $entry->site_key)
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $current = $files->get($entry->file_id);
+            $replacement = $files->get($newFile->id);
 
-            foreach ($originThumbnails->merge($newThumbnails) as $thumbnail) {
-                $this->assertSite($thumbnail);
+            if (! $current instanceof File || ! $replacement instanceof File) {
+                throw new NotFoundFileException(statusCode: 404);
             }
-            $this->clearDirtyAttributes($originFile);
-            $this->swapThumbnailFiles($originThumbnails, $newThumbnails);
-            $this->swapOriginAndReplacementFile($originFile, $newFile);
-            $this->swapImageMetaAttributes($originImage, $newImage);
-            $this->syncOriginFileTracking($item, $newImage, $newFile);
+
+            $currentMeta = $this->imageMeta($current);
+            $replacementMeta = $this->imageMeta($replacement);
+            $this->swapThumbnailFiles($current, $replacement, $entry->origin_file_id === null);
+            $this->swapFile($current, $replacement);
+            $this->swapAttributes($currentMeta, $replacementMeta);
+
+            if ($entry->origin_file_id === null) {
+                if (! $entry->update(['origin_file_id' => $replacement->id])) {
+                    throw new RuntimeException('Original image tracking was cancelled.');
+                }
+            } else {
+                XeStorage::unBind($entry->id, $replacement, remove: true);
+            }
         });
     }
 
-    private function assertSite(File $file): void
+    private function imageMeta(File $file): ImageMeta
     {
-        if ($file->site_key !== XeSite::getCurrentSiteKey()) {
-            throw new NotFoundFileException(statusCode: 404);
-        }
-    }
+        $image = $this->mediaManager->make($file);
 
-    private function clearDirtyAttributes(File $originFile): void
-    {
-        $dirtyAttributes = $originFile->getDirty();
-
-        foreach ($dirtyAttributes as $key => $dirtyAttribute) {
-            if (isset($originFile->{$key}) === true) {
-                unset($originFile[$key]);
-            }
-        }
-    }
-
-    /**
-     * @param EloquentCollection<int, Image> $originThumbnails
-     * @param EloquentCollection<int, Image> $newThumbnails
-     */
-    private function swapThumbnailFiles(EloquentCollection $originThumbnails, EloquentCollection $newThumbnails): void
-    {
-        foreach ($originThumbnails as $originThumbnail) {
-            $originMeta = $originThumbnail->meta()->first();
-
-            if ($originMeta === null) {
-                continue;
-            }
-
-            $newThumbnail = $this->findThumbnailByCode($newThumbnails, (string) $originMeta->code);
-
-            if ($newThumbnail === null || ($newMeta = $newThumbnail->meta()->first()) === null) {
-                continue;
-            }
-
-            $this->swapFile($originThumbnail, $newThumbnail);
-            $this->swapAttributes($originMeta, $newMeta);
-        }
-    }
-
-    private function swapOriginAndReplacementFile(File $originFile, File $newFile): void
-    {
-        $this->swapFile($originFile, $newFile);
-    }
-
-    private function swapImageMetaAttributes(Image $originImage, Image $newImage): void
-    {
-        $originImageMeta = $originImage->meta()->first();
-        $newImageMeta = $newImage->meta()->first();
-
-        if ($originImageMeta === null || $newImageMeta === null) {
+        if (! $image instanceof Image || ! $image->meta?->exists) {
             throw new NotFoundFileException(statusCode: 404);
         }
 
-        $this->swapAttributes($originImageMeta, $newImageMeta);
-    }
+        $meta = $image->meta()->lockForUpdate()->first();
 
-    private function syncOriginFileTracking(MediaLibraryFile $mediaLibraryFile, Image $newImage, File $newFile): void
-    {
-        if ($mediaLibraryFile->origin_file_id === null) {
-            $mediaLibraryFile->update(['origin_file_id' => $newImage->getKey()]);
-
-            return;
-        }
-        XeStorage::unBind($mediaLibraryFile->getKey(), $newFile, remove: true);
-    }
-
-    private function resolveMediaLibraryStorageFile(MediaLibraryFile $mediaLibraryFile): File
-    {
-        $storedFile = $mediaLibraryFile->file()->first();
-
-        if (! $storedFile instanceof File) {
+        if (! $meta instanceof ImageMeta || $meta->site_key !== $file->site_key) {
             throw new NotFoundFileException(statusCode: 404);
         }
 
-        return $storedFile;
+        return $meta;
     }
 
-    /**
-     * @param EloquentCollection<int, Image> $thumbnails
-     */
-    private function findThumbnailByCode(EloquentCollection $thumbnails, string $thumbnailCode): ?Image
+    private function swapThumbnailFiles(File $current, File $replacement, bool $keepOriginal): void
     {
+        $thumbnails = $this->imageRepository->query()
+            ->whereIn('origin_id', [$current->id, $replacement->id])
+            ->with(['meta' => static fn ($query) => $query->lockForUpdate()])
+            ->orderBy('id')->lockForUpdate()->get();
+
+        $old = $new = [];
+
         foreach ($thumbnails as $thumbnail) {
-            $thumbnailMeta = $thumbnail->meta()->first();
+            $meta = $thumbnail->meta;
 
-            if ($thumbnailMeta !== null && $thumbnailMeta->getAttribute('code') === $thumbnailCode) {
-                return $thumbnail;
+            if ($thumbnail->site_key !== $current->site_key || ! $meta instanceof ImageMeta
+                || $meta->site_key !== $current->site_key) {
+                throw new NotFoundFileException(statusCode: 404);
+            }
+
+            $spec = $meta->type."\0".$meta->code;
+
+            if ($thumbnail->origin_id === $current->id) {
+                $old[] = [$spec, $thumbnail];
+            } else {
+                $new[$spec][] = $thumbnail;
             }
         }
 
-        return null;
+        foreach ($old as [$spec, $thumbnail]) {
+            if (! empty($new[$spec])) {
+                $other = array_pop($new[$spec]);
+                $this->swapFile($thumbnail, $other);
+                $this->swapAttributes($thumbnail->meta, $other->meta);
+            } elseif ($keepOriginal) {
+                $this->moveThumbnail($thumbnail, $replacement);
+            } elseif (! XeStorage::delete($thumbnail)) {
+                throw new RuntimeException('Obsolete thumbnail deletion was cancelled.');
+            }
+        }
+
+        foreach ($new as $remaining) {
+            foreach ($remaining as $thumbnail) {
+                $this->moveThumbnail($thumbnail, $current);
+            }
+        }
+    }
+
+    private function moveThumbnail(Image $thumbnail, File $parent): void
+    {
+        if (! $thumbnail->update(['origin_id' => $parent->id])) {
+            throw new RuntimeException('Thumbnail reassignment was cancelled.');
+        }
     }
 
     private function swapFile(File $originFile, File $newFile): void
     {
-        $this->exchangeFileContents($originFile, $newFile);
-        $originFile->getConnection()->afterRollBack(function () use ($originFile, $newFile): void {
+        if ($originFile->getConnection()->transactionLevel() > 1) {
+            // An enclosing upload may discard either path before the swap's rollback callback.
+            $this->preserveForRollback($originFile);
+            $this->preserveForRollback($newFile);
             $this->exchangeFileContents($originFile, $newFile);
+        } else {
+            $this->exchangeFileContents($originFile, $newFile);
+            ImageSwapRollback::record($originFile, function () use ($originFile, $newFile): void {
+                $this->exchangeFileContents($originFile, $newFile);
+            });
+        }
+
+        $original = $originFile->only(['size', 'mime']);
+
+        if (! $originFile->update($newFile->only(['size', 'mime'])) || ! $newFile->update($original)) {
+            throw new RuntimeException('Stored image update was cancelled.');
+        }
+    }
+
+    private function preserveForRollback(File $file): void
+    {
+        $disk = StorageFacade::disk($file->disk);
+        $path = $file->getPathname();
+        $backup = $this->resolveTemporaryPath($file, bin2hex(random_bytes(16)));
+
+        if (! $disk->copy($path, $backup)) {
+            throw new WritingFailException;
+        }
+
+        $discard = static function () use ($disk, $backup): void {
+            try {
+                if (! $disk->delete($backup)) {
+                    throw new WritingFailException;
+                }
+            } catch (Throwable $error) {
+                report($error);
+            }
+        };
+
+        $file->getConnection()->afterCommit($discard);
+        ImageSwapRollback::record($file, function () use ($disk, $path, $backup, $discard): void {
+            if ($disk->exists($path)) {
+                $this->moveStoredFile($disk, $backup, $path);
+            } else {
+                $discard();
+            }
         });
-        $originAttributes = $originFile->only([
-            'size',
-            'mime',
-        ]);
-        $newAttributes = $newFile->only([
-            'size',
-            'mime',
-        ]);
-        $originFile->update($newAttributes);
-        $newFile->update($originAttributes);
     }
 
     private function exchangeFileContents(File $originFile, File $newFile): void
@@ -261,7 +283,7 @@ final readonly class SwapImageAction
         }
     }
 
-    private function moveStoredFile($disk, string $from, string $to): void
+    private function moveStoredFile(Filesystem $disk, string $from, string $to): void
     {
         if (! $disk->move($from, $to)) {
             throw new WritingFailException;
@@ -275,19 +297,13 @@ final readonly class SwapImageAction
         return ($directory === '' ? '' : $directory.'/').$temporaryFilename;
     }
 
-    private function swapAttributes(Model $originModel, Model $newModel): void
+    private function swapAttributes(ImageMeta $originModel, ImageMeta $newModel): void
     {
-        $originAttributes = $this->updatableAttributes($originModel);
-        $newAttributes = $this->updatableAttributes($newModel);
-        $originModel->update($newAttributes);
-        $newModel->update($originAttributes);
-    }
+        $original = Arr::except($originModel->getAttributes(), ['id', 'file_id', 'site_key']);
+        $replacement = Arr::except($newModel->getAttributes(), ['id', 'file_id', 'site_key']);
 
-    private function updatableAttributes(Model $model): array
-    {
-        return array_diff_key($model->getAttributes(), array_flip([
-            'id',
-            'file_id',
-        ]));
+        if (! $originModel->update($replacement) || ! $newModel->update($original)) {
+            throw new RuntimeException('Image metadata update was cancelled.');
+        }
     }
 }

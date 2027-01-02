@@ -26,8 +26,8 @@
   .media-library-header-mobile-upload-button {
     overflow: hidden;
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
     width: 50px;
     height: 50px;
     margin: 0;
@@ -37,18 +37,8 @@
     box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.2);
     background-color: $b500;
     z-index: 30;
-    outline: none;
-    // transition: all 0.3s ease-out;
-    visibility: hidden;
-    transform: scale(0);
-    opacity: 0;
-
-    &.open {
-      display: none;
-      // visibility: visible;
-      transform: scale(1);
-      opacity: 0.9;
-    }
+    cursor: pointer;
+    touch-action: manipulation;
 
     &::before,
     &::after {
@@ -178,7 +168,7 @@
 }
 
 /* mobile */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   // 버튼 - 삭제, 이동, 선택해제
   .media-library-header__button-box--state-item-check {
     display: none;
@@ -255,14 +245,18 @@
   .media-library__button-group--state-upload {
     .media-library__button-group-inner {
       position: fixed;
-      bottom: -100px;
+      bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      visibility: hidden;
+      transform: translateY(100%);
       left: 0;
       width: 100%;
       background-color: $n0;
       z-index: 100;
-      transition: bottom 0.2s ease-out;
+      transition: transform 0.2s ease-out;
 
       .media-library__button {
+        touch-action: manipulation;
         width: 100%;
         height: 50px;
         margin: 0;
@@ -307,11 +301,8 @@
 
     &.open {
       .media-library__button-group-inner {
-        bottom: 0;
-      }
-
-      .media-library__state-upload-dimmed {
-        display: block;
+        visibility: visible;
+        transform: translateY(0);
       }
     }
   }

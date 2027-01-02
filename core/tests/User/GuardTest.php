@@ -68,6 +68,45 @@ final class GuardTest extends TestCase
         self::assertInstanceOf(Guest::class, $guard->user());
     }
 
+    public function test_admin_hash_supersedes_legacy_and_refreshes_only_on_success(): void
+    {
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturn(false);
+        $session->expects(self::once())->method('put')->with('auth.admin', self::greaterThan(time()));
+        $hash = password_hash('secondary', PASSWORD_BCRYPT, ['cost' => 4]);
+        $guard = new Guard('xe', $this->createStub(UserProvider::class), $session, [
+            'session' => 'auth.admin',
+            'expire' => 30,
+            'password_hash' => $hash,
+            'password' => 'previous',
+        ]);
+
+        self::assertFalse($guard->attemptAdminAuth([]));
+        self::assertFalse($guard->attemptAdminAuth(['password' => []]));
+        self::assertFalse($guard->attemptAdminAuth(['password' => 'previous']));
+        self::assertFalse($guard->attemptAdminAuth(['password' => $hash]));
+        self::assertTrue($guard->attemptAdminAuth(['password' => 'secondary']));
+    }
+
+    public function test_legacy_admin_password_works_only_without_a_configured_hash(): void
+    {
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturn(false);
+        $session->expects(self::once())->method('put');
+
+        foreach (['', 'invalid', false, null] as $hash) {
+            $guard = new Guard('xe', $this->createStub(UserProvider::class), $session, [
+                'session' => 'auth.admin',
+                'expire' => 30,
+                'password_hash' => $hash,
+                'password' => 'legacy',
+            ]);
+
+            self::assertFalse($guard->attemptAdminAuth(['password' => 'wrong']));
+            self::assertSame($hash === null, $guard->attemptAdminAuth(['password' => 'legacy']));
+        }
+    }
+
     public function test_user_returns_cached_user(): void
     {
         /** @var User&MockInterface $user */

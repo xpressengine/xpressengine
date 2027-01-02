@@ -3,6 +3,7 @@ import App from 'xe/app'
 import { parseResponseData, extractErrorMessage } from 'xe/request'
 import { LIST_MODE_ADMIN } from './store'
 import { createMediaLibraryElement, store } from './lit/app'
+import { loadMedia } from './lit/store'
 
 const chunkSize = 1024 * 1024
 
@@ -56,6 +57,7 @@ class MediaLibrary extends App {
     if (this.componentBooted) {
       this.componentAppInstance.clearSelectedMedia()
       await this.componentAppInstance.applyOptions(options)
+      if (!this.componentAppInstance.hasLoaded) await this.componentAppInstance.loadData()
     } else {
       if (!$('#media-library').length) {
         $('body').append('<div id="media-library">')
@@ -207,16 +209,11 @@ class MediaLibrary extends App {
             $('<p/>').text(file.name).appendTo(document.body)
             window.XE.MediaLibrary.$$emit('media.uploaded', file)
           })
-          store
-            .dispatch('media/loadData', {
-              folder_id: getCurrentFolderId()
-            })
-            .then(() => {
-              window.XE.MediaLibrary.$$emit(
-                'media.uploaded',
-                store.getters['media/media'](data.result[0].id)
-              )
-            })
+          loadMedia('refreshData').then(loaded => {
+            if (!loaded) return
+            const media = store.getters['media/media'](data.result[0].id)
+            if (media) window.XE.MediaLibrary.$$emit('media.uploaded', media)
+          })
           that.$$emit('done.upload', data.result[0])
         },
         fail: function (e, data) {

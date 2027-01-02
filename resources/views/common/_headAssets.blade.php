@@ -28,7 +28,7 @@
 {!! XeFrontend::output('js', Location::HEAD_PREPEND) !!}
 
 {{-- XE SETUP --}}
-<script>
+<script data-media-timezone="{{ config('app.timezone', 'UTC') }}">
     if (window.XE) {
         XE.setup({
             baseURL: {{ Js::from($baseUrl) }},

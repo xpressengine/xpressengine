@@ -282,6 +282,7 @@ class XE {
           Progress.done(
             typeof errorConfig.container === 'undefined' ? 'body' : errorConfig.container
           )
+          if (errorConfig.useXeToast === false) return Promise.resolve()
           const errorMessage = extractErrorMessage(
             requestError.data,
             status,

@@ -23,16 +23,21 @@ use App\Http\Requests\User\Settings\DeleteUsersRequest;
 use App\Http\Requests\User\Settings\MailListRequest;
 use App\Http\Requests\User\Settings\StoreUserRequest;
 use App\Http\Requests\User\Settings\UpdateUserRequest;
+use App\Http\Requests\User\Settings\UserListRequest;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use InvalidArgumentException;
+use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use XeSite;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
+use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 use Xpressengine\User\Exceptions\EmailAlreadyExistsException;
 use Xpressengine\User\Exceptions\EmailNotFoundException;
@@ -62,11 +67,11 @@ final class UserController extends Controller
     /**
      * Show user list
      *
-     * @return Presentable
+     * @return Presentable|Response
      *
      * @throws InvalidArgumentException
      */
-    public function index(Request $request)
+    public function index(UserListRequest $request)
     {
         $allowedFields = ['email', 'display_name', 'login_id'];
         $field = $request->query('keyfield');
@@ -75,9 +80,9 @@ final class UserController extends Controller
         abort_if(array_diff($fields, $allowedFields) !== [], 422);
         $fields = array_intersect($allowedFields, $fields);
 
-        $site_key = XeSite::getCurrentSiteKey();
-        // get site groups
-        $groups = $this->handler->groups()->query()->where('site_key', $site_key)->get();
+        if ($request->dateErrors() !== []) {
+            return new Response($this->userListView($request), Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $query = $this->handler->users()->query();
         $allUserCount = $query->count();
@@ -124,41 +129,7 @@ final class UserController extends Controller
 
         $users = $query->orderBy('created_at', 'desc')->paginate()->appends($request->query());
 
-        // get all ratings
-        $ratings = Rating::getUsableAll();
-
-        $ratingNames = [
-            Rating::USER => xe_trans('xe::userRatingNormal'),
-            Rating::MANAGER => xe_trans('xe::userRatingManager'),
-            Rating::SUPER => xe_trans('xe::userRatingAdministrator'),
-        ];
-
-        foreach ($ratings as $key => $rating) {
-            $ratings[$key] = [
-                'value' => $rating,
-                'text' => $ratingNames[$rating],
-            ];
-        }
-
-        $selectedGroup = null;
-
-        if ($group !== null) {
-            $selectedGroup = $this->handler->groups()->find($group);
-        }
-
-        $config = app(ConfigManager::class)->get('user.register');
-
-        return XePresenter::make(
-            'user.settings.user.index',
-            [
-                'users' => $users,
-                'groups' => $groups,
-                'selectedGroup' => $selectedGroup,
-                'allUserCount' => $allUserCount,
-                'ratings' => $ratings,
-                'config' => $config,
-            ],
-        );
+        return $this->userListView($request, $users, $allUserCount);
     }
 
     /**
@@ -168,7 +139,8 @@ final class UserController extends Controller
      */
     public function create()
     {
-        $ratings = Rating::getUsableAll();
+        $delegated = $this->isDelegatedEditor();
+        $ratings = $delegated ? [Rating::USER] : Rating::getUsableAll();
         $ratingNames = [
             Rating::USER => xe_trans('xe::userRatingNormal'),
             Rating::MANAGER => xe_trans('xe::userRatingManager'),
@@ -182,12 +154,7 @@ final class UserController extends Controller
             ];
         }
 
-        $groupList = $this->handler
-            ->groups()
-            ->query()
-            ->where('site_key', XeSite::getCurrentSiteKey())->get();
-
-        $groups = $this->getGroupInfo($groupList);
+        $groups = $delegated ? [] : $this->memberFormGroups();
         $status = $this->getUserStatus();
 
         // dynamic field
@@ -212,6 +179,10 @@ final class UserController extends Controller
     public function store(StoreUserRequest $request)
     {
         $userData = $request->userData();
+
+        if ($this->isDelegatedEditor()) {
+            $this->checkDelegatedFields($userData);
+        }
         $userData['emailConfirmed'] = 1;
 
         XeDB::beginTransaction();
@@ -267,7 +238,13 @@ final class UserController extends Controller
             throw $e;
         }
 
-        $ratings = Rating::getUsableAll();
+        $delegated = $this->isDelegatedEditor();
+
+        if ($delegated && $user->getRating() !== Rating::USER) {
+            throw new AccessDeniedHttpException;
+        }
+
+        $ratings = $delegated ? [Rating::USER] : Rating::getUsableAll();
         $ratingNames = [
             Rating::USER => xe_trans('xe::userRatingNormal'),
             Rating::MANAGER => xe_trans('xe::userRatingManager'),
@@ -285,15 +262,7 @@ final class UserController extends Controller
             }
         }
 
-        $groupList = $this->handler->groups()->query()->where(
-            'site_key',
-            XeSite::getCurrentSiteKey(),
-        )->get();
-        $groups = $this->getGroupInfo($groupList);
-
-        foreach ($user->groups as $group) {
-            $groups[$group->id]['checked'] = 'checked';
-        }
+        $groups = $delegated ? [] : $this->memberFormGroups($user);
 
         $status = $this->getUserStatus();
         $status[$user->status]['selected'] = 'selected';
@@ -324,6 +293,11 @@ final class UserController extends Controller
     public function update(UpdateUserRequest $request)
     {
         $user = $request->targetUser();
+        $delegated = $this->isDelegatedEditor();
+
+        if ($delegated && $user->getRating() !== Rating::USER) {
+            throw new AccessDeniedHttpException;
+        }
 
         if (
             $user->isAdmin()
@@ -347,11 +321,18 @@ final class UserController extends Controller
         if (array_get($userData, 'profile_img_file') === '__delete_file__') {
             $userData['profile_img_file'] = false;
         }
-        $userData['group_id'] = $request->groupIds();
+
+        if ($delegated) {
+            $this->checkDelegatedFields($userData);
+            unset($userData['group_id']);
+        } else {
+            $userData['group_id'] = $request->groupIds();
+        }
 
         XeDB::beginTransaction();
 
         try {
+            $this->checkMemberTargets([$user->getId()], forUpdate: true);
             $this->handler->update($user, $userData);
         } catch (UserException $e) {
             XeDB::rollback();
@@ -378,8 +359,9 @@ final class UserController extends Controller
     public function getMailList(MailListRequest $request)
     {
         $id = $request->userId();
+        $this->checkMemberTargets([$id]);
 
-        $mails = $this->handler->emails()->where(['user_id' => $id])->get();
+        $mails = $this->handler->emails()->where(['user_id' => (string) $id])->get();
 
         return XePresenter::makeApi(['mails' => $mails]);
     }
@@ -402,11 +384,11 @@ final class UserController extends Controller
             throw new HttpException(400, xe_trans('xe::emailAlreadyExists'), $e);
         }
 
-        $user = $this->handler->users()->find($userId);
-
         XeDB::beginTransaction();
 
         try {
+            $this->checkMemberTargets([$userId], forUpdate: true);
+            $user = $this->handler->users()->find((string) $userId);
             $data = [
                 'user_id' => $user->id,
                 'address' => $address,
@@ -446,6 +428,7 @@ final class UserController extends Controller
         XeDB::beginTransaction();
 
         try {
+            $this->checkMemberTargets([$pendingEmail->user_id], forUpdate: true);
             // create email
             $email = $this->handler->createEmail($user, ['address' => $address]);
 
@@ -481,6 +464,7 @@ final class UserController extends Controller
         XeDB::beginTransaction();
 
         try {
+            $this->checkMemberTargets([$mail->user_id], forUpdate: true);
             $this->handler->deleteEmail($mail);
         } catch (Exception $e) {
             XeDB::rollBack();
@@ -505,6 +489,7 @@ final class UserController extends Controller
         $userIds = $request->query('userIds');
 
         $userIds = explode(',', $userIds);
+        $this->checkMemberTargets($userIds);
 
         $users = $this->handler->users()->whereIn(
             'id',
@@ -532,6 +517,8 @@ final class UserController extends Controller
         XeDB::beginTransaction();
 
         try {
+            $userIds = array_map(strval(...), $userIds);
+            $this->checkMemberTargets($userIds, forUpdate: true);
             $this->handler->leave($userIds);
         } catch (Exception $e) {
             XeDB::rollBack();
@@ -615,8 +602,125 @@ final class UserController extends Controller
         foreach ($groupList as $group) {
             $groups[$group->id] = [
                 'value' => $group->id,
-                'text' => $group->name,
+                'text' => e($group->name.($group->description ? ' — '.$group->description : '').' (#'.$group->id.')'),
             ];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param LengthAwarePaginator<int, User>|null $users
+     */
+    private function userListView(
+        UserListRequest $request,
+        ?LengthAwarePaginator $users = null,
+        ?int $allUserCount = null,
+    ): Presentable {
+        $groups = $this->handler->groups()->query()->where('site_key', XeSite::getCurrentSiteKey())->get();
+
+        // get all ratings
+        $ratings = Rating::getUsableAll();
+
+        $ratingNames = [
+            Rating::USER => xe_trans('xe::userRatingNormal'),
+            Rating::MANAGER => xe_trans('xe::userRatingManager'),
+            Rating::SUPER => xe_trans('xe::userRatingAdministrator'),
+        ];
+
+        foreach ($ratings as $key => $rating) {
+            $ratings[$key] = [
+                'value' => $rating,
+                'text' => $ratingNames[$rating],
+            ];
+        }
+
+        $group = $request->query('group');
+        $selectedGroup = null;
+
+        if ($group !== null) {
+            $selectedGroup = $this->handler->groups()->find($group);
+        }
+
+        $config = app(ConfigManager::class)->get('user.register');
+
+        return XePresenter::make(
+            'user.settings.user.index',
+            [
+                'users' => $users,
+                'dateErrors' => $request->dateErrors(),
+                'groups' => $groups,
+                'selectedGroup' => $selectedGroup,
+                'allUserCount' => $allUserCount,
+                'ratings' => $ratings,
+                'config' => $config,
+            ],
+        );
+    }
+
+    private function isDelegatedEditor(): bool
+    {
+        $actor = auth()->guard()->user();
+
+        if (! $actor instanceof User || ! $actor->isManager()) {
+            throw new AccessDeniedHttpException;
+        }
+
+        return ! $actor->isAdmin();
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function checkDelegatedFields(#[SensitiveParameter] array $data): void
+    {
+        // Group membership can itself grant administrative permissions.
+        if (($data['rating'] ?? Rating::USER) !== Rating::USER || ! empty($data['group_id']) || isset($data['account'])) {
+            throw new AccessDeniedHttpException;
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $ids
+     */
+    private function checkMemberTargets(array $ids, bool $forUpdate = false): void
+    {
+        if (! $this->isDelegatedEditor()) {
+            return;
+        }
+
+        $keys = [];
+
+        foreach ($ids as $id) {
+            if (! is_string($id) && ! is_int($id)) {
+                throw new AccessDeniedHttpException;
+            }
+            $keys[(string) $id] = (string) $id;
+        }
+
+        // Check the complete batch under the same locks as the write.
+        $query = $this->handler->users()->query()->whereIn('id', $keys)->orderBy('id');
+
+        if ($forUpdate) {
+            $query->lockForUpdate();
+        }
+        $ratings = $query->pluck('rating');
+
+        if ($ratings->count() !== count($keys) || ! $ratings->every(static fn ($role) => $role === Rating::USER)) {
+            throw new AccessDeniedHttpException;
+        }
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    private function memberFormGroups(?User $user = null): array
+    {
+        $groupList = $this->handler->groups()->query()->where('site_key', XeSite::getCurrentSiteKey())->get();
+        $groups = $this->getGroupInfo($groupList);
+
+        foreach ($user->groups ?? [] as $group) {
+            $groups[$group->id]['checked'] = 'checked';
         }
 
         return $groups;

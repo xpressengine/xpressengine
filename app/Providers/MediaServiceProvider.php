@@ -75,7 +75,10 @@ final class MediaServiceProvider extends ServiceProvider
         $this->app->singleton(
             MediaManager::class,
             function ($app) {
-                $config = $app['config']['xe.media'];
+                $repository = $app['config'];
+                $config = $repository['xe.media'];
+                // The singleton can be resolved before the current site's settings boot.
+                $config['thumbnail']['dimensions'] = static fn (): array => $repository->get('xe.media.thumbnail.dimensions', []);
                 $proxyClass = $app[InterceptionHandler::class]->proxy(
                     MediaManager::class,
                     'XeMedia',

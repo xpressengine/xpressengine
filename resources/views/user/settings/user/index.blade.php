@@ -8,8 +8,9 @@
     use Xpressengine\User\Models\User;
 
     /**
-     * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\User\Models\User> $users
-     * @var int $allUserCount
+     * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\User\Models\User>|null $users
+     * @var int|null $allUserCount
+     * @var array<string, string> $dateErrors
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $groups
      * @var int $key
      * @var \Xpressengine\User\Models\UserGroup $group
@@ -39,8 +40,10 @@
                         <h3 class="panel-title">
                             {{ xe_trans('xe::userList') }}
                         </h3>
-                        ( {{ xe_trans('xe::searchUserCount') }} : {{ $users->total() }} /
-                        {{ xe_trans('xe::allUserCount') }} : {{ $allUserCount }} )
+                        @if ($users !== null)
+                            ( {{ xe_trans('xe::searchUserCount') }} : {{ $users->total() }} /
+                            {{ xe_trans('xe::allUserCount') }} : {{ $allUserCount }} )
+                        @endif
                     </div>
                     <div class="pull-right">
                         <a href="{{ route('settings.user.create') }}" class="btn btn-primary">
@@ -135,7 +138,7 @@
                                         <a
                                                 href="{{ route('settings.user.index', array_merge(Request::all(), ['group' => $group->id])) }}"
                                         >
-                                            {{ $group->name }}
+                                            {{ $group->name }}{{ $group->description ? ' — '.$group->description : '' }} (#{{ $group->id }})
                                         </a>
                                     </li>
                                 @endforeach
@@ -262,7 +265,8 @@
                                                 id="startDatePicker"
                                                 name="startDate"
                                                 class="form-control"
-                                                value="{{ Request::query('startDate') }}"
+                                                value="{{ is_string(Request::query('startDate')) ? Request::query('startDate') : '' }}"
+                                                @isset($dateErrors['startDate']) aria-invalid="true" aria-describedby="startDate-error" @endisset
                                                 placeholder="{{ xe_trans('xe::enterStartDate') }}"
                                         >
                                         <input
@@ -270,7 +274,8 @@
                                                 id="endDatePicker"
                                                 name="endDate"
                                                 class="form-control"
-                                                value="{{ Request::query('endDate') }}"
+                                                value="{{ is_string(Request::query('endDate')) ? Request::query('endDate') : '' }}"
+                                                @isset($dateErrors['endDate']) aria-invalid="true" aria-describedby="endDate-error" @endisset
                                                 placeholder="{{ xe_trans('xe::enterEndDate') }}"
                                         />
                                     </div>
@@ -292,6 +297,13 @@
                         </div>
                     </div>
                 </div>
+                @if ($dateErrors)
+                    <div class="alert alert-danger" role="alert">
+                        @foreach ($dateErrors as $field => $message)
+                            <div id="{{ $field }}-error">{{ $message }}</div>
+                        @endforeach
+                    </div>
+                @else
                 <div>
                     <table class="table table-hover">
                         <thead>
@@ -430,6 +442,7 @@
                         </div>
                     </div>
                 @endif
+                @endif
             </div>
         </div>
     </div>
@@ -447,8 +460,11 @@
         });
 
         $("#startDatePicker").on('change', function () {
-            setEndDatePickerSetDate($(this).datepicker('getDate'));
-            setEndDatePickerMinDate($(this).datepicker('getDate'));
+            const start = $(this).datepicker('getDate');
+            if (start && $.datepicker.formatDate('yy-mm-dd', start) === this.value) {
+                setEndDatePickerMinDate(start);
+                setEndDatePickerSetDate(start);
+            }
 
             $(this).closest('form').submit();
         });
@@ -457,16 +473,10 @@
             $(this).closest('form').submit();
         });
 
-        initDatePicker();
-    });
-
-    function initDatePicker() {
-        const startDate = $("#startDatePicker").val();
-
-        if (startDate !== '') {
-            setEndDatePickerMinDate($("#startDatePicker").datepicker('getDate'));
+        if (!$('#_search-form [aria-invalid="true"]').length && $('#startDatePicker').val()) {
+            setEndDatePickerMinDate($('#startDatePicker').datepicker('getDate'));
         }
-    }
+    });
 
     function setEndDatePickerSetDate(newDate) {
         newDate.setMonth(newDate.getMonth() + 1);
@@ -474,8 +484,7 @@
     }
 
     function setEndDatePickerMinDate(minDate) {
-        minDate.setDate(minDate.getDate());
-        $("#endDatePicker").datepicker('option',{minDate:minDate});
+        $("#endDatePicker").datepicker('option', {minDate: minDate});
     }
 
     window.UserList = (function() {

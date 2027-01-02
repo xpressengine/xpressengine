@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fc8ae0e7c6ecfc2de93bcfc43b8c083e",
+    "content-hash": "2f6b91edda806f1051139590d26ecc87",
     "packages": [
         {
             "name": "asika/agent",
@@ -9067,10 +9067,10 @@
         },
         {
             "name": "xpressengine-plugin/banner",
-            "version": "1.0.9",
+            "version": "1.0.11",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/banner?version_normalized=1.0.9.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/banner?version_normalized=1.0.11.0"
             },
             "require": {
                 "xpressengine/xpressengine": "^3.2.0"
@@ -9121,14 +9121,14 @@
                 "widget",
                 "xpressengine"
             ],
-            "time": "2026-12-26T18:51:32+09:00"
+            "time": "2027-01-02T20:14:52+09:00"
         },
         {
             "name": "xpressengine-plugin/board",
-            "version": "1.0.28",
+            "version": "1.0.30",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.28.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/board?version_normalized=1.0.30.0"
             },
             "require": {
                 "php": ">=7.1",
@@ -9352,7 +9352,7 @@
                 "Xpressengine3 board",
                 "xpressengine bundle"
             ],
-            "time": "2027-01-02T14:06:56+09:00"
+            "time": "2027-01-02T20:15:11+09:00"
         },
         {
             "name": "xpressengine-plugin/ckeditor",
@@ -9501,10 +9501,10 @@
         },
         {
             "name": "xpressengine-plugin/comment",
-            "version": "1.0.13",
+            "version": "1.0.15",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.13.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/comment?version_normalized=1.0.15.0"
             },
             "require": {
                 "xpressengine-plugin/ckeditor": "*",
@@ -9576,7 +9576,7 @@
                 "comment service",
                 "xpressengine bundle"
             ],
-            "time": "2027-01-02T14:10:48+09:00"
+            "time": "2027-01-02T20:15:02+09:00"
         },
         {
             "name": "xpressengine-plugin/demo_import",
@@ -9749,10 +9749,10 @@
         },
         {
             "name": "xpressengine-plugin/together",
-            "version": "1.0.8",
+            "version": "1.0.9",
             "dist": {
                 "type": "zip",
-                "url": "https://store.xehub.io/download/xpressengine-plugin/together?version_normalized=1.0.8.0"
+                "url": "https://store.xehub.io/download/xpressengine-plugin/together?version_normalized=1.0.9.0"
             },
             "require": {
                 "xpressengine-plugin/banner": "*",
@@ -9831,7 +9831,7 @@
                 "xpressengine-plugin",
                 "xpressengine-theme"
             ],
-            "time": "2026-12-24T00:30:43+09:00"
+            "time": "2027-01-02T20:14:26+09:00"
         },
         {
             "name": "xpressengine-plugin/widget_page",

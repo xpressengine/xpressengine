@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Http\Middleware\LangPreprocessor;
+use Illuminate\Routing\Route;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Http\Request;
@@ -61,12 +62,22 @@ final class SettingsWriteProtectionTest extends ApplicationUserTestCase
     #[TestWith(['manage.category.edit.item.update', 'description', 'placeholder'])]
     #[TestWith(['manage.dynamicField.store', 'label', 'word'])]
     #[TestWith(['manage.dynamicField.update', 'placeholder', 'description'])]
+    #[TestWith(['settings.theme.config.update', '_configHeaderHtml', '_configHeaderHTML'])]
+    #[TestWith(['settings.theme.config.update', '_configFooterHtml', '_configTitle'])]
+    #[TestWith(['settings.theme.config.update', 'custom-caption_1', '_configId'])]
+    #[TestWith(['settings.example.config.update', 'custom-caption_1', '_configHeaderHtml'])]
+    #[TestWith(['settings.example.config.update', 'caption', '_configFooterHtml'])]
     public function test_editor_saves_only_the_resources_own_fields(string $route, string $field, string $other): void
     {
         $this->actingAs($this->user(Rating::MANAGER));
         $translator = app(Translator::class);
         $locale = $translator->getDefaultLocale();
+        $original = $translator->trans('xe::userRating', [], $locale);
         $request = $this->editorRequest($route, 'POST', $field);
+
+        if ($route === 'settings.example.config.update') {
+            $request->setRouteResolver(fn () => new Route('POST', '/', ['as' => $route]));
+        }
         $prefix = 'xe_lang_preprocessor://lang/seq/2';
         $request->merge([
             $field => '',
@@ -83,7 +94,23 @@ final class SettingsWriteProtectionTest extends ApplicationUserTestCase
         });
 
         self::assertSame('Local caption', $translator->trans($request->post($field), [], $locale));
-        self::assertNotSame('Other caption', $translator->trans('xe::userRating', [], $locale));
+        self::assertSame($original, $translator->trans('xe::userRating', [], $locale));
+    }
+
+    public function test_theme_html_editors_require_authorization_and_successful_writes(): void
+    {
+        $middleware = app(LangPreprocessor::class);
+        $this->actingAs($this->user(Rating::USER));
+        $request = $this->editorRequest('settings.theme.config.update', 'PUT', '_configHeaderHtml');
+        $middleware->handle($request, fn () => response()->noContent());
+        self::assertSame('xe::userRating', $request->post('_configHeaderHtml'));
+
+        $this->actingAs($this->user(Rating::SUPER));
+        $request = $this->editorRequest('settings.theme.config.update', 'PUT', '_configFooterHtml');
+        $middleware->handle($request, fn () => response()->noContent(422));
+        $key = $request->post('_configFooterHtml');
+        self::assertStringStartsWith('user::', $key);
+        self::assertSame('', app(Translator::class)->trans($key));
     }
 
     private function editorRequest(string $route, string $method, string $field = 'display_name_caption'): Request

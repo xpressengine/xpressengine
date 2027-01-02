@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Xpressengine\Skin\Stores;
 
 use Xpressengine\Config\ConfigManager as ConfigStore;
+use Xpressengine\Skin\Values\SkinTarget;
 
 /**
  * Class SkinInstanceStore
@@ -54,6 +55,12 @@ final class SkinInstanceStore
     public function __construct(
         private ConfigStore $configStore,
     ) {
+    }
+
+    public function removeInstanceSelection(string $module, string $instanceId, ?string $siteKey): void
+    {
+        $key = SkinTarget::buildStoreKey($module, $instanceId);
+        $this->configStore->removeByName($this->makeStoreKey(self::PREFIX_KEY_SELECTED, $key), $siteKey);
     }
 
     /**

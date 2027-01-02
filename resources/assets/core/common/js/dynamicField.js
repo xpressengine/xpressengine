@@ -235,23 +235,11 @@ var DynamicField = function () {
           window.langEditorBoxRender($(element)) // FIXME
         })
 
-        // @FIXME
-        form.find('[name="use"]').val(that.checkBox(response.config.use) ? 'true' : 'false')
-        form
-          .find('[name="required"]')
-          .val(that.checkBox(response.config.required) ? 'true' : 'false')
-        form
-          .find('[name="sortable"]')
-          .val(that.checkBox(response.config.sortable) ? 'true' : 'false')
-        form
-          .find('[name="searchable"]')
-          .val(that.checkBox(response.config.searchable) ? 'true' : 'false')
-
-        form.find('[data-name="use"]').prop('checked', that.checkBox(response.config.use))
-        form.find('[data-name="required"]').prop('checked', that.checkBox(response.config.required))
-        form
-          .find('[data-name="searchable"]')
-          .prop('checked', that.checkBox(response.config.searchable))
+        for (const name of ['use', 'required', 'sortable', 'searchable', 'protect']) {
+          const checked = that.checkBox(response.config[name])
+          form.find(`[name="${name}"]`).val(checked ? 'true' : 'false')
+          form.find(`[data-name="${name}"]`).prop('checked', checked)
+        }
 
         that.getSkinOption(form)
       }

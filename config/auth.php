@@ -127,7 +127,8 @@ return [
     'admin' => [
         'session' => 'auth.admin',
         'expire' => 0,
-        'password' => '',
+        // Existing sites may still have admin.password in their environment override.
+        'password_hash' => env('AUTH_ADMIN_PASSWORD_HASH'),
         'without_theme' => true,
     ],
 ];

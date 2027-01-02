@@ -229,7 +229,8 @@ final class MediaLibraryController extends Controller
         );
 
         return XePresenter::makeApi([
-            'message' => xe_trans('xe::fileInformationUpdateMessage'),
+            'message' => xe_trans('xe::saved'),
+            'media' => $this->mediaLibraryHandler->getMediaLibraryFileItem($mediaLibraryFileId, $currentUser),
         ]);
     }
 
@@ -326,7 +327,7 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function modifyFile(MediaFileUploadRequest $request, string $originFileId): RedirectResponse
+    public function modifyFile(MediaFileUploadRequest $request, string $originFileId): RedirectResponse|JsonResponse
     {
         $currentUser = $this->resolveCurrentUser(
             $request,
@@ -355,7 +356,14 @@ final class MediaLibraryController extends Controller
             },
         );
 
-        return redirect()->back();
+        if (! $request->ajax() && ! $request->expectsJson()) {
+            return redirect()->back();
+        }
+
+        return response()->json([
+            'message' => xe_trans('xe::saved'),
+            'media' => $this->mediaLibraryHandler->getMediaLibraryFileItem($originFileId, $currentUser),
+        ]);
     }
 
     private function resolveCurrentFolder(string $folderId, User $currentUser): MediaLibraryFolder
