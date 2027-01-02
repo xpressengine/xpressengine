@@ -79,6 +79,20 @@ final class MediaLibraryEditTest extends TestCase
         self::assertSame([30, 20], [$thumbnail->meta->width, $thumbnail->meta->height]);
     }
 
+    public function test_jpe_image_can_be_edited_without_changing_its_download_name(): void
+    {
+        $bytes = UploadedFile::fake()->image('photo.jpg', 120, 80)->getContent();
+        $this->postJson(route('media_library.upload'), [
+            'file' => UploadedFile::fake()->createWithContent('photo.jpe', $bytes),
+        ])->assertOk();
+        $entry = MediaLibraryFile::where('user_id', $this->owner->id)->where('title', 'photo.jpe')->sole();
+        $this->postJson(route('media_library.modify_file', [$entry->id]), [
+            'file' => UploadedFile::fake()->image('edit.jpg', 60, 40),
+        ])->assertOk()->assertJsonPath('media.file.clientname', 'photo.jpe')
+            ->assertJsonPath('media.file.mime', 'image/jpeg')->assertJsonPath('media.file.width', 60);
+        self::assertSame($bytes, $entry->fresh()->originFile->getContent());
+    }
+
     public function test_json_jpeg_edit_and_plain_form_both_keep_the_first_original(): void
     {
         $entry = $this->upload('before.jpg');

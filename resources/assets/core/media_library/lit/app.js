@@ -67,6 +67,8 @@ class MediaLibraryLitApp extends LitElement {
     this.selectedMedia = []
     this.currentMedia = null
     this.drafts = new Map()
+    this.imageVersions = new Map()
+    this.previewSession = Date.now()
     this.showModal = false
     this.dialog = null
     this.deleteTargetIds = null
@@ -401,8 +403,10 @@ class MediaLibraryLitApp extends LitElement {
     })
   }
 
-  dropMedia (targetIds) {
-    return window.XE.delete('media_library.drop', { target_ids: targetIds })
+  async dropMedia (targetIds) {
+    const result = await window.XE.delete('media_library.drop', { target_ids: targetIds })
+    targetIds.forEach(id => this.imageVersions.delete(id))
+    return result
   }
 
   showDetailMedia (id, opener = document.activeElement) {
@@ -519,6 +523,7 @@ class MediaLibraryLitApp extends LitElement {
       if (!response && this.editorSession !== session) return
       const saved = response.data.media
       if (saved?.id !== id || !saved.file) throw new Error(this.labels.saveError)
+      if (image) this.imageVersions.set(id, (this.imageVersions.get(id) || 0) + 1)
       store.commit('media/SET_MEDIA', { id, data: saved })
       // A server response belongs to the submitted version, not a newer draft.
       if (!image && this.drafts.get(id) === submitted) this.drafts.delete(id)
@@ -707,17 +712,27 @@ class MediaLibraryLitApp extends LitElement {
     this.clearSelectedMedia()
   }
 
+  imageDisplayUrl (media, url) {
+    // An image swap replaces bytes at the same paths. Keep the copy/download URL canonical.
+    const version = this.imageVersions.get(media.id)
+    if (!url || (!version && !media.origin_file_id) || /^(blob|data):|[?&](?:x-amz-|signature=|x-goog-)/i.test(url)) {
+      return url
+    }
+    const [path, fragment] = url.split(/#(.*)/)
+    return `${path}${path.includes('?') ? '&' : '?'}xe_image=${this.previewSession}-${version || 0}${fragment === undefined ? '' : '#' + fragment}`
+  }
+
   mediaPreviewUrl (media) {
     if (media.objectURL) {
       return media.objectURL
     }
 
     if (media.file && typeof media.file.thumbnail_url !== 'undefined') {
-      return media.file.thumbnail_url
+      return this.imageDisplayUrl(media, media.file.thumbnail_url)
     }
 
     if (media.file && typeof media.file.url !== 'undefined') {
-      return media.file.url
+      return this.imageDisplayUrl(media, media.file.url)
     }
 
     return null
@@ -728,7 +743,7 @@ class MediaLibraryLitApp extends LitElement {
       return media.objectURL
     }
 
-    return media.file && media.file.url ? media.file.url : this.mediaPreviewUrl(media)
+    return media.file && media.file.url ? this.imageDisplayUrl(media, media.file.url) : this.mediaPreviewUrl(media)
   }
 
   formatFileSize (size) {
@@ -779,7 +794,8 @@ class MediaLibraryLitApp extends LitElement {
 
     const draft = { ...this.currentMedia, [field]: event.target.value }
     const original = store.getters['media/media'](draft.id)
-    const changed = ['title', 'alt_text', 'caption', 'description'].some(
+    // A background upload can move the open item off the current page.
+    const changed = !original || ['title', 'alt_text', 'caption', 'description'].some(
       key => (draft[key] || '') !== (original[key] || '')
     )
     if (changed || this.saving) this.drafts.set(draft.id, draft)
@@ -1587,6 +1603,7 @@ function editorMime (media) {
   switch ((media.ext || '').toLowerCase()) {
     case 'png': return 'image/png'
     case 'jpg':
+    case 'jpe':
     case 'jpeg': return 'image/jpeg'
     case '': return ['image/png', 'image/jpeg'].includes(media.file.mime) ? media.file.mime : null
     default: return null

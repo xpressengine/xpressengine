@@ -89,7 +89,7 @@ final class ManageFileAction
         $original = $item->file;
         $extensions = match ($original->mime) {
             'image/png' => ['png'],
-            'image/jpeg' => ['jpg', 'jpeg'],
+            'image/jpeg' => ['jpg', 'jpeg', 'jpe'],
             default => [],
         };
 

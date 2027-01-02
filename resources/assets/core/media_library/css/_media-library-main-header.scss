@@ -311,7 +311,7 @@
   .media-library__search {
     position: absolute;
     top: 6px;
-    right: 45px;
+    right: 83px;
     z-index: 40;
 
     .media-library__input-group {
@@ -392,35 +392,13 @@
     position: absolute;
     top: 6px;
     right: 9px;
-    width: 36px;
+    width: 74px;
     height: 36px;
     z-index: 40;
 
     .media-library__button {
-      display: none;
       width: 36px;
       height: 36px;
-      color: #505f79;
-      background-color: transparent;
-
-      &.button-selected {
-        display: block;
-        border-radius: 0;
-        color: #505f79;
-        background-color: transparent;
-
-        .media-library__svg {
-          fill: $n900;
-        }
-
-        &:hover {
-          background-color: transparent;
-        }
-
-        &:focus {
-          box-shadow: none;
-        }
-      }
     }
   }
 
