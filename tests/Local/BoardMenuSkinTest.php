@@ -16,6 +16,19 @@ use Xpressengine\User\Rating;
 
 final class BoardMenuSkinTest extends ApplicationUserTestCase
 {
+    public function test_board_menu_permissions_explain_direct_url_access_and_separate_module_permissions(): void
+    {
+        $this->actingAs($this->user(Rating::SUPER));
+        $board = DB::table('instance_route')->where('url', 'board')->where('module', 'module/board@board')->sole();
+
+        $this->get(route('settings.menu.edit.permission.item', [$board->menu_id, $board->instance_id]))
+            ->assertOk()
+            ->assertSeeText(xe_trans('xe::menuItemAccessHelp'))
+            ->assertSeeText(xe_trans('xe::menuItemVisibilityHelp'))
+            ->assertSeeText(xe_trans('xe::menuItemModulePermissionHelp'))
+            ->assertDontSeeText(xe_trans('xe::menuItemDirectLinkAccessHelp'));
+    }
+
     public function test_board_deletion_only_removes_the_deleted_instances_skin_selection(): void
     {
         self::assertSame('testing', app()->environment());
